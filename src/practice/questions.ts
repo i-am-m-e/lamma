@@ -1,0 +1,253 @@
+import { normalizeArabic } from '../content/load';
+import { CHARACTER_IDS, type CharacterId, type Content, type Lesson, type Phrase } from '../content/types';
+import { shuffle } from './rng';
+
+type Rand = () => number;
+
+export interface WhoToTarget {
+  label: string;
+  audience: 'f' | 'm' | 'pl';
+}
+
+export type Q =
+  | { kind: 'listen' | 'read'; phraseId: string; options: string[]; answer: number }
+  | { kind: 'toArabic'; phraseId: string; options: string[]; answer: number }
+  | { kind: 'whoTo'; target: WhoToTarget; options: string[]; answer: number }
+  | { kind: 'match'; phraseIds: string[] }
+  | { kind: 'build'; phraseId: string; tiles: string[]; answer: string[] }
+  | { kind: 'reply'; promptId: string; options: string[]; answer: number };
+
+const MIN_QUESTIONS = 8;
+const MAX_QUESTIONS = 12;
+const MAX_REVIEW = 15;
+const INTERLEAVED = 2;
+const PAIRS: [CharacterId, CharacterId][] = [['farida', 'youssef'], ['hany', 'mai']];
+const ADDRESSABLE = new Set(['f', 'm', 'pl']);
+
+/** The phrases a question tests: these get graded after the session. */
+export function subjectIds(q: Q): string[] {
+  switch (q.kind) {
+    case 'match':
+      return q.phraseIds;
+    case 'whoTo':
+    case 'reply':
+      return [q.options[q.answer]];
+    default:
+      return [q.phraseId];
+  }
+}
+
+export function tokens(ar: string): string[] {
+  return ar
+    .trim()
+    .split(/\s+/)
+    .map((t) => t.replace(/[؟?،,.!]+$/u, ''))
+    .filter(Boolean);
+}
+
+export function checkBuild(q: Extract<Q, { kind: 'build' }>, picked: string[]): boolean {
+  return picked.length === q.answer.length && picked.every((t, i) => t === q.answer[i]);
+}
+
+export function whoToTargets(c: Content): WhoToTarget[] {
+  const people = CHARACTER_IDS.filter((id) => id !== 'me' && c.cast[id]).map((id) => ({
+    label: c.cast[id].name,
+    audience: c.cast[id].gender,
+  }));
+  const pairs = PAIRS.filter(([a, b]) => c.cast[a] && c.cast[b]).map(([a, b]) => ({
+    label: `${c.cast[a].name} and ${c.cast[b].name}`,
+    audience: 'pl' as const,
+  }));
+  return [...people, ...pairs];
+}
+
+const pick = <T>(items: readonly T[], rand: Rand): T | undefined =>
+  items.length ? items[Math.floor(rand() * items.length)] : undefined;
+
+/** Wrong options for `target`: never its other forms, never the same Arabic or English as any other option. */
+function distractors(target: Phrase, c: Content, pools: string[][], n: number, rand: Rand, exclude: string[] = []): Phrase[] {
+  const banned = new Set([target.id, ...(target.forms ?? []), ...exclude]);
+  const seenAr = new Set([normalizeArabic(target.ar)]);
+  const seenEn = new Set([target.en]);
+  const out: Phrase[] = [];
+  for (const pool of pools) {
+    for (const id of shuffle(pool, rand)) {
+      if (out.length === n) return out;
+      const p = c.phrases[id];
+      if (!p || banned.has(id)) continue;
+      const ar = normalizeArabic(p.ar);
+      if (seenAr.has(ar) || seenEn.has(p.en)) continue;
+      out.push(p);
+      banned.add(id);
+      for (const f of p.forms ?? []) banned.add(f);
+      seenAr.add(ar);
+      seenEn.add(p.en);
+    }
+  }
+  return out;
+}
+
+function choice(kind: 'listen' | 'read' | 'toArabic', p: Phrase, c: Content, pools: string[][], rand: Rand): Q | null {
+  const wrong = distractors(p, c, pools, 3, rand);
+  if (wrong.length === 0) return null;
+  if (kind === 'toArabic') {
+    const options = shuffle([p.id, ...wrong.map((w) => w.id)], rand);
+    return { kind, phraseId: p.id, options, answer: options.indexOf(p.id) };
+  }
+  const options = shuffle([p.en, ...wrong.map((w) => w.en)], rand);
+  return { kind, phraseId: p.id, options, answer: options.indexOf(p.en) };
+}
+
+function build(p: Phrase, c: Content, pool: string[], rand: Rand): Q | null {
+  const answer = tokens(p.ar);
+  if (answer.length < 2) return null;
+  const own = new Set(answer);
+  const extra: string[] = [];
+  for (const id of shuffle(pool, rand)) {
+    for (const t of tokens(c.phrases[id]?.ar ?? '')) {
+      if (extra.length < 2 && !own.has(t) && !extra.includes(t)) extra.push(t);
+    }
+  }
+  return { kind: 'build', phraseId: p.id, tiles: shuffle([...answer, ...extra], rand), answer };
+}
+
+function whoTo(groupIds: string[], answerId: string | null, c: Content, rand: Rand): Q | null {
+  const members = groupIds.filter((id) => ADDRESSABLE.has(c.phrases[id]?.to));
+  if (members.length < 2) return null;
+  const answer = answerId ?? pick(members, rand)!;
+  const audience = c.phrases[answer].to;
+  const target = pick(whoToTargets(c).filter((t) => t.audience === audience), rand);
+  if (!target) return null;
+  const options = shuffle(members, rand);
+  return { kind: 'whoTo', target, options, answer: options.indexOf(answer) };
+}
+
+function reply(prompt: Phrase, c: Content, pools: string[][], rand: Rand): Q | null {
+  const correct = prompt.replies?.[0];
+  const right = correct ? c.phrases[correct] : undefined;
+  if (!right) return null;
+  const learnerPools = pools.map((pool) => pool.filter((id) => c.phrases[id]?.by === 'me'));
+  const wrong = distractors(right, c, [...learnerPools, ...pools], 2, rand, [prompt.id, ...(prompt.replies ?? [])]);
+  if (wrong.length === 0) return null;
+  const options = shuffle([right.id, ...wrong.map((w) => w.id)], rand);
+  return { kind: 'reply', promptId: prompt.id, options, answer: options.indexOf(right.id) };
+}
+
+function match(candidates: string[], c: Content, rand: Rand): Q | null {
+  const seenAr = new Set<string>();
+  const seenEn = new Set<string>();
+  const ids: string[] = [];
+  for (const id of candidates) {
+    const p = c.phrases[id];
+    if (!p || ids.length === 5) continue;
+    const ar = normalizeArabic(p.ar);
+    if (seenAr.has(ar) || seenEn.has(p.en)) continue;
+    seenAr.add(ar);
+    seenEn.add(p.en);
+    ids.push(id);
+  }
+  return ids.length >= 4 ? { kind: 'match', phraseIds: shuffle(ids, rand) } : null;
+}
+
+const ROTATION = ['listen', 'read', 'toArabic', 'build'] as const;
+type RotKind = (typeof ROTATION)[number];
+
+function make(kind: RotKind, p: Phrase, c: Content, pools: string[][], rand: Rand): Q | null {
+  return kind === 'build' ? build(p, c, pools.flat(), rand) : choice(kind, p, c, pools, rand);
+}
+
+function unitIds(c: Content, unit: number): string[] {
+  return Object.values(c.phrases).filter((p) => p.unit === unit).map((p) => p.id);
+}
+
+/**
+ * 8–12 questions for a lesson: one per new phrase (rotating kinds), up to two on phrases learned
+ * earlier (interleaving), "who are you talking to?" per forms group, replies, and one match.
+ */
+export function buildLessonQuestions(lesson: Lesson, c: Content, knownIds: string[], rand: Rand): Q[] {
+  const inLesson = new Set(lesson.phraseIds);
+  const interleaved = knownIds.filter((id) => !inLesson.has(id) && c.phrases[id]).slice(0, INTERLEAVED);
+  const pools = [unitIds(c, lesson.unit), knownIds, Object.keys(c.phrases)];
+  const used = new Map<string, Set<string>>(); // phrase id → kinds already asked
+  const qs: Q[] = [];
+  const add = (q: Q | null, id?: string, kind?: string) => {
+    if (!q) return false;
+    qs.push(q);
+    if (id && kind) (used.get(id) ?? used.set(id, new Set()).get(id)!).add(kind);
+    return true;
+  };
+
+  lesson.phraseIds.forEach((id, i) => {
+    for (let k = 0; k < ROTATION.length; k++) {
+      const kind = ROTATION[(i + k) % ROTATION.length];
+      if (add(make(kind, c.phrases[id], c, pools, rand), id, kind)) break;
+    }
+  });
+
+  interleaved.forEach((id, i) => {
+    for (let k = 0; k < 3; k++) {
+      const kind = ROTATION[(i + k) % 3];
+      if (add(make(kind, c.phrases[id], c, pools, rand), id, kind)) break;
+    }
+  });
+
+  const allowed = new Set([...lesson.phraseIds, ...interleaved]);
+  const groups = new Map<string, string[]>();
+  for (const id of lesson.phraseIds) {
+    const forms = c.phrases[id].forms;
+    if (!forms?.length) continue;
+    const group = [id, ...forms].sort();
+    if (group.every((g) => allowed.has(g))) groups.set(group.join('|'), group);
+  }
+  for (const group of groups.values()) add(whoTo(group, null, c, rand));
+
+  for (const id of lesson.phraseIds) {
+    if (c.phrases[id].replies?.length) add(reply(c.phrases[id], c, pools, rand));
+  }
+
+  add(match([...lesson.phraseIds, ...interleaved], c, rand));
+
+  const capped = qs.slice(0, MAX_QUESTIONS);
+  // Small lessons: ask the lesson's phrases again in kinds not used yet.
+  for (let round = 0; capped.length < MIN_QUESTIONS && round < MIN_QUESTIONS; round++) {
+    for (const id of lesson.phraseIds) {
+      if (capped.length >= MIN_QUESTIONS) break;
+      const unused = ROTATION.filter((k) => !used.get(id)?.has(k));
+      const kinds = [...shuffle(unused, rand), ...shuffle(ROTATION, rand)];
+      for (const kind of kinds) {
+        const q = make(kind, c.phrases[id], c, pools, rand);
+        if (q) {
+          capped.push(q);
+          (used.get(id) ?? used.set(id, new Set()).get(id)!).add(kind);
+          break;
+        }
+      }
+    }
+  }
+  return shuffle(capped, rand);
+}
+
+/** Up to 15 questions, one per due phrase, rotating kinds. Only the given phrases are tested. */
+export function buildReviewQuestions(ids: string[], c: Content, rand: Rand): Q[] {
+  const qs: Q[] = [];
+  ids.slice(0, MAX_REVIEW).forEach((id, i) => {
+    const p = c.phrases[id];
+    if (!p) return;
+    const pools = [unitIds(c, p.unit), Object.keys(c.phrases)];
+    const kinds = [...ROTATION, 'whoTo' as const];
+    for (let k = 0; k < kinds.length; k++) {
+      const kind = kinds[(i + k) % kinds.length];
+      const q =
+        kind === 'whoTo'
+          ? p.forms?.length && ADDRESSABLE.has(p.to)
+            ? whoTo([p.id, ...p.forms], p.id, c, rand)
+            : null
+          : make(kind, p, c, pools, rand);
+      if (q) {
+        qs.push(q);
+        break;
+      }
+    }
+  });
+  return shuffle(qs, rand);
+}

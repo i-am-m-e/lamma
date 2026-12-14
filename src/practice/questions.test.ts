@@ -1,0 +1,162 @@
+import { describe, expect, test } from 'vitest';
+import castYaml from '../content/__fixtures__/cast.yaml?raw';
+import miniYaml from '../content/__fixtures__/mini.yaml?raw';
+import { buildContent } from '../content/load';
+import { mulberry32 } from './rng';
+import {
+  buildLessonQuestions,
+  buildReviewQuestions,
+  checkBuild,
+  subjectIds,
+  tokens,
+  whoToTargets,
+  type Q,
+} from './questions';
+
+const c = buildContent(castYaml, [miniYaml]);
+const [l1, l2] = c.units[0].lessons;
+const SEEDS = [1, 2, 3, 42, 99, 2026];
+
+function choiceCorrect(q: Q): boolean {
+  switch (q.kind) {
+    case 'listen':
+    case 'read':
+      return q.options[q.answer] === c.phrases[q.phraseId].en;
+    case 'toArabic':
+      return q.options[q.answer] === q.phraseId;
+    case 'whoTo':
+      return c.phrases[q.options[q.answer]].to === q.target.audience;
+    case 'reply':
+      return (c.phrases[q.promptId].replies ?? []).includes(q.options[q.answer]);
+    default:
+      return true;
+  }
+}
+
+describe('buildLessonQuestions', () => {
+  test('8–12 questions and every lesson phrase is covered', () => {
+    for (const lesson of [l1, l2]) {
+      for (const seed of SEEDS) {
+        const qs = buildLessonQuestions(lesson, c, [], mulberry32(seed));
+        expect(qs.length).toBeGreaterThanOrEqual(8);
+        expect(qs.length).toBeLessThanOrEqual(12);
+        const covered = new Set(qs.flatMap(subjectIds));
+        for (const id of lesson.phraseIds) expect(covered.has(id)).toBe(true);
+      }
+    }
+  });
+
+  test('options are unique and the answer points at the right one', () => {
+    for (const lesson of [l1, l2]) {
+      for (const seed of SEEDS) {
+        for (const q of buildLessonQuestions(lesson, c, [], mulberry32(seed))) {
+          if ('options' in q) {
+            expect(new Set(q.options).size).toBe(q.options.length);
+            expect(q.options.length).toBeGreaterThanOrEqual(2);
+          }
+          expect(choiceCorrect(q)).toBe(true);
+        }
+      }
+    }
+  });
+
+  test('distractors never include the same phrase in another form, or the same Arabic', () => {
+    for (const seed of SEEDS) {
+      for (const q of buildLessonQuestions(l1, c, [], mulberry32(seed))) {
+        if ((q.kind === 'listen' || q.kind === 'read') && q.phraseId === 'u1-ezzayek') {
+          expect(q.options).not.toContain('How are you? (to a man)');
+          expect(q.options).not.toContain('How are you? (to a group)');
+        }
+        if (q.kind === 'toArabic' && q.phraseId === 'u1-ezzayek') {
+          expect(q.options).not.toContain('u1-ezzayak');
+        }
+      }
+    }
+  });
+
+  test('a lesson with a forms group gets a "who are you talking to?" question', () => {
+    const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+    const who = qs.filter((q) => q.kind === 'whoTo');
+    expect(who.length).toBeGreaterThanOrEqual(1);
+    for (const q of who) {
+      if (q.kind !== 'whoTo') continue;
+      expect([...q.options].sort()).toEqual(['u1-ezzayak', 'u1-ezzayek', 'u1-ezzayoko']);
+    }
+  });
+
+  test('reply questions come only from phrases with replies', () => {
+    const qs1 = buildLessonQuestions(l1, c, [], mulberry32(5));
+    expect(qs1.some((q) => q.kind === 'reply')).toBe(false);
+    const qs2 = buildLessonQuestions(l2, c, [], mulberry32(5));
+    const reply = qs2.find((q) => q.kind === 'reply');
+    expect(reply).toMatchObject({ kind: 'reply', promptId: 'u1-nawwarti' });
+    if (reply?.kind === 'reply') expect(reply.options[reply.answer]).toBe('u1-da-nourek');
+  });
+
+  test('the same seed gives the same questions', () => {
+    expect(buildLessonQuestions(l1, c, [], mulberry32(11))).toEqual(buildLessonQuestions(l1, c, [], mulberry32(11)));
+  });
+
+  test('interleaving: the first two known phrases are mixed in, no others', () => {
+    const known = ['u1-ezzayek', 'u1-hamdulillah', 'u1-ezzayoko'];
+    for (const seed of SEEDS) {
+      const subjects = new Set(buildLessonQuestions(l2, c, known, mulberry32(seed)).flatMap(subjectIds));
+      expect(subjects.has('u1-ezzayek')).toBe(true);
+      expect(subjects.has('u1-hamdulillah')).toBe(true);
+      expect(subjects.has('u1-ezzayoko')).toBe(false);
+    }
+    const alone = new Set(buildLessonQuestions(l2, c, [], mulberry32(3)).flatMap(subjectIds));
+    expect([...alone].every((id) => l2.phraseIds.includes(id))).toBe(true);
+  });
+});
+
+describe('whoToTargets', () => {
+  test('every family member by gender, plus the two pairs as groups; never the learner', () => {
+    const targets = whoToTargets(c);
+    expect(targets).toContainEqual({ label: 'Khalto Samia', audience: 'f' });
+    expect(targets).toContainEqual({ label: 'Hany', audience: 'm' });
+    expect(targets).toContainEqual({ label: 'Farida and Youssef', audience: 'pl' });
+    expect(targets).toContainEqual({ label: 'Hany and Mai', audience: 'pl' });
+    expect(targets.some((t) => t.label === 'You')).toBe(false);
+  });
+});
+
+describe('build the sentence', () => {
+  test('tokens drop end punctuation', () => {
+    expect(tokens('ده نورك؟')).toEqual(['ده', 'نورك']);
+    expect(tokens('  الحمد   لله!  ')).toEqual(['الحمد', 'لله']);
+  });
+
+  test('checkBuild needs the exact order', () => {
+    const q = { kind: 'build' as const, phraseId: 'u1-hamdulillah', tiles: ['لله', 'ده', 'الحمد'], answer: ['الحمد', 'لله'] };
+    expect(checkBuild(q, ['الحمد', 'لله'])).toBe(true);
+    expect(checkBuild(q, ['لله', 'الحمد'])).toBe(false);
+    expect(checkBuild(q, ['الحمد'])).toBe(false);
+  });
+
+  test('build tiles hold the answer words plus at most 2 others', () => {
+    for (const seed of SEEDS) {
+      for (const q of buildLessonQuestions(l1, c, [], mulberry32(seed))) {
+        if (q.kind !== 'build') continue;
+        expect(q.answer.length).toBeGreaterThanOrEqual(2);
+        for (const t of q.answer) expect(q.tiles).toContain(t);
+        expect(q.tiles.length - q.answer.length).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+});
+
+describe('buildReviewQuestions', () => {
+  test('uses only the given ids and stops at 15', () => {
+    const ids = Array.from({ length: 20 }, (_, i) => Object.keys(c.phrases)[i % 6]);
+    const qs = buildReviewQuestions(ids, c, mulberry32(1));
+    expect(qs.length).toBe(15);
+    const given = new Set(ids);
+    for (const q of qs) for (const id of subjectIds(q)) expect(given.has(id)).toBe(true);
+  });
+
+  test('a short list gives one question per id', () => {
+    const qs = buildReviewQuestions(['u1-da-nourek', 'u1-ezzayak'], c, mulberry32(1));
+    expect(qs.flatMap(subjectIds).sort()).toEqual(['u1-da-nourek', 'u1-ezzayak']);
+  });
+});
