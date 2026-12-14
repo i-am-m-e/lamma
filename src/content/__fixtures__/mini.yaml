@@ -1,0 +1,35 @@
+n: 1
+title: The greeting round
+titleAr: السلام والكلام
+lessons:
+  - title: Arriving
+    phrases:
+      - { id: u1-ezzayek, ar: إزيك؟, tr: ezzayek?, en: How are you? (to a woman), to: f, forms: [u1-ezzayak, u1-ezzayoko] }
+      - { id: u1-ezzayak, ar: إزيك؟, tr: ezzayak?, en: How are you? (to a man), to: m, forms: [u1-ezzayek, u1-ezzayoko], voiceText: إزيّك؟ }
+      - { id: u1-ezzayoko, ar: إزيكم؟, tr: ezzayoko?, en: How are you? (to a group), to: pl, forms: [u1-ezzayek, u1-ezzayak] }
+      - { id: u1-hamdulillah, ar: الحمد لله, tr: el-7amdulillah, en: Thank God (I'm fine), to: any }
+  - title: The welcome
+    phrases:
+      - { id: u1-nawwarti, ar: نورتي!, tr: nawwarti!, en: You've brightened the place! (to a woman), to: f, by: tata, replies: [u1-da-nourek] }
+      - { id: u1-da-nourek, ar: ده نورك, tr: da nourek, en: That's your light (reply, to a woman), to: f, note: The standard reply to nawwarti. }
+glossary:
+  - { ar: إزيك, tr: ezzayek, en: how are you (to a woman) }
+  - { ar: الحمد, tr: el-7amd, en: praise }
+  - { ar: لله, tr: lellah, en: to God }
+  - { ar: ده, tr: da, en: this / that }
+  - { ar: نورك, tr: nourek, en: your light (to a woman) }
+dialogue:
+  id: u1-dlg
+  title: Arriving at Tata's
+  lines:
+    - { id: l01, speaker: tata, ar: نورتي!, tr: nawwarti!, en: You've brightened the place! }
+    - id: l02
+      speaker: me
+      ar: ده نورك
+      tr: da nourek
+      en: That's your light.
+      wrong:
+        - { ar: مع السلامة, tr: ma3a s-salama }
+        - { ar: إزيكم؟, tr: ezzayoko? }
+  questions:
+    - { q: What does Tata say when you arrive?, options: [Goodbye, You've brightened the place, I'm tired], answer: 1 }
