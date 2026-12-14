@@ -1,0 +1,498 @@
+# Unit 2: the family. Same rules as u1.yaml: block style, and a vowel mark (kasra for a woman,
+# fatha for a man) wherever the two forms are otherwise spelled alike.
+n: 2
+title: The family
+titleAr: العيلة
+lessons:
+  - title: Who's who
+    phrases:
+      - id: u2-mama
+        ar: ماما
+        tr: mama
+        en: Mom
+        to: any
+      - id: u2-baba
+        ar: بابا
+        tr: baba
+        en: Dad
+        to: any
+      - id: u2-teta
+        ar: تيتة
+        tr: teta
+        en: Grandma
+        to: any
+        note: Many families say tata.
+      - id: u2-gedo
+        ar: جدو
+        tr: gedo
+        en: Grandpa
+        to: any
+      - id: u2-khalto
+        ar: خالتو
+        tr: khalto
+        en: Auntie (your mom's sister)
+        to: any
+        note: Your dad's sister is 3amto.
+      - id: u2-3ammo
+        ar: عمو
+        tr: 3ammo
+        en: Uncle (your dad's brother)
+        to: any
+        note: Your mom's brother is khalo. Kids say 3ammo to any man they know.
+      - id: u2-ibn-khalti
+        ar: ابن خالتي
+        tr: ibn khalti
+        en: My cousin (my mom's sister's son)
+        to: any
+        note: Ibn is son, bint is daughter.
+      - id: u2-bint-khalti
+        ar: بنت خالتي
+        tr: bint khalti
+        en: My cousin (my mom's sister's daughter)
+        to: any
+      - id: u2-mrat-akhuya
+        ar: مرات أخويا
+        tr: mrat akhuya
+        en: My brother's wife
+        to: any
+        note: Mrat means "wife of". Mai is mrat Hany.
+
+  - title: My, your, her
+    phrases:
+      - id: u2-akhuya
+        ar: أخويا
+        tr: akhuya
+        en: My brother
+        to: self
+      - id: u2-akhooki
+        ar: أخوكي
+        tr: akhooki
+        en: Your brother (to a woman)
+        to: f
+        forms: [u2-akhook, u2-akhooko]
+      - id: u2-akhook
+        ar: أخوك
+        tr: akhook
+        en: Your brother (to a man)
+        to: m
+        forms: [u2-akhooki, u2-akhooko]
+      - id: u2-akhooko
+        ar: أخوكو
+        tr: akhooko
+        en: Your brother (to a group)
+        to: pl
+        forms: [u2-akhooki, u2-akhook]
+      - id: u2-akhooha
+        ar: أخوها
+        tr: akhooha
+        en: Her brother
+        to: any
+        note: His brother is akhooh.
+      - id: u2-ommi
+        ar: أمي
+        tr: ommi
+        en: My mother
+        to: self
+        note: The same endings work on most family words. -i is my, -ha is her, -o is his.
+      - id: u2-ommek
+        ar: أمِّك
+        tr: ommek
+        en: Your mother (to a woman)
+        to: f
+        forms: [u2-ommak, u2-ommoko]
+      - id: u2-ommak
+        ar: أمَّك
+        tr: ommak
+        en: Your mother (to a man)
+        to: m
+        forms: [u2-ommek, u2-ommoko]
+      - id: u2-ommoko
+        ar: أمكو
+        tr: ommoko
+        en: Your mother (to a group)
+        to: pl
+        forms: [u2-ommek, u2-ommak]
+
+  - title: Asking about family
+    phrases:
+      - id: u2-3andek-ekhwat
+        ar: عندِك إخوات؟
+        tr: 3andek ekhwat?
+        en: Do you have brothers or sisters? (to a woman)
+        to: f
+        forms: [u2-3andak-ekhwat]
+      - id: u2-3andak-ekhwat
+        ar: عندَك إخوات؟
+        tr: 3andak ekhwat?
+        en: Do you have brothers or sisters? (to a man)
+        to: m
+        forms: [u2-3andek-ekhwat]
+      - id: u2-meen-da
+        ar: مين ده؟
+        tr: meen da?
+        en: Who's this? (a man or boy)
+        to: any
+      - id: u2-meen-di
+        ar: مين دي؟
+        tr: meen di?
+        en: Who's this? (a woman or girl)
+        to: any
+      - id: u2-meen-dol
+        ar: مين دول؟
+        tr: meen dol?
+        en: Who are they?
+        to: any
+      - id: u2-da-hany-akhooh
+        ar: ده هاني أخوه
+        tr: da Hany akhooh
+        en: That's Hany, his brother
+        to: any
+      - id: u2-di-mai
+        ar: دي مي، مرات هاني
+        tr: di Mai, mrat Hany
+        en: That's Mai, Hany's wife
+        to: any
+      - id: u2-ismaha-eh
+        ar: اسمها إيه؟
+        tr: ismaha eh?
+        en: What's her name?
+        to: any
+      - id: u2-ismo-eh
+        ar: اسمه إيه؟
+        tr: ismo eh?
+        en: What's his name?
+        to: any
+
+  - title: Describing people
+    phrases:
+      - id: u2-kbir
+        ar: كبير
+        tr: kbir
+        en: Big, older (a man or boy)
+        to: any
+      - id: u2-kbira
+        ar: كبيرة
+        tr: kbira
+        en: Big, older (a woman or girl)
+        to: any
+        note: Add -a for a woman or girl. kbir, kbira.
+      - id: u2-soghayar
+        ar: صغير
+        tr: soghayar
+        en: Small, younger (a man or boy)
+        to: any
+      - id: u2-soghayara
+        ar: صغيرة
+        tr: soghayara
+        en: Small, younger (a woman or girl)
+        to: any
+      - id: u2-7elw
+        ar: حلو
+        tr: 7elw
+        en: Lovely, sweet (a man, boy or thing)
+        to: any
+      - id: u2-7elwa
+        ar: حلوة
+        tr: 7elwa
+        en: Lovely, sweet (a woman or girl)
+        to: any
+      - id: u2-shabah-tata
+        ar: شبه تاتا
+        tr: shabah Tata
+        en: Looks just like Tata
+        to: any
+        note: Shabah means "looks like". Families say it about every new baby.
+      - id: u2-beyeshtaghal-eh
+        ar: بيشتغل إيه؟
+        tr: beyeshtaghal eh?
+        en: What does he do for work?
+        to: any
+      - id: u2-beteshtaghal-eh
+        ar: بتشتغل إيه؟
+        tr: beteshtaghal eh?
+        en: What does she do for work?
+        to: any
+        note: The same words also ask a man "what do you do?". To ask a woman, say beteshtaghali eh?
+
+glossary:
+  - ar: ابن
+    tr: ibn
+    en: son
+  - ar: بنت
+    tr: bint
+    en: daughter, girl
+  - ar: خالتي
+    tr: khalti
+    en: my aunt (my mom's sister)
+  - ar: مرات
+    tr: mrat
+    en: wife of
+  - ar: أخويا
+    tr: akhuya
+    en: my brother
+  - ar: عندك
+    tr: 3andek / 3andak
+    en: you have (to a woman / to a man)
+  - ar: إخوات
+    tr: ekhwat
+    en: brothers and sisters
+  - ar: مين
+    tr: meen
+    en: who
+  - ar: ده
+    tr: da
+    en: this, that (a man or thing)
+  - ar: دي
+    tr: di
+    en: this, that (a woman or thing)
+  - ar: دول
+    tr: dol
+    en: these, those
+  - ar: هاني
+    tr: Hany
+    en: Hany
+  - ar: أخوه
+    tr: akhooh
+    en: his brother
+  - ar: مي
+    tr: Mai
+    en: Mai
+  - ar: اسمها
+    tr: ismaha
+    en: her name
+  - ar: اسمه
+    tr: ismo
+    en: his name
+  - ar: إيه
+    tr: eh
+    en: what
+  - ar: شبه
+    tr: shabah
+    en: looks like
+  - ar: تاتا
+    tr: Tata
+    en: Tata (Grandma)
+  - ar: بيشتغل
+    tr: beyeshtaghal
+    en: he works
+  - ar: بتشتغل
+    tr: beteshtaghal
+    en: she works
+  - ar: تعالي
+    tr: ta3ali
+    en: come here (to a woman)
+  - ar: يا
+    tr: ya
+    en: (said before a name, like "oh" or "hey")
+  - ar: حبيبتي
+    tr: 7abibti
+    en: my dear, sweetheart (to a woman or girl)
+  - ar: شوفي
+    tr: shoufi
+    en: look (to a woman)
+  - ar: الصور
+    tr: es-sowar
+    en: the photos
+  - ar: ماشي
+    tr: mashi
+    en: OK, sure
+  - ar: خالتو
+    tr: khalto
+    en: Auntie (your mom's sister)
+  - ar: كريم
+    tr: Karim
+    en: Karim
+  - ar: ابني
+    tr: ebni
+    en: my son
+  - ar: ما
+    tr: ma
+    en: what (in ma sha2 allah)
+  - ar: شاء
+    tr: sha2
+    en: willed
+  - ar: الله
+    tr: allah
+    en: God
+  - ar: مهندس
+    tr: mohandes
+    en: engineer
+  - ar: ودول
+    tr: we dol
+    en: and these
+  - ar: دينا
+    tr: Dina
+    en: Dina
+  - ar: وسلمى
+    tr: we Salma
+    en: and Salma
+  - ar: سلمى
+    tr: Salma
+    en: Salma
+  - ar: بناتي
+    tr: banati
+    en: my daughters
+  - ar: حلوين
+    tr: 7elwin
+    en: lovely (a group)
+  - ar: أوي
+    tr: awi
+    en: very, so much
+  - ar: الكبيرة
+    tr: el-kbira
+    en: the older one (a woman or girl)
+  - ar: الصغيرة
+    tr: es-soghayara
+    en: the younger one (a woman or girl)
+  - ar: وده
+    tr: we da
+    en: and this, and that
+  - ar: أيوه
+    tr: aywa
+    en: yes
+  - ar: وهو
+    tr: we howa
+    en: and he, while he (was)
+  - ar: صغير
+    tr: soghayar
+    en: small, little, young
+  - ar: حلو
+    tr: 7elw
+    en: lovely, sweet
+  - ar: حلوة
+    tr: 7elwa
+    en: lovely, sweet (a woman, or things)
+  - ar: فريدة
+    tr: Farida
+    en: Farida
+  - ar: أبوها
+    tr: abooha
+    en: her dad
+  - ar: تسلمي
+    tr: teslami
+    en: thank you, bless you (to a woman)
+
+dialogue:
+  id: u2-dlg
+  title: Family photos with Khalto Samia
+  lines:
+    - id: l01
+      speaker: samia
+      ar: تعالي يا حبيبتي، شوفي الصور دي.
+      tr: ta3ali ya 7abibti, shoufi es-sowar di.
+      en: Come here, dear, look at these photos.
+    - id: l02
+      speaker: me
+      ar: ماشي يا خالتو. مين ده؟
+      tr: mashi ya khalto. meen da?
+      en: OK, Khalto. Who's this?
+      wrong:
+        - ar: تصبحي على خير يا خالتو.
+          tr: tesba7i 3ala kheir ya khalto.
+        - ar: مع السلامة يا خالتو.
+          tr: ma3a s-salama ya khalto.
+    - id: l03
+      speaker: samia
+      ar: ده كريم، ابني.
+      tr: da Karim, ebni.
+      en: That's Karim, my son.
+    - id: l04
+      speaker: me
+      ar: ما شاء الله! بيشتغل إيه؟
+      tr: ma sha2 allah! beyeshtaghal eh?
+      en: How wonderful! What does he do?
+      wrong:
+        - ar: ما شاء الله! بتشتغل إيه؟
+          tr: ma sha2 allah! beteshtaghal eh?
+        - ar: اسمه إيه؟
+          tr: ismo eh?
+    - id: l05
+      speaker: samia
+      ar: مهندس. ودول دينا وسلمى، بناتي.
+      tr: mohandes. we dol Dina we Salma, banati.
+      en: He's an engineer. And these are Dina and Salma, my daughters.
+    - id: l06
+      speaker: me
+      ar: حلوين أوي! مين الكبيرة؟
+      tr: 7elwin awi! meen el-kbira?
+      en: They're lovely! Who's the older one?
+      wrong:
+        - ar: حلوين أوي! مين الكبير؟
+          tr: 7elwin awi! meen el-kbir?
+        - ar: عندِك إخوات؟
+          tr: 3andek ekhwat?
+    - id: l07
+      speaker: samia
+      ar: دينا. سلمى الصغيرة.
+      tr: Dina. Salma es-soghayara.
+      en: Dina. Salma's the younger one.
+    - id: l08
+      speaker: me
+      ar: وده هاني؟
+      tr: we da Hany?
+      en: And is that Hany?
+      wrong:
+        - ar: ودي هاني؟
+          tr: we di Hany?
+        - ar: مين دول؟
+          tr: meen dol?
+    - id: l09
+      speaker: samia
+      ar: أيوه، ده هاني أخوه، وهو صغير.
+      tr: aywa, da Hany akhooh, we howa soghayar.
+      en: Yes, that's Hany, his brother, when he was little.
+    - id: l10
+      speaker: me
+      ar: حلو أوي! شبه فريدة!
+      tr: 7elw awi! shabah Farida!
+      en: So sweet! He looks just like Farida!
+      wrong:
+        - ar: حلوة أوي! شبه فريدة!
+          tr: 7elwa awi! shabah Farida!
+        - ar: ده نورِك يا خالتو.
+          tr: da nourek ya khalto.
+    - id: l11
+      speaker: samia
+      ar: أيوه! فريدة شبه أبوها.
+      tr: aywa! Farida shabah abooha.
+      en: Yes! Farida looks like her dad.
+    - id: l12
+      speaker: me
+      ar: الصور حلوة أوي يا خالتو!
+      tr: es-sowar 7elwa awi ya khalto!
+      en: The photos are lovely, Khalto!
+      wrong:
+        - ar: تصبح على خير يا خالتو.
+          tr: tesba7 3ala kheir ya khalto.
+        - ar: ده كريم، ابني.
+          tr: da Karim, ebni.
+    - id: l13
+      speaker: samia
+      ar: تسلمي يا حبيبتي.
+      tr: teslami ya 7abibti.
+      en: Thank you, dear.
+  questions:
+    - q: Who is Karim?
+      options:
+        - Khalto Samia's son
+        - Hany's son
+        - Tata's brother
+      answer: 0
+    - q: What does Karim do?
+      options:
+        - He's a doctor
+        - He's an engineer
+        - He's a teacher
+      answer: 1
+    - q: Which sister is older?
+      options:
+        - Salma
+        - Dina
+        - Mai
+      answer: 1
+    - q: Who does Farida look like?
+      options:
+        - Her dad, Hany
+        - Her mom, Mai
+        - Khalto Samia
+      answer: 0

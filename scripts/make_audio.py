@@ -134,13 +134,21 @@ def run(
     return report
 
 
-def voicetut_synth() -> Synth:
-    from voicetut_tts import VoiceTutTTS
+def voicetut_synth(tts=None) -> Synth:
+    """VoiceTut as a Synth.
 
-    tts = VoiceTutTTS.from_pretrained("mohammedaly22/VoiceTut-TTS")
+    The engine's own text clean-up strips every vowel mark and re-adds its own, which would turn
+    إزيِّك (to a woman) into إزيَّك (to a man). So we keep our marks and only let its vowel table
+    fill in words we left unmarked.
+    """
+    if tts is None:
+        from voicetut_tts import VoiceTutTTS
+
+        tts = VoiceTutTTS.from_pretrained("mohammedaly22/VoiceTut-TTS")
 
     def synth(text: str, voice: str, speed: float):
-        return tts.synthesize(text, speaker=voice, speed=speed), tts.sampling_rate
+        marked = tts.normalizer.apply_diacritics(text)
+        return tts.synthesize(marked, speaker=voice, speed=speed, normalize=False), tts.sampling_rate
 
     return synth
 
