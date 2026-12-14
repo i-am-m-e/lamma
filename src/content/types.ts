@@ -1,0 +1,98 @@
+export type CharacterId =
+  | 'me' | 'tata' | 'samia' | 'dina' | 'salma' | 'karim' | 'hany' | 'mai' | 'farida' | 'youssef';
+
+export const CHARACTER_IDS: readonly CharacterId[] = [
+  'me', 'tata', 'samia', 'dina', 'salma', 'karim', 'hany', 'mai', 'farida', 'youssef',
+];
+
+/** Who a phrase is said to: a woman, a man, a group, the learner about herself, or anyone. */
+export type Audience = 'f' | 'm' | 'pl' | 'self' | 'any';
+
+export const AUDIENCES: readonly Audience[] = ['f', 'm', 'pl', 'self', 'any'];
+
+export interface Character {
+  id: CharacterId;
+  name: string;
+  ar: string;
+  gender: 'f' | 'm';
+  child?: boolean;
+  voice: string;
+}
+
+export interface Phrase {
+  id: string;
+  unit: number;
+  lesson: number;
+  ar: string;
+  tr: string;
+  en: string;
+  to: Audience;
+  /** Who says it. Defaults to the learner. */
+  by: CharacterId;
+  forms?: string[];
+  replies?: string[];
+  note?: string;
+  /** Spelling used only to make the audio, when the displayed spelling reads wrongly. */
+  voiceText?: string;
+}
+
+export interface Lesson {
+  id: string;
+  unit: number;
+  n: number;
+  title: string;
+  phraseIds: string[];
+}
+
+export interface WrongOption {
+  ar: string;
+  tr: string;
+}
+
+export interface DialogueLine {
+  id: string;
+  speaker: CharacterId;
+  ar: string;
+  tr: string;
+  en: string;
+  voiceText?: string;
+  /** Only on the learner's lines: two plausible but wrong replies for "Your turn". */
+  wrong?: WrongOption[];
+}
+
+export interface DialogueQuestion {
+  q: string;
+  options: string[];
+  answer: number;
+}
+
+export interface Dialogue {
+  id: string;
+  unit: number;
+  title: string;
+  lines: DialogueLine[];
+  questions: DialogueQuestion[];
+}
+
+export interface GlossEntry {
+  ar: string;
+  tr: string;
+  en: string;
+}
+
+export interface Unit {
+  n: number;
+  title: string;
+  titleAr: string;
+  lessons: Lesson[];
+  dialogue?: Dialogue;
+  glossary: GlossEntry[];
+}
+
+export interface Content {
+  cast: Record<CharacterId, Character>;
+  units: Unit[];
+  phrases: Record<string, Phrase>;
+  /** Keyed by normalizeArabic(word). */
+  glossary: Map<string, GlossEntry>;
+}
