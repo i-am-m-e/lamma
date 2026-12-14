@@ -309,6 +309,14 @@ make sure:
      does she get the link
 2. **Second release:** Units 3–10, the remaining question types (7–9), Listen mode,
    Phrasebook, Stats.
+   - Her partner asked about a **pronunciation check**. "Say it" gets a best-effort check
+     through the iPhone's built-in speech recognition (Web Speech API): it transcribes what she
+     says and compares it leniently with the phrase, showing "sounded right" or "try again".
+     It never blocks her, and record-and-compare stays as the fallback.
+   - First, a short test on her actual phone, because two things are unconfirmed: whether
+     recognition works in the home-screen app, and how well it hears Egyptian (it's tuned to
+     standard Arabic).
+   - Egyptian-specific recognizers need a server, so they're out of scope.
 3. **Ongoing:** fixes from flags and notes, and new phrases on request.
 
 ### 7.12 Learning science and the game layer
