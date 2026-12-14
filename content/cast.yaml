@@ -1,0 +1,10 @@
+me: { name: You, ar: إنتي, gender: f, voice: Yasmin }
+tata: { name: Tata, ar: تاتا, gender: f, voice: Hanan }
+samia: { name: Khalto Samia, ar: خالتو سامية, gender: f, voice: Mariam }
+dina: { name: Dina, ar: دينا, gender: f, voice: Rana }
+salma: { name: Salma, ar: سلمى, gender: f, voice: Yara }
+karim: { name: Karim, ar: كريم, gender: m, voice: Hassan }
+hany: { name: Hany, ar: هاني, gender: m, voice: Mohammed }
+mai: { name: Mai, ar: مي, gender: f, voice: Sarah }
+farida: { name: Farida, ar: فريدة, gender: f, child: true, voice: Hadeer }
+youssef: { name: Youssef, ar: يوسف, gender: m, child: true, voice: Ali }

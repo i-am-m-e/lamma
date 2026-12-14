@@ -125,3 +125,31 @@ def test_a_clip_that_keeps_failing_is_reported_not_skipped(content, tmp_path):
     assert len(report.failed) == 6
     assert "p/u1-a.n" in report.failed[0] or any("p/u1-a.n" in f for f in report.failed)
     assert json.loads((out / "manifest.json").read_text()) == {}
+
+
+class FakeNormalizer:
+    def apply_diacritics(self, text: str) -> str:
+        return text.replace("اهلا", "أَهْلًا")  # stands in for the engine's vowel table
+
+
+class FakeTTS:
+    sampling_rate = 24000
+
+    def __init__(self):
+        self.normalizer = FakeNormalizer()
+        self.calls: list[tuple[str, dict]] = []
+
+    def synthesize(self, text, **kwargs):
+        self.calls.append((text, kwargs))
+        return np.zeros(10, dtype=np.float32)
+
+
+def test_voicetut_keeps_our_vowel_marks_and_fills_in_the_rest():
+    from make_audio import voicetut_synth
+
+    tts = FakeTTS()
+    wav, rate = voicetut_synth(tts)("اهلا! إزيِّك؟", "Yasmin", 0.7)
+    assert rate == 24000
+    text, kwargs = tts.calls[0]
+    assert text == "أَهْلًا! إزيِّك؟"  # kasra kept: "to a woman" must not become "to a man"
+    assert kwargs == {"speaker": "Yasmin", "speed": 0.7, "normalize": False}
