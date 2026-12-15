@@ -74,7 +74,7 @@ export function App() {
   const [progress, update] = useProgress();
   const today = localDay();
   return (
-    <AppCtx.Provider value={{ content, progress, update, today }}>
+    <AppCtx.Provider value={{ content, progress, update, today, now: localDay }}>
       <Screen key={location.hash} route={route} />
     </AppCtx.Provider>
   );

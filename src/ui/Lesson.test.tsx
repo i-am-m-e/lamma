@@ -166,3 +166,19 @@ test('a review grades only the due cards and adds 10 XP', () => {
   expect(p.cards['u1-ezzayek']).toEqual(progress.cards['u1-ezzayek']);
   expect(p.xpByDay[TODAY]).toBe(10);
 });
+
+test('a lesson finished after midnight credits the day it finished', () => {
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  let day = TODAY;
+  const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c, now: () => day });
+  skipIntro();
+  day = '2026-12-15';
+  for (const q of qs) {
+    pick(q, true);
+    next();
+  }
+  const p = app.progress();
+  expect(p.lessonsDone.u1l1).toBe('2026-12-15');
+  expect(Object.keys(p.xpByDay)).toEqual(['2026-12-15']);
+  for (const id of l1.phraseIds) expect(p.cards[id].due).toBe('2026-12-16');
+});

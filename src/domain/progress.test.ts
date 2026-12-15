@@ -24,7 +24,8 @@ function fakeStorage(raw: string | null): Storage {
 }
 
 test('default settings', () => {
-  expect(defaultProgress().settings).toEqual({ name: '', helper: 'always', speed: 'n', sfx: true, speaking: true });
+  expect(defaultProgress().settings).toEqual({ name: '', helper: 'always', speed: 's', sfx: true, checking: false, welcomed: false });
+  expect(defaultProgress().seen).toEqual({});
 });
 
 test('garbage, wrong version or nothing saved → defaults, never throws', () => {
@@ -53,7 +54,7 @@ test('save then load gives the same progress', () => {
 });
 
 test('import rejects non-JSON and the wrong shape with a readable error', () => {
-  for (const bad of ['not json', '[]', '{"foo":1}', '{"version":2}']) {
+  for (const bad of ['not json', '[]', '{"foo":1}', '{"version":7}']) {
     const r = importProgress(bad);
     expect('error' in r && r.error.length > 0).toBe(true);
   }
@@ -120,4 +121,26 @@ describe('migrate', () => {
     p.cards = { a: { box: 1, due: '2026-12-15', seen: 1, wrong: 0 } };
     expect(migrate(p, {})).toEqual(p);
   });
+});
+
+test('a 1.0 save moves to slow speed once; a later choice of natural is kept', () => {
+  const old = JSON.stringify({ version: 1, settings: { speed: 'n', name: 'Sam' } });
+  const p = loadProgress(fakeStorage(old));
+  expect(p.settings.speed).toBe('s');
+  expect(p.settings.name).toBe('Sam');
+  const s = fakeStorage(null);
+  saveProgress(s, { ...p, settings: { ...p.settings, speed: 'n' } });
+  expect(loadProgress(s).settings.speed).toBe('n');
+});
+
+test('a 1.0 save with a lesson done skips the welcome; a fresh one does not', () => {
+  const used = JSON.stringify({ version: 1, lessonsDone: { u1l1: '2026-12-14' } });
+  expect(loadProgress(fakeStorage(used)).settings.welcomed).toBe(true);
+  const fresh = JSON.stringify({ version: 1 });
+  expect(loadProgress(fakeStorage(fresh)).settings.welcomed).toBe(false);
+});
+
+test('one-time hints she has seen are kept; anything else in that list is dropped', () => {
+  const raw = JSON.stringify({ version: 2, seen: { 'hint:listen': true, 'hint:match': 'yes', x: 1 } });
+  expect(loadProgress(fakeStorage(raw)).seen).toEqual({ 'hint:listen': true });
 });

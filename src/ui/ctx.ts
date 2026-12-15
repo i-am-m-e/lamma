@@ -8,7 +8,10 @@ export interface AppState {
   content: Content;
   progress: Progress;
   update: (fn: (p: Progress) => Progress) => void;
+  /** The day the screen opened. */
   today: Day;
+  /** The day right now: use it when something finishes, which may be after midnight. */
+  now: () => Day;
 }
 
 export const AppCtx = createContext<AppState | null>(null);

@@ -5,7 +5,7 @@ import { addXp, type Progress } from '../domain/progress';
 import { dueIds, grade, introduce, type Card } from '../domain/srs';
 import { REVIEW_XP } from '../domain/streak';
 import type { Day } from '../domain/dates';
-import { buildLessonQuestions, buildReviewQuestions } from '../practice/questions';
+import { buildLessonQuestions, buildReviewQuestions, dueIn } from '../practice/questions';
 import { mulberry32 } from '../practice/rng';
 import { useApp } from './ctx';
 import { PhraseCard } from './PhraseCard';
@@ -32,7 +32,7 @@ interface Done {
 }
 
 export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: number }) {
-  const { content, progress, update, today } = useApp();
+  const { content, progress, update, today, now } = useApp();
   const lesson = findLesson(content, lessonId);
   const [questions] = useState(() => {
     if (!lesson) return [];
@@ -58,14 +58,15 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
   function finish(r: PracticeResult) {
     const xp = lessonXp({ mistakes: r.mistakes, bestRun: r.bestRun });
     const ids = new Set([...lesson!.phraseIds, ...Object.keys(r.firstTry)]);
+    const day = now();
     update((p: Progress) =>
       addXp(
-        { ...p, cards: gradeCards(p.cards, ids, r.firstTry, today), lessonsDone: { ...p.lessonsDone, [lesson!.id]: today } },
+        { ...p, cards: gradeCards(p.cards, ids, r.firstTry, day), lessonsDone: { ...p.lessonsDone, [lesson!.id]: day } },
         xp.total,
-        today,
+        day,
       ),
     );
-    setDone({ xp, accuracy: r.accuracy, bestRun: r.bestRun, xpToday: (progress.xpByDay[today] ?? 0) + xp.total });
+    setDone({ xp, accuracy: r.accuracy, bestRun: r.bestRun, xpToday: (progress.xpByDay[day] ?? 0) + xp.total });
     setPhase('done');
   }
 
@@ -107,10 +108,10 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
 }
 
 export function ReviewScreen({ seed }: { seed?: number }) {
-  const { content, progress, update, today } = useApp();
+  const { content, progress, update, today, now } = useApp();
   const [questions] = useState(() =>
     buildReviewQuestions(
-      dueIds(progress.cards, today).filter((id) => id in content.phrases),
+      dueIn(content, progress.cards, today),
       content,
       mulberry32(seed ?? Date.now()),
     ),
@@ -132,14 +133,15 @@ export function ReviewScreen({ seed }: { seed?: number }) {
   }
 
   function finish(r: PracticeResult) {
+    const day = now();
     update((p: Progress) =>
-      addXp({ ...p, cards: gradeCards(p.cards, Object.keys(r.firstTry), r.firstTry, today) }, REVIEW_XP, today),
+      addXp({ ...p, cards: gradeCards(p.cards, Object.keys(r.firstTry), r.firstTry, day) }, REVIEW_XP, day),
     );
     setDone({
       xp: { total: REVIEW_XP, base: REVIEW_XP, perfect: 0, runs: 0 },
       accuracy: r.accuracy,
       bestRun: r.bestRun,
-      xpToday: (progress.xpByDay[today] ?? 0) + REVIEW_XP,
+      xpToday: (progress.xpByDay[day] ?? 0) + REVIEW_XP,
     });
   }
 

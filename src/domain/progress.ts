@@ -6,7 +6,10 @@ export interface Settings {
   helper: 'always' | 'tap' | 'off';
   speed: 'n' | 's';
   sfx: boolean;
-  speaking: boolean;
+  /** Shows the tools for checking clips: "Sounds off" and the content check. */
+  checking: boolean;
+  /** She has seen the welcome screen. */
+  welcomed: boolean;
 }
 
 export interface Flag {
@@ -16,7 +19,8 @@ export interface Flag {
 }
 
 export interface Progress {
-  version: 1;
+  /** 1 was release 1.0; 2 adds `seen`, `checking`, `welcomed`, and slow as the default speed. */
+  version: 2;
   lessonsDone: Record<string, Day>;
   dialoguesDone: Record<string, Day>;
   cards: Record<string, Card>;
@@ -24,19 +28,23 @@ export interface Progress {
   settings: Settings;
   /** Keyed by clip id: p/<phraseId> or d/<dialogueId>/<lineId>. */
   flags: Record<string, Flag>;
+  /** One-time hints she has already been shown, e.g. 'hint:listen'. */
+  seen: Record<string, true>;
 }
 
 export const STORAGE_KEY = 'lamma.v1';
+const KNOWN_VERSIONS: unknown[] = [1, 2];
 
 export function defaultProgress(): Progress {
   return {
-    version: 1,
+    version: 2,
     lessonsDone: {},
     dialoguesDone: {},
     cards: {},
     xpByDay: {},
-    settings: { name: '', helper: 'always', speed: 'n', sfx: true, speaking: true },
+    settings: { name: '', helper: 'always', speed: 's', sfx: true, checking: false, welcomed: false },
     flags: {},
+    seen: {},
   };
 }
 
@@ -80,9 +88,11 @@ function sanitize(raw: Record<string, unknown>): Progress {
   const d = defaultProgress();
   const s = isObject(raw.settings) ? raw.settings : {};
   const day = (v: unknown) => (isDay(v) ? v : undefined);
+  const lessonsDone = entries(raw.lessonsDone, day);
+  const bool = (x: unknown) => typeof x === 'boolean';
   return {
-    version: 1,
-    lessonsDone: entries(raw.lessonsDone, day),
+    version: 2,
+    lessonsDone,
     dialoguesDone: entries(raw.dialoguesDone, day),
     cards: entries(raw.cards, card),
     xpByDay: entries(raw.xpByDay, (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : undefined)),
@@ -90,10 +100,13 @@ function sanitize(raw: Record<string, unknown>): Progress {
     settings: {
       name: pick(s.name, (x) => typeof x === 'string', d.settings.name),
       helper: pick(s.helper, (x) => x === 'always' || x === 'tap' || x === 'off', d.settings.helper),
-      speed: pick(s.speed, (x) => x === 'n' || x === 's', d.settings.speed),
-      sfx: pick(s.sfx, (x) => typeof x === 'boolean', d.settings.sfx),
-      speaking: pick(s.speaking, (x) => typeof x === 'boolean', d.settings.speaking),
+      // 1.0's slow clips weren't slow, so a 1.0 save starts on the new slow speed once.
+      speed: raw.version === 1 ? 's' : pick(s.speed, (x) => x === 'n' || x === 's', d.settings.speed),
+      sfx: pick(s.sfx, bool, d.settings.sfx),
+      checking: pick(s.checking, bool, d.settings.checking),
+      welcomed: pick(s.welcomed, bool, Object.keys(lessonsDone).length > 0),
     },
+    seen: entries(raw.seen, (v) => (v === true ? (true as const) : undefined)),
   };
 }
 
@@ -123,7 +136,7 @@ export function migrate(p: Progress, renamed: Record<string, string>): Progress 
 export function loadProgress(storage: Storage): Progress {
   try {
     const raw: unknown = JSON.parse(storage.getItem(STORAGE_KEY) ?? 'null');
-    if (!isObject(raw) || raw.version !== 1) return defaultProgress();
+    if (!isObject(raw) || !KNOWN_VERSIONS.includes(raw.version)) return defaultProgress();
     return sanitize(raw);
   } catch {
     return defaultProgress();
@@ -145,7 +158,7 @@ export function importProgress(json: string): Progress | { error: string } {
   } catch {
     return { error: "That file isn't a Lamma backup (it isn't readable)." };
   }
-  if (!isObject(raw) || raw.version !== 1) {
+  if (!isObject(raw) || !KNOWN_VERSIONS.includes(raw.version)) {
     return { error: "That file isn't a Lamma backup (it's missing the Lamma version mark)." };
   }
   return sanitize(raw);

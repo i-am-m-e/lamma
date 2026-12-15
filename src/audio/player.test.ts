@@ -107,3 +107,29 @@ test('unlocking on the same tap as a real Play does not stop the real clip', asy
   expect(FakeAudio.made[0].src).toBe('/lamma/audio/p/a.n.mp3');
   expect(FakeAudio.made[0].paused).toBe(false);
 });
+
+test('a second tap on the same clip within 4 seconds plays it slow', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(10_000);
+  const p = await player();
+  await p.playClip('p/u1-a', 'n');
+  expect(FakeAudio.made[0].src).toBe(clipUrl('p/u1-a', 'n'));
+  vi.setSystemTime(13_500);
+  await p.playClip('p/u1-a', 'n');
+  expect(FakeAudio.made[0].src).toBe(clipUrl('p/u1-a', 's'));
+  vi.useRealTimers();
+});
+
+test('a different clip, or the same clip after 4 seconds, plays at the chosen speed', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(10_000);
+  const p = await player();
+  await p.playClip('p/u1-a', 'n');
+  vi.setSystemTime(11_000);
+  await p.playClip('p/u1-b', 'n');
+  expect(FakeAudio.made[0].src).toBe(clipUrl('p/u1-b', 'n'));
+  vi.setSystemTime(15_500);
+  await p.playClip('p/u1-b', 'n');
+  expect(FakeAudio.made[0].src).toBe(clipUrl('p/u1-b', 'n'));
+  vi.useRealTimers();
+});

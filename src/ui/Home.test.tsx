@@ -62,3 +62,14 @@ test("the tea glass shows today's share of the goal and the streak", () => {
   render(<Home content={c} progress={p} today={TODAY} />);
   expect(screen.getByLabelText("Today: 10 of 20 XP. Streak: 1 day")).toBeTruthy();
 });
+
+test('the review count leaves out cards for phrases that no longer exist', () => {
+  const p = withProgress({
+    cards: {
+      'u1-ezzayek': { box: 2, due: '2026-12-13', seen: 1, wrong: 0 },
+      'u1-removed-phrase': { box: 2, due: '2026-12-13', seen: 1, wrong: 0 },
+    },
+  });
+  render(<Home content={c} progress={p} today={TODAY} />);
+  expect(screen.getByRole('link', { name: /Review/ }).textContent).toMatch(/1 due/);
+});

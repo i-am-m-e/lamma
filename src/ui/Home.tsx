@@ -2,7 +2,7 @@ import type { Content, Lesson } from '../content/types';
 import type { Day } from '../domain/dates';
 import { level, totalXp, unitStars } from '../domain/game';
 import type { Progress } from '../domain/progress';
-import { dueIds } from '../domain/srs';
+import { dueIn } from '../practice/questions';
 import { streak } from '../domain/streak';
 import { Stars } from './Stars';
 import { TeaGlass } from './TeaGlass';
@@ -15,7 +15,7 @@ export function nextLesson(c: Content, p: Progress): Lesson | null {
 
 export function Home({ content, progress, today }: { content: Content; progress: Progress; today: Day }) {
   const next = nextLesson(content, progress);
-  const due = dueIds(progress.cards, today).length;
+  const due = dueIn(content, progress.cards, today).length;
   const s = streak(progress.xpByDay, today);
   const lv = level(totalXp(progress));
   const name = progress.settings.name.trim();

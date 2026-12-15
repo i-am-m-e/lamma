@@ -1,5 +1,12 @@
 import { normalizeArabic } from '../content/load';
 import { CHARACTER_IDS, type CharacterId, type Content, type Lesson, type Phrase } from '../content/types';
+import type { Day } from '../domain/dates';
+import { dueIds, type Card } from '../domain/srs';
+
+/** Review cards due by `today`, leaving out any whose phrase no longer exists. */
+export function dueIn(c: Content, cards: Record<string, Card>, today: Day): string[] {
+  return dueIds(cards, today).filter((id) => id in c.phrases);
+}
 import { shuffle } from './rng';
 
 type Rand = () => number;

@@ -14,7 +14,7 @@ type Phase = 'read' | 'questions' | 'turn' | 'done';
 
 /** A unit's conversation: read and listen, answer questions, then take her own part. */
 export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) {
-  const { content, progress, update, today } = useApp();
+  const { content, progress, update, today, now } = useApp();
   const dlg = content.units.find((u) => u.n === unit)?.dialogue;
   const [phase, setPhase] = useState<Phase>('read');
   const [results, setResults] = useState<boolean[]>([]);
@@ -40,7 +40,8 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
 
   function finish() {
     stopAudio();
-    update((p: Progress) => addXp({ ...p, dialoguesDone: { ...p.dialoguesDone, [dlg!.id]: today } }, DIALOGUE_XP, today));
+    const day = now();
+    update((p: Progress) => addXp({ ...p, dialoguesDone: { ...p.dialoguesDone, [dlg!.id]: day } }, DIALOGUE_XP, day));
     setPhase('done');
   }
 

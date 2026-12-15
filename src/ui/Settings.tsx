@@ -125,10 +125,10 @@ export function Settings({ progress, update, today }: Props) {
       <label class="choice switch">
         <input
           type="checkbox"
-          checked={s.speaking}
-          onChange={(e) => set('speaking', (e.currentTarget as HTMLInputElement).checked)}
+          checked={s.checking}
+          onChange={(e) => set('checking', (e.currentTarget as HTMLInputElement).checked)}
         />
-        <span>Speaking practice</span>
+        <span>Checking mode (for checking clips)</span>
       </label>
 
       <section class="field">
