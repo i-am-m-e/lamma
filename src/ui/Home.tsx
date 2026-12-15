@@ -100,7 +100,6 @@ export function Home({ content, progress, today }: { content: Content; progress:
 function NextCard({ lesson, unit, content, progress }: { lesson: Lesson; unit: Unit; content: Content; progress: Progress }) {
   const done = unit.lessons.filter((l) => l.id in progress.lessonsDone).length;
   const minutes = Math.round(teachingItems(lesson, content).length * 0.5 + 3);
-  const started = Object.keys(progress.lessonsDone).length > 0;
   return (
     <section class="next-card" aria-label="Next lesson">
       <p class="next-unit">
@@ -121,7 +120,7 @@ function NextCard({ lesson, unit, content, progress }: { lesson: Lesson; unit: U
         Lesson {lesson.n} of {unit.lessons.length} · about {minutes} min
       </p>
       <a class="next-go" href={`#/lesson/${lesson.id}`}>
-        {started ? 'Continue lesson' : 'Start lesson'}
+        Start lesson
         <ChevronRight aria-hidden="true" />
       </a>
     </section>

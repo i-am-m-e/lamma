@@ -21,7 +21,8 @@ export type Q =
   | { kind: 'toArabic'; phraseId: string; options: string[]; answer: number }
   | { kind: 'whoTo'; target: WhoToTarget; options: string[]; answer: number }
   | { kind: 'match'; phraseIds: string[] }
-  | { kind: 'build'; phraseId: string; tiles: string[]; answer: string[] }
+  /** tileTr: each tile's word in Latin letters, or '' when the phrase's words don't line up. */
+  | { kind: 'build'; phraseId: string; tiles: string[]; tileTr: string[]; answer: string[] }
   | { kind: 'reply'; promptId: string; options: string[]; answer: number };
 
 const MIN_QUESTIONS = 8;
@@ -52,6 +53,22 @@ export function tokens(ar: string): string[] {
     .split(/\s+/)
     .map((t) => t.replace(/[؟?،,.!]+$/u, ''))
     .filter(Boolean);
+}
+
+/**
+ * The Latin-letter word for each Arabic word of a phrase. A lone "w"/"wa" (and) joins the next word,
+ * as و does in Arabic. When the counts still differ, every word gets '' (no guess).
+ */
+export function wordsInLatin(ar: string, tr: string): string[] {
+  const n = tokens(ar).length;
+  const words = tokens(tr);
+  const joined: string[] = [];
+  for (let i = 0; i < words.length; i++) {
+    if (/^(w|wa)$/i.test(words[i]) && i + 1 < words.length) joined.push(`${words[i]} ${words[++i]}`);
+    else joined.push(words[i]);
+  }
+  for (const list of [words, joined]) if (list.length === n) return list;
+  return Array<string>(n).fill('');
 }
 
 export function checkBuild(q: Extract<Q, { kind: 'build' }>, picked: string[]): boolean {
@@ -107,17 +124,26 @@ function choice(kind: 'listen' | 'read' | 'toArabic', p: Phrase, c: Content, poo
   return { kind, phraseId: p.id, options, answer: options.indexOf(p.en) };
 }
 
-function build(p: Phrase, c: Content, pool: string[], rand: Rand): Q | null {
+/** The answer's words plus up to 2 spare ones, all from `taught`: phrases she has already met. */
+function build(p: Phrase, c: Content, taught: string[], rand: Rand): Q | null {
   const answer = tokens(p.ar);
   if (answer.length < 2) return null;
   const own = new Set(answer);
+  const latin = wordsInLatin(p.ar, p.tr);
+  const words: [string, string][] = answer.map((t, i) => [t, latin[i]]);
   const extra: string[] = [];
-  for (const id of shuffle(pool, rand)) {
-    for (const t of tokens(c.phrases[id]?.ar ?? '')) {
-      if (extra.length < 2 && !own.has(t) && !extra.includes(t)) extra.push(t);
-    }
+  for (const id of shuffle(taught, rand)) {
+    const other = c.phrases[id];
+    if (!other) continue;
+    const otherLatin = wordsInLatin(other.ar, other.tr);
+    tokens(other.ar).forEach((t, i) => {
+      if (extra.length >= 2 || own.has(t) || extra.includes(t)) return;
+      extra.push(t);
+      words.push([t, otherLatin[i]]);
+    });
   }
-  return { kind: 'build', phraseId: p.id, tiles: shuffle([...answer, ...extra], rand), answer };
+  const tiles = shuffle(words, rand);
+  return { kind: 'build', phraseId: p.id, tiles: tiles.map(([t]) => t), tileTr: tiles.map(([, tr]) => tr), answer };
 }
 
 function whoTo(groupIds: string[], answerId: string | null, c: Content, rand: Rand): Q | null {
@@ -161,8 +187,8 @@ function match(candidates: string[], c: Content, rand: Rand): Q | null {
 const ROTATION = ['listen', 'read', 'toArabic', 'build'] as const;
 type RotKind = (typeof ROTATION)[number];
 
-function make(kind: RotKind, p: Phrase, c: Content, pools: string[][], rand: Rand): Q | null {
-  return kind === 'build' ? build(p, c, pools.flat(), rand) : choice(kind, p, c, pools, rand);
+function make(kind: RotKind, p: Phrase, c: Content, pools: string[][], rand: Rand, taught: string[]): Q | null {
+  return kind === 'build' ? build(p, c, taught, rand) : choice(kind, p, c, pools, rand);
 }
 
 function unitIds(c: Content, unit: number): string[] {
@@ -179,6 +205,7 @@ export function buildLessonQuestions(lesson: Lesson, c: Content, knownIds: strin
   const inLesson = new Set(lesson.phraseIds);
   const interleaved = knownIds.filter((id) => !inLesson.has(id) && c.phrases[id]).slice(0, INTERLEAVED);
   const pools = [unitIds(c, lesson.unit), knownIds, Object.keys(c.phrases)];
+  const taught = [...lesson.phraseIds, ...knownIds];
   const used = new Map<string, Set<string>>(); // phrase id → kinds already asked
   const asked = new Set<string>();
   const capped: Q[] = [];
@@ -192,7 +219,7 @@ export function buildLessonQuestions(lesson: Lesson, c: Content, knownIds: strin
   const rotate = (id: string, i: number, kinds: readonly RotKind[] = ROTATION) => {
     for (let k = 0; k < kinds.length; k++) {
       const kind = kinds[(i + k) % kinds.length];
-      if (add(make(kind, c.phrases[id], c, pools, rand), id, kind)) return;
+      if (add(make(kind, c.phrases[id], c, pools, rand, taught), id, kind)) return;
     }
   };
 
@@ -229,7 +256,7 @@ export function buildLessonQuestions(lesson: Lesson, c: Content, knownIds: strin
       const unused = ROTATION.filter((k) => !used.get(id)?.has(k));
       const kinds = [...shuffle(unused, rand), ...shuffle(ROTATION, rand)];
       for (const kind of kinds) {
-        const q = make(kind, c.phrases[id], c, pools, rand);
+        const q = make(kind, c.phrases[id], c, pools, rand, taught);
         if (q) {
           capped.push(q);
           (used.get(id) ?? used.set(id, new Set()).get(id)!).add(kind);
@@ -256,7 +283,7 @@ export function buildReviewQuestions(ids: string[], c: Content, rand: Rand): Q[]
           ? p.forms?.length && ADDRESSABLE.has(p.to)
             ? whoTo([p.id, ...p.forms], p.id, c, rand)
             : null
-          : make(kind, p, c, pools, rand);
+          : make(kind, p, c, pools, rand, ids);
       if (q) {
         qs.push(q);
         break;

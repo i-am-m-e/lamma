@@ -336,12 +336,19 @@ h2 {
   height: 16px;
 }
 
-/* Lesson header: close, progress track, count */
+/* Lesson header: close, progress track, count. It stays at the top while she scrolls, reaching up
+   through the screen's top padding so it also covers the status bar. */
 .lesson-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 48px;
+  margin-top: calc(-1 * (env(safe-area-inset-top) + 12px));
+  padding-top: calc(env(safe-area-inset-top) + 12px);
+  background: var(--bg);
 }
 
 .icon-btn {
@@ -1517,6 +1524,15 @@ input[type='text'] {
   font-family: var(--font-ar);
   font-size: 22px;
   font-weight: 600;
+}
+
+/* Latin letters under an Arabic tile, when the helper is on "Always" */
+.tile .tr {
+  display: block;
+  color: var(--primary);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .tile.picked {

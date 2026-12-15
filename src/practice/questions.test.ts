@@ -11,6 +11,7 @@ import {
   subjectIds,
   tokens,
   whoToTargets,
+  wordsInLatin,
   type Q,
 } from './questions';
 
@@ -129,7 +130,7 @@ describe('build the sentence', () => {
   });
 
   test('checkBuild needs the exact order', () => {
-    const q = { kind: 'build' as const, phraseId: 'u1-hamdulillah', tiles: ['لله', 'ده', 'الحمد'], answer: ['الحمد', 'لله'] };
+    const q = { kind: 'build' as const, phraseId: 'u1-hamdulillah', tiles: ['لله', 'ده', 'الحمد'], tileTr: ['', 'da', ''], answer: ['الحمد', 'لله'] };
     expect(checkBuild(q, ['الحمد', 'لله'])).toBe(true);
     expect(checkBuild(q, ['لله', 'الحمد'])).toBe(false);
     expect(checkBuild(q, ['الحمد'])).toBe(false);
@@ -144,6 +145,62 @@ describe('build the sentence', () => {
         expect(q.tiles.length - q.answer.length).toBeLessThanOrEqual(2);
       }
     }
+  });
+});
+
+describe('build words she knows, in Latin letters too', () => {
+  const taught = (ids: string[]) => new Set(ids.flatMap((id) => tokens(c.phrases[id].ar)));
+
+  test('a lesson\'s extra tiles come only from phrases she has been taught', () => {
+    let builds = 0;
+    for (const seed of SEEDS) {
+      for (const q of buildLessonQuestions(l1, c, [], mulberry32(seed))) {
+        if (q.kind !== 'build') continue;
+        builds++;
+        const known = taught(l1.phraseIds);
+        for (const t of q.tiles) expect(known.has(t), `${t} was not taught yet (seed ${seed})`).toBe(true);
+      }
+    }
+    expect(builds).toBeGreaterThan(0);
+  });
+
+  test('a review\'s extra tiles come only from the phrases being reviewed', () => {
+    const ids = ['u1-ezzayek', 'u1-nawwarti', 'u1-ezzayoko', 'u1-da-nourek']; // the 4th is asked as a build
+    let builds = 0;
+    for (const seed of SEEDS) {
+      for (const q of buildReviewQuestions(ids, c, mulberry32(seed))) {
+        if (q.kind !== 'build') continue;
+        builds++;
+        for (const t of q.tiles) expect(taught(ids).has(t), `${t} is not being reviewed (seed ${seed})`).toBe(true);
+      }
+    }
+    expect(builds).toBeGreaterThan(0);
+  });
+
+  test('each tile carries its word in Latin letters, or nothing when the words don\'t line up', () => {
+    let seen = 0;
+    for (const seed of SEEDS) {
+      for (const q of buildLessonQuestions(l2, c, l1.phraseIds, mulberry32(seed))) {
+        if (q.kind !== 'build') continue;
+        seen++;
+        expect(q.tileTr).toHaveLength(q.tiles.length);
+        q.tiles.forEach((t, i) => {
+          // إزيك is written the same to a woman and to a man: either reading is right for a spare tile.
+          const want = { ده: ['da'], نورك: ['nourek'], إزيك: ['ezzayek', 'ezzayak'], إزيكم: ['ezzayoko'], الحمد: [''], لله: [''], نورتي: ['nawwarti'] }[t];
+          expect(want).toContain(q.tileTr[i]);
+        });
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  test('wordsInLatin lines words up, keeping "w"/"wa" with the next word', () => {
+    expect(wordsInLatin('ده نورك', 'da nourek')).toEqual(['da', 'nourek']);
+    expect(wordsInLatin('إزيك؟', 'ezzayek?')).toEqual(['ezzayek']);
+    expect(wordsInLatin('وإنتي كمان', 'w enti kaman')).toEqual(['w enti', 'kaman']);
+    expect(wordsInLatin('أهلا وسهلا', 'ahlan wa sahlan')).toEqual(['ahlan', 'wa sahlan']);
+    expect(wordsInLatin('وتاتا عاملة إيه؟', 'w Tata 3amla eh?')).toEqual(['w Tata', '3amla', 'eh']);
+    expect(wordsInLatin('الحمد لله', 'el-7amdulillah')).toEqual(['', '']);
   });
 });
 

@@ -11,9 +11,21 @@ interface Props {
 
 /** Tap Arabic word tiles in order. Both rows run right to left, like the sentence. */
 export function Build({ q, answered, onAnswer }: Props) {
-  const { content } = useApp();
+  const { content, progress } = useApp();
   const [picked, setPicked] = useState<number[]>([]);
   const words = picked.map((i) => q.tiles[i]);
+  const latin = progress.settings.helper === 'always';
+  // The Arabic is the tile's name; the Latin letters under it are a visual aid only.
+  const face = (i: number) => (
+    <>
+      <span lang="ar">{q.tiles[i]}</span>
+      {latin && q.tileTr[i] && (
+        <small class="tr" dir="ltr" aria-hidden="true">
+          {q.tileTr[i]}
+        </small>
+      )}
+    </>
+  );
 
   return (
     <section class="q">
@@ -28,7 +40,7 @@ export function Build({ q, answered, onAnswer }: Props) {
             disabled={answered}
             onClick={() => setPicked(picked.filter((_, j) => j !== k))}
           >
-            {q.tiles[tileIndex]}
+            {face(tileIndex)}
           </button>
         ))}
       </div>
@@ -36,11 +48,11 @@ export function Build({ q, answered, onAnswer }: Props) {
         {q.tiles.map((t, i) =>
           picked.includes(i) ? (
             <span key={i} class="tile ghost" aria-hidden="true">
-              {t}
+              {face(i)}
             </span>
           ) : (
             <button type="button" key={i} class="tile ar" disabled={answered} onClick={() => setPicked([...picked, i])}>
-              {t}
+              {face(i)}
             </button>
           ),
         )}

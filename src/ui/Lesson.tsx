@@ -136,6 +136,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
   }
 
   const next = () => {
+    window.scrollTo(0, 0);
     setChecked(null);
     setAt(at + 1);
   };
