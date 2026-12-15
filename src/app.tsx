@@ -3,6 +3,7 @@ import { content } from './content';
 import { localDay } from './domain/dates';
 import { useProgress } from './state';
 import { AppCtx } from './ui/ctx';
+import { DialogueScreen } from './ui/Dialogue';
 import { Home } from './ui/Home';
 import { LessonScreen, ReviewScreen } from './ui/Lesson';
 import { Settings } from './ui/Settings';
@@ -71,6 +72,8 @@ function Screen({ route }: { route: Route }) {
       return <LessonScreen key={route.id} lessonId={route.id} />;
     case 'review':
       return <ReviewScreen />;
+    case 'dialogue':
+      return <DialogueScreen unit={route.unit} />;
     default:
       return <Soon />;
   }
