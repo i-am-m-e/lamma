@@ -4,7 +4,7 @@ n: 2
 title: The family
 titleAr: العيلة
 lessons:
-  - title: Who's who
+  - title: Parents and grandparents
     phrases:
       - id: u2-mama
         ar: ماما
@@ -27,6 +27,8 @@ lessons:
         tr: gedo
         en: Grandpa
         to: any
+  - title: Aunts, uncles and cousins
+    phrases:
       - id: u2-khalto
         ar: خالتو
         tr: khalto
@@ -113,7 +115,7 @@ lessons:
         to: pl
         forms: [u2-ommek, u2-ommak]
 
-  - title: Asking about family
+  - title: Who's that?
     phrases:
       - id: u2-3andek-ekhwat
         ar: عندِك إخوات؟
@@ -142,6 +144,8 @@ lessons:
         tr: meen dol?
         en: Who are they?
         to: any
+  - title: What's their name?
+    phrases:
       - id: u2-da-hany-akhooh
         ar: ده هاني أخوه
         tr: da Hany akhooh
@@ -163,7 +167,7 @@ lessons:
         en: What's his name?
         to: any
 
-  - title: Describing people
+  - title: Older and younger
     phrases:
       - id: u2-kbir
         ar: كبير
@@ -186,6 +190,8 @@ lessons:
         tr: soghayara
         en: Small, younger (a woman or girl)
         to: any
+  - title: Looks and work
+    phrases:
       - id: u2-7elw
         ar: حلو
         tr: 7elw

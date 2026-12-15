@@ -1,24 +1,33 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { lineClip } from '../audio/clips';
-import { play, playToEnd, stopAudio } from '../audio/player';
-import type { Dialogue, DialogueLine } from '../content/types';
+import { playToEnd, stopAudio } from '../audio/player';
+import { CHARACTER_IDS, type CharacterId, type Dialogue, type DialogueLine } from '../content/types';
 import { addXp, type Progress } from '../domain/progress';
 import { DIALOGUE_XP } from '../domain/streak';
 import { mulberry32, shuffle } from '../practice/rng';
 import { Arabic } from './Arabic';
 import { useApp } from './ctx';
+import { AnswerOption, LeaveSheet, LessonHeader, MainButton, PlayButton } from './kit';
 import { chime } from './sfx';
 import { Summary } from './Summary';
 
-type Phase = 'read' | 'questions' | 'turn' | 'done';
+/** How long "… is typing" shows before a family line arrives. */
+export const TYPING_MS = 900;
 
-/** A unit's conversation: read and listen, answer questions, then take her own part. */
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+type Phase = 'chat' | 'questions' | 'done';
+
+/** A unit's conversation as one chat: the family speaks, she replies, then a few questions. */
 export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) {
-  const { content, progress, update, today } = useApp();
+  const { content, progress, update, now } = useApp();
   const dlg = content.units.find((u) => u.n === unit)?.dialogue;
-  const [phase, setPhase] = useState<Phase>('read');
+  const [phase, setPhase] = useState<Phase>('chat');
   const [results, setResults] = useState<boolean[]>([]);
   const [rand] = useState(() => mulberry32(seed ?? Date.now()));
+  const [step, setStep] = useState(0);
+  const [asking, setAsking] = useState(false);
+  const [xpToday, setXpToday] = useState(0);
 
   useEffect(() => stopAudio, []);
 
@@ -33,14 +42,13 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
     );
   }
 
-  const record = (ok: boolean) => {
-    chime(ok, progress.settings.sfx);
-    setResults((r) => [...r, ok]);
-  };
+  const record = (ok: boolean) => setResults((r) => [...r, ok]);
 
   function finish() {
     stopAudio();
-    update((p: Progress) => addXp({ ...p, dialoguesDone: { ...p.dialoguesDone, [dlg!.id]: today } }, DIALOGUE_XP, today));
+    const day = now();
+    update((p: Progress) => addXp({ ...p, dialoguesDone: { ...p.dialoguesDone, [dlg!.id]: day } }, DIALOGUE_XP, day));
+    setXpToday((progress.xpByDay[day] ?? 0) + DIALOGUE_XP);
     setPhase('done');
   }
 
@@ -56,102 +64,231 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
         xp={{ total: DIALOGUE_XP, base: DIALOGUE_XP, perfect: 0, runs: 0 }}
         accuracy={results.length ? right / results.length : 1}
         bestRun={bestRun}
-        xpToday={(progress.xpByDay[today] ?? 0) + DIALOGUE_XP}
+        xpToday={xpToday}
       />
     );
   }
 
+  const leave = () => {
+    stopAudio();
+    location.hash = '#/';
+  };
+
   return (
     <main class="screen dialogue lesson">
-      <header class="practice-top">
-        <a class="quit" href="#/" aria-label="Quit">
-          ✕
-        </a>
-        <p class="intro-count">{dlg.title}</p>
-      </header>
-      {phase === 'read' && <ReadPhase dlg={dlg} onNext={() => (stopAudio(), setPhase(dlg.questions.length ? 'questions' : 'turn'))} />}
-      {phase === 'questions' && <QuestionsPhase dlg={dlg} onAnswer={record} onNext={() => setPhase('turn')} />}
-      {phase === 'turn' && <TurnPhase dlg={dlg} rand={rand} onAnswer={record} onFinish={finish} />}
+      <LessonHeader step={step} total={dlg.lines.length + dlg.questions.length} onQuit={() => (step === 0 ? leave() : setAsking(true))} />
+      <p class="label">Chat</p>
+      <h1 class="chat-title">{dlg.title}</h1>
+      {phase === 'chat' && (
+        <Chat
+          dlg={dlg}
+          rand={rand}
+          onReply={record}
+          onShown={setStep}
+          onDone={() => (dlg.questions.length ? setPhase('questions') : finish())}
+        />
+      )}
+      {phase === 'questions' && (
+        <Questions dlg={dlg} onAnswer={record} onAsked={(n) => setStep(dlg.lines.length + n)} onDone={finish} />
+      )}
+      {asking && <LeaveSheet what="chat" onStay={() => setAsking(false)} onLeave={leave} />}
     </main>
   );
 }
 
-function Bubble({ dlg, line, playing }: { dlg: Dialogue; line: DialogueLine; playing?: boolean }) {
-  const { content, progress } = useApp();
+const TONES = 6;
+
+/** An original avatar: a coloured circle with the speaker's initial. */
+function Avatar({ id, name }: { id: CharacterId; name: string }) {
+  const tone = Math.max(0, CHARACTER_IDS.indexOf(id)) % TONES;
+  return (
+    <span class={`avatar tone-${tone}`} aria-hidden="true">
+      {name.charAt(0)}
+    </span>
+  );
+}
+
+function Bubble({ dlg, line }: { dlg: Dialogue; line: DialogueLine }) {
+  const { content } = useApp();
   const mine = line.speaker === 'me';
-  const clip = lineClip(dlg.id, line.id);
+  const name = mine ? 'You' : (content.cast[line.speaker]?.name ?? '');
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => {
-    if (playing) ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-  }, [playing]);
+    ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, []);
   return (
-    <li ref={ref} class={['bubble', mine ? 'me' : 'them', playing && 'playing'].filter(Boolean).join(' ')}>
-      <p class="speaker">{mine ? 'You' : content.cast[line.speaker]?.name}</p>
-      <Arabic text={line.ar} tr={line.tr} />
-      <p class="line-en">{line.en}</p>
-      <div class="bubble-actions">
-        <button type="button" class="round small" aria-label="Play" onClick={() => void play(clip, progress.settings.speed)}>
-          ▶
-        </button>
-        <button type="button" class="round small slow" aria-label="Play slowly" onClick={() => void play(clip, 's')}>
-          Slow
-        </button>
+    <li ref={ref} class={`bubble ${mine ? 'me' : 'them'}`}>
+      {!mine && <Avatar id={line.speaker} name={name} />}
+      <div class="bubble-body">
+        <p class="speaker">{name}</p>
+        <Arabic text={line.ar} tr={line.tr} />
+        <p class="line-en">{line.en}</p>
       </div>
+      <PlayButton clip={lineClip(dlg.id, line.id)} size="small" />
     </li>
   );
 }
 
-/** Plays lines one after another; stops at the first that fails or is cut off. Resolves when done. */
-async function playLines(dlg: Dialogue, lines: DialogueLine[], speed: 'n' | 's', onLine?: (id: string | null) => void) {
-  for (const line of lines) {
-    onLine?.(line.id);
-    if (!(await playToEnd(lineClip(dlg.id, line.id), speed))) break;
-  }
-  onLine?.(null);
+function Typing({ who }: { who: CharacterId }) {
+  const { content } = useApp();
+  const name = content.cast[who]?.name ?? '';
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, []);
+  return (
+    <div ref={ref} class="bubble them typing" role="status" aria-label={`${name} is typing`}>
+      <Avatar id={who} name={name} />
+      <span class="dots" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+    </div>
+  );
 }
 
-function ReadPhase({ dlg, onNext }: { dlg: Dialogue; onNext: () => void }) {
+interface ChatProps {
+  dlg: Dialogue;
+  rand: () => number;
+  /** Her reply, right first time or not. */
+  onReply: (firstTry: boolean) => void;
+  onShown: (lines: number) => void;
+  onDone: () => void;
+}
+
+/**
+ * Family lines arrive one at a time: "typing", then the line, which plays to its end.
+ * At her line the reply choices wait at the bottom; a wrong pick stays marked until she finds the right one.
+ */
+function Chat({ dlg, rand, onReply, onShown, onDone }: ChatProps) {
   const { progress } = useApp();
-  const [current, setCurrent] = useState<string | null>(null);
-  const alive = useRef(true);
-  useEffect(
-    () => () => {
-      alive.current = false;
-    },
-    [],
+  const { speed, helper, sfx } = progress.settings;
+  const lines = dlg.lines;
+  const [shown, setShown] = useState(0);
+  const [typing, setTyping] = useState<CharacterId | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [wrong, setWrong] = useState<string[]>([]);
+  const [turn, setTurn] = useState(0);
+  // Refs, not state, so two quick taps can't both act before a render.
+  const at = useRef(0);
+  const locked = useRef(true);
+  const missed = useRef(false);
+  const list = useRef<HTMLOListElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const [options] = useState(() =>
+    lines.map((l) => (l.speaker === 'me' ? shuffle([{ ar: l.ar, tr: l.tr }, ...(l.wrong ?? [])], rand) : [])),
   );
 
-  const playAll = () => {
-    if (current) {
-      stopAudio();
-      setCurrent(null);
+  const reveal = (n: number) => {
+    at.current = n;
+    setShown(n);
+    onShown(n);
+  };
+
+  useEffect(() => {
+    let alive = true;
+    locked.current = true;
+    setBusy(true);
+    void (async () => {
+      // Her line, just picked, is heard before the family answers.
+      if (turn > 0) await playToEnd(lineClip(dlg.id, lines[at.current - 1].id), speed);
+      while (alive && at.current < lines.length && lines[at.current].speaker !== 'me') {
+        const line = lines[at.current];
+        setTyping(line.speaker);
+        await sleep(TYPING_MS);
+        if (!alive) return;
+        setTyping(null);
+        reveal(at.current + 1);
+        await playToEnd(lineClip(dlg.id, line.id), speed);
+      }
+      if (!alive) return;
+      locked.current = false;
+      setBusy(false);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [turn]);
+
+  function choose(ar: string) {
+    const line = lines[at.current];
+    if (locked.current || !line || line.speaker !== 'me') return;
+    if (ar !== line.ar) {
+      missed.current = true;
+      chime(false, sfx);
+      setWrong((w) => (w.includes(ar) ? w : [...w, ar]));
       return;
     }
-    void playLines(dlg, dlg.lines, progress.settings.speed, (id) => alive.current && setCurrent(id));
-  };
+    locked.current = true;
+    chime(true, sfx);
+    onReply(!missed.current);
+    missed.current = false;
+    setWrong([]);
+    reveal(at.current + 1);
+    setTurn((t) => t + 1);
+  }
+
+  const herLine = !busy && lines[shown]?.speaker === 'me';
+  const ended = !busy && shown >= lines.length;
+
+  // The reply panel is pinned over the bottom of the chat. The screen leaves room below the chat for
+  // it, and the line she is answering is brought up above it (see --reply-h in styles.css).
+  useEffect(() => {
+    if (!herLine || !list.current) return;
+    list.current.closest('main')?.style.setProperty('--reply-h', `${bar.current?.offsetHeight ?? 0}px`);
+    list.current.lastElementChild?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [herLine, shown]);
 
   return (
     <>
-      <h2 class="q-ask">Read and listen</h2>
-      <p class="hint">Tap any word for its meaning.</p>
-      <button type="button" class="btn play-all" onClick={playAll}>
-        {current ? 'Stop' : 'Play all'}
-      </button>
-      <ol class="chat" aria-label="Conversation">
-        {dlg.lines.map((l) => (
-          <Bubble key={l.id} dlg={dlg} line={l} playing={current === l.id} />
+      <ol ref={list} class="chat" aria-label="Conversation">
+        {lines.slice(0, shown).map((l) => (
+          <Bubble key={l.id} dlg={dlg} line={l} />
         ))}
       </ol>
-      <div class="bottom-bar">
-        <button type="button" class="btn primary" onClick={onNext}>
-          {dlg.questions.length ? 'Questions' : 'Your turn'}
-        </button>
-      </div>
+      {typing && <Typing who={typing} />}
+      {herLine && (
+        <div ref={bar} class="bottom-bar replies">
+          <p class={wrong.length ? 'reply-ask try' : 'reply-ask'} aria-live="polite">
+            {wrong.length ? 'Not that one, try another reply.' : 'What do you say?'}
+          </p>
+          <div class="options" role="group" aria-label="Your reply">
+            {options[shown].map((o) => {
+              const no = wrong.includes(o.ar);
+              return (
+                <AnswerOption key={o.ar} state={no ? 'wrong' : undefined} disabled={no} onClick={() => choose(o.ar)}>
+                  <span class="ar" lang="ar" dir="rtl">
+                    {o.ar}
+                  </span>
+                  {helper === 'always' && <small class="tr">{o.tr}</small>}
+                </AnswerOption>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {ended && (
+        <div class="bottom-bar">
+          <MainButton label={dlg.questions.length ? 'Questions' : 'Finish'} onClick={onDone} />
+        </div>
+      )}
     </>
   );
 }
 
-function QuestionsPhase({ dlg, onAnswer, onNext }: { dlg: Dialogue; onAnswer: (ok: boolean) => void; onNext: () => void }) {
+function Questions({
+  dlg,
+  onAnswer,
+  onAsked,
+  onDone,
+}: {
+  dlg: Dialogue;
+  onAnswer: (ok: boolean) => void;
+  onAsked: (n: number) => void;
+  onDone: () => void;
+}) {
+  const { progress } = useApp();
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
@@ -159,159 +296,56 @@ function QuestionsPhase({ dlg, onAnswer, onNext }: { dlg: Dialogue; onAnswer: (o
   const ok = picked === q.answer;
 
   const next = () => {
-    if (i + 1 >= dlg.questions.length) return onNext();
+    if (i + 1 >= dlg.questions.length) return onDone();
     setI(i + 1);
     setPicked(null);
     setChecked(false);
   };
 
-  const optionClass = (k: number) => {
-    if (!checked) return picked === k ? 'option picked' : 'option';
-    if (k === q.answer) return 'option right';
-    return k === picked ? 'option wrong' : 'option';
+  const state = (k: number) => {
+    if (!checked) return undefined;
+    if (k === q.answer) return 'right';
+    return k === picked ? 'wrong' : 'dim';
   };
 
   return (
     <section class="q">
-      <p class="intro-count">
+      <p class="label">
         Question {i + 1} of {dlg.questions.length}
       </p>
       <h2 class="q-ask">{q.q}</h2>
       <div class="options" role="group" aria-label="Choices">
         {q.options.map((o, k) => (
-          <button type="button" key={o} class={optionClass(k)} aria-pressed={picked === k} disabled={checked} onClick={() => setPicked(k)}>
+          <AnswerOption key={o} selected={picked === k} state={state(k)} disabled={checked} onClick={() => setPicked(k)}>
             {o}
-          </button>
+          </AnswerOption>
         ))}
       </div>
       {checked ? (
         <div class={ok ? 'bottom-bar feedback ok' : 'bottom-bar feedback bad'} role="status">
           <p class="fb-head">{ok ? 'Right!' : 'Not quite'}</p>
           {!ok && (
-            <p>
+            <p class="fb-en">
               <span class="fb-label">Correct answer:</span> {q.options[q.answer]}
             </p>
           )}
-          <button type="button" class="btn primary" onClick={next}>
-            Continue
-          </button>
+          <MainButton label="Continue" onClick={next} />
         </div>
       ) : (
         <div class="bottom-bar">
-          <button
-            type="button"
-            class="btn primary"
+          <MainButton
+            label="Check"
             disabled={picked === null}
             onClick={() => {
+              if (checked) return;
               setChecked(true);
+              chime(ok, progress.settings.sfx);
               onAnswer(ok);
+              onAsked(i + 1);
             }}
-          >
-            Check
-          </button>
+          />
         </div>
       )}
     </section>
-  );
-}
-
-const nextMine = (lines: DialogueLine[], from: number) => {
-  const k = lines.findIndex((l, j) => j >= from && l.speaker === 'me');
-  return k === -1 ? lines.length : k;
-};
-
-function TurnPhase({
-  dlg,
-  rand,
-  onAnswer,
-  onFinish,
-}: {
-  dlg: Dialogue;
-  rand: () => number;
-  onAnswer: (ok: boolean) => void;
-  onFinish: () => void;
-}) {
-  const { progress } = useApp();
-  const { speed, helper } = progress.settings;
-  const lines = dlg.lines;
-  const [pos, setPos] = useState(() => nextMine(lines, 0));
-  const [picked, setPicked] = useState<{ ar: string; ok: boolean } | null>(null);
-  const [options] = useState(() =>
-    lines.map((l) => (l.speaker === 'me' ? shuffle([{ ar: l.ar, tr: l.tr }, ...(l.wrong ?? [])], rand) : [])),
-  );
-
-  // The family's lines before her first turn, played by the tap that opened this phase.
-  useEffect(() => {
-    void playLines(dlg, lines.slice(0, pos), speed);
-  }, []);
-
-  const line = lines[pos] as DialogueLine | undefined;
-  const shown = lines.slice(0, picked ? pos + 1 : pos);
-  const atEnd = pos >= lines.length;
-  const last = picked !== null && nextMine(lines, pos + 1) === lines.length && pos === lines.length - 1;
-
-  function choose(ar: string) {
-    const ok = ar === line!.ar;
-    setPicked({ ar, ok });
-    onAnswer(ok);
-    void playLines(dlg, [line!], speed);
-  }
-
-  function next() {
-    const after = nextMine(lines, pos + 1);
-    void playLines(dlg, lines.slice(pos + 1, after), speed);
-    setPos(after);
-    setPicked(null);
-  }
-
-  return (
-    <>
-      <h2 class="q-ask">Your turn</h2>
-      <p class="hint">The family speaks; you answer.</p>
-      <ol class="chat" aria-label="Conversation">
-        {shown.map((l) => (
-          <Bubble key={l.id} dlg={dlg} line={l} />
-        ))}
-      </ol>
-      {line && !picked && (
-        <div class="bottom-bar">
-          <p class="fb-label">What do you say?</p>
-          <div class="options" role="group" aria-label="Your reply">
-            {options[pos].map((o) => (
-              <button type="button" key={o.ar} class="option" onClick={() => choose(o.ar)}>
-                <span class="ar" lang="ar" dir="rtl">
-                  {o.ar}
-                </span>
-                {helper === 'always' && <small class="tr">{o.tr}</small>}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      {picked && (
-        <div class={picked.ok ? 'bottom-bar feedback ok' : 'bottom-bar feedback bad'} role="status">
-          <p class="fb-head">{picked.ok ? 'Right!' : 'Not quite'}</p>
-          {!picked.ok && (
-            <p>
-              <span class="fb-label">You'd say:</span>{' '}
-              <span class="ar" lang="ar" dir="rtl">
-                {line!.ar}
-              </span>{' '}
-              ({line!.en})
-            </p>
-          )}
-          <button type="button" class="btn primary" onClick={last ? onFinish : next}>
-            {last ? 'Finish' : 'Continue'}
-          </button>
-        </div>
-      )}
-      {atEnd && (
-        <div class="bottom-bar">
-          <button type="button" class="btn primary" onClick={onFinish}>
-            Finish
-          </button>
-        </div>
-      )}
-    </>
   );
 }

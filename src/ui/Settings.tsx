@@ -69,10 +69,7 @@ export function Settings({ progress, update, today }: Props) {
   }
 
   return (
-    <main class="screen settings">
-      <a class="back" href="#/">
-        ← Home
-      </a>
+    <main class="screen settings with-tabs">
       <h1>Settings</h1>
 
       <div class="field">
@@ -107,8 +104,8 @@ export function Settings({ progress, update, today }: Props) {
         <legend>Audio speed</legend>
         {(
           [
+            ['s', 'Slow (recommended)'],
             ['n', 'Natural'],
-            ['s', 'Slower'],
           ] as const
         ).map(([value, label]) => (
           <label class="choice" key={value}>
@@ -125,10 +122,13 @@ export function Settings({ progress, update, today }: Props) {
       <label class="choice switch">
         <input
           type="checkbox"
-          checked={s.speaking}
-          onChange={(e) => set('speaking', (e.currentTarget as HTMLInputElement).checked)}
+          checked={s.checking}
+          onChange={(e) => set('checking', (e.currentTarget as HTMLInputElement).checked)}
         />
-        <span>Speaking practice</span>
+        <span>
+          Checking mode
+          <small>Shows the tools for flagging Arabic or audio that sounds off.</small>
+        </span>
       </label>
 
       <section class="field">
@@ -162,13 +162,15 @@ export function Settings({ progress, update, today }: Props) {
         )}
       </section>
 
-      <section class="field">
-        <h2>For checking</h2>
-        <a class="btn quiet" href="#/check">
-          Content check
-        </a>
-        <small>Flag Arabic or audio that sounds off.</small>
-      </section>
+      {s.checking && (
+        <section class="field">
+          <h2>For checking</h2>
+          <a class="btn quiet" href="#/check">
+            Content check
+          </a>
+          <small>Every phrase and line, with what's been flagged.</small>
+        </section>
+      )}
     </main>
   );
 }

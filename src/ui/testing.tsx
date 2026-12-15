@@ -8,7 +8,12 @@ import { AppCtx } from './ctx';
 
 export function renderWithApp(
   ui: ComponentChildren,
-  { content, progress = defaultProgress(), today = '2026-12-14' }: { content: Content; progress?: Progress; today?: string },
+  {
+    content,
+    progress = defaultProgress(),
+    today = '2026-12-14',
+    now = () => today,
+  }: { content: Content; progress?: Progress; today?: string; now?: () => string },
 ) {
   const store = { current: progress };
   function Wrapper() {
@@ -19,7 +24,7 @@ export function renderWithApp(
         store.current = next;
         return next;
       });
-    return <AppCtx.Provider value={{ content, progress: p, update, today }}>{ui}</AppCtx.Provider>;
+    return <AppCtx.Provider value={{ content, progress: p, update, today, now }}>{ui}</AppCtx.Provider>;
   }
   const result = render(<Wrapper />);
   return { ...result, progress: () => store.current };

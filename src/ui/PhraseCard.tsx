@@ -1,62 +1,77 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { phraseClip } from '../audio/clips';
 import { play } from '../audio/player';
-import type { Phrase } from '../content/types';
+import type { Audience } from '../content/types';
 import { Arabic } from './Arabic';
-import { AUDIENCE_LABEL, byAudience } from './audience';
+import { withoutAudience } from './audience';
 import { useApp } from './ctx';
+import { AudienceTag, Hint, PlayButton, SpeedSwitch, useSpeed } from './kit';
 
-export function PhraseCard({ phrase, autoPlay = false }: { phrase: Phrase; autoPlay?: boolean }) {
+const WHO: Record<Audience, string> = { f: 'Woman', m: 'Man', pl: 'Group', self: 'Yourself', any: 'Anyone' };
+
+/** A new phrase: big Arabic, helper spelling, meaning, who it's said to. A woman/man/group set is one card. */
+export function PhraseCard({ item, autoPlay = false }: { item: string[]; autoPlay?: boolean }) {
   const { content, progress, update } = useApp();
-  const { speed, helper } = progress.settings;
+  const forms = item.map((id) => content.phrases[id]).filter(Boolean);
+  const [i, setI] = useState(0);
+  const [speed, setSpeed] = useSpeed();
+  const phrase = forms[Math.min(i, forms.length - 1)];
   const clip = phraseClip(phrase.id);
   const flagged = progress.flags[clip]?.soundsOff === true;
-  const group = phrase.forms?.length
-    ? [phrase, ...phrase.forms.map((id) => content.phrases[id]).filter(Boolean)].sort(byAudience)
-    : null;
   const speaker = phrase.by !== 'me' ? content.cast[phrase.by]?.name : null;
+  const note = phrase.note ?? forms.find((f) => f.note)?.note;
 
   useEffect(() => {
-    if (autoPlay) void play(clip, speed);
-  }, [phrase.id]);
+    if (autoPlay) void play(phraseClip(forms[0].id), speed);
+  }, [item.join('|')]);
+
+  const choose = (k: number) => {
+    setI(k);
+    void play(phraseClip(forms[k].id), speed);
+  };
 
   const toggleFlag = () =>
     update((p) => ({ ...p, flags: { ...p.flags, [clip]: { ...p.flags[clip], soundsOff: !flagged } } }));
 
   return (
-    <article class="card">
-      {speaker && <p class="who">{speaker} says this</p>}
-      <Arabic key={phrase.id} text={phrase.ar} tr={phrase.tr} big />
-      <p class="en">{phrase.en}</p>
-      {group ? (
-        <ul class="forms" aria-label="Forms">
-          {group.map((f) => (
-            <li key={f.id} aria-current={f.id === phrase.id ? 'true' : undefined} class={f.id === phrase.id ? 'form current' : 'form'}>
-              <button type="button" class="form-btn" onClick={() => void play(phraseClip(f.id), speed)}>
-                <span class="ar" lang="ar" dir="rtl">
-                  {f.ar}
-                </span>
-                {helper !== 'off' && <span class="tr">{f.tr}</span>}
-                <span class="aud">{AUDIENCE_LABEL[f.to]}</span>
+    <section class="teach" aria-label="New phrase">
+      <p class="label">{forms.length > 1 ? `New phrase · ${forms.length} ways to say it` : 'New phrase'}</p>
+      <article class="card phrase-card">
+        {speaker && <p class="who">{speaker} says this</p>}
+        <Arabic key={phrase.id} text={phrase.ar} tr={phrase.tr} big />
+        <hr class="divider" />
+        <p class="en">{withoutAudience(phrase.en)}</p>
+        <AudienceTag to={phrase.to} />
+        {note && <p class="note">{note}</p>}
+      </article>
+
+      <div class="play-row">
+        <PlayButton clip={clip} speed={speed} />
+        <SpeedSwitch value={speed} onChange={setSpeed} />
+      </div>
+
+      {forms.length > 1 && (
+        <div class="who-switch">
+          <p class="who-ask" id="who-ask">
+            Who are you talking to?
+          </p>
+          <div class="segmented" role="group" aria-labelledby="who-ask">
+            {forms.map((f, k) => (
+              <button type="button" key={f.id} class={`seg seg-${f.to}`} aria-pressed={k === i} onClick={() => choose(k)}>
+                {WHO[f.to]}
               </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <span class="badge">{AUDIENCE_LABEL[phrase.to]}</span>
+            ))}
+          </div>
+        </div>
       )}
-      {phrase.note && <p class="note">{phrase.note}</p>}
-      <div class="card-actions">
-        <button type="button" class="round" aria-label="Play" onClick={() => void play(clip, speed)}>
-          ▶
-        </button>
-        <button type="button" class="round slow" aria-label="Play slowly" onClick={() => void play(clip, 's')}>
-          Slow
-        </button>
+
+      <Hint id="words">Tip: tap any Arabic word to see what it means.</Hint>
+
+      {progress.settings.checking && (
         <button type="button" class={flagged ? 'flag on' : 'flag'} aria-pressed={flagged} onClick={toggleFlag}>
           Sounds off
         </button>
-      </div>
-    </article>
+      )}
+    </section>
   );
 }

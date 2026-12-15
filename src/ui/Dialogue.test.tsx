@@ -1,18 +1,48 @@
-import { fireEvent, screen, within } from '@testing-library/preact';
-import { expect, test } from 'vitest';
+import { act, fireEvent, screen, within } from '@testing-library/preact';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
 import { DIALOGUE_XP } from '../domain/streak';
-import { DialogueScreen } from './Dialogue';
+import { DialogueScreen, TYPING_MS } from './Dialogue';
 import { renderWithApp } from './testing';
+
+/** Plays instantly: each clip "ends" right after it starts. */
+class FakeAudio extends EventTarget {
+  static played: string[] = [];
+  src = '';
+  play() {
+    FakeAudio.played.push(this.src);
+    queueMicrotask(() => this.dispatchEvent(new Event('ended')));
+    return Promise.resolve();
+  }
+  pause() {}
+}
+
+beforeAll(() => vi.stubGlobal('Audio', FakeAudio));
+afterAll(() => vi.unstubAllGlobals());
+beforeEach(() => {
+  vi.useFakeTimers();
+  FakeAudio.played = [];
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const c = buildContent(castYaml, [miniYaml]);
 const TODAY = '2026-12-14';
 
-function toQuestions() {
-  fireEvent.click(screen.getByRole('button', { name: 'Questions' }));
-}
+/** The same chat, but Tata answers after the learner's line. */
+const longer = structuredClone(c);
+longer.units[0].dialogue!.lines.push({ id: 'l03', speaker: 'tata', ar: 'يا حبيبتي', tr: 'ya 7abibti', en: 'My dear' });
+
+const wait = (ms = TYPING_MS + 50) =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+const chat = () => screen.getByRole('list', { name: 'Conversation' });
+const replies = () => screen.queryByRole('group', { name: 'Your reply' });
+const replyButton = (ar: RegExp) => within(replies()!).getByRole('button', { name: ar });
 
 function answerQuestion(right: boolean) {
   const q = c.units[0].dialogue!.questions[0];
@@ -24,49 +54,94 @@ function answerQuestion(right: boolean) {
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 }
 
-test('phase 1 lists every line with the speaker name for non-me lines', () => {
+test('family lines arrive one at a time and play', async () => {
   renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: c });
-  const chat = screen.getByRole('list', { name: 'Conversation' });
-  const lines = within(chat).getAllByRole('listitem');
-  expect(lines).toHaveLength(2);
-  expect(within(lines[0]).getByText('Tata')).toBeTruthy();
-  expect(within(lines[1]).getByText('You')).toBeTruthy();
-  expect(within(lines[1]).queryByText('Tata')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Play all' })).toBeTruthy();
-  expect(within(lines[0]).getByRole('button', { name: 'Play' })).toBeTruthy();
-  expect(within(lines[0]).getByRole('button', { name: 'Play slowly' })).toBeTruthy();
+  expect(screen.getByRole('status', { name: 'Tata is typing' })).toBeTruthy();
+  expect(within(chat()).queryByText("You've brightened the place!")).toBeNull();
+  await wait();
+  expect(screen.queryByRole('status', { name: 'Tata is typing' })).toBeNull();
+  const line = within(chat()).getByText("You've brightened the place!").closest('li')!;
+  expect(within(line).getByText('Tata')).toBeTruthy();
+  expect(within(line).getByText('nawwarti!')).toBeTruthy();
+  expect(within(line).getByRole('button', { name: 'Play' })).toBeTruthy();
+  expect(FakeAudio.played.at(-1)).toMatch(/audio\/d\/u1-dlg\/l01\.s\.mp3$/);
 });
 
-test('your-turn offers exactly 3 options at each me line and continues after a pick', () => {
+test('the typing line, and then the line she answers, are scrolled clear of the reply panel', async () => {
+  const scrolled: { el: Element; panel: boolean }[] = [];
+  Element.prototype.scrollIntoView = function (this: Element) {
+    scrolled.push({ el: this, panel: document.querySelector('.replies') !== null });
+  };
+  const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.classList.contains('replies') ? 250 : 0;
+  });
+  try {
+    renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: c });
+    const typing = screen.getByRole('status', { name: 'Tata is typing' });
+    expect(scrolled.some((s) => s.el === typing)).toBe(true);
+    await wait();
+    expect(replies()).not.toBeNull();
+    const last = chat().lastElementChild!;
+    expect(scrolled.some((s) => s.el === last && s.panel)).toBe(true);
+    // The screen, not just the list, knows the panel's height: it needs that much room below the chat.
+    expect(chat().closest('main')!.style.getPropertyValue('--reply-h')).toBe('250px');
+  } finally {
+    height.mockRestore();
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  }
+});
+
+test('her reply choices sit at the bottom', async () => {
   renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: c });
-  toQuestions();
-  answerQuestion(true);
-  expect(screen.getByRole('heading', { name: 'Your turn' })).toBeTruthy();
-  // Tata's opening line is shown; the learner's line waits for her pick.
-  expect(screen.getByText('نورتي!')).toBeTruthy();
-  const reply = screen.getByRole('group', { name: 'Your reply' });
-  const options = within(reply).getAllByRole('button');
-  expect(options).toHaveLength(3);
+  expect(replies()).toBeNull();
+  await wait();
+  const group = replies()!;
+  expect(group.closest('.bottom-bar')).not.toBeNull();
+  const options = within(group).getAllByRole('button');
   expect(options.map((o) => o.querySelector('[lang="ar"]')?.textContent).sort()).toEqual(['إزيكم؟', 'ده نورك', 'مع السلامة'].sort());
-  fireEvent.click(within(reply).getByRole('button', { name: /^مع السلامة/ }));
-  expect(screen.getByText('Not quite')).toBeTruthy();
-  expect(screen.queryByRole('group', { name: 'Your reply' })).toBeNull();
-  // The real line joins the conversation.
-  expect(within(screen.getByRole('list', { name: 'Conversation' })).getByText("That's your light.")).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Finish' })).toBeTruthy();
 });
 
-test('finishing marks dialogue done and adds 15 XP', () => {
+test('a wrong reply says try another and stays marked', async () => {
+  renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: c });
+  await wait();
+  const wrong = replyButton(/^مع السلامة/);
+  fireEvent.click(wrong);
+  expect(screen.getByText('Not that one, try another reply.')).toBeTruthy();
+  expect(wrong.className).toMatch(/\bwrong\b/);
+  expect((wrong as HTMLButtonElement).disabled).toBe(true);
+  expect(replies()).not.toBeNull();
+  expect(within(chat()).queryByText("That's your light.")).toBeNull();
+  fireEvent.click(replyButton(/^ده نورك/));
+  expect(within(chat()).getByText("That's your light.")).toBeTruthy();
+});
+
+test('tapping during typing does nothing', async () => {
+  renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: longer });
+  await wait();
+  const right = replyButton(/^ده نورك/);
+  fireEvent.click(right);
+  fireEvent.click(right);
+  expect(within(chat()).getAllByText("That's your light.")).toHaveLength(1);
+  expect(replies()).toBeNull();
+  await wait(10);
+  expect(screen.getByRole('status', { name: 'Tata is typing' })).toBeTruthy();
+  expect(replies()).toBeNull();
+  await wait();
+  expect(within(chat()).getAllByText('My dear')).toHaveLength(1);
+});
+
+test('questions follow the chat, then it is marked done with its XP', async () => {
   const app = renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: c });
-  toQuestions();
+  await wait();
+  fireEvent.click(replyButton(/^ده نورك/));
+  await wait();
+  fireEvent.click(screen.getByRole('button', { name: 'Questions' }));
+  expect(screen.getByRole('heading', { name: 'What does Tata say when you arrive?' })).toBeTruthy();
   answerQuestion(false);
-  fireEvent.click(within(screen.getByRole('group', { name: 'Your reply' })).getByRole('button', { name: /^ده نورك/ }));
-  expect(screen.getByText('Right!')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
+  expect(screen.getByRole('heading', { name: 'Conversation complete' })).toBeTruthy();
   expect(app.progress().dialoguesDone).toEqual({ 'u1-dlg': TODAY });
   expect(app.progress().xpByDay[TODAY]).toBe(DIALOGUE_XP);
-  expect(screen.getByRole('heading', { name: 'Conversation complete' })).toBeTruthy();
-  // 1 of 2 right: the question was missed, the reply was right.
+  // 1 of 2 right: the reply was right first time, the question was missed.
   expect(screen.getByText('50%')).toBeTruthy();
 });
 

@@ -36,8 +36,9 @@ describe('the built site works offline', () => {
     const sw = read('sw.js');
     expect(sw).toContain('"index.html"');
     const fonts = readdirSync(join(dist, 'assets')).filter((f) => f.endsWith('.woff2'));
-    expect(fonts.some((f) => f.includes('noto-naskh-arabic'))).toBe(true);
-    expect(fonts.some((f) => f.includes('nunito'))).toBe(true);
+    expect(fonts.some((f) => f.includes('noto-sans-arabic'))).toBe(true);
+    expect(fonts.some((f) => f.includes('plus-jakarta-sans'))).toBe(true);
+    expect(fonts.length, 'only the two cuts the app uses are shipped').toBe(2);
     expect(fonts.filter((f) => !sw.includes(`"assets/${f}"`))).toEqual([]);
   });
 });

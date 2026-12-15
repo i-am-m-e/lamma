@@ -5,6 +5,7 @@ class FakeAudio extends EventTarget {
   static made: FakeAudio[] = [];
   static playResult: () => Promise<void> = () => Promise.resolve();
   paused = true;
+  ended = false;
   src = '';
   constructor() {
     super();
@@ -86,6 +87,31 @@ test('playToEnd waits for the end, reports a load error as false, and is cut sho
   expect(await interrupted).toBe(false);
 });
 
+test('playToEnd gives up when the phone pauses the clip, but not at its natural end or on a stale pause', async () => {
+  const { playToEnd } = await player();
+  const settled = async (p: Promise<boolean>) => Promise.race([p, new Promise((r) => setTimeout(() => r('waiting'), 0))]);
+
+  // The screen locks or a call comes in: the phone pauses the clip and no 'ended' ever comes.
+  const locked = playToEnd('p/a', 'n');
+  await Promise.resolve();
+  const a = FakeAudio.made[0];
+  a.paused = true;
+  a.dispatchEvent(new Event('pause'));
+  expect(await settled(locked)).toBe(false);
+
+  // Starting a clip pauses the last one; that 'pause' arrives after the new clip has started.
+  const next = playToEnd('p/b', 'n');
+  a.dispatchEvent(new Event('pause'));
+  expect(await settled(next)).toBe('waiting');
+
+  // At the end the browser sends 'pause' and then 'ended'.
+  a.paused = true;
+  a.ended = true;
+  a.dispatchEvent(new Event('pause'));
+  a.dispatchEvent(new Event('ended'));
+  expect(await settled(next)).toBe(true);
+});
+
 test('unlockAudio plays a silent sound on the shared element and never throws', async () => {
   const { unlockAudio, play } = await player();
   unlockAudio();
@@ -106,4 +132,30 @@ test('unlocking on the same tap as a real Play does not stop the real clip', asy
   await new Promise((r) => setTimeout(r, 0));
   expect(FakeAudio.made[0].src).toBe('/lamma/audio/p/a.n.mp3');
   expect(FakeAudio.made[0].paused).toBe(false);
+});
+
+test('a second tap on the same clip within 4 seconds plays it slow', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(10_000);
+  const p = await player();
+  await p.playClip('p/u1-a', 'n');
+  expect(FakeAudio.made[0].src).toBe(clipUrl('p/u1-a', 'n'));
+  vi.setSystemTime(13_500);
+  await p.playClip('p/u1-a', 'n');
+  expect(FakeAudio.made[0].src).toBe(clipUrl('p/u1-a', 's'));
+  vi.useRealTimers();
+});
+
+test('a different clip, or the same clip after 4 seconds, plays at the chosen speed', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(10_000);
+  const p = await player();
+  await p.playClip('p/u1-a', 'n');
+  vi.setSystemTime(11_000);
+  await p.playClip('p/u1-b', 'n');
+  expect(FakeAudio.made[0].src).toBe(clipUrl('p/u1-b', 'n'));
+  vi.setSystemTime(15_500);
+  await p.playClip('p/u1-b', 'n');
+  expect(FakeAudio.made[0].src).toBe(clipUrl('p/u1-b', 'n'));
+  vi.useRealTimers();
 });

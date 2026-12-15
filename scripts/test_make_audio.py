@@ -4,8 +4,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import soundfile as sf
 
-from make_audio import Clip, plan_clips, run
+from make_audio import SLOW, Clip, bursts, passes, plan_clips, run, stretch, trim
 
 CAST = """
 me: { name: You, ar: إنتي, gender: f, voice: Yasmin }
@@ -49,17 +50,37 @@ def content(tmp_path: Path) -> Path:
     return d
 
 
-class FakeVoice:
-    def __init__(self, fail_times: int = 0):
-        self.calls: list[tuple[str, str, float]] = []
-        self.fail_times = fail_times
+RATE = 16000
 
-    def __call__(self, text: str, voice: str, speed: float):
-        self.calls.append((text, voice, speed))
+
+def tone(segments, length=1.4, rate=RATE, freq=220.0):
+    """Silence with a tone in each (start, end) second range: stands in for speech bursts."""
+    t = np.arange(int(length * rate)) / rate
+    wav = np.zeros_like(t, dtype=np.float32)
+    for a, b in segments:
+        on = (t >= a) & (t < b)
+        wav[on] = 0.5 * np.sin(2 * np.pi * freq * t[on])
+    return wav
+
+
+CLEAN = [(0.2, 0.65)]
+STRAY = [(0.2, 0.65), (0.98, 1.15)]
+
+
+class FakeVoice:
+    """Returns a stray take for the seeds in `stray_seeds`, a clean one otherwise."""
+
+    def __init__(self, fail_times: int = 0, stray_seeds=()):
+        self.calls: list[tuple[str, str, int]] = []
+        self.fail_times = fail_times
+        self.stray_seeds = set(stray_seeds)
+
+    def __call__(self, text: str, voice: str, seed: int):
+        self.calls.append((text, voice, seed))
         if self.fail_times > 0:
             self.fail_times -= 1
             raise RuntimeError("voice glitch")
-        return np.zeros(1600, dtype=np.float32), 16000
+        return tone(STRAY if seed in self.stray_seeds else CLEAN), RATE
 
 
 def quiet(*_args):
@@ -83,7 +104,7 @@ def test_run_makes_both_speeds_then_skips_unchanged(content, tmp_path):
     )
     assert (out / "p" / "u1-a.n.mp3").stat().st_size > 0
     assert (out / "d" / "u1-dlg" / "l01.s.mp3").exists()
-    assert {c[2] for c in voice.calls} == {0.9, 0.7}
+    assert {c[2] for c in voice.calls} == {1}  # one clean natural take per clip; slow is made from it
 
     second = run(content, out, FakeVoice(), log=quiet)
     assert second.made == []
@@ -122,8 +143,8 @@ def test_a_glitch_is_retried(content, tmp_path):
 def test_a_clip_that_keeps_failing_is_reported_not_skipped(content, tmp_path):
     out = tmp_path / "audio"
     report = run(content, out, FakeVoice(fail_times=10**6), log=quiet)
-    assert len(report.failed) == 6
-    assert "p/u1-a.n" in report.failed[0] or any("p/u1-a.n" in f for f in report.failed)
+    assert len(report.failed) == 3  # one line per clip; neither speed is written
+    assert any(f.startswith("p/u1-a:") for f in report.failed)
     assert json.loads((out / "manifest.json").read_text()) == {}
 
 
@@ -144,12 +165,79 @@ class FakeTTS:
         return np.zeros(10, dtype=np.float32)
 
 
-def test_voicetut_keeps_our_vowel_marks_and_fills_in_the_rest():
-    from make_audio import voicetut_synth
+def test_voicetut_keeps_our_vowel_marks_and_asks_for_an_exact_length():
+    from make_audio import MARGIN, NATURAL, voicetut_synth
 
     tts = FakeTTS()
-    wav, rate = voicetut_synth(tts)("اهلا! إزيِّك؟", "Yasmin", 0.7)
+    seeds = []
+    synth = voicetut_synth(tts, estimate=lambda text, voice: 0.4, seed=seeds.append)
+    wav, rate = synth("اهلا! إزيِّك؟", "Yasmin", 2)
     assert rate == 24000
     text, kwargs = tts.calls[0]
     assert text == "أَهْلًا! إزيِّك؟"  # kasra kept: "to a woman" must not become "to a man"
-    assert kwargs == {"speaker": "Yasmin", "speed": 0.7, "normalize": False}
+    assert kwargs == {"speaker": "Yasmin", "normalize": False, "duration": pytest.approx(0.4 * NATURAL + MARGIN)}
+    assert seeds == [2]
+
+
+def test_one_clean_burst_passes():
+    segs = bursts(tone(CLEAN), RATE)
+    assert len(segs) == 1
+    assert passes(segs, words=1)
+
+
+def test_stray_burst_fails_for_one_word_and_for_many():
+    segs = bursts(tone(STRAY), RATE)
+    assert len(segs) == 2
+    assert not passes(segs, words=1)
+    assert not passes(segs, words=3)
+
+
+def test_two_real_words_with_a_pause_pass():
+    segs = bursts(tone([(0.1, 0.5), (0.8, 1.3)]), RATE)
+    assert passes(segs, words=2)
+
+
+def test_trim_keeps_short_margins():
+    wav = tone(CLEAN)
+    out = trim(wav, RATE, bursts(wav, RATE))
+    assert len(out) / RATE == pytest.approx(0.45 + 0.1 + 0.15, abs=0.08)  # burst edges are read in 64 ms frames
+
+
+def test_trim_drops_a_trailing_stray_when_asked():
+    wav = tone(STRAY)
+    out = trim(wav, RATE, bursts(wav, RATE), drop_strays=True)
+    assert len(out) / RATE == pytest.approx(0.45 + 0.1 + 0.15, abs=0.08)  # burst edges are read in 64 ms frames
+
+
+def test_stretch_keeps_pitch_and_lengthens():
+    wav = tone([(0.0, 1.0)], length=1.0)
+    out = stretch(wav, RATE, SLOW)
+    assert len(out) / RATE == pytest.approx(1 / SLOW, rel=0.05)
+    spectrum = np.abs(np.fft.rfft(out[RATE // 4 : RATE // 4 + RATE // 2]))
+    peak = np.argmax(spectrum) * RATE / (RATE // 2)
+    assert peak == pytest.approx(220, rel=0.02)
+
+
+def test_takes_retry_until_clean(content, tmp_path):
+    out = tmp_path / "audio"
+    voice = FakeVoice(stray_seeds={1})
+    report = run(content, out, voice, log=quiet)
+    assert report.weak == []
+    assert {c[2] for c in voice.calls} == {1, 2}
+    natural, rate = sf.read(out / "p" / "u1-a.n.mp3")
+    assert len(natural) / rate < 0.9  # the clean seed-2 take, trimmed; the stray take was 1.4 s
+
+
+def test_all_takes_fail_ships_the_cleanest_and_reports_it(content, tmp_path):
+    out = tmp_path / "audio"
+    report = run(content, out, FakeVoice(stray_seeds={1, 2, 3}), log=quiet)
+    assert sorted(report.weak) == ["d/u1-dlg/l01", "p/u1-a", "p/u1-b"]
+    assert (out / "p" / "u1-a.n.mp3").exists() and (out / "p" / "u1-a.s.mp3").exists()
+
+
+def test_slow_file_is_the_stretched_natural_take(content, tmp_path):
+    out = tmp_path / "audio"
+    run(content, out, FakeVoice(), log=quiet)
+    natural, rate = sf.read(out / "p" / "u1-a.n.mp3")
+    slow, _ = sf.read(out / "p" / "u1-a.s.mp3")
+    assert len(slow) / len(natural) == pytest.approx(1 / SLOW, rel=0.08)

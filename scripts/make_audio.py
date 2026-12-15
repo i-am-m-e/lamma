@@ -5,7 +5,14 @@
 
 Each phrase and dialogue line gets two MP3s: natural speed (.n) and slow (.s), under
 public/audio/<clip id>.<speed>.mp3. public/audio/manifest.json remembers what text, voice and
-speed each file was made from, so re-running only remakes what changed.
+pipeline each file was made from, so re-running only remakes what changed.
+
+Why the clip lengths are set by hand: left alone, the voice engine stretches any phrase shorter than
+about 2 seconds toward 2 seconds, and fills the extra time with a stray sound after the word. So each
+natural take is given the length the engine itself would estimate without that stretch. Up to three
+takes are made; the first with no stray burst wins. The slow file is that same take slowed down with
+WSOLA (pitch kept), because giving the engine more time makes it pad, not slow down.
+Clips whose takes all had a stray burst are listed in docs/audio-report.md for a person to check.
 """
 from __future__ import annotations
 
@@ -22,11 +29,15 @@ import soundfile as sf
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-SPEEDS = {"n": 0.9, "s": 0.7}
+NATURAL = 1.05  # times the engine's unstretched length estimate
+MARGIN = 0.2  # seconds added to that estimate
+SLOW = 0.65  # the slow file plays the natural take at this rate
+TAKES = 3
 RETRIES = 3
+PIPELINE = f"v2 natural={NATURAL}+{MARGIN} slow={SLOW} takes={TAKES}"
 
-# text, voice name, speed -> (waveform, sample rate)
-Synth = Callable[[str, str, float], "tuple[np.ndarray, int]"]
+# text, voice name, seed -> (natural-speed waveform, sample rate)
+Synth = Callable[[str, str, int], "tuple[np.ndarray, int]"]
 
 
 @dataclass(frozen=True)
@@ -42,6 +53,105 @@ class Report:
     skipped: list[str] = field(default_factory=list)
     removed: list[str] = field(default_factory=list)
     failed: list[str] = field(default_factory=list)
+    weak: list[str] = field(default_factory=list)  # clip ids whose every take had a stray burst
+
+
+# ---------------------------------------------------------------- checking and shaping a take
+
+GAP = 0.18  # quieter stretches shorter than this are inside one burst
+STRAY_LEN = 0.3  # a burst shorter than this...
+STRAY_GAP = 0.25  # ...starting this long after the speech before it, is a stray sound
+LEAD, TAIL = 0.1, 0.15  # silence kept before and after the speech
+
+
+def bursts(wav: np.ndarray, rate: int) -> list[tuple[float, float]]:
+    """Stretches of sound, in seconds, with short pauses inside a burst merged."""
+    import librosa
+
+    y = np.asarray(wav, dtype=np.float32)
+    if not np.any(y):
+        return []
+    found: list[list[float]] = []
+    for a, b in librosa.effects.split(y, top_db=35, frame_length=1024, hop_length=256):
+        a, b = a / rate, b / rate
+        if b - a < 0.04:
+            continue
+        if found and a - found[-1][1] < GAP:
+            found[-1][1] = b
+        else:
+            found.append([a, b])
+    return [(a, b) for a, b in found]
+
+
+def _strays(segments: list[tuple[float, float]]) -> list[int]:
+    return [
+        i
+        for i in range(1, len(segments))
+        if segments[i][1] - segments[i][0] < STRAY_LEN and segments[i][0] - segments[i - 1][1] > STRAY_GAP
+    ]
+
+
+def passes(segments: list[tuple[float, float]], words: int) -> bool:
+    """A clean take: some speech, no stray burst, and one burst for a one-word phrase."""
+    if not segments or _strays(segments):
+        return False
+    return len(segments) == 1 if words == 1 else True
+
+
+def _badness(segments: list[tuple[float, float]], words: int) -> float:
+    if not segments:
+        return float("inf")
+    extra = max(0, len(segments) - 1) if words == 1 else 0
+    return len(_strays(segments)) * 2 + extra + sum(segments[i][1] - segments[i][0] for i in _strays(segments))
+
+
+def trim(wav: np.ndarray, rate: int, segments: list[tuple[float, float]], drop_strays: bool = False) -> np.ndarray:
+    """Cut the silence to short margins; with drop_strays, also cut stray bursts at the end."""
+    y = np.asarray(wav, dtype=np.float32)
+    if not segments:
+        return y
+    keep = list(segments)
+    if drop_strays:
+        strays = set(_strays(keep))
+        while len(keep) > 1 and len(keep) - 1 in strays:
+            keep.pop()
+            strays = set(_strays(keep))
+    start = max(0, int((keep[0][0] - LEAD) * rate))
+    end = min(len(y), int((keep[-1][1] + TAIL) * rate))
+    out = y[start:end].copy()
+    fade = min(len(out) // 4, int(0.01 * rate))
+    if fade:
+        out[:fade] *= np.linspace(0, 1, fade, dtype=np.float32)
+        out[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)
+    return out
+
+
+def stretch(wav: np.ndarray, rate: int, factor: float, frame: int = 1024, search: int = 256) -> np.ndarray:
+    """Play `wav` at `factor` speed without changing its pitch (WSOLA). factor < 1 makes it longer."""
+    x = np.asarray(wav, dtype=np.float64)
+    if len(x) == 0:
+        return x.astype(np.float32)
+    hop = frame // 2
+    window = np.hanning(frame + 1)[:-1]  # periodic: overlapping halves sum to 1
+    pad = frame + search
+    xp = np.pad(x, (pad, pad + frame))
+    out_len = int(round(len(x) / factor))
+    y = np.zeros(out_len + 2 * frame)
+    prev = 0
+    k = 0
+    while k * hop < out_len:
+        nominal = int(round(k * hop * factor))
+        if k == 0:
+            pos = 0
+        else:
+            follow = xp[pad + prev + hop : pad + prev + hop + frame]
+            lo = max(-search, nominal - search)
+            region = xp[pad + lo : pad + nominal + search + frame]
+            pos = lo + int(np.argmax(np.correlate(region, follow, mode="valid")))
+        y[k * hop : k * hop + frame] += xp[pad + pos : pad + pos + frame] * window
+        prev = pos
+        k += 1
+    return y[:out_len].astype(np.float32)
 
 
 def _yaml(path: Path) -> dict:
@@ -70,15 +180,26 @@ def plan_clips(content_dir: Path) -> list[Clip]:
     return clips
 
 
-def _fingerprint(clip: Clip, speed: float) -> str:
-    return hashlib.sha1(f"{clip.text}|{clip.voice}|{speed}".encode("utf-8")).hexdigest()
+def _fingerprint(clip: Clip) -> str:
+    return hashlib.sha1(f"{clip.text}|{clip.voice}|{PIPELINE}".encode("utf-8")).hexdigest()
+
+
+def _take(synth: Synth, clip: Clip, seed: int, retries: int):
+    error: Exception | None = None
+    for _ in range(retries):
+        try:
+            wav, rate = synth(clip.text, clip.voice, seed)
+            return np.asarray(wav, dtype=np.float32), rate
+        except Exception as e:  # noqa: BLE001 - any voice failure is retried, then reported
+            error = e
+    raise RuntimeError(str(error))
 
 
 def run(
     content_dir: Path,
     out_dir: Path,
     synth: Synth,
-    speeds: dict[str, float] = SPEEDS,
+    takes: int = TAKES,
     retries: int = RETRIES,
     log: Callable[..., None] = print,
 ) -> Report:
@@ -88,42 +209,42 @@ def run(
     clips = plan_clips(content_dir)
     manifest: dict[str, dict[str, str]] = {}
     report = Report()
-    total = len(clips) * len(speeds)
-    i = 0
 
-    for clip in clips:
-        entry: dict[str, str] = {}
-        for key, speed in speeds.items():
-            i += 1
-            name = f"{clip.clip_id}.{key}"
-            path = out_dir / f"{name}.mp3"
-            print_id = f"[{i}/{total}] {name}"
-            fp = _fingerprint(clip, speed)
-            if old.get(clip.clip_id, {}).get(key) == fp and path.exists():
-                entry[key] = fp
-                report.skipped.append(name)
-                continue
-            error: Exception | None = None
-            for _ in range(retries):
-                try:
-                    wav, rate = synth(clip.text, clip.voice, speed)
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    sf.write(str(path), np.asarray(wav, dtype=np.float32), rate, format="MP3")
-                    error = None
+    for i, clip in enumerate(clips, 1):
+        fp = _fingerprint(clip)
+        paths = {key: out_dir / f"{clip.clip_id}.{key}.mp3" for key in ("n", "s")}
+        if old.get(clip.clip_id) == {"n": fp, "s": fp} and all(p.exists() for p in paths.values()):
+            manifest[clip.clip_id] = {"n": fp, "s": fp}
+            report.skipped += [f"{clip.clip_id}.n", f"{clip.clip_id}.s"]
+            continue
+        words = len(clip.text.split())
+        best = None  # (badness, wav, rate, segments)
+        try:
+            for seed in range(1, takes + 1):
+                wav, rate = _take(synth, clip, seed, retries)
+                segs = bursts(wav, rate)
+                score = 0.0 if passes(segs, words) else _badness(segs, words)
+                if best is None or score < best[0]:
+                    best = (score, wav, rate, segs)
+                if score == 0.0:
                     break
-                except Exception as e:  # noqa: BLE001 - any voice failure is retried, then reported
-                    error = e
-            if error is None:
-                entry[key] = fp
-                report.made.append(name)
-                log(f"{print_id} made")
-            else:
-                report.failed.append(f"{name}: {error}")
-                log(f"{print_id} FAILED: {error}")
-        if entry:
-            manifest[clip.clip_id] = entry
+        except RuntimeError as e:
+            report.failed.append(f"{clip.clip_id}: {e}")
+            log(f"[{i}/{len(clips)}] {clip.clip_id} FAILED: {e}")
+            continue
+        score, wav, rate, segs = best
+        weak = score > 0.0
+        natural = trim(wav, rate, segs, drop_strays=weak)
+        for key, audio in (("n", natural), ("s", stretch(natural, rate, SLOW))):
+            paths[key].parent.mkdir(parents=True, exist_ok=True)
+            sf.write(str(paths[key]), audio, rate, format="MP3")
+            report.made.append(f"{clip.clip_id}.{key}")
+        if weak:
+            report.weak.append(clip.clip_id)
+        manifest[clip.clip_id] = {"n": fp, "s": fp}
+        log(f"[{i}/{len(clips)}] {clip.clip_id} made{' (weak)' if weak else ''}")
 
-    wanted = {f"{c.clip_id}.{k}.mp3" for c in clips for k in speeds}
+    wanted = {f"{c.clip_id}.{k}.mp3" for c in clips for k in ("n", "s")}
     for mp3 in sorted(out_dir.rglob("*.mp3")):
         rel = mp3.relative_to(out_dir).as_posix()
         if rel not in wanted:
@@ -134,8 +255,8 @@ def run(
     return report
 
 
-def voicetut_synth(tts=None) -> Synth:
-    """VoiceTut as a Synth.
+def voicetut_synth(tts=None, estimate=None, seed=None) -> Synth:
+    """VoiceTut as a Synth that makes the natural-speed take.
 
     The engine's own text clean-up strips every vowel mark and re-adds its own, which would turn
     إزيِّك (to a woman) into إزيَّك (to a man). So we keep our marks and only let its vowel table
@@ -145,12 +266,54 @@ def voicetut_synth(tts=None) -> Synth:
         from voicetut_tts import VoiceTutTTS
 
         tts = VoiceTutTTS.from_pretrained("mohammedaly22/VoiceTut-TTS")
+    if seed is None:
+        import torch
 
-    def synth(text: str, voice: str, speed: float):
+        seed = torch.manual_seed
+    if estimate is None:
+
+        def estimate(text: str, voice: str) -> float:
+            """Seconds the engine would give this text, without its stretch for short phrases."""
+            speaker = tts.registry.get(voice)
+            frames = tts.model.audio_tokenizer.config.frame_rate
+            ref_frames = sf.info(speaker.audio_path).duration * frames
+            est = tts.model.duration_estimator.estimate_duration(text, speaker.reference_text, ref_frames, low_threshold=None)
+            return est / frames
+
+    def synth(text: str, voice: str, take_seed: int):
         marked = tts.normalizer.apply_diacritics(text)
-        return tts.synthesize(marked, speaker=voice, speed=speed, normalize=False), tts.sampling_rate
+        seed(take_seed)
+        length = estimate(marked, voice) * NATURAL + MARGIN
+        return tts.synthesize(marked, speaker=voice, normalize=False, duration=length), tts.sampling_rate
 
     return synth
+
+
+def write_report(report: Report, clips: list[Clip], path: Path) -> None:
+    texts = {c.clip_id: c.text for c in clips}
+    lines = [
+        "# Audio report",
+        "",
+        f"Made by `scripts/make_audio.py` ({PIPELINE}).",
+        "",
+        "Each clip gets up to three takes; the first with no stray sound after the words is kept.",
+        "The clips below had a stray sound in every take. The quietest take was kept and any stray",
+        "sound at its end was cut. Please listen to these in Settings → Content check.",
+        "",
+    ]
+    if report.weak:
+        lines += [f"- `{cid}`: {texts.get(cid, '')}" for cid in sorted(report.weak)]
+    else:
+        lines.append("None: every clip had a clean take.")
+    if report.failed:
+        lines += ["", "Clips the voice could not make at all:", ""] + [f"- {f}" for f in report.failed]
+    lines += [
+        "",
+        "Not checked: whether each word is the right word. That needs a speech recognizer",
+        "(for example Whisper), which is a large download and waits for the owner's OK.",
+        "",
+    ]
+    path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> int:
@@ -165,7 +328,12 @@ def main() -> int:
         return 0
 
     report = run(content_dir, out_dir, voicetut_synth(), log=lambda m: print(m, flush=True))
-    print(f"made {len(report.made)}, skipped {len(report.skipped)}, removed {len(report.removed)}, failed {len(report.failed)}")
+    if report.made or report.failed:
+        write_report(report, plan_clips(content_dir), ROOT / "docs" / "audio-report.md")
+    print(
+        f"made {len(report.made)}, skipped {len(report.skipped)}, removed {len(report.removed)}, "
+        f"weak {len(report.weak)}, failed {len(report.failed)}"
+    )
     for f in report.failed:
         print(f"  failed: {f}")
     return 1 if report.failed else 0

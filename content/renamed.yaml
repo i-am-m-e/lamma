@@ -1,0 +1,4 @@
+# When a phrase id changes, map the old id to the new one here, so saved progress follows it.
+# Example:
+#   u1-old-id: u1-new-id
+{}

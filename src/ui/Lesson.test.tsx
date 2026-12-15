@@ -1,12 +1,13 @@
 import { fireEvent, render, screen, within } from '@testing-library/preact';
-import { expect, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
 import { lessonXp } from '../domain/game';
 import { defaultProgress, type Progress } from '../domain/progress';
 import { dueIds } from '../domain/srs';
-import { buildLessonQuestions, buildReviewQuestions, type Q } from '../practice/questions';
+import { teachingItems } from '../content/load';
+import { buildLessonQuestions, buildReviewQuestions, lessonSteps, subjectIds, type Q } from '../practice/questions';
 import { mulberry32 } from '../practice/rng';
 import { LessonScreen, ReviewScreen } from './Lesson';
 import { Summary } from './Summary';
@@ -17,11 +18,39 @@ const [l1, l2] = c.units[0].lessons;
 const TODAY = '2026-12-14';
 const CHOICE_KINDS = ['listen', 'read', 'toArabic', 'whoTo', 'reply'];
 
-function skipIntro() {
-  while (!screen.queryByRole('button', { name: 'Start practice' })) {
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+class FakeAudio extends EventTarget {
+  static played: string[] = [];
+  src = '';
+  play() {
+    FakeAudio.played.push(this.src);
+    return Promise.resolve();
   }
-  fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
+  pause() {}
+}
+
+beforeAll(() => vi.stubGlobal('Audio', FakeAudio));
+afterAll(() => vi.unstubAllGlobals());
+afterEach(() => {
+  FakeAudio.played = [];
+  location.hash = '';
+});
+
+/** Go through the new cards and the quick questions between them, to the practice round. */
+function learn() {
+  for (let guard = 0; guard < 40; guard++) {
+    const next = screen.queryByRole('button', { name: 'Got it, next' });
+    if (next) {
+      fireEvent.click(next);
+      continue;
+    }
+    if (screen.queryByRole('region', { name: 'Quick check' })) {
+      fireEvent.click(within(screen.getByRole('group', { name: 'Choices' })).getAllByRole('button')[0]);
+      fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+      continue;
+    }
+    return;
+  }
 }
 
 /** Answer the question on screen, right or wrong, the way she would by tapping. */
@@ -58,7 +87,7 @@ function next() {
 test('a perfect first lesson: marked done, a card per phrase due tomorrow, and the full XP', () => {
   const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
   const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
-  skipIntro();
+  learn();
   for (const q of qs) {
     pick(q, true);
     expect(screen.getByText('Right!')).toBeTruthy();
@@ -78,7 +107,7 @@ test('a wrong answer shows the right one, and the question comes back at the end
   while (!CHOICE_KINDS.includes(buildLessonQuestions(l1, c, [], mulberry32(seed))[0].kind)) seed++;
   const qs = buildLessonQuestions(l1, c, [], mulberry32(seed));
   const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={seed} />, { content: c });
-  skipIntro();
+  learn();
 
   pick(qs[0], false);
   expect(screen.getByText('Not quite')).toBeTruthy();
@@ -109,7 +138,7 @@ test('a lesson mixes in phrases she knows (due ones first) and grades them too',
   const known = ['u1-ezzayak', 'u1-hamdulillah', 'u1-ezzayek'];
   const qs = buildLessonQuestions(l2, c, known, mulberry32(5));
   const app = renderWithApp(<LessonScreen lessonId="u1l2" seed={5} />, { content: c, progress });
-  skipIntro();
+  learn();
   for (const q of qs) {
     pick(q, true);
     next();
@@ -138,10 +167,19 @@ test('the summary shows the perfect bonus only when there were no mistakes', () 
   expect(screen.getByText('75%')).toBeTruthy();
 });
 
-test('review with nothing due says so and offers the way home', () => {
-  renderWithApp(<ReviewScreen seed={1} />, { content: c });
-  expect(screen.getByText(/Nothing due/)).toBeTruthy();
-  expect(screen.getByRole('link', { name: /Home/ }).getAttribute('href')).toBe('#/');
+test('review with nothing due says when phrases come back, and keeps the tab bar', () => {
+  const progress: Progress = {
+    ...defaultProgress(),
+    cards: {
+      'u1-ezzayek': { box: 1, due: '2026-12-15', seen: 1, wrong: 0 },
+      'u1-hamdulillah': { box: 1, due: '2026-12-15', seen: 1, wrong: 0 },
+    },
+  };
+  renderWithApp(<ReviewScreen seed={1} />, { content: c, progress });
+  expect(screen.getByRole('heading', { name: 'Nothing due today' })).toBeTruthy();
+  expect(screen.getByText('2 phrases come back tomorrow.')).toBeTruthy();
+  const tabs = screen.getByRole('navigation', { name: 'Main' });
+  expect(within(tabs).getByRole('link', { name: /Review/ }).getAttribute('aria-current')).toBe('page');
 });
 
 test('a review grades only the due cards and adds 10 XP', () => {
@@ -165,4 +203,145 @@ test('a review grades only the due cards and adds 10 XP', () => {
   expect(p.cards['u1-da-nourek'].box).toBe(4);
   expect(p.cards['u1-ezzayek']).toEqual(progress.cards['u1-ezzayek']);
   expect(p.xpByDay[TODAY]).toBe(10);
+});
+
+test('a lesson finished after midnight credits the day it finished', () => {
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  let day = TODAY;
+  const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c, now: () => day });
+  learn();
+  day = '2026-12-15';
+  for (const q of qs) {
+    pick(q, true);
+    next();
+  }
+  const p = app.progress();
+  expect(p.lessonsDone.u1l1).toBe('2026-12-15');
+  expect(Object.keys(p.xpByDay)).toEqual(['2026-12-15']);
+  for (const id of l1.phraseIds) expect(p.cards[id].due).toBe('2026-12-16');
+});
+
+test('a lesson teaches two cards, then asks a quick question on them, with no skip button', () => {
+  renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  expect(screen.queryByRole('button', { name: /Skip/ })).toBeNull();
+  expect(screen.getByRole('region', { name: 'New phrase' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
+  expect(screen.getByRole('region', { name: 'New phrase' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
+  expect(screen.getByRole('region', { name: 'Quick check' })).toBeTruthy();
+});
+
+test('the close button leaves at once on the first card, and asks once she has started', () => {
+  const { unmount } = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  location.hash = '#/lesson/u1l1';
+  fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
+  expect(location.hash).toBe('#/');
+  unmount();
+
+  location.hash = '#/lesson/u1l1';
+  renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
+  const ask = screen.getByRole('alertdialog', { name: 'Leave this lesson?' });
+  fireEvent.click(within(ask).getByRole('button', { name: 'Keep going' }));
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+  expect(location.hash).toBe('#/lesson/u1l1');
+  fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
+  fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Leave' }));
+  expect(location.hash).toBe('#/');
+});
+
+test('a listening question hides the Arabic until she answers, and Check waits for a pick', () => {
+  const steps = lessonSteps(l1, c, mulberry32(8));
+  const check = steps[2].kind === 'check' ? steps[2].q : null;
+  if (check?.kind !== 'listen') throw new Error('expected a listening question');
+  const phrase = c.phrases[check.phraseId];
+  renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
+  const quick = screen.getByRole('region', { name: 'Quick check' });
+  expect(within(quick).getByRole('heading', { name: 'What did you hear?' })).toBeTruthy();
+  expect(within(quick).queryByText(phrase.ar)).toBeNull();
+  expect((screen.getByRole('button', { name: 'Check' }) as HTMLButtonElement).disabled).toBe(true);
+  const choices = within(screen.getByRole('group', { name: 'Choices' })).getAllByRole('button');
+  fireEvent.click(choices[check.answer]);
+  expect((screen.getByRole('button', { name: 'Check' }) as HTMLButtonElement).disabled).toBe(false);
+  fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+  expect(screen.getAllByText(phrase.ar).length).toBeGreaterThan(0);
+});
+
+test('a wrong answer keeps her pick in view and plays the right answer slowly', async () => {
+  const steps = lessonSteps(l1, c, mulberry32(8));
+  const check = steps[2].kind === 'check' ? steps[2].q : null;
+  if (check?.kind !== 'listen') throw new Error('expected a listening question');
+  renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
+  const wrong = (check.answer + 1) % check.options.length;
+  const choices = within(screen.getByRole('group', { name: 'Choices' })).getAllByRole('button');
+  fireEvent.click(choices[wrong]);
+  FakeAudio.played = [];
+  fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+  await Promise.resolve();
+  expect(screen.getByText('Not quite')).toBeTruthy();
+  expect(choices[wrong].className).toMatch(/\bwrong\b/);
+  expect(choices[check.answer].className).toMatch(/\bright\b/);
+  expect(FakeAudio.played.at(-1)).toMatch(new RegExp(`p/${check.phraseId}\\.s\\.mp3$`));
+});
+
+test('the first question of each kind shows a one-line tip, once', () => {
+  const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
+  expect(screen.getByText(/Tip: play it as often/)).toBeTruthy();
+  expect(app.progress().seen['hint:listen']).toBe(true);
+});
+
+/** Runs lesson 1 with the first question missed once. */
+function lessonWithOneMiss() {
+  let seed = 1;
+  while (!CHOICE_KINDS.includes(buildLessonQuestions(l1, c, [], mulberry32(seed))[0].kind)) seed++;
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(seed));
+  const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={seed} />, { content: c });
+  learn();
+  pick(qs[0], false);
+  next();
+  for (const q of qs.slice(1)) {
+    pick(q, true);
+    next();
+  }
+  pick(qs[0], true);
+  next();
+  return { app, qs, seed };
+}
+
+test('lesson complete shows phrases, percent and chips', () => {
+  const { qs } = lessonWithOneMiss();
+  expect(screen.getByRole('heading', { name: 'Lesson complete' })).toBeTruthy();
+  // Counted the way Home counts them: a woman/man/group set is one phrase.
+  expect(screen.getByText('Phrases').nextElementSibling?.textContent).toBe(String(teachingItems(l1, c).length));
+  expect(screen.getByText('Correct').nextElementSibling?.textContent).toBe(`${Math.round(((qs.length - 1) / qs.length) * 100)}%`);
+  const chips = within(screen.getByRole('list', { name: 'What you learned' })).getAllByRole('listitem');
+  expect(chips).toHaveLength(teachingItems(l1, c).length);
+  expect(chips[0].textContent).toMatch(/How are you\?/);
+  expect(screen.getByRole('link', { name: 'Next lesson' }).getAttribute('href')).toBe('#/lesson/u1l2');
+});
+
+test('practise the ones I missed runs only those, and saves nothing more', () => {
+  const { app, qs, seed } = lessonWithOneMiss();
+  const missed = subjectIds(qs[0]);
+  const before = app.progress();
+  fireEvent.click(screen.getByRole('button', { name: `Practise the ${missed.length} I missed` }));
+  const drill = buildReviewQuestions(missed, c, mulberry32(seed + 2));
+  expect(drill.flatMap(subjectIds).every((id) => missed.includes(id))).toBe(true);
+  for (const q of drill) {
+    pick(q, true);
+    next();
+  }
+  expect(screen.getByRole('heading', { name: 'Lesson complete' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /I missed/ })).toBeNull();
+  const after = app.progress();
+  expect(after.cards).toEqual(before.cards);
+  expect(after.xpByDay).toEqual(before.xpByDay);
+  expect(after.lessonsDone).toEqual(before.lessonsDone);
 });

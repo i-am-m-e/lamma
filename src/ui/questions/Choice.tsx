@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { phraseClip } from '../../audio/clips';
 import { play } from '../../audio/player';
 import type { Phrase } from '../../content/types';
@@ -6,6 +6,7 @@ import type { Q } from '../../practice/questions';
 import { Arabic } from '../Arabic';
 import { withoutAudience } from '../audience';
 import { useApp } from '../ctx';
+import { AnswerOption, MainButton, PlayButton, SpeedSwitch, useSpeed } from '../kit';
 
 export type ChoiceQ = Extract<Q, { kind: 'listen' | 'read' | 'toArabic' | 'whoTo' | 'reply' }>;
 
@@ -18,22 +19,25 @@ interface Props {
 /** Listen, read, say it in Arabic, who are you talking to, and your reply. */
 export function Choice({ q, answered, onAnswer }: Props) {
   const { content, progress } = useApp();
-  const { speed, helper } = progress.settings;
+  const { helper } = progress.settings;
+  const [speed, setSpeed] = useSpeed();
   const [picked, setPicked] = useState<number | null>(null);
+  const options = useRef<HTMLDivElement>(null);
   const audioId = q.kind === 'listen' ? q.phraseId : q.kind === 'reply' ? q.promptId : null;
 
   useEffect(() => {
     if (audioId) void play(phraseClip(audioId), speed);
   }, [q]);
 
-  const replay = audioId && (
-    <div class="replay">
-      <button type="button" class="round big-play" aria-label="Play" onClick={() => void play(phraseClip(audioId), speed)}>
-        ▶
-      </button>
-      <button type="button" class="round slow" aria-label="Play slowly" onClick={() => void play(phraseClip(audioId), 's')}>
-        Slow
-      </button>
+  // Keep her pick and the right answer in view above the feedback panel.
+  useEffect(() => {
+    if (answered) options.current?.querySelector('.option.wrong, .option.right')?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  }, [answered]);
+
+  const player = audioId && (
+    <div class="listen-hero">
+      <PlayButton clip={phraseClip(audioId)} speed={speed} size={q.kind === 'listen' ? 'huge' : 'big'} />
+      <SpeedSwitch value={speed} onChange={setSpeed} />
     </div>
   );
 
@@ -41,23 +45,27 @@ export function Choice({ q, answered, onAnswer }: Props) {
   let prompt = null;
   switch (q.kind) {
     case 'listen':
-      ask = 'What does this mean?';
-      prompt = replay;
+      ask = 'What did you hear?';
+      prompt = player;
       break;
     case 'read': {
       const p = content.phrases[q.phraseId];
       ask = 'What does this mean?';
-      prompt = <Arabic key={p.id} text={p.ar} tr={p.tr} big />;
+      prompt = (
+        <div class="card prompt-card">
+          <Arabic key={p.id} text={p.ar} tr={p.tr} big />
+        </div>
+      );
       break;
     }
     case 'toArabic':
       ask = 'How do you say this?';
-      prompt = <p class="en big">{content.phrases[q.phraseId].en}</p>;
+      prompt = <p class="card prompt-card en big">{content.phrases[q.phraseId].en}</p>;
       break;
     case 'whoTo': {
       const answer = content.phrases[q.options[q.answer]];
       ask = `You're talking to ${q.target.label}.`;
-      prompt = <p class="en big">Say “{withoutAudience(answer.en)}”</p>;
+      prompt = <p class="card prompt-card en big">Say “{withoutAudience(answer.en)}”</p>;
       break;
     }
     case 'reply': {
@@ -65,11 +73,11 @@ export function Choice({ q, answered, onAnswer }: Props) {
       const who = p.by !== 'me' ? content.cast[p.by]?.name : null;
       ask = "What's the best reply?";
       prompt = (
-        <>
+        <div class="card prompt-card">
           <p class="who">{who ? `${who} says:` : 'Someone says:'}</p>
           <Arabic key={p.id} text={p.ar} tr={p.tr} big />
-          {replay}
-        </>
+          {player}
+        </div>
       );
       break;
     }
@@ -84,35 +92,26 @@ export function Choice({ q, answered, onAnswer }: Props) {
     </>
   );
 
-  const optionClass = (i: number) => {
-    if (!answered) return picked === i ? 'option picked' : 'option';
-    if (i === q.answer) return 'option right';
-    return i === picked ? 'option wrong' : 'option';
+  const state = (i: number) => {
+    if (!answered) return undefined;
+    if (i === q.answer) return 'right';
+    return i === picked ? 'wrong' : 'dim';
   };
 
   return (
     <section class="q">
       <h2 class="q-ask">{ask}</h2>
       <div class="q-prompt">{prompt}</div>
-      <div class="options" role="group" aria-label="Choices">
+      <div class="options" role="group" aria-label="Choices" ref={options}>
         {q.options.map((o, i) => (
-          <button
-            type="button"
-            key={o}
-            class={optionClass(i)}
-            aria-pressed={picked === i}
-            disabled={answered}
-            onClick={() => setPicked(i)}
-          >
+          <AnswerOption key={o} selected={picked === i} state={state(i)} disabled={answered} onClick={() => setPicked(i)}>
             {q.kind === 'listen' || q.kind === 'read' ? o : arabicOption(content.phrases[o])}
-          </button>
+          </AnswerOption>
         ))}
       </div>
       {!answered && (
         <div class="bottom-bar">
-          <button type="button" class="btn primary check" disabled={picked === null} onClick={() => onAnswer(picked === q.answer)}>
-            Check
-          </button>
+          <MainButton label="Check" disabled={picked === null} onClick={() => onAnswer(picked === q.answer)} />
         </div>
       )}
     </section>

@@ -1,16 +1,22 @@
 import { useState } from 'preact/hooks';
+import { teachingItems } from '../content/load';
 import type { Content, Lesson } from '../content/types';
 import { lessonXp } from '../domain/game';
 import { addXp, type Progress } from '../domain/progress';
 import { dueIds, grade, introduce, type Card } from '../domain/srs';
 import { REVIEW_XP } from '../domain/streak';
-import type { Day } from '../domain/dates';
-import { buildLessonQuestions, buildReviewQuestions } from '../practice/questions';
+import { addDays, type Day } from '../domain/dates';
+import { buildLessonQuestions, buildReviewQuestions, dueIn, lessonSteps, type Q, type Step } from '../practice/questions';
 import { mulberry32 } from '../practice/rng';
+import { withoutAudience } from './audience';
 import { useApp } from './ctx';
+import { nextLesson } from './Home';
+import { LeaveSheet, LessonHeader, MainButton, RotateCcw } from './kit';
 import { PhraseCard } from './PhraseCard';
-import { Practice, type PracticeResult } from './Practice';
-import { Summary } from './Summary';
+import { Feedback, Practice, QuestionView, type Answered, type PracticeResult } from './Practice';
+import { chime } from './sfx';
+import { Summary, type Chip } from './Summary';
+import { TabBar } from './TabBar';
 
 function findLesson(c: Content, id: string): Lesson | undefined {
   for (const u of c.units) for (const l of u.lessons) if (l.id === id) return l;
@@ -31,18 +37,29 @@ interface Done {
   xpToday: number;
 }
 
+interface LessonDone extends Done {
+  phrases: number;
+  chips: Chip[];
+  missed: string[];
+  next?: string;
+}
+
 export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: number }) {
-  const { content, progress, update, today } = useApp();
+  const { content, progress, update, today, now } = useApp();
   const lesson = findLesson(content, lessonId);
+  const [base] = useState(() => seed ?? Date.now());
   const [questions] = useState(() => {
     if (!lesson) return [];
     const due = dueIds(progress.cards, today);
     const known = [...due, ...Object.keys(progress.cards).filter((id) => !due.includes(id))];
-    return buildLessonQuestions(lesson, content, known, mulberry32(seed ?? Date.now()));
+    return buildLessonQuestions(lesson, content, known, mulberry32(base));
   });
-  const [phase, setPhase] = useState<'intro' | 'practice' | 'done'>('intro');
-  const [card, setCard] = useState(0);
-  const [done, setDone] = useState<Done | null>(null);
+  const [steps] = useState<Step[]>(() => (lesson ? lessonSteps(lesson, content, mulberry32(base + 1)) : []));
+  const [at, setAt] = useState(0);
+  const [checked, setChecked] = useState<Answered | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [done, setDone] = useState<LessonDone | null>(null);
+  const [drill, setDrill] = useState<Q[] | null>(null);
 
   if (!lesson) {
     return (
@@ -55,97 +72,190 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
     );
   }
 
+  const leave = () => {
+    location.hash = '#/';
+  };
+  const quit = () => (at === 0 ? leave() : setAsking(true));
+  const sheet = asking && <LeaveSheet what="lesson" onStay={() => setAsking(false)} onLeave={leave} />;
+
   function finish(r: PracticeResult) {
     const xp = lessonXp({ mistakes: r.mistakes, bestRun: r.bestRun });
     const ids = new Set([...lesson!.phraseIds, ...Object.keys(r.firstTry)]);
+    const day = now();
     update((p: Progress) =>
       addXp(
-        { ...p, cards: gradeCards(p.cards, ids, r.firstTry, today), lessonsDone: { ...p.lessonsDone, [lesson!.id]: today } },
+        { ...p, cards: gradeCards(p.cards, ids, r.firstTry, day), lessonsDone: { ...p.lessonsDone, [lesson!.id]: day } },
         xp.total,
-        today,
+        day,
       ),
     );
-    setDone({ xp, accuracy: r.accuracy, bestRun: r.bestRun, xpToday: (progress.xpByDay[today] ?? 0) + xp.total });
-    setPhase('done');
+    const after = nextLesson(content, { ...progress, lessonsDone: { ...progress.lessonsDone, [lesson!.id]: day } });
+    // One chip per card, as Home counts them: a woman/man/group set is one.
+    const chips = teachingItems(lesson!, content).map((ids) => {
+      const p = content.phrases[ids[0]];
+      return { ar: p.ar, en: withoutAudience(p.en) };
+    });
+    setDone({
+      xp,
+      accuracy: r.accuracy,
+      bestRun: r.bestRun,
+      xpToday: (progress.xpByDay[day] ?? 0) + xp.total,
+      phrases: chips.length,
+      chips,
+      missed: Object.keys(r.firstTry).filter((id) => r.firstTry[id] === false && id in content.phrases),
+      next: after ? `#/lesson/${after.id}` : undefined,
+    });
   }
 
-  if (phase === 'done' && done) return <Summary title="Lesson complete" {...done} />;
-
-  if (phase === 'intro') {
-    const ids = lesson.phraseIds;
-    const last = card === ids.length - 1;
+  // Extra practice on what she missed: nothing is graded or saved, she just goes again.
+  if (done && drill) {
+    const back = () => setDrill(null);
     return (
       <main class="screen lesson">
-        <header class="practice-top">
-          <a class="quit" href="#/" aria-label="Quit">
-            ✕
-          </a>
-          <p class="intro-count">
-            New phrase {card + 1} of {ids.length}
-          </p>
-        </header>
-        <PhraseCard key={ids[card]} phrase={content.phrases[ids[card]]} autoPlay />
-        <div class="bottom-bar">
-          <button type="button" class="btn primary" onClick={() => (last ? setPhase('practice') : setCard(card + 1))}>
-            {last ? 'Start practice' : 'Next'}
-          </button>
-          {!last && (
-            <button type="button" class="btn quiet" onClick={() => setPhase('practice')}>
-              Skip to practice
-            </button>
-          )}
-        </div>
+        <Practice
+          questions={drill}
+          onFinish={() => {
+            setDone({ ...done, missed: [] });
+            back();
+          }}
+          onQuit={back}
+        />
       </main>
     );
   }
 
+  if (done) {
+    return (
+      <Summary
+        title="Lesson complete"
+        {...done}
+        missed={done.missed.length}
+        onPractise={() => setDrill(buildReviewQuestions(done.missed, content, mulberry32(base + 2)))}
+      />
+    );
+  }
+
+  const next = () => {
+    setChecked(null);
+    setAt(at + 1);
+  };
+
+  const step = steps[at];
+  if (!step) {
+    return (
+      <main class="screen lesson">
+        <Practice questions={questions} onFinish={finish} onQuit={quit} before={steps.length} />
+        {sheet}
+      </main>
+    );
+  }
+
+  const total = steps.length + questions.length;
   return (
     <main class="screen lesson">
-      <Practice questions={questions} onFinish={finish} />
+      <LessonHeader step={at} total={total} onQuit={quit} />
+      {step.kind === 'teach' ? (
+        <>
+          <PhraseCard key={at} item={step.ids} autoPlay />
+          <div class="bottom-bar">
+            <MainButton label="Got it, next" onClick={next} />
+          </div>
+        </>
+      ) : (
+        <section class="quick" aria-label="Quick check">
+          <p class="label">Quick check</p>
+          <QuestionView
+            key={at}
+            q={step.q}
+            answered={checked !== null}
+            onAnswer={(correct) => {
+              if (checked) return;
+              chime(correct, progress.settings.sfx);
+              setChecked({ q: step.q, correct, missed: [], run: 0, retry: false });
+            }}
+          />
+          {checked && <Feedback a={checked} onContinue={next} />}
+        </section>
+      )}
+      {sheet}
     </main>
   );
 }
 
 export function ReviewScreen({ seed }: { seed?: number }) {
-  const { content, progress, update, today } = useApp();
+  const { content, progress, update, today, now } = useApp();
   const [questions] = useState(() =>
     buildReviewQuestions(
-      dueIds(progress.cards, today).filter((id) => id in content.phrases),
+      dueIn(content, progress.cards, today),
       content,
       mulberry32(seed ?? Date.now()),
     ),
   );
   const [done, setDone] = useState<Done | null>(null);
+  const [asking, setAsking] = useState(false);
 
   if (done) return <Summary title="Review complete" baseLabel="Review" {...done} />;
 
   if (questions.length === 0) {
     return (
-      <main class="screen">
+      <main class="screen with-tabs">
         <h1>Review</h1>
-        <p>Nothing due — come back tomorrow.</p>
-        <a class="btn primary" href="#/">
-          ← Home
-        </a>
+        <section class="card empty-card">
+          <div class="empty-icon" aria-hidden="true">
+            <RotateCcw />
+          </div>
+          <h2>Nothing due today</h2>
+          <p>{comingBack(content, progress.cards, today)}</p>
+        </section>
+        <TabBar current="review" />
       </main>
     );
   }
 
   function finish(r: PracticeResult) {
+    const day = now();
     update((p: Progress) =>
-      addXp({ ...p, cards: gradeCards(p.cards, Object.keys(r.firstTry), r.firstTry, today) }, REVIEW_XP, today),
+      addXp({ ...p, cards: gradeCards(p.cards, Object.keys(r.firstTry), r.firstTry, day) }, REVIEW_XP, day),
     );
     setDone({
       xp: { total: REVIEW_XP, base: REVIEW_XP, perfect: 0, runs: 0 },
       accuracy: r.accuracy,
       bestRun: r.bestRun,
-      xpToday: (progress.xpByDay[today] ?? 0) + REVIEW_XP,
+      xpToday: (progress.xpByDay[day] ?? 0) + REVIEW_XP,
     });
   }
 
   return (
     <main class="screen lesson">
-      <Practice questions={questions} onFinish={finish} />
+      <Practice questions={questions} onFinish={finish} onQuit={() => setAsking(true)} />
+      {asking && (
+        <LeaveSheet
+          what="review"
+          onStay={() => setAsking(false)}
+          onLeave={() => {
+            location.hash = '#/';
+          }}
+        />
+      )}
     </main>
   );
+}
+
+/** When the next phrases come back, for the empty review screen. */
+function comingBack(c: Content, cards: Record<string, Card>, today: Day): string {
+  const due = Object.entries(cards)
+    .filter(([id, card]) => id in c.phrases && card.due > today)
+    .map(([, card]) => card.due)
+    .sort();
+  const first = due[0];
+  if (!first) return "Finish a lesson and its phrases will come back here just before you'd forget them.";
+  const n = due.filter((d) => d === first).length;
+  const date = new Date(`${first}T12:00:00`);
+  const when =
+    first === addDays(today, 1)
+      ? 'tomorrow'
+      : first <= addDays(today, 6)
+        ? `on ${date.toLocaleDateString('en-GB', { weekday: 'long' })}`
+        : `on ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`;
+  return n === 1 ? `1 phrase comes back ${when}.` : `${n} phrases come back ${when}.`;
 }
