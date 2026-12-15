@@ -97,6 +97,28 @@ function sanitize(raw: Record<string, unknown>): Progress {
   };
 }
 
+/**
+ * Move saved progress from renamed phrase ids to their new ids (review cards and sound flags).
+ * When both ids have a card, the one further along (higher box, then later due day) is kept.
+ */
+export function migrate(p: Progress, renamed: Record<string, string>): Progress {
+  if (!Object.keys(renamed).length) return p;
+  const cards: Record<string, Card> = {};
+  for (const [id, card] of Object.entries(p.cards)) {
+    const to = renamed[id] ?? id;
+    const other = cards[to];
+    const ahead = !other || card.box > other.box || (card.box === other.box && card.due > other.due);
+    if (ahead) cards[to] = card;
+  }
+  const flags: Record<string, Flag> = {};
+  for (const [clip, flag] of Object.entries(p.flags)) {
+    const m = /^p\/(.+)$/.exec(clip);
+    const to = m && renamed[m[1]] ? `p/${renamed[m[1]]}` : clip;
+    flags[to] = { ...flags[to], ...flag };
+  }
+  return { ...p, cards, flags };
+}
+
 /** Never throws: anything unreadable gives the defaults. */
 export function loadProgress(storage: Storage): Progress {
   try {

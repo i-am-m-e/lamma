@@ -12,4 +12,8 @@ const unitFiles = Object.keys(files)
   .map((path) => files[path]);
 
 /** All of the app's lessons, phrases and dialogues. */
-export const content: Content = buildContent(files['/content/cast.yaml'] ?? '', unitFiles);
+export const content: Content = buildContent(
+  files['/content/cast.yaml'] ?? '',
+  unitFiles,
+  files['/content/renamed.yaml'] ?? '',
+);

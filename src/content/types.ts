@@ -95,4 +95,6 @@ export interface Content {
   phrases: Record<string, Phrase>;
   /** Keyed by normalizeArabic(word). */
   glossary: Map<string, GlossEntry>;
+  /** Old phrase id → new id, from content/renamed.yaml, so saved progress follows a rename. */
+  renamed: Record<string, string>;
 }

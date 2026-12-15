@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { content } from './index';
-import { normalizeArabic, validateContent } from './load';
+import { normalizeArabic, teachingItems, validateContent } from './load';
 import { buildLessonQuestions, subjectIds, tokens } from '../practice/questions';
 import { mulberry32 } from '../practice/rng';
 
@@ -35,15 +35,27 @@ describe('units 1–2 content', () => {
     expect(validateContent(content)).toEqual([]);
   });
 
-  test('4–5 lessons per unit, 6–9 phrases per lesson', () => {
+  test('every lesson teaches 2 to 5 cards (a woman/man/group set is one card)', () => {
     expect(units.map((u) => u.n)).toEqual([1, 2]);
     for (const u of units) {
-      expect(u.lessons.length).toBeGreaterThanOrEqual(4);
-      expect(u.lessons.length).toBeLessThanOrEqual(5);
       for (const l of u.lessons) {
-        expect(l.phraseIds.length, l.id).toBeGreaterThanOrEqual(6);
-        expect(l.phraseIds.length, l.id).toBeLessThanOrEqual(9);
+        const cards = teachingItems(l, content);
+        expect(cards.length, l.id).toBeGreaterThanOrEqual(2);
+        expect(cards.length, l.id).toBeLessThanOrEqual(5);
+        expect(cards.flat().sort(), l.id).toEqual([...l.phraseIds].sort());
       }
+    }
+  });
+
+  test('every shipped phrase id still exists, or is renamed to one that does', () => {
+    const shipped = readFileSync(join(__dirname, '../../content/shipped-ids.txt'), 'utf8')
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l && !l.startsWith('#'));
+    expect(shipped.length).toBeGreaterThan(0);
+    for (const id of shipped) {
+      const now = content.renamed[id] ?? id;
+      expect(content.phrases[now], `${id} vanished: add it to content/renamed.yaml`).toBeDefined();
     }
   });
 

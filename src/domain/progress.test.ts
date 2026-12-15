@@ -1,5 +1,6 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import {
+  migrate,
   addXp,
   defaultProgress,
   exportProgress,
@@ -95,4 +96,28 @@ test('damaged entries inside an otherwise good backup are dropped, so no screen 
   expect(r.lessonsDone).toEqual({ u1l1: '2026-12-14' });
   expect(r.dialoguesDone).toEqual({ 'u1-dlg': '2026-12-14' });
   expect(r.flags).toEqual({ 'p/a': { soundsOff: true, note: 'ok' }, 'p/c': {} });
+});
+
+describe('migrate', () => {
+  test('renamed phrases keep their review card and flags; the card further along wins a clash', () => {
+    const p = defaultProgress();
+    p.cards = {
+      'u1-old': { box: 3, due: '2026-12-20', seen: 4, wrong: 1 },
+      'u1-new': { box: 1, due: '2026-12-15', seen: 1, wrong: 0 },
+      'u1-other': { box: 2, due: '2026-12-16', seen: 2, wrong: 0 },
+    };
+    p.flags = { 'p/u1-old': { soundsOff: true }, 'd/u1-dlg/l01': { wrong: true } };
+    const m = migrate(p, { 'u1-old': 'u1-new' });
+    expect(m.cards).toEqual({
+      'u1-new': { box: 3, due: '2026-12-20', seen: 4, wrong: 1 },
+      'u1-other': { box: 2, due: '2026-12-16', seen: 2, wrong: 0 },
+    });
+    expect(m.flags).toEqual({ 'p/u1-new': { soundsOff: true }, 'd/u1-dlg/l01': { wrong: true } });
+  });
+
+  test('nothing to rename leaves progress as it was', () => {
+    const p = defaultProgress();
+    p.cards = { a: { box: 1, due: '2026-12-15', seen: 1, wrong: 0 } };
+    expect(migrate(p, {})).toEqual(p);
+  });
 });

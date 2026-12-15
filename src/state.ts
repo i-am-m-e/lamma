@@ -1,5 +1,6 @@
 import { useEffect, useReducer } from 'preact/hooks';
-import { loadProgress, saveProgress, defaultProgress, type Progress } from './domain/progress';
+import { content } from './content';
+import { loadProgress, migrate, saveProgress, defaultProgress, type Progress } from './domain/progress';
 
 /** localStorage, or nothing when the browser refuses it (some private modes do). */
 function storage(): Storage | null {
@@ -16,7 +17,7 @@ const listeners = new Set<() => void>();
 export function getProgress(): Progress {
   if (!current) {
     const s = storage();
-    current = s ? loadProgress(s) : defaultProgress();
+    current = s ? migrate(loadProgress(s), content.renamed) : defaultProgress();
   }
   return current;
 }

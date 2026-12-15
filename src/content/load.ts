@@ -7,6 +7,7 @@ import {
   type Content,
   type Dialogue,
   type GlossEntry,
+  type Lesson,
   type Phrase,
   type Unit,
 } from './types';
@@ -37,8 +38,8 @@ function optionalIds(v: unknown): string[] | undefined {
   return Array.isArray(v) ? v.map(str) : undefined;
 }
 
-/** Turn the cast file and one YAML file per unit into the app's content. Never validates meaning. */
-export function buildContent(castYaml: string, unitYamls: string[]): Content {
+/** Turn the cast file, one YAML file per unit and the rename map into the app's content. Never validates meaning. */
+export function buildContent(castYaml: string, unitYamls: string[], renamedYaml = ''): Content {
   const rawCast = (load(castYaml) ?? {}) as Record<string, any>;
   const cast = {} as Record<CharacterId, Character>;
   for (const [id, c] of Object.entries(rawCast)) {
@@ -125,13 +126,35 @@ export function buildContent(castYaml: string, unitYamls: string[]): Content {
   }
 
   units.sort((a, b) => a.n - b.n);
-  const content: Content = { cast, units, phrases, glossary };
+  const rawRenamed = renamedYaml.trim() ? load(renamedYaml) : null;
+  const renamed: Record<string, string> = {};
+  if (rawRenamed && typeof rawRenamed === 'object' && !Array.isArray(rawRenamed)) {
+    for (const [from, to] of Object.entries(rawRenamed)) renamed[from] = str(to);
+  }
+  const content: Content = { cast, units, phrases, glossary, renamed };
   // Duplicates are kept out of the lookup but remembered for validation.
   duplicateIds.set(content, findDuplicates(phraseOrder.map((p) => p.id)));
   return content;
 }
 
 const duplicateIds = new WeakMap<Content, string[]>();
+
+const AUDIENCE_ORDER: Record<string, number> = { f: 0, m: 1, pl: 2 };
+
+/** A lesson's teaching cards, in order: one phrase each, except a woman/man/group set, which is one card. */
+export function teachingItems(lesson: Lesson, c: Content): string[][] {
+  const inLesson = new Set(lesson.phraseIds);
+  const placed = new Set<string>();
+  const items: string[][] = [];
+  for (const id of lesson.phraseIds) {
+    if (placed.has(id)) continue;
+    const set = [id, ...(c.phrases[id]?.forms ?? []).filter((f) => inLesson.has(f))];
+    set.sort((a, b) => (AUDIENCE_ORDER[c.phrases[a]?.to] ?? 9) - (AUDIENCE_ORDER[c.phrases[b]?.to] ?? 9));
+    for (const s of set) placed.add(s);
+    items.push(set);
+  }
+  return items;
+}
 
 function findDuplicates(ids: string[]): string[] {
   const seen = new Set<string>();
