@@ -22,7 +22,7 @@ import json
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Literal
 
 import numpy as np
 import soundfile as sf
@@ -32,9 +32,23 @@ ROOT = Path(__file__).resolve().parent.parent
 NATURAL = 1.05  # times the engine's unstretched length estimate
 MARGIN = 0.2  # seconds added to that estimate
 SLOW = 0.65  # the slow file plays the natural take at this rate
-TAKES = 3
+TAKES = 2
 RETRIES = 3
-PIPELINE = f"v2 natural={NATURAL}+{MARGIN} slow={SLOW} takes={TAKES}"
+
+GEMINI_MODEL = "gemini-3.8-flash-tts"
+GEMINI_PROMPTS = {
+    "n": "Speak in an Egyptian Cairene accent, slowly and clearly, like a warm aunt helping a beginner learn:",
+    "s": "Speak in an Egyptian Cairene accent, very slowly, saying each word clearly with a small pause after it, "
+    "like a warm aunt helping a complete beginner:",
+}
+ELEVEN_CUES = {
+    "n": "[Egyptian Arabic accent]",
+    "s": "[Egyptian Arabic accent] [speaking very slowly, with a short pause after each word]",
+}
+_WORDING = hashlib.sha1(json.dumps([GEMINI_PROMPTS, ELEVEN_CUES], sort_keys=True).encode("utf-8")).hexdigest()[:8]
+PIPELINE = f"v3 {GEMINI_MODEL} takes={TAKES} wording={_WORDING}"
+
+Pace = Literal["n", "s"]
 
 # text, voice name, seed -> (natural-speed waveform, sample rate)
 Synth = Callable[[str, str, int], "tuple[np.ndarray, int]"]
@@ -44,7 +58,13 @@ Synth = Callable[[str, str, int], "tuple[np.ndarray, int]"]
 class Clip:
     clip_id: str
     text: str
-    voice: str
+    voice: str  # Gemini voice name
+    fallback: str  # ElevenLabs voice ID
+    style: str = ""  # extra delivery note, for example "a seven-year-old girl"
+
+
+# a clip and a pace -> (waveform, sample rate)
+Engine = Callable[[Clip, Pace], "tuple[np.ndarray, int]"]
 
 
 @dataclass
@@ -162,8 +182,9 @@ def plan_clips(content_dir: Path) -> list[Clip]:
     """Every clip the content needs, in content order. Mirrors src/content/load.ts defaults."""
     cast = _yaml(content_dir / "cast.yaml")
 
-    def voice(character: str) -> str:
-        return str(cast[character]["voice"])
+    def voice(character: str) -> dict[str, str]:
+        c = cast[character]
+        return {"voice": str(c["voice"]), "fallback": str(c.get("fallback") or ""), "style": str(c.get("style") or "")}
 
     clips: list[Clip] = []
     for unit_file in sorted((content_dir / "units").glob("*.yaml")):
@@ -171,17 +192,17 @@ def plan_clips(content_dir: Path) -> list[Clip]:
         for lesson in unit.get("lessons") or []:
             for p in lesson.get("phrases") or []:
                 text = str(p.get("voiceText") or p["ar"])
-                clips.append(Clip(f"p/{p['id']}", text, voice(p.get("by") or "me")))
+                clips.append(Clip(f"p/{p['id']}", text, **voice(p.get("by") or "me")))
         dialogue = unit.get("dialogue")
         if dialogue:
             for line in dialogue.get("lines") or []:
                 text = str(line.get("voiceText") or line["ar"])
-                clips.append(Clip(f"d/{dialogue['id']}/{line['id']}", text, voice(line["speaker"])))
+                clips.append(Clip(f"d/{dialogue['id']}/{line['id']}", text, **voice(line["speaker"])))
     return clips
 
 
 def _fingerprint(clip: Clip) -> str:
-    return hashlib.sha1(f"{clip.text}|{clip.voice}|{PIPELINE}".encode("utf-8")).hexdigest()
+    return hashlib.sha1(f"{clip.text}|{clip.voice}|{clip.style}|{PIPELINE}".encode("utf-8")).hexdigest()
 
 
 def _take(synth: Synth, clip: Clip, seed: int, retries: int):

@@ -9,8 +9,8 @@ import soundfile as sf
 from make_audio import SLOW, Clip, bursts, passes, plan_clips, run, stretch, trim
 
 CAST = """
-me: { name: You, ar: إنتي, gender: f, voice: Yasmin }
-tata: { name: Tata, ar: تاتا, gender: f, voice: Hanan }
+me: { name: You, ar: إنتي, gender: f, voice: Achernar, fallback: el-me }
+tata: { name: Tata, ar: تاتا, gender: f, voice: Gacrux, fallback: el-tata, style: "an older woman" }
 """
 
 UNIT = """
@@ -87,11 +87,11 @@ def quiet(*_args):
     pass
 
 
-def test_plan_uses_voiceText_and_the_speakers_voice(content):
+def test_plan_reads_voice_fallback_and_style(content):
     assert plan_clips(content) == [
-        Clip("p/u1-a", "إزيك؟", "Yasmin"),
-        Clip("p/u1-b", "نوّرتي!", "Hanan"),
-        Clip("d/u1-dlg/l01", "أهلا", "Hanan"),
+        Clip("p/u1-a", "إزيك؟", "Achernar", "el-me"),
+        Clip("p/u1-b", "نوّرتي!", "Gacrux", "el-tata", "an older woman"),
+        Clip("d/u1-dlg/l01", "أهلا", "Gacrux", "el-tata", "an older woman"),
     ]
 
 
