@@ -44,7 +44,8 @@
   - `bursts(wav, rate) -> list[tuple[float, float]]`
   - `passes(segments, words: int) -> bool`
   - `trim(wav, rate, segments) -> np.ndarray`
-  - `Synth = Callable[[str, str, str, int], tuple[np.ndarray, int]]`, taking (text, voice, speed key 'n'|'s', seed)
+  - `stretch(wav, rate, factor) -> np.ndarray`: WSOLA, pitch kept
+  - `Synth = Callable[[str, str, int], tuple[np.ndarray, int]]`, taking (text, voice, seed) and making the natural take; the slow file is `stretch(natural, SLOW)`
   - `run(...)` returns a Report with `.weak: list[str]`, the clips whose takes all failed.
 - Clip ids, file names and `manifest.json` keep their format.
 
@@ -54,13 +55,15 @@
   - `test_trim_keeps_margins`: 0.1 s of silence stays before the speech and 0.15 s after.
   - `test_takes_retry_until_clean`: a fake synth returns a stray take for seed 1 and a clean one for seed 2; the file written is seed 2's, and the clip is not in report.weak.
   - `test_all_takes_fail_ships_cleanest_and_reports`: every seed is stray; a file is still written and the clip is in report.weak.
-  - Existing tests are adapted to the 4-argument synth.
+  - `test_stretch_keeps_pitch_and_lengthens`: a 220 Hz tone stretched by 0.65 is 1/0.65 as long (±5%) and still peaks at 220 Hz (±2%).
+  - `test_slow_file_is_the_stretched_natural_take`.
+  - Existing tests are adapted to the 3-argument synth.
 - [ ] Step 2. Run `~/.virtualenvs/voicetut/bin/python -m pytest -q` in `scripts/`. Expected: the new tests fail.
 - [ ] Step 3. Implement:
   - `bursts` uses librosa.effects.split with top_db 35, merges gaps under 0.18 s and drops blips under 0.04 s.
   - `passes`: no segment shorter than 0.3 s starts more than 0.25 s after the previous one ends; when words == 1, there is exactly one segment.
-  - `voicetut_synth` computes `duration = linear_estimate × FACTOR[speed] + 0.2` (the engine's estimator with `low_threshold=None`) and seeds torch per take.
-  - FACTOR is set from the experiment.
+  - `voicetut_synth` computes `duration = linear_estimate × 1.05 + 0.2` (the engine's estimator with `low_threshold=None`) and seeds torch per take.
+  - `stretch` is WSOLA (frame 1024, half overlap, search ±256 samples); SLOW = 0.65.
   - The fingerprint includes the factor and the pipeline version, so every clip is remade once.
 - [ ] Step 4. Run pytest. Expected: all pass.
 - [ ] Step 5. Remake all clips. Measure with the experiment's measure script. Expected: 0 one-word clips with 2+ bursts, and a slow/natural speech-length ratio of at least 1.5. Write `docs/audio-report.md` listing the weak clips.
