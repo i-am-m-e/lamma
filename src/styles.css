@@ -871,6 +871,81 @@ input[type='text'] {
   padding-left: 1.1em;
 }
 
+/* Dialogue */
+.hint {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+
+.play-all {
+  align-items: center;
+  text-align: center;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bubble {
+  max-width: 86%;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 18px 18px 18px 6px;
+  background: var(--surface);
+}
+
+.bubble.me {
+  align-self: flex-end;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--accent-soft);
+}
+
+.bubble.playing {
+  border-color: var(--accent);
+}
+
+.bubble .speaker {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.bubble .arabic {
+  margin: 4px 0;
+}
+
+.bubble .ar-line {
+  font-size: 1.45rem;
+  text-align: right;
+}
+
+.bubble .tr {
+  text-align: right;
+}
+
+.line-en {
+  margin: 2px 0 6px;
+  font-size: 0.95rem;
+}
+
+.bubble-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.round.small {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  font-size: 0.9rem;
+}
+
 /* Summary */
 .summary {
   text-align: center;
