@@ -56,3 +56,16 @@ test('match: only the pairs that were missed count as missed', () => {
 test('an empty session is done', () => {
   expect(new Session([]).done()).toBe(true);
 });
+
+test('remaining counts what is left, retries included; isRetry marks a comeback', () => {
+  const s = new Session([read('a'), read('b')]);
+  expect(s.remaining()).toBe(2);
+  expect(s.isRetry()).toBe(false);
+  s.answer(false);
+  expect(s.remaining()).toBe(2);
+  s.answer(true);
+  expect(s.isRetry()).toBe(true);
+  s.answer(true);
+  expect(s.remaining()).toBe(0);
+  expect(s.isRetry()).toBe(false);
+});

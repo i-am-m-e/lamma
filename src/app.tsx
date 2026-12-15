@@ -2,7 +2,9 @@ import { useEffect, useState } from 'preact/hooks';
 import { content } from './content';
 import { localDay } from './domain/dates';
 import { useProgress } from './state';
+import { AppCtx } from './ui/ctx';
 import { Home } from './ui/Home';
+import { LessonScreen, ReviewScreen } from './ui/Lesson';
 import { Settings } from './ui/Settings';
 
 export type Route =
@@ -57,8 +59,7 @@ function Soon() {
   );
 }
 
-export function App() {
-  const route = useRoute();
+function Screen({ route }: { route: Route }) {
   const [progress, update] = useProgress();
   const today = localDay();
   switch (route.name) {
@@ -66,7 +67,22 @@ export function App() {
       return <Home content={content} progress={progress} today={today} />;
     case 'settings':
       return <Settings progress={progress} update={update} today={today} />;
+    case 'lesson':
+      return <LessonScreen key={route.id} lessonId={route.id} />;
+    case 'review':
+      return <ReviewScreen />;
     default:
       return <Soon />;
   }
+}
+
+export function App() {
+  const route = useRoute();
+  const [progress, update] = useProgress();
+  const today = localDay();
+  return (
+    <AppCtx.Provider value={{ content, progress, update, today }}>
+      <Screen key={location.hash} route={route} />
+    </AppCtx.Provider>
+  );
 }

@@ -46,6 +46,17 @@ export class Session {
     return this.queue.length === 0;
   }
 
+  /** Questions still to answer, comebacks included. */
+  remaining(): number {
+    return this.queue.length;
+  }
+
+  /** True when the current question is a comeback of one answered wrong. */
+  isRetry(): boolean {
+    const q = this.queue[0];
+    return q ? this.retries.has(q) : false;
+  }
+
   run(): number {
     return this.currentRun;
   }

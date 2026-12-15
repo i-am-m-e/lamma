@@ -125,6 +125,26 @@ describe('units 1–2 content', () => {
     }
   });
 
+  test('every real lesson keeps its reply, who-to and match questions within the 12, after earlier lessons', () => {
+    const learned: string[] = [];
+    for (const u of units) {
+      for (const lesson of u.lessons) {
+        const hasReply = lesson.phraseIds.some((id) => content.phrases[id].replies?.length);
+        const hasGroup = lesson.phraseIds.some((id) => content.phrases[id].forms?.length);
+        for (const seed of [1, 2, 3]) {
+          const qs = buildLessonQuestions(lesson, content, learned, mulberry32(seed));
+          const kinds = qs.map((q) => q.kind);
+          expect(kinds.filter((k) => k === 'match'), lesson.id).toHaveLength(1);
+          if (hasReply) expect(kinds, lesson.id).toContain('reply');
+          if (hasGroup) expect(kinds, lesson.id).toContain('whoTo');
+          const earlier = qs.flatMap(subjectIds).filter((id) => !lesson.phraseIds.includes(id));
+          if (learned.length) expect(earlier.length, `${lesson.id}: an earlier phrase is asked`).toBeGreaterThan(0);
+        }
+        learned.push(...lesson.phraseIds);
+      }
+    }
+  });
+
   test('every phrase and dialogue line has both audio files', () => {
     expect(validateContent(content, clipsOnDisk()).filter((p) => p.startsWith('missing audio'))).toEqual([]);
   });

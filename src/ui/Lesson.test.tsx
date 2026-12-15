@@ -1,0 +1,168 @@
+import { fireEvent, render, screen, within } from '@testing-library/preact';
+import { expect, test } from 'vitest';
+import castYaml from '../content/__fixtures__/cast.yaml?raw';
+import miniYaml from '../content/__fixtures__/mini.yaml?raw';
+import { buildContent } from '../content/load';
+import { lessonXp } from '../domain/game';
+import { defaultProgress, type Progress } from '../domain/progress';
+import { dueIds } from '../domain/srs';
+import { buildLessonQuestions, buildReviewQuestions, type Q } from '../practice/questions';
+import { mulberry32 } from '../practice/rng';
+import { LessonScreen, ReviewScreen } from './Lesson';
+import { Summary } from './Summary';
+import { renderWithApp } from './testing';
+
+const c = buildContent(castYaml, [miniYaml]);
+const [l1, l2] = c.units[0].lessons;
+const TODAY = '2026-12-14';
+const CHOICE_KINDS = ['listen', 'read', 'toArabic', 'whoTo', 'reply'];
+
+function skipIntro() {
+  while (!screen.queryByRole('button', { name: 'Start practice' })) {
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
+}
+
+/** Answer the question on screen, right or wrong, the way she would by tapping. */
+function pick(q: Q, right: boolean) {
+  if (q.kind === 'match') {
+    const ar = screen.getByRole('group', { name: 'Arabic' });
+    const en = screen.getByRole('group', { name: 'English' });
+    const [a, b] = q.phraseIds;
+    if (!right) {
+      fireEvent.click(within(ar).getByRole('button', { name: c.phrases[a].ar }));
+      fireEvent.click(within(en).getByRole('button', { name: c.phrases[b].en }));
+    }
+    for (const id of q.phraseIds) {
+      fireEvent.click(within(ar).getByRole('button', { name: c.phrases[id].ar }));
+      fireEvent.click(within(en).getByRole('button', { name: c.phrases[id].en }));
+    }
+    return;
+  }
+  if (q.kind === 'build') {
+    const bank = screen.getByRole('group', { name: 'Word tiles' });
+    const order = right ? q.answer : [...q.answer].reverse();
+    for (const t of order) fireEvent.click(within(bank).getAllByRole('button', { name: t })[0]);
+  } else {
+    const choices = within(screen.getByRole('group', { name: 'Choices' })).getAllByRole('button');
+    fireEvent.click(choices[right ? q.answer : (q.answer + 1) % q.options.length]);
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+}
+
+function next() {
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+}
+
+test('a perfect first lesson: marked done, a card per phrase due tomorrow, and the full XP', () => {
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  skipIntro();
+  for (const q of qs) {
+    pick(q, true);
+    expect(screen.getByText('Right!')).toBeTruthy();
+    next();
+  }
+  expect(screen.getByText('Lesson complete')).toBeTruthy();
+  const p = app.progress();
+  expect(p.lessonsDone.u1l1).toBe(TODAY);
+  for (const id of l1.phraseIds) expect(p.cards[id]).toEqual({ box: 1, due: '2026-12-15', seen: 0, wrong: 0 });
+  const xp = lessonXp({ mistakes: 0, bestRun: qs.length });
+  expect(xp.total).toBeGreaterThanOrEqual(25);
+  expect(p.xpByDay[TODAY]).toBe(xp.total);
+});
+
+test('a wrong answer shows the right one, and the question comes back at the end marked "Again"', () => {
+  let seed = 1;
+  while (!CHOICE_KINDS.includes(buildLessonQuestions(l1, c, [], mulberry32(seed))[0].kind)) seed++;
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(seed));
+  const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={seed} />, { content: c });
+  skipIntro();
+
+  pick(qs[0], false);
+  expect(screen.getByText('Not quite')).toBeTruthy();
+  expect(screen.getByText(/Correct answer/)).toBeTruthy();
+  next();
+  for (const q of qs.slice(1)) {
+    expect(screen.queryByText('Again')).toBeNull();
+    pick(q, true);
+    next();
+  }
+  expect(screen.getByText('Again')).toBeTruthy();
+  pick(qs[0], true);
+  next();
+
+  expect(screen.getByText('Lesson complete')).toBeTruthy();
+  expect(app.progress().xpByDay[TODAY]).toBe(lessonXp({ mistakes: 1, bestRun: qs.length }).total);
+});
+
+test('a lesson mixes in phrases she knows (due ones first) and grades them too', () => {
+  const progress: Progress = {
+    ...defaultProgress(),
+    cards: {
+      'u1-ezzayek': { box: 3, due: '2026-12-30', seen: 3, wrong: 0 },
+      'u1-hamdulillah': { box: 1, due: '2026-12-14', seen: 1, wrong: 1 },
+      'u1-ezzayak': { box: 2, due: '2026-12-13', seen: 2, wrong: 0 },
+    },
+  };
+  const known = ['u1-ezzayak', 'u1-hamdulillah', 'u1-ezzayek'];
+  const qs = buildLessonQuestions(l2, c, known, mulberry32(5));
+  const app = renderWithApp(<LessonScreen lessonId="u1l2" seed={5} />, { content: c, progress });
+  skipIntro();
+  for (const q of qs) {
+    pick(q, true);
+    next();
+  }
+  const p = app.progress();
+  expect(p.xpByDay[TODAY]).toBe(lessonXp({ mistakes: 0, bestRun: qs.length }).total);
+  expect(p.cards['u1-ezzayak'].box).toBe(3);
+  expect(p.cards['u1-hamdulillah'].box).toBe(2);
+  expect(p.cards['u1-ezzayek']).toEqual(progress.cards['u1-ezzayek']);
+});
+
+test('an unknown lesson id says so instead of crashing', () => {
+  renderWithApp(<LessonScreen lessonId="u9l9" seed={1} />, { content: c });
+  expect(screen.getByText(/couldn't find that lesson/)).toBeTruthy();
+});
+
+test('the summary shows the perfect bonus only when there were no mistakes', () => {
+  const { unmount } = render(
+    <Summary title="Lesson complete" xp={lessonXp({ mistakes: 0, bestRun: 10 })} accuracy={1} bestRun={10} xpToday={29} />,
+  );
+  expect(screen.getByText(/Perfect lesson/)).toBeTruthy();
+  expect(screen.getByText(/2 runs of 5/)).toBeTruthy();
+  unmount();
+  render(<Summary title="Lesson complete" xp={lessonXp({ mistakes: 2, bestRun: 4 })} accuracy={0.75} bestRun={4} xpToday={20} />);
+  expect(screen.queryByText(/Perfect lesson/)).toBeNull();
+  expect(screen.getByText('75%')).toBeTruthy();
+});
+
+test('review with nothing due says so and offers the way home', () => {
+  renderWithApp(<ReviewScreen seed={1} />, { content: c });
+  expect(screen.getByText(/Nothing due/)).toBeTruthy();
+  expect(screen.getByRole('link', { name: /Home/ }).getAttribute('href')).toBe('#/');
+});
+
+test('a review grades only the due cards and adds 10 XP', () => {
+  const progress: Progress = {
+    ...defaultProgress(),
+    cards: {
+      'u1-hamdulillah': { box: 2, due: '2026-12-13', seen: 1, wrong: 0 },
+      'u1-da-nourek': { box: 3, due: '2026-12-14', seen: 2, wrong: 0 },
+      'u1-ezzayek': { box: 1, due: '2026-12-20', seen: 0, wrong: 0 },
+    },
+  };
+  const qs = buildReviewQuestions(dueIds(progress.cards, TODAY), c, mulberry32(3));
+  const app = renderWithApp(<ReviewScreen seed={3} />, { content: c, progress });
+  for (const q of qs) {
+    pick(q, true);
+    next();
+  }
+  expect(screen.getByText('Review complete')).toBeTruthy();
+  const p = app.progress();
+  expect(p.cards['u1-hamdulillah'].box).toBe(3);
+  expect(p.cards['u1-da-nourek'].box).toBe(4);
+  expect(p.cards['u1-ezzayek']).toEqual(progress.cards['u1-ezzayek']);
+  expect(p.xpByDay[TODAY]).toBe(10);
+});
