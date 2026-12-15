@@ -472,3 +472,63 @@ def test_elevenlabs_error_never_contains_the_key():
     with pytest.raises(RuntimeError) as e:
         elevenlabs_voice(KEY, post=FakePost(refused))(GREETING, "n")
     assert "ElevenLabs HTTP 401: quota exceeded" in str(e.value) and KEY not in str(e.value)
+
+
+# ---------------------------------------------------------------- keys, report, audition
+
+from make_audio import Report, audition, load_keys, write_report  # noqa: E402
+
+NAMES = ["GEMINI_API_KEY", "ELEVENLABS_API_KEY"]
+
+
+def key_files(tmp_path):
+    dotenv, config = tmp_path / ".env", tmp_path / "lamma-voices.env"
+    dotenv.write_text("# keys\n\nELEVENLABS_API_KEY=from-dotenv\nGEMINI_API_KEY=from-dotenv-g\n", encoding="utf-8")
+    config.write_text("GEMINI_API_KEY=from-config\n", encoding="utf-8")
+    return dotenv, config
+
+
+def test_keys_env_beats_files_and_files_keep_their_order(tmp_path):
+    files = key_files(tmp_path)
+    assert load_keys(NAMES, env={"GEMINI_API_KEY": "from-env"}, files=files) == {
+        "GEMINI_API_KEY": "from-env",
+        "ELEVENLABS_API_KEY": "from-dotenv",
+    }
+    assert load_keys(NAMES, env={}, files=files)["GEMINI_API_KEY"] == "from-dotenv-g"
+
+
+def test_missing_key_names_it_without_values(tmp_path):
+    config = tmp_path / "lamma-voices.env"
+    config.write_text("GEMINI_API_KEY=secret-value\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as e:
+        load_keys(NAMES, env={}, files=(tmp_path / "missing.env", config))
+    assert "ELEVENLABS_API_KEY" in str(e.value) and "secret-value" not in str(e.value)
+
+
+def test_report_lists_elevenlabs_lines_failures_and_a_stop(content, tmp_path):
+    report = Report(
+        made=["p/u1-b.n", "p/u1-b.s"],
+        fallback=["p/u1-a"],
+        failed=["d/u1-dlg/l01: ElevenLabs HTTP 401: quota"],
+        stopped="Gemini: daily limit",
+    )
+    path = tmp_path / "audio-report.md"
+    write_report(report, plan_clips(content), path)
+    text = path.read_text(encoding="utf-8")
+    assert "- `p/u1-a` (ElevenLabs): إزيك؟" in text
+    assert "d/u1-dlg/l01: ElevenLabs HTTP 401: quota" in text
+    assert "Gemini: daily limit" in text and "run the same command again" in text.lower()
+    assert "إزيِّك" in text  # the vowel-mark warning
+
+
+def test_audition_one_line_per_character(content, tmp_path):
+    out = tmp_path / "audition"
+    gemini = FakeEngine({("p/u1-b", "n"): [Refused("PROHIBITED_CONTENT")]})
+    eleven = FakeEngine()
+    path = audition(content, out, gemini, eleven, log=quiet)
+    assert path == out / "audition.mp3" and path.stat().st_size > 0
+    assert sorted(p.name for p in out.iterdir()) == ["audition.mp3", "me.mp3", "tata.mp3"]
+    assert ("d/u1-dlg/l01", "n") not in gemini.calls  # tata's first line is her phrase
+    assert eleven.calls == [("p/u1-b", "n"), ("p/u1-b", "s")]
+    me, rate = sf.read(out / "me.mp3")
+    assert len(me) / rate == pytest.approx(0.7 + 0.6 + 1.45, abs=0.2)  # natural, gap, slow

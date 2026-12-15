@@ -1,18 +1,17 @@
-"""Make Lamma's audio clips with VoiceTut-TTS, on the Mac, ahead of time.
+"""Make Lamma's audio clips ahead of time, on the Mac: Gemini first, ElevenLabs when Gemini can't.
 
-    ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py            # make new or changed clips
-    ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py --dry-run  # list what would be made
+    ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py              # make new or changed clips
+    ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py --dry-run    # list what would be made
+    ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py --audition   # one line per character, to check voices
 
-Each phrase and dialogue line gets two MP3s: natural speed (.n) and slow (.s), under
-public/audio/<clip id>.<speed>.mp3. public/audio/manifest.json remembers what text, voice and
-pipeline each file was made from, so re-running only remakes what changed.
-
-Why the clip lengths are set by hand: left alone, the voice engine stretches any phrase shorter than
-about 2 seconds toward 2 seconds, and fills the extra time with a stray sound after the word. So each
-natural take is given the length the engine itself would estimate without that stretch. Up to three
-takes are made; the first with no stray burst wins. The slow file is that same take slowed down with
-WSOLA (pitch kept), because giving the engine more time makes it pad, not slow down.
-Clips whose takes all had a stray burst are listed in docs/audio-report.md for a person to check.
+Each phrase and dialogue line gets two MP3s, natural (.n) and slow (.s), under
+public/audio/<clip id>.<speed>.mp3. Gemini (gemini-3.8-flash-tts) records both, its pace set by the
+prompt. If it refuses a line, or two takes of a clip fail the checks (too long, too short, a stray sound,
+or a slow take not clearly slower), ElevenLabs records both clips of that line instead, at 0.7x.
+public/audio/manifest.json remembers what each file was made from and by which engine, and is saved after
+every clip, so re-running only makes what is missing or changed. Gemini's free tier allows 3 requests a
+minute; when its daily cap is reached the run stops and the next run carries on.
+Keys: GEMINI_API_KEY and ELEVENLABS_API_KEY, from the environment, .env, or ~/.config/lamma-voices.env.
 """
 from __future__ import annotations
 
@@ -21,6 +20,7 @@ import base64
 import hashlib
 import io
 import json
+import os
 import re
 import sys
 import time
@@ -307,24 +307,30 @@ def _yaml(path: Path) -> dict:
 
 def plan_clips(content_dir: Path) -> list[Clip]:
     """Every clip the content needs, in content order. Mirrors src/content/load.ts defaults."""
+    return [clip for _, clip in _plan(content_dir)]
+
+
+def _plan(content_dir: Path) -> list[tuple[str, Clip]]:
+    """(character id, clip) for every clip, in content order."""
     cast = _yaml(content_dir / "cast.yaml")
 
     def voice(character: str) -> dict[str, str]:
         c = cast[character]
         return {"voice": str(c["voice"]), "fallback": str(c.get("fallback") or ""), "style": str(c.get("style") or "")}
 
-    clips: list[Clip] = []
+    clips: list[tuple[str, Clip]] = []
     for unit_file in sorted((content_dir / "units").glob("*.yaml")):
         unit = _yaml(unit_file)
         for lesson in unit.get("lessons") or []:
             for p in lesson.get("phrases") or []:
                 text = str(p.get("voiceText") or p["ar"])
-                clips.append(Clip(f"p/{p['id']}", text, **voice(p.get("by") or "me")))
+                who = p.get("by") or "me"
+                clips.append((who, Clip(f"p/{p['id']}", text, **voice(who))))
         dialogue = unit.get("dialogue")
         if dialogue:
             for line in dialogue.get("lines") or []:
                 text = str(line.get("voiceText") or line["ar"])
-                clips.append(Clip(f"d/{dialogue['id']}/{line['id']}", text, **voice(line["speaker"])))
+                clips.append((line["speaker"], Clip(f"d/{dialogue['id']}/{line['id']}", text, **voice(line["speaker"]))))
     return clips
 
 
@@ -437,6 +443,54 @@ def run(
     return report
 
 
+KEY_FILES = (ROOT / ".env", Path.home() / ".config" / "lamma-voices.env")
+
+
+def load_keys(names: list[str], env=os.environ, files=KEY_FILES) -> dict[str, str]:
+    """Each key from the environment, else the first file that has it. Never prints a value."""
+    found: dict[str, str] = {n: env[n] for n in names if env.get(n)}
+    for path in files:
+        if not Path(path).exists():
+            continue
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            name, eq, value = line.strip().removeprefix("export ").partition("=")
+            name, value = name.strip(), value.strip().strip("'\"")
+            if eq and name in names and value and name not in found:
+                found[name] = value
+    missing = [n for n in names if n not in found]
+    if missing:
+        raise SystemExit(f"missing {', '.join(missing)}: set it, or add it to .env or ~/.config/lamma-voices.env")
+    return found
+
+
+def _resample(wav: np.ndarray, rate: int, to: int) -> np.ndarray:
+    if rate == to or len(wav) == 0:
+        return wav
+    n = int(round(len(wav) * to / rate))
+    return np.interp(np.linspace(0, len(wav) - 1, n), np.arange(len(wav)), wav).astype(np.float32)
+
+
+def audition(content_dir: Path, out_dir: Path, gemini: Engine, eleven: Engine, log=print) -> Path:
+    """The first line each character speaks, natural then slow, one file each plus audition.mp3 of them all.
+    Leaves public/audio and the manifest alone."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    firsts: dict[str, Clip] = {}
+    for who, clip in _plan(content_dir):
+        firsts.setdefault(who, clip)
+    everyone: list[np.ndarray] = []
+    rate_all = 44100
+    for who, clip in firsts.items():
+        made = make_clip(clip, gemini, eleven, log=log)
+        (n, rate), (s_, s_rate) = made.n, made.s
+        one = np.concatenate([n, np.zeros(int(0.6 * rate), dtype=np.float32), _resample(s_, s_rate, rate)])
+        sf.write(str(out_dir / f"{who}.mp3"), one, rate, format="MP3")
+        everyone += [_resample(one, rate, rate_all), np.zeros(rate_all, dtype=np.float32)]
+        log(f"{who}: {clip.voice if made.engine == 'gemini' else 'ElevenLabs ' + clip.fallback} — {clip.text}")
+    path = out_dir / "audition.mp3"
+    sf.write(str(path), np.concatenate(everyone) if everyone else np.zeros(1, dtype=np.float32), rate_all, format="MP3")
+    return path
+
+
 def write_report(report: Report, clips: list[Clip], path: Path) -> None:
     texts = {c.clip_id: c.text for c in clips}
     lines = [
@@ -444,21 +498,26 @@ def write_report(report: Report, clips: list[Clip], path: Path) -> None:
         "",
         f"Made by `scripts/make_audio.py` ({PIPELINE}).",
         "",
-        "Each clip gets up to three takes; the first with no stray sound after the words is kept.",
-        "The clips below had a stray sound in every take. The quietest take was kept and any stray",
-        "sound at its end was cut. Please listen to these in Settings → Content check.",
+        "Gemini records every line twice, natural and slow. A line goes to ElevenLabs when Gemini refuses it",
+        "or two takes fail the checks; ElevenLabs then records both clips, the slow one at 0.7x, with an",
+        "Egyptian-accent cue. Please listen to these lines in Settings → Content check.",
+        "",
+        "## Lines made by ElevenLabs",
         "",
     ]
-    if report.weak:
-        lines += [f"- `{cid}`: {texts.get(cid, '')}" for cid in sorted(report.weak)]
-    else:
-        lines.append("None: every clip had a clean take.")
+    lines += [f"- `{cid}` (ElevenLabs): {texts.get(cid, '')}" for cid in report.fallback] or ["None: Gemini made every line."]
     if report.failed:
-        lines += ["", "Clips the voice could not make at all:", ""] + [f"- {f}" for f in report.failed]
+        lines += ["", "## Lines neither engine could make", ""] + [f"- {f}" for f in report.failed]
+    if report.stopped:
+        lines += ["", "## Stopped early", "", f"{report.stopped}. Run the same command again later: it carries on."]
     lines += [
         "",
-        "Not checked: whether each word is the right word. That needs a speech recognizer",
-        "(for example Whisper), which is a large download and waits for the owner's OK.",
+        "## Not checked",
+        "",
+        "- Whether each word is the right word. That needs a speech recognizer (for example Whisper), a large",
+        "  download that waits for the owner's OK.",
+        "- Vowel marks are removed before Gemini sees a line (they trip its filter), so a word whose marks say",
+        "  who is addressed (إزيِّك to a woman, إزيَّك to a man) may be read the other way. Listen for those.",
         "",
     ]
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -467,24 +526,35 @@ def write_report(report: Report, clips: list[Clip], path: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true", help="list the clips without making any")
+    parser.add_argument("--audition", action="store_true", help="one line per character into .superpowers/audition/")
     args = parser.parse_args()
     content_dir, out_dir = ROOT / "content", ROOT / "public" / "audio"
 
     if args.dry_run:
         for clip in plan_clips(content_dir):
-            print(f"{clip.clip_id}\t{clip.voice}\t{clip.text}")
+            print(f"{clip.clip_id}\t{clip.voice}\t{clip.fallback}\t{clip.text}")
         return 0
 
-    report = run(content_dir, out_dir, voicetut_synth(), log=lambda m: print(m, flush=True))
-    if report.made or report.failed:
+    keys = load_keys(["GEMINI_API_KEY", "ELEVENLABS_API_KEY"])
+    gemini, eleven = gemini_voice(keys["GEMINI_API_KEY"]), elevenlabs_voice(keys["ELEVENLABS_API_KEY"])
+    log = lambda m: print(m, flush=True)  # noqa: E731
+
+    if args.audition:
+        print(f"audition: {audition(content_dir, ROOT / '.superpowers' / 'audition', gemini, eleven, log=log)}")
+        return 0
+
+    report = run(content_dir, out_dir, gemini, eleven, log=log)
+    if report.made or report.failed or report.stopped:
         write_report(report, plan_clips(content_dir), ROOT / "docs" / "audio-report.md")
     print(
         f"made {len(report.made)}, skipped {len(report.skipped)}, removed {len(report.removed)}, "
-        f"weak {len(report.weak)}, failed {len(report.failed)}"
+        f"by ElevenLabs {len(report.fallback)}, failed {len(report.failed)}"
     )
     for f in report.failed:
         print(f"  failed: {f}")
-    return 1 if report.failed else 0
+    if report.stopped:
+        print(f"stopped early: {report.stopped}. Run the same command again later: it carries on.")
+    return 1 if report.failed else 2 if report.stopped else 0
 
 
 if __name__ == "__main__":
