@@ -1,5 +1,6 @@
 """Tests for the clip planner and generator. Fake engines stand in for Gemini and ElevenLabs: no network."""
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -561,3 +562,27 @@ def test_network_error_is_an_engine_error_for_both_engines():
         gemini(FakePost(down))(GREETING, "n")
     with pytest.raises(RuntimeError, match="ElevenLabs HTTP 0: network: down"):
         elevenlabs_voice(KEY, post=FakePost(down))(GREETING, "n")
+
+
+def test_daily_cap_message_names_the_limit_and_the_reset():
+    details = [
+        {"@type": "type.googleapis.com/google.rpc.QuotaFailure",
+         "violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier", "quotaValue": "10"}]},
+        {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "41760s"},
+    ]
+    capped = (429, {}, json.dumps({"error": {"code": 429, "message": "long text " * 50, "details": details}}).encode())
+    with pytest.raises(OutOfQuota) as e:
+        gemini(FakePost(capped))(GREETING, "n")
+    assert str(e.value) == "Gemini's limit of 10 requests a day (free tier) is used up; it resets in about 11.6 hours"
+
+
+def test_audition_stops_politely_when_gemini_is_out_of_quota(content, tmp_path, capsys, monkeypatch):
+    import make_audio
+
+    monkeypatch.setattr(make_audio, "load_keys", lambda names: {n: "k" for n in names})
+    monkeypatch.setattr(make_audio, "gemini_voice", lambda key: FakeEngine({("p/u1-a", "n"): [OutOfQuota("cap")]}))
+    monkeypatch.setattr(make_audio, "elevenlabs_voice", lambda key: FakeEngine())
+    monkeypatch.setattr(make_audio, "ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["make_audio.py", "--audition"])
+    assert make_audio.main() == 2
+    assert "cap" in capsys.readouterr().out

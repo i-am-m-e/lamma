@@ -229,6 +229,18 @@ def _delay(error: dict) -> float | None:
     return None
 
 
+def _quota_message(error: dict, delay: float | None, message: str) -> str:
+    """Which limit ran out and when it comes back, instead of Google's long text."""
+    for detail in error.get("details") or []:
+        for v in (detail.get("violations") or []) if isinstance(detail, dict) else []:
+            quota = str(v.get("quotaId") or "")
+            per = "a day" if "PerDay" in quota else "a minute" if "PerMinute" in quota else "per period"
+            tier = " (free tier)" if "FreeTier" in quota else ""
+            when = f"; it resets in about {delay / 3600:.1f} hours" if delay else ""
+            return f"Gemini's limit of {v.get('quotaValue')} requests {per}{tier} is used up{when}"
+    return f"Gemini: {message[:200]}"
+
+
 def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.monotonic) -> Engine:
     """Gemini TTS as an Engine. Pace comes from the prompt; vowel marks are removed first."""
     url = GEMINI_URL.format(model=GEMINI_MODEL)
@@ -251,7 +263,7 @@ def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.mono
             if status == 429:
                 delay = _delay(error)
                 if delay is None or delay > LONGEST_WAIT:
-                    raise OutOfQuota(f"Gemini: {message}")
+                    raise OutOfQuota(_quota_message(error, delay, message))
                 sleep(delay)
                 continue
             raise RuntimeError(f"Gemini HTTP {status}: {message}")
@@ -543,7 +555,11 @@ def main() -> int:
     log = lambda m: print(m, flush=True)  # noqa: E731
 
     if args.audition:
-        print(f"audition: {audition(content_dir, ROOT / '.superpowers' / 'audition', gemini, eleven, log=log)}")
+        try:
+            print(f"audition: {audition(content_dir, ROOT / '.superpowers' / 'audition', gemini, eleven, log=log)}")
+        except OutOfQuota as e:
+            print(f"audition stopped: {e}")
+            return 2
         return 0
 
     report = run(content_dir, out_dir, gemini, eleven, log=log)
