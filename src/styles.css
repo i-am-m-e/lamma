@@ -10,7 +10,6 @@
   --primary: #0f5e59;
   --primary-soft: #e3efec;
   --on-primary: #ffffff;
-  --on-primary-soft: #cfe6e2;
   --accent: #d9693f;
   --accent-soft: #fbe9e0;
   --accent-ink: #b4532c; /* terracotta dark enough for small text on light */
@@ -540,7 +539,7 @@ h2 {
 
 .next-unit {
   margin: 0;
-  color: var(--on-primary-soft);
+  color: var(--primary-soft);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -570,7 +569,7 @@ h2 {
 
 .next-meta {
   margin: 10px 0 16px;
-  color: var(--on-primary-soft);
+  color: var(--primary-soft);
   font-size: 14px;
 }
 
@@ -1061,7 +1060,7 @@ input[type='text'] {
 .show-tr {
   display: block;
   margin: 4px auto;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border: 0;
   border-radius: 20px;
@@ -1610,14 +1609,6 @@ input[type='text'] {
   animation: rise 0.22s ease-out;
 }
 
-.feedback.ok .btn-main {
-  background: var(--ok);
-}
-
-.feedback.bad .btn-main {
-  background: var(--bad);
-}
-
 .feedback.ok {
   background: var(--ok-soft);
 }
@@ -1727,6 +1718,16 @@ input[type='text'] {
   animation: rise 0.25s ease-out;
 }
 
+/* The chat sets --reply-h to its reply panel's height: the screen leaves that much room below the
+   chat, and a line scrolled to stops above the panel. */
+.dialogue.lesson {
+  padding-bottom: calc(env(safe-area-inset-bottom) + max(300px, var(--reply-h, 0px) + 24px));
+}
+
+.chat .bubble {
+  scroll-margin-bottom: calc(var(--reply-h, 0px) + 16px);
+}
+
 .bubble.me {
   align-self: flex-end;
   flex-direction: row-reverse;
@@ -1759,10 +1760,6 @@ input[type='text'] {
 .bubble .ar-line {
   font-size: 22px;
   text-align: right;
-}
-
-.bubble .word {
-  min-height: 36px;
 }
 
 .bubble .tr {

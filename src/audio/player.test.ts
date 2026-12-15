@@ -5,6 +5,7 @@ class FakeAudio extends EventTarget {
   static made: FakeAudio[] = [];
   static playResult: () => Promise<void> = () => Promise.resolve();
   paused = true;
+  ended = false;
   src = '';
   constructor() {
     super();
@@ -84,6 +85,31 @@ test('playToEnd waits for the end, reports a load error as false, and is cut sho
   const interrupted = playToEnd('p/long', 'n');
   await play('p/other', 'n');
   expect(await interrupted).toBe(false);
+});
+
+test('playToEnd gives up when the phone pauses the clip, but not at its natural end or on a stale pause', async () => {
+  const { playToEnd } = await player();
+  const settled = async (p: Promise<boolean>) => Promise.race([p, new Promise((r) => setTimeout(() => r('waiting'), 0))]);
+
+  // The screen locks or a call comes in: the phone pauses the clip and no 'ended' ever comes.
+  const locked = playToEnd('p/a', 'n');
+  await Promise.resolve();
+  const a = FakeAudio.made[0];
+  a.paused = true;
+  a.dispatchEvent(new Event('pause'));
+  expect(await settled(locked)).toBe(false);
+
+  // Starting a clip pauses the last one; that 'pause' arrives after the new clip has started.
+  const next = playToEnd('p/b', 'n');
+  a.dispatchEvent(new Event('pause'));
+  expect(await settled(next)).toBe('waiting');
+
+  // At the end the browser sends 'pause' and then 'ended'.
+  a.paused = true;
+  a.ended = true;
+  a.dispatchEvent(new Event('pause'));
+  a.dispatchEvent(new Event('ended'));
+  expect(await settled(next)).toBe(true);
 });
 
 test('unlockAudio plays a silent sound on the shared element and never throws', async () => {

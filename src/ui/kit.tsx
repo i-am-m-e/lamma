@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Check, Gauge, Sparkles, User, Users, Volume2, X } from 'lucide-preact';
 import type { Speed } from '../audio/clips';
-import { playClip, playingClip, watchPlaying } from '../audio/player';
+import { forgetReplay, playClip, playingClip, watchPlaying } from '../audio/player';
 import type { Audience } from '../content/types';
 import { useApp } from './ctx';
 
@@ -111,7 +111,10 @@ export const SPEED_LABEL: Record<Speed, string> = { n: 'Natural', s: 'Slow' };
 /** Her speed setting, and a setter that saves it: the speed she last chose is used everywhere. */
 export function useSpeed(): [Speed, (s: Speed) => void] {
   const { progress, update } = useApp();
-  const set = (speed: Speed) => update((p) => ({ ...p, settings: { ...p.settings, speed } }));
+  const set = (speed: Speed) => {
+    forgetReplay();
+    update((p) => ({ ...p, settings: { ...p.settings, speed } }));
+  };
   return [progress.settings.speed, set];
 }
 

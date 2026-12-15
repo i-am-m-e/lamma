@@ -67,6 +67,30 @@ test('family lines arrive one at a time and play', async () => {
   expect(FakeAudio.played.at(-1)).toMatch(/audio\/d\/u1-dlg\/l01\.s\.mp3$/);
 });
 
+test('the typing line, and then the line she answers, are scrolled clear of the reply panel', async () => {
+  const scrolled: { el: Element; panel: boolean }[] = [];
+  Element.prototype.scrollIntoView = function (this: Element) {
+    scrolled.push({ el: this, panel: document.querySelector('.replies') !== null });
+  };
+  const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.classList.contains('replies') ? 250 : 0;
+  });
+  try {
+    renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: c });
+    const typing = screen.getByRole('status', { name: 'Tata is typing' });
+    expect(scrolled.some((s) => s.el === typing)).toBe(true);
+    await wait();
+    expect(replies()).not.toBeNull();
+    const last = chat().lastElementChild!;
+    expect(scrolled.some((s) => s.el === last && s.panel)).toBe(true);
+    // The screen, not just the list, knows the panel's height: it needs that much room below the chat.
+    expect(chat().closest('main')!.style.getPropertyValue('--reply-h')).toBe('250px');
+  } finally {
+    height.mockRestore();
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  }
+});
+
 test('her reply choices sit at the bottom', async () => {
   renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: c });
   expect(replies()).toBeNull();

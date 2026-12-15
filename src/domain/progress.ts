@@ -83,12 +83,35 @@ function flag(v: unknown): Flag | undefined {
   return f;
 }
 
+/**
+ * 1.1 split 1.0's long lessons in two, and lesson ids count lessons in order, so a 1.0 tick moves
+ * to every 1.1 lesson made from that 1.0 lesson. 1.0's lessons won't change again, so this is fixed.
+ */
+const LESSONS_FROM_1_0: Record<string, string[]> = {
+  u1l1: ['u1l1'],
+  u1l2: ['u1l2'],
+  u1l3: ['u1l3', 'u1l4'],
+  u1l4: ['u1l5'],
+  u1l5: ['u1l6'],
+  u2l1: ['u2l1', 'u2l2'],
+  u2l2: ['u2l3'],
+  u2l3: ['u2l4', 'u2l5'],
+  u2l4: ['u2l6', 'u2l7'],
+};
+
+function splitLessons(done: Record<string, Day>): Record<string, Day> {
+  const out: Record<string, Day> = {};
+  for (const [id, on] of Object.entries(done)) for (const to of LESSONS_FROM_1_0[id] ?? [id]) out[to] = on;
+  return out;
+}
+
 /** Keep what is well-formed in a saved object, entry by entry, and fill the rest from defaults. */
 function sanitize(raw: Record<string, unknown>): Progress {
   const d = defaultProgress();
   const s = isObject(raw.settings) ? raw.settings : {};
   const day = (v: unknown) => (isDay(v) ? v : undefined);
-  const lessonsDone = entries(raw.lessonsDone, day);
+  const kept = entries(raw.lessonsDone, day);
+  const lessonsDone = raw.version === 1 ? splitLessons(kept) : kept;
   const bool = (x: unknown) => typeof x === 'boolean';
   return {
     version: 2,

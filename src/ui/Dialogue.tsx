@@ -132,8 +132,12 @@ function Bubble({ dlg, line }: { dlg: Dialogue; line: DialogueLine }) {
 function Typing({ who }: { who: CharacterId }) {
   const { content } = useApp();
   const name = content.cast[who]?.name ?? '';
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, []);
   return (
-    <div class="bubble them typing" role="status" aria-label={`${name} is typing`}>
+    <div ref={ref} class="bubble them typing" role="status" aria-label={`${name} is typing`}>
       <Avatar id={who} name={name} />
       <span class="dots" aria-hidden="true">
         <i />
@@ -170,6 +174,8 @@ function Chat({ dlg, rand, onReply, onShown, onDone }: ChatProps) {
   const at = useRef(0);
   const locked = useRef(true);
   const missed = useRef(false);
+  const list = useRef<HTMLOListElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const [options] = useState(() =>
     lines.map((l) => (l.speaker === 'me' ? shuffle([{ ar: l.ar, tr: l.tr }, ...(l.wrong ?? [])], rand) : [])),
   );
@@ -226,16 +232,24 @@ function Chat({ dlg, rand, onReply, onShown, onDone }: ChatProps) {
   const herLine = !busy && lines[shown]?.speaker === 'me';
   const ended = !busy && shown >= lines.length;
 
+  // The reply panel is pinned over the bottom of the chat. The screen leaves room below the chat for
+  // it, and the line she is answering is brought up above it (see --reply-h in styles.css).
+  useEffect(() => {
+    if (!herLine || !list.current) return;
+    list.current.closest('main')?.style.setProperty('--reply-h', `${bar.current?.offsetHeight ?? 0}px`);
+    list.current.lastElementChild?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [herLine, shown]);
+
   return (
     <>
-      <ol class="chat" aria-label="Conversation">
+      <ol ref={list} class="chat" aria-label="Conversation">
         {lines.slice(0, shown).map((l) => (
           <Bubble key={l.id} dlg={dlg} line={l} />
         ))}
       </ol>
       {typing && <Typing who={typing} />}
       {herLine && (
-        <div class="bottom-bar replies">
+        <div ref={bar} class="bottom-bar replies">
           <p class={wrong.length ? 'reply-ask try' : 'reply-ask'} aria-live="polite">
             {wrong.length ? 'Not that one, try another reply.' : 'What do you say?'}
           </p>

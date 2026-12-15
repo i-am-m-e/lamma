@@ -1,0 +1,38 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+
+// Read from disk: Vitest hands CSS imports to tests as empty strings.
+const css = readFileSync(join(process.cwd(), 'src/styles.css'), 'utf8');
+
+/** The spec's Look section, plus white for cards. No other colour may appear. */
+const PALETTE = [
+  '#faf7f2', '#1b1f24', '#6b7280', '#e8e2d8', '#f0ebe3', // background, ink, muted, lines, sunken
+  '#0f5e59', '#e3efec', // teal and soft teal
+  '#d9693f', '#fbe9e0', '#b4532c', // terracotta, soft, dark for small text
+  '#2e8b57', '#1f6b42', '#e4f3ea', '#b3261e', '#fbe4e2', // right and wrong
+  '#2b5f8a', '#e3edf6', '#6b4f8f', '#eee8f6', // to a man, to a group
+  '#fff', '#ffffff',
+];
+
+/** Each rule as [selector, body]. */
+const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]);
+
+test('the stylesheet is read', () => {
+  expect(rules.length).toBeGreaterThan(100);
+});
+
+test('the stylesheet uses only the spec palette', () => {
+  const used = new Set((css.match(/#[0-9a-f]{3,8}\b/gi) ?? []).map((c) => c.toLowerCase()));
+  expect([...used].filter((c) => !PALETTE.includes(c))).toEqual([]);
+});
+
+test('teal is the only action colour: nothing restyles the main button', () => {
+  const recoloured = rules.filter(([sel, body]) => /\.btn-main/.test(sel) && /background:\s*var\(--(ok|bad)\)/.test(body));
+  expect(recoloured.map(([sel]) => sel)).toEqual([]);
+});
+
+test('nothing is given a tap height under 44 px', () => {
+  const small = rules.filter(([, body]) => /min-height:\s*([0-9]+)px/.test(body) && Number(/min-height:\s*([0-9]+)px/.exec(body)![1]) < 44);
+  expect(small.map(([sel]) => sel)).toEqual([]);
+});

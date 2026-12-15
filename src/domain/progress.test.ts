@@ -144,3 +144,27 @@ test('one-time hints she has seen are kept; anything else in that list is droppe
   const raw = JSON.stringify({ version: 2, seen: { 'hint:listen': true, 'hint:match': 'yes', x: 1 } });
   expect(loadProgress(fakeStorage(raw)).seen).toEqual({ 'hint:listen': true });
 });
+
+test("a 1.0 save's finished lessons stay finished under 1.1's shorter lessons", () => {
+  const day = '2026-12-10';
+  const old = JSON.stringify({ version: 1, lessonsDone: { u1l3: day, u1l5: '2026-12-11', u2l1: day, u2l4: day } });
+  expect(loadProgress(fakeStorage(old)).lessonsDone).toEqual({
+    u1l3: day,
+    u1l4: day,
+    u1l6: '2026-12-11',
+    u2l1: day,
+    u2l2: day,
+    u2l6: day,
+    u2l7: day,
+  });
+  const all = { u1l1: day, u1l2: day, u1l3: day, u1l4: day, u1l5: day, u2l1: day, u2l2: day, u2l3: day, u2l4: day };
+  const done = loadProgress(fakeStorage(JSON.stringify({ version: 1, lessonsDone: all }))).lessonsDone;
+  expect(Object.keys(done).sort()).toEqual(
+    ['u1l1', 'u1l2', 'u1l3', 'u1l4', 'u1l5', 'u1l6', 'u2l1', 'u2l2', 'u2l3', 'u2l4', 'u2l5', 'u2l6', 'u2l7'],
+  );
+});
+
+test('a 1.1 save keeps its lesson ids as they are', () => {
+  const now = JSON.stringify({ version: 2, lessonsDone: { u1l3: '2026-12-15' } });
+  expect(loadProgress(fakeStorage(now)).lessonsDone).toEqual({ u1l3: '2026-12-15' });
+});
