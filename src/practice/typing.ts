@@ -32,7 +32,8 @@ const NO_FORWARD_JOIN = new Set(['ء', 'ا', 'أ', 'إ', 'آ', 'ٱ', 'د', 'ذ',
 const ARABIC_LETTER = /^[ء-ي]$/;
 
 function clean(s: string): string[] {
-  return [...s.replace(MARKS, '').replace(PUNCTUATION, '').replace(/\s+/g, ' ').trim()];
+  // NFKC first: a one-character لا ligature becomes ل + ا, and ا + a hamza mark becomes أ.
+  return [...s.normalize('NFKC').replace(MARKS, '').replace(PUNCTUATION, '').replace(/\s+/g, ' ').trim()];
 }
 
 function near(typed: string, want: string, wantEndsWord: boolean): boolean {

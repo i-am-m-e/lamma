@@ -16,6 +16,11 @@ describe('checkTyping', () => {
     expect(checkTyping('  يلا يا ولاد   الأكل جاهز ', 'يلا يا ولاد، الأكل جاهز!').exact).toBe(true);
   });
 
+  test('a لا typed as one ligature, or أ typed as ا plus a hamza mark, is the same as the usual letters', () => {
+    expect(checkTyping('\uFEFBبد', 'لابد').exact).toBe(true);
+    expect(checkTyping('ا\u0654هلا', 'أهلا').exact).toBe(true);
+  });
+
   test('spellings Egyptians write either way are right, but not exact', () => {
     for (const [typed, target] of [
       ['ازيك', 'إزيك؟'],
