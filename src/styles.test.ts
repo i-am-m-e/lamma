@@ -36,3 +36,9 @@ test('nothing is given a tap height under 44 px', () => {
   const small = rules.filter(([, body]) => /min-height:\s*([0-9]+)px/.test(body) && Number(/min-height:\s*([0-9]+)px/.exec(body)![1]) < 44);
   expect(small.map(([sel]) => sel)).toEqual([]);
 });
+
+test('the lesson and chat header (close button and progress) stays at the top while she scrolls', () => {
+  const head = rules.find(([sel]) => sel === '.lesson-head');
+  expect(head?.[1]).toMatch(/position:\s*sticky/);
+  expect(head?.[1]).toMatch(/background:\s*var\(--bg\)/);
+});

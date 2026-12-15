@@ -73,6 +73,9 @@ function pick(q: Q, right: boolean) {
     const bank = screen.getByRole('group', { name: 'Word tiles' });
     const order = right ? q.answer : [...q.answer].reverse();
     for (const t of order) fireEvent.click(within(bank).getAllByRole('button', { name: t })[0]);
+  } else if (q.kind === 'type') {
+    const value = right ? c.phrases[q.phraseId].ar : 'بب';
+    fireEvent.input(screen.getByLabelText('Your answer in Arabic'), { target: { value } });
   } else {
     const choices = within(screen.getByRole('group', { name: 'Choices' })).getAllByRole('button');
     fireEvent.click(choices[right ? q.answer : (q.answer + 1) % q.options.length]);

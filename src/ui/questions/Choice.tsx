@@ -16,6 +16,8 @@ interface Props {
   onAnswer: (correct: boolean) => void;
 }
 
+const AUDIENCE = { f: 'a woman', m: 'a man', pl: 'a group' } as const;
+
 /** Listen, read, say it in Arabic, who are you talking to, and your reply. */
 export function Choice({ q, answered, onAnswer }: Props) {
   const { content, progress } = useApp();
@@ -64,7 +66,7 @@ export function Choice({ q, answered, onAnswer }: Props) {
       break;
     case 'whoTo': {
       const answer = content.phrases[q.options[q.answer]];
-      ask = `You're talking to ${q.target.label}.`;
+      ask = `You're talking to ${q.target.label} (${AUDIENCE[q.target.audience]}).`;
       prompt = <p class="card prompt-card en big">Say “{withoutAudience(answer.en)}”</p>;
       break;
     }

@@ -12,6 +12,7 @@ interface Props {
 /** Tap an Arabic phrase (it plays), then its English. A wrong pair counts against both phrases. */
 export function Match({ q, onAnswer }: Props) {
   const { content, progress } = useApp();
+  const latin = progress.settings.helper === 'always';
   const ids = q.phraseIds;
   const english = [...ids].sort((a, b) => content.phrases[a].en.localeCompare(content.phrases[b].en));
   const [ar, setAr] = useState<string | null>(null);
@@ -55,8 +56,15 @@ export function Match({ q, onAnswer }: Props) {
       <div class="match">
         <div role="group" aria-label="Arabic" class="match-col">
           {ids.map((id) => (
-            <button type="button" key={id} class={cls(id, ar, 'ar')} lang="ar" dir="rtl" disabled={matched.includes(id)} onClick={() => tapArabic(id)}>
-              {content.phrases[id].ar}
+            <button type="button" key={id} class={cls(id, ar, 'ar')} disabled={matched.includes(id)} onClick={() => tapArabic(id)}>
+              <span lang="ar" dir="rtl">
+                {content.phrases[id].ar}
+              </span>
+              {latin && (
+                <small class="tr" dir="ltr" aria-hidden="true">
+                  {content.phrases[id].tr}
+                </small>
+              )}
             </button>
           ))}
         </div>

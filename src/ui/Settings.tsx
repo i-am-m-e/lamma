@@ -120,6 +120,13 @@ export function Settings({ progress, update, today }: Props) {
         <span>Sound effects</span>
       </label>
       <label class="choice switch">
+        <input type="checkbox" checked={s.typing} onChange={(e) => set('typing', (e.currentTarget as HTMLInputElement).checked)} />
+        <span>
+          Typing questions
+          <small>Type phrases on your Arabic keyboard. Turn off when you can't type.</small>
+        </span>
+      </label>
+      <label class="choice switch">
         <input
           type="checkbox"
           checked={s.checking}

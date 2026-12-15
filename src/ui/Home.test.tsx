@@ -36,7 +36,8 @@ test('the next-lesson card shows how far through the unit she is', () => {
   expect(within(card).getByRole('heading', { name: 'The welcome' })).toBeTruthy();
   expect(within(card).getByText(/Lesson 2 of 2/)).toBeTruthy();
   expect(within(card).getByRole('progressbar').getAttribute('aria-valuenow')).toBe('1');
-  expect(within(card).getByRole('link', { name: /Continue lesson/ }).getAttribute('href')).toBe('#/lesson/u1l2');
+  expect(within(card).getByRole('link', { name: /Start lesson/ }).getAttribute('href')).toBe('#/lesson/u1l2');
+  expect(screen.queryByText(/Continue lesson/)).toBeNull(); // she hasn't started lesson 2
 });
 
 test('nextLesson skips lessons already done, and is null when all are done', () => {

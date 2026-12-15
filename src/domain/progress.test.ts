@@ -24,7 +24,7 @@ function fakeStorage(raw: string | null): Storage {
 }
 
 test('default settings', () => {
-  expect(defaultProgress().settings).toEqual({ name: '', helper: 'always', speed: 's', sfx: true, checking: false, welcomed: false });
+  expect(defaultProgress().settings).toEqual({ name: '', helper: 'always', speed: 's', sfx: true, typing: true, checking: false, welcomed: false });
   expect(defaultProgress().seen).toEqual({});
 });
 
@@ -167,4 +167,10 @@ test("a 1.0 save's finished lessons stay finished under 1.1's shorter lessons", 
 test('a 1.1 save keeps its lesson ids as they are', () => {
   const now = JSON.stringify({ version: 2, lessonsDone: { u1l3: '2026-12-15' } });
   expect(loadProgress(fakeStorage(now)).lessonsDone).toEqual({ u1l3: '2026-12-15' });
+});
+
+test('typing questions: on for saves from before the setting, and a choice to turn them off is kept', () => {
+  expect(loadProgress(fakeStorage(JSON.stringify({ version: 2, settings: { sfx: false } }))).settings.typing).toBe(true);
+  expect(loadProgress(fakeStorage(JSON.stringify({ version: 2, settings: { typing: false } }))).settings.typing).toBe(false);
+  expect(loadProgress(fakeStorage(JSON.stringify({ version: 2, settings: { typing: 'no' } }))).settings.typing).toBe(true);
 });

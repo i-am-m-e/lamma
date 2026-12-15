@@ -9,6 +9,7 @@ import { Hint, LessonHeader, MainButton, PlayButton } from './kit';
 import { Build } from './questions/Build';
 import { Choice } from './questions/Choice';
 import { Match } from './questions/Match';
+import { TypeIt } from './questions/Type';
 import { chime } from './sfx';
 
 export interface PracticeResult {
@@ -76,6 +77,7 @@ export function Practice({ questions, onFinish, onQuit, before = 0 }: Props) {
   }
 
   function next() {
+    window.scrollTo(0, 0);
     setAnswered(null);
     setStep(step + 1);
     if (session.done()) finish();
@@ -97,11 +99,12 @@ export function Practice({ questions, onFinish, onQuit, before = 0 }: Props) {
 const HINTS: Record<Q['kind'], string> = {
   listen: 'Tip: play it as often as you like. Tap again straight away to hear it slower.',
   read: 'Tip: tap any Arabic word to see what it means.',
-  toArabic: 'Tip: listen for who it’s said to. The ending often changes.',
+  toArabic: 'Tip: read each choice to the end. Endings change for a woman, a man or a group.',
   whoTo: 'Tip: the ending changes for a woman, a man or a group.',
   reply: 'Tip: pick what you would say back.',
   build: 'Tip: tap the words in order. Tap one again to take it back.',
   match: 'Tip: tap an Arabic phrase, then what it means.',
+  type: 'Tip: use your Arabic keyboard. You never need the vowel marks.',
 };
 
 /** One question, with a one-line tip the first time she meets its kind. */
@@ -113,6 +116,9 @@ export function QuestionView({ q, answered, onAnswer }: { q: Q; answered: boolea
       break;
     case 'build':
       view = <Build q={q} answered={answered} onAnswer={onAnswer} />;
+      break;
+    case 'type':
+      view = <TypeIt q={q} answered={answered} onAnswer={onAnswer} />;
       break;
     default:
       view = <Choice q={q} answered={answered} onAnswer={onAnswer} />;
