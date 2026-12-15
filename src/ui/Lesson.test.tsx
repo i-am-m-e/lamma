@@ -6,7 +6,8 @@ import { buildContent } from '../content/load';
 import { lessonXp } from '../domain/game';
 import { defaultProgress, type Progress } from '../domain/progress';
 import { dueIds } from '../domain/srs';
-import { buildLessonQuestions, buildReviewQuestions, lessonSteps, type Q } from '../practice/questions';
+import { teachingItems } from '../content/load';
+import { buildLessonQuestions, buildReviewQuestions, lessonSteps, subjectIds, type Q } from '../practice/questions';
 import { mulberry32 } from '../practice/rng';
 import { LessonScreen, ReviewScreen } from './Lesson';
 import { Summary } from './Summary';
@@ -285,4 +286,52 @@ test('the first question of each kind shows a one-line tip, once', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
   expect(screen.getByText(/Tip: play it as often/)).toBeTruthy();
   expect(app.progress().seen['hint:listen']).toBe(true);
+});
+
+/** Runs lesson 1 with the first question missed once. */
+function lessonWithOneMiss() {
+  let seed = 1;
+  while (!CHOICE_KINDS.includes(buildLessonQuestions(l1, c, [], mulberry32(seed))[0].kind)) seed++;
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(seed));
+  const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={seed} />, { content: c });
+  learn();
+  pick(qs[0], false);
+  next();
+  for (const q of qs.slice(1)) {
+    pick(q, true);
+    next();
+  }
+  pick(qs[0], true);
+  next();
+  return { app, qs, seed };
+}
+
+test('lesson complete shows phrases, percent and chips', () => {
+  const { qs } = lessonWithOneMiss();
+  expect(screen.getByRole('heading', { name: 'Lesson complete' })).toBeTruthy();
+  expect(screen.getByText('Phrases').nextElementSibling?.textContent).toBe(String(l1.phraseIds.length));
+  expect(screen.getByText('Correct').nextElementSibling?.textContent).toBe(`${Math.round(((qs.length - 1) / qs.length) * 100)}%`);
+  const chips = within(screen.getByRole('list', { name: 'What you learned' })).getAllByRole('listitem');
+  expect(chips).toHaveLength(teachingItems(l1, c).length);
+  expect(chips[0].textContent).toMatch(/How are you\?/);
+  expect(screen.getByRole('link', { name: 'Next lesson' }).getAttribute('href')).toBe('#/lesson/u1l2');
+});
+
+test('practise the ones I missed runs only those, and saves nothing more', () => {
+  const { app, qs, seed } = lessonWithOneMiss();
+  const missed = subjectIds(qs[0]);
+  const before = app.progress();
+  fireEvent.click(screen.getByRole('button', { name: `Practise the ${missed.length} I missed` }));
+  const drill = buildReviewQuestions(missed, c, mulberry32(seed + 2));
+  expect(drill.flatMap(subjectIds).every((id) => missed.includes(id))).toBe(true);
+  for (const q of drill) {
+    pick(q, true);
+    next();
+  }
+  expect(screen.getByRole('heading', { name: 'Lesson complete' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /I missed/ })).toBeNull();
+  const after = app.progress();
+  expect(after.cards).toEqual(before.cards);
+  expect(after.xpByDay).toEqual(before.xpByDay);
+  expect(after.lessonsDone).toEqual(before.lessonsDone);
 });
