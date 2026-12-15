@@ -20,6 +20,7 @@ import argparse
 import hashlib
 import json
 import sys
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Literal
@@ -123,6 +124,36 @@ def _badness(segments: list[tuple[float, float]], words: int) -> float:
         return float("inf")
     extra = max(0, len(segments) - 1) if words == 1 else 0
     return len(_strays(segments)) * 2 + extra + sum(segments[i][1] - segments[i][0] for i in _strays(segments))
+
+
+MIN_SPAN = 0.25  # seconds: anything shorter is a blip, not the line
+NATURAL_LIMIT = (1.0, 0.2)  # a natural take may last up to 1.0 s + 0.2 s per letter
+SLOW_LIMIT = (2.0, 0.35)  # a slow take may last up to 2.0 s + 0.35 s per letter
+SLOWER = 1.2  # the slow take must be at least this many times as long as the natural one
+
+
+def letters(text: str) -> int:
+    """Arabic letters in the text: no spaces, punctuation or vowel marks."""
+    return sum(1 for ch in text if unicodedata.category(ch) == "Lo")
+
+
+def span(segments: list[tuple[float, float]]) -> float:
+    return segments[-1][1] - segments[0][0] if segments else 0.0
+
+
+def fits(segments: list[tuple[float, float]], text: str, pace: Pace) -> bool:
+    """A usable take: long enough to be speech, short enough not to be rambling.
+
+    The natural take also gets the stray-sound check. The slow one doesn't: its pauses between words
+    leave short bursts on purpose."""
+    base, per = NATURAL_LIMIT if pace == "n" else SLOW_LIMIT
+    if not MIN_SPAN <= span(segments) <= base + per * letters(text):
+        return False
+    return passes(segments, len(text.split())) if pace == "n" else True
+
+
+def slower(natural: list[tuple[float, float]], slow: list[tuple[float, float]]) -> bool:
+    return span(slow) >= SLOWER * span(natural)
 
 
 def trim(wav: np.ndarray, rate: int, segments: list[tuple[float, float]], drop_strays: bool = False) -> np.ndarray:

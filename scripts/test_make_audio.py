@@ -241,3 +241,49 @@ def test_slow_file_is_the_stretched_natural_take(content, tmp_path):
     natural, rate = sf.read(out / "p" / "u1-a.n.mp3")
     slow, _ = sf.read(out / "p" / "u1-a.s.mp3")
     assert len(slow) / len(natural) == pytest.approx(1 / SLOW, rel=0.08)
+
+
+# ---------------------------------------------------------------- length checks (Gemini takes)
+
+from make_audio import fits, letters, slower, span  # noqa: E402
+
+
+def test_letters_ignores_marks_spaces_and_punctuation():
+    assert letters("إزيِّك؟") == 4
+    assert letters("سلّم على الكل") == 10
+
+
+def test_span_runs_from_first_start_to_last_end():
+    assert span([]) == 0
+    assert span([(0.2, 0.5), (0.9, 1.4)]) == pytest.approx(1.2)
+
+
+def test_natural_fits_a_normal_take():
+    assert fits([(0.2, 0.9)], "إزيك؟", "n")
+
+
+def test_natural_rejects_rambling_and_a_blip():
+    assert not fits([(0.0, 3.0)], "إزيك؟", "n")  # longer than 1.0 + 0.2 × 4 letters
+    assert not fits([(0.2, 0.3)], "إزيك؟", "n")  # shorter than 0.25 s
+
+
+def test_natural_keeps_the_stray_sound_check():
+    assert not fits([(0.2, 0.65), (0.98, 1.15)], "إزيك؟", "n")
+
+
+def test_silent_take_fits_nothing():
+    assert not fits([], "إزيك؟", "n")
+    assert not fits([], "إزيك؟", "s")
+
+
+def test_slow_allows_word_pauses():
+    assert fits([(0.2, 1.0), (2.1, 2.6), (3.9, 4.3), (5.0, 5.4)], "سلّم على الكل", "s")
+
+
+def test_slow_rejects_rambling():
+    assert not fits([(0.0, 4.5), (4.7, 6.6), (7.0, 9.4), (10.2, 11.0)], "إزيك؟", "s")
+
+
+def test_slower_needs_twenty_percent_more():
+    assert not slower([(0.0, 1.0)], [(0.0, 1.15)])
+    assert slower([(0.0, 1.0)], [(0.0, 1.25)])
