@@ -1,4 +1,4 @@
-import { normalizeArabic } from '../content/load';
+import { normalizeArabic, teachingItems } from '../content/load';
 import { CHARACTER_IDS, type CharacterId, type Content, type Lesson, type Phrase } from '../content/types';
 import type { Day } from '../domain/dates';
 import { dueIds, type Card } from '../domain/srs';
@@ -264,4 +264,27 @@ export function buildReviewQuestions(ids: string[], c: Content, rand: Rand): Q[]
     }
   });
   return shuffle(qs, rand);
+}
+
+/** One step of a lesson before the practice round: a new card, or a quick question. */
+export type Step = { kind: 'teach'; ids: string[] } | { kind: 'check'; q: Q };
+
+/** A quick listening question on one of `ids`, with wrong options from the lesson first. */
+export function quickCheck(ids: string[], lesson: Lesson, c: Content, rand: Rand): Q | null {
+  const id = pick(ids, rand);
+  if (!id || !c.phrases[id]) return null;
+  return choice('listen', c.phrases[id], c, [lesson.phraseIds, unitIds(c, lesson.unit), Object.keys(c.phrases)], rand);
+}
+
+/** Two new cards, then a quick question on them; repeated until every card is taught. */
+export function lessonSteps(lesson: Lesson, c: Content, rand: Rand): Step[] {
+  const items = teachingItems(lesson, c);
+  const steps: Step[] = [];
+  for (let i = 0; i < items.length; i += 2) {
+    const pair = items.slice(i, i + 2);
+    for (const ids of pair) steps.push({ kind: 'teach', ids });
+    const q = quickCheck(pair.flat(), lesson, c, rand);
+    if (q) steps.push({ kind: 'check', q });
+  }
+  return steps;
 }

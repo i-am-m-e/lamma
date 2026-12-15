@@ -2,7 +2,7 @@
 // button, the speed switch, the lesson header, answer options and audience tags.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { Check, Gauge, User, Users, Volume2, X } from 'lucide-preact';
+import { Check, Gauge, Sparkles, User, Users, Volume2, X } from 'lucide-preact';
 import type { Speed } from '../audio/clips';
 import { playClip, playingClip, watchPlaying } from '../audio/player';
 import type { Audience } from '../content/types';
@@ -77,7 +77,7 @@ interface PlayProps {
   clip: string;
   /** Defaults to her speed setting. */
   speed?: Speed;
-  size?: 'big' | 'small';
+  size?: 'huge' | 'big' | 'small';
   label?: string;
 }
 
@@ -107,6 +107,44 @@ export function PlayButton({ clip, speed, size = 'big', label = 'Play' }: PlayPr
 }
 
 export const SPEED_LABEL: Record<Speed, string> = { n: 'Natural', s: 'Slow' };
+
+/** Her speed setting, and a setter that saves it: the speed she last chose is used everywhere. */
+export function useSpeed(): [Speed, (s: Speed) => void] {
+  const { progress, update } = useApp();
+  const set = (speed: Speed) => update((p) => ({ ...p, settings: { ...p.settings, speed } }));
+  return [progress.settings.speed, set];
+}
+
+/** A one-line tip shown the first time only (remembered in progress.seen as `hint:<id>`). */
+export function Hint({ id, children }: { id: string; children: ComponentChildren }) {
+  const { progress, update } = useApp();
+  const key = `hint:${id}`;
+  const [show] = useState(() => !progress.seen[key]);
+  useEffect(() => {
+    if (show) update((p) => ({ ...p, seen: { ...p.seen, [key]: true } }));
+  }, []);
+  if (!show) return null;
+  return (
+    <p class="hint-line">
+      <Sparkles aria-hidden="true" />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+/** "Leave this lesson?" Keep going is the main action. */
+export function LeaveSheet({ what, onStay, onLeave }: { what: string; onStay: () => void; onLeave: () => void }) {
+  return (
+    <div class="sheet-backdrop">
+      <div class="sheet" role="alertdialog" aria-labelledby="leave-title" aria-describedby="leave-body" aria-modal="true">
+        <h2 id="leave-title">Leave this {what}?</h2>
+        <p id="leave-body">What you've done in it so far won't be saved.</p>
+        <MainButton label="Keep going" onClick={onStay} />
+        <SecondButton label="Leave" onClick={onLeave} />
+      </div>
+    </div>
+  );
+}
 
 /** Natural / Slow. */
 export function SpeedSwitch({ value, onChange }: { value: Speed; onChange: (s: Speed) => void }) {

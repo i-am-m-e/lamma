@@ -7,6 +7,7 @@ import {
   buildLessonQuestions,
   buildReviewQuestions,
   checkBuild,
+  lessonSteps,
   subjectIds,
   tokens,
   whoToTargets,
@@ -158,5 +159,19 @@ describe('buildReviewQuestions', () => {
   test('a short list gives one question per id', () => {
     const qs = buildReviewQuestions(['u1-da-nourek', 'u1-ezzayak'], c, mulberry32(1));
     expect(qs.flatMap(subjectIds).sort()).toEqual(['u1-da-nourek', 'u1-ezzayak']);
+  });
+});
+
+describe('lessonSteps', () => {
+  test('two cards, then a quick listening question on one of them', () => {
+    for (const seed of SEEDS) {
+      const steps = lessonSteps(l1, c, mulberry32(seed));
+      expect(steps.map((s) => s.kind)).toEqual(['teach', 'teach', 'check']);
+      expect(steps[0]).toEqual({ kind: 'teach', ids: ['u1-ezzayek', 'u1-ezzayak', 'u1-ezzayoko'] });
+      expect(steps[1]).toEqual({ kind: 'teach', ids: ['u1-hamdulillah'] });
+      const q = steps[2].kind === 'check' ? steps[2].q : null;
+      expect(q?.kind).toBe('listen');
+      expect(['u1-ezzayek', 'u1-ezzayak', 'u1-ezzayoko', 'u1-hamdulillah']).toContain(subjectIds(q!)[0]);
+    }
   });
 });

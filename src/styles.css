@@ -973,26 +973,29 @@ input[type='text'] {
   border: 2px solid var(--bad);
 }
 
-/* Arabic with tappable words */
+/* Arabic with tappable words: a faint dotted line says "tap me" */
 .arabic {
   margin: 8px 0;
 }
 
 .ar-line {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: 30px;
+  line-height: 1.6;
   text-align: center;
 }
 
 .arabic.big .ar-line {
-  font-size: 2.1rem;
+  font-size: 40px;
+  font-weight: 600;
 }
 
 .word {
-  padding: 2px 3px;
+  min-height: 44px;
+  padding: 2px 4px;
   border: 0;
-  border-bottom: 2px dotted transparent;
-  border-radius: 6px;
+  border-bottom: 2px dotted rgb(15 94 89 / 0.35);
+  border-radius: 8px 8px 0 0;
   background: none;
   color: inherit;
   font: inherit;
@@ -1001,28 +1004,30 @@ input[type='text'] {
 
 .word:hover,
 .word.open {
-  border-bottom-color: var(--accent);
+  border-bottom-color: var(--primary);
 }
 
 .word.open {
-  background: var(--accent-soft);
+  background: var(--primary-soft);
 }
 
 .gloss {
-  margin: 6px auto;
-  padding: 8px 12px;
+  margin: 8px auto;
+  padding: 10px 14px;
   max-width: 28rem;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
   text-align: center;
 }
 
 .tr {
   margin: 2px 0;
-  color: var(--muted);
+  color: var(--primary);
+  font-size: 18px;
+  font-weight: 600;
   text-align: center;
-  font-style: italic;
 }
 
 .show-tr {
@@ -1032,28 +1037,31 @@ input[type='text'] {
   padding: 0 14px;
   border: 0;
   border-radius: 20px;
-  background: var(--accent-soft);
-  color: var(--ink);
+  background: var(--primary-soft);
+  color: var(--primary);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .en {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
   text-align: center;
-  font-weight: 700;
 }
 
 .en.big {
-  font-size: 1.25rem;
+  font-size: 20px;
 }
 
-/* Phrase card */
+/* Cards */
 .card {
   margin: 14px 0;
-  padding: 18px 16px;
-  border-radius: var(--radius);
+  padding: 22px 18px;
+  border-radius: var(--r-card);
   background: var(--surface);
-  border: 2px solid var(--line);
+  box-shadow: var(--shadow);
 }
 
 .who {
@@ -1063,79 +1071,134 @@ input[type='text'] {
   font-weight: 700;
 }
 
-.badge {
-  display: block;
-  width: fit-content;
-  margin: 6px auto;
-  padding: 4px 12px;
-  border-radius: 99px;
+.note {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 14px;
   background: var(--accent-soft);
-  font-size: 0.9rem;
-  font-weight: 700;
+  color: var(--ink);
+  font-size: 15px;
+  text-align: left;
 }
 
-.forms {
-  display: flex;
-  gap: 8px;
-  margin: 10px 0;
-  padding: 0;
-  list-style: none;
+/* A new phrase (Figma "Phrase card") */
+.teach > .label {
+  margin: 16px 0 0;
 }
 
-.form {
-  flex: 1;
-}
-
-.form-btn {
+.phrase-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
-  min-height: 72px;
-  padding: 8px 4px;
-  border: 2px solid var(--line);
-  border-radius: 12px;
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
+  gap: 4px;
+  animation: rise 0.28s ease-out;
 }
 
-.form.current .form-btn {
-  border-color: var(--primary);
-  background: var(--primary-soft);
+.divider {
+  align-self: stretch;
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
 }
 
-.form-btn .ar {
-  font-size: 1.25rem;
-}
-
-.form-btn .tr {
-  font-size: 0.85rem;
-}
-
-.form-btn .aud {
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.note {
-  margin: 10px 0 0;
-  padding: 8px 12px;
-  border-left: 4px solid var(--gold);
-  background: var(--bg);
-  border-radius: 0 10px 10px 0;
-  font-size: 0.95rem;
-}
-
-.card-actions,
-.replay {
+.play-row,
+.listen-hero {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin-top: 12px;
+  gap: 14px;
+  margin: 18px 0 8px;
 }
 
+.who-switch {
+  margin: 18px 0 8px;
+}
+
+.who-ask {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-btn);
+  background: var(--sunken);
+}
+
+.seg {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg[aria-pressed='true'] {
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgb(26 31 26 / 0.08);
+}
+
+.seg-f[aria-pressed='true'] {
+  color: var(--to-f);
+}
+
+.seg-m[aria-pressed='true'] {
+  color: var(--to-m);
+}
+
+.seg-pl[aria-pressed='true'] {
+  color: var(--to-pl);
+}
+
+/* One-time tips */
+.hint-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.hint-line svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.flag {
+  display: block;
+  min-height: 44px;
+  margin: 8px auto;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+}
+
+.flag.on {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+/* Older round buttons, still used by the chat and the content check */
 .round {
   display: grid;
   place-items: center;
@@ -1156,27 +1219,62 @@ input[type='text'] {
   color: var(--primary);
 }
 
-.big-play {
-  min-width: 76px;
-  height: 76px;
-  border-radius: 38px;
-  font-size: 1.6rem;
+/* Leave this lesson? */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(27 31 36 / 0.4);
+  animation: fade 0.2s ease-out;
 }
 
-.flag {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 2px solid var(--line);
-  border-radius: 22px;
-  background: transparent;
+.sheet {
+  width: min(100%, 560px);
+  padding: 24px 20px calc(env(safe-area-inset-bottom) + 16px);
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  background: var(--surface);
+  animation: rise 0.25s ease-out;
+}
+
+.sheet h2 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 22px;
+}
+
+.sheet p {
+  margin: 0 0 18px;
   color: var(--muted);
-  font: inherit;
-  font-size: 0.85rem;
 }
 
-.flag.on {
-  border-color: var(--bad);
-  color: var(--bad);
+.sheet .btn-second {
+  margin-top: 8px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Practice */
@@ -1217,14 +1315,41 @@ input[type='text'] {
   font-weight: 800;
 }
 
+.quick > .label {
+  margin: 16px 0 0;
+}
+
 .q-ask {
   margin: 16px 0 8px;
   color: var(--ink);
-  font-size: 1.2rem;
+  font-size: 24px;
+  font-weight: 800;
 }
 
 .q-prompt {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.prompt-card {
+  margin: 8px 0 0;
+}
+
+.play.huge {
+  width: 112px;
+  height: 112px;
+}
+
+.play.huge svg {
+  width: 44px;
+  height: 44px;
+}
+
+.play.huge .bars {
+  gap: 5px;
+}
+
+.play.huge .bars i {
+  width: 6px;
 }
 
 .options {
@@ -1437,8 +1562,17 @@ input[type='text'] {
 
 .feedback {
   border-top: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
-  box-shadow: 0 -4px 18px rgb(0 0 0 / 0.12);
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  box-shadow: 0 -6px 20px rgb(26 31 26 / 0.1);
+  animation: rise 0.22s ease-out;
+}
+
+.feedback.ok .btn-main {
+  background: var(--ok);
+}
+
+.feedback.bad .btn-main {
+  background: var(--bad);
 }
 
 .feedback.ok {
@@ -1456,7 +1590,7 @@ input[type='text'] {
 }
 
 .feedback.ok .fb-head {
-  color: var(--ok);
+  color: var(--ok-ink);
 }
 
 .feedback.bad .fb-head {
@@ -1469,17 +1603,59 @@ input[type='text'] {
   color: var(--gold);
 }
 
-.fb-answer p {
-  margin: 4px 0;
+.fb-answer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
 }
 
-.fb-answer .ar.big {
-  font-size: 1.6rem;
+.fb-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.fb-answer p {
+  margin: 2px 0;
 }
 
 .fb-label {
-  font-weight: 700;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
 }
+
+.fb-phrase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+
+.fb-phrase .ar {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.fb-phrase .tr {
+  font-size: 16px;
+}
+
+.fb-answer .note {
+  margin-top: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.fb-en {
+  font-size: 15px;
+}
+
+.fb-answer .play.small {
+  background: var(--surface);
+}
+
+
 
 .pairs {
   padding-left: 1.1em;

@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { checkBuild, type Q } from '../../practice/questions';
 import { useApp } from '../ctx';
+import { MainButton } from '../kit';
 
 interface Props {
   q: Extract<Q, { kind: 'build' }>;
@@ -46,9 +47,7 @@ export function Build({ q, answered, onAnswer }: Props) {
       </div>
       {!answered && (
         <div class="bottom-bar">
-          <button type="button" class="btn primary check" disabled={picked.length === 0} onClick={() => onAnswer(checkBuild(q, words))}>
-            Check
-          </button>
+          <MainButton label="Check" disabled={picked.length === 0} onClick={() => onAnswer(checkBuild(q, words))} />
         </div>
       )}
     </section>

@@ -5,6 +5,7 @@ import type { Phrase } from '../content/types';
 import { subjectIds, type Q } from '../practice/questions';
 import { Session } from '../practice/session';
 import { useApp } from './ctx';
+import { Hint, LessonHeader, MainButton, PlayButton } from './kit';
 import { Build } from './questions/Build';
 import { Choice } from './questions/Choice';
 import { Match } from './questions/Match';
@@ -18,7 +19,7 @@ export interface PracticeResult {
   accuracy: number;
 }
 
-interface Answered {
+export interface Answered {
   q: Q;
   correct: boolean;
   missed: string[];
@@ -26,8 +27,16 @@ interface Answered {
   retry: boolean;
 }
 
+interface Props {
+  questions: Q[];
+  onFinish: (r: PracticeResult) => void;
+  onQuit: () => void;
+  /** Steps already done before this round, so the progress bar runs on from them. */
+  before?: number;
+}
+
 /** Runs questions one at a time with feedback; a wrong one comes back once at the end. */
-export function Practice({ questions, onFinish }: { questions: Q[]; onFinish: (r: PracticeResult) => void }) {
+export function Practice({ questions, onFinish, onQuit, before = 0 }: Props) {
   const { progress } = useApp();
   const [session] = useState(() => new Session(questions));
   const [answered, setAnswered] = useState<Answered | null>(null);
@@ -56,6 +65,7 @@ export function Practice({ questions, onFinish }: { questions: Q[]; onFinish: (r
   if (!q) return null;
 
   function answer(correct: boolean, missed: string[] = []) {
+    if (answered) return;
     const shown = session.current()!;
     const retry = session.isRetry();
     if (!correct && !retry) firstWrong.current++;
@@ -76,14 +86,7 @@ export function Practice({ questions, onFinish }: { questions: Q[]; onFinish: (r
 
   return (
     <div class="practice">
-      <header class="practice-top">
-        <a class="quit" href="#/" aria-label="Quit">
-          ✕
-        </a>
-        <div class="bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={count}>
-          <div class="bar-fill" style={{ width: `${total ? (count / total) * 100 : 0}%` }} />
-        </div>
-      </header>
+      <LessonHeader step={before + count} total={before + total} onQuit={onQuit} />
       {retry && <span class="again">Again</span>}
       <QuestionView key={step} q={q} answered={answered !== null} onAnswer={answer} />
       {answered && <Feedback a={answered} onContinue={next} />}
@@ -91,18 +94,39 @@ export function Practice({ questions, onFinish }: { questions: Q[]; onFinish: (r
   );
 }
 
-function QuestionView({ q, answered, onAnswer }: { q: Q; answered: boolean; onAnswer: (ok: boolean, missed?: string[]) => void }) {
+const HINTS: Record<Q['kind'], string> = {
+  listen: 'Tip: play it as often as you like. Tap again straight away to hear it slower.',
+  read: 'Tip: tap any Arabic word to see what it means.',
+  toArabic: 'Tip: listen for who it’s said to. The ending often changes.',
+  whoTo: 'Tip: the ending changes for a woman, a man or a group.',
+  reply: 'Tip: pick what you would say back.',
+  build: 'Tip: tap the words in order. Tap one again to take it back.',
+  match: 'Tip: tap an Arabic phrase, then what it means.',
+};
+
+/** One question, with a one-line tip the first time she meets its kind. */
+export function QuestionView({ q, answered, onAnswer }: { q: Q; answered: boolean; onAnswer: (ok: boolean, missed?: string[]) => void }) {
+  let view;
   switch (q.kind) {
     case 'match':
-      return <Match q={q} onAnswer={onAnswer} />;
+      view = <Match q={q} onAnswer={onAnswer} />;
+      break;
     case 'build':
-      return <Build q={q} answered={answered} onAnswer={onAnswer} />;
+      view = <Build q={q} answered={answered} onAnswer={onAnswer} />;
+      break;
     default:
-      return <Choice q={q} answered={answered} onAnswer={onAnswer} />;
+      view = <Choice q={q} answered={answered} onAnswer={onAnswer} />;
   }
+  return (
+    <>
+      <Hint id={q.kind}>{HINTS[q.kind]}</Hint>
+      {view}
+    </>
+  );
 }
 
-function Feedback({ a, onContinue }: { a: Answered; onContinue: () => void }) {
+/** Right or not, pinned to the bottom. A miss shows the answer and plays it slowly. */
+export function Feedback({ a, onContinue }: { a: Answered; onContinue: () => void }) {
   const { content, progress } = useApp();
   const shown: Phrase[] = (a.q.kind === 'match' ? a.missed.filter((id, i, all) => all.indexOf(id) === i) : subjectIds(a.q))
     .map((id) => content.phrases[id])
@@ -110,45 +134,49 @@ function Feedback({ a, onContinue }: { a: Answered; onContinue: () => void }) {
   const main = a.q.kind === 'match' ? undefined : shown[0];
 
   useEffect(() => {
-    if (main && a.q.kind !== 'listen') void play(phraseClip(main.id), progress.settings.speed);
+    if (!main) return;
+    if (!a.correct) void play(phraseClip(main.id), 's');
+    else if (a.q.kind !== 'listen') void play(phraseClip(main.id), progress.settings.speed);
   }, []);
 
   return (
     <div class={a.correct ? 'bottom-bar feedback ok' : 'bottom-bar feedback bad'} role="status">
       <p class="fb-head">{a.correct ? 'Right!' : 'Not quite'}</p>
       {a.correct && a.run > 0 && a.run % 5 === 0 && <p class="run">{a.run} in a row!</p>}
-      {!a.correct && a.q.kind !== 'match' && main && (
+      {main && (!a.correct || a.q.kind === 'listen') && (
         <div class="fb-answer">
-          <p class="fb-label">Correct answer:</p>
-          <p class="ar big" lang="ar" dir="rtl">
-            {main.ar}
-          </p>
-          <p class="tr">{main.tr}</p>
-          <p>{main.en}</p>
-          {main.note && <p class="note">{main.note}</p>}
-          <button type="button" class="round" aria-label="Play the answer" onClick={() => void play(phraseClip(main.id), progress.settings.speed)}>
-            ▶
-          </button>
+          <div class="fb-text">
+            <p class="fb-label">{a.correct ? 'You heard:' : 'Correct answer:'}</p>
+            <p class="fb-phrase">
+              <span class="ar" lang="ar" dir="rtl">
+                {main.ar}
+              </span>{' '}
+              <span class="tr">{main.tr}</span>
+            </p>
+            <p class="fb-en">{main.en}</p>
+            {!a.correct && main.note && <p class="note">{main.note}</p>}
+          </div>
+          <PlayButton clip={phraseClip(main.id)} speed="s" size="small" label="Play the answer slowly" />
         </div>
       )}
       {!a.correct && a.q.kind === 'match' && (
         <div class="fb-answer">
-          <p class="fb-label">Correct answer:</p>
-          <ul class="pairs">
-            {shown.map((p) => (
-              <li key={p.id}>
-                <span class="ar" lang="ar" dir="rtl">
-                  {p.ar}
-                </span>{' '}
-                = {p.en}
-              </li>
-            ))}
-          </ul>
+          <div class="fb-text">
+            <p class="fb-label">Correct answer:</p>
+            <ul class="pairs">
+              {shown.map((p) => (
+                <li key={p.id}>
+                  <span class="ar" lang="ar" dir="rtl">
+                    {p.ar}
+                  </span>{' '}
+                  = {p.en}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
-      <button type="button" class="btn primary" onClick={onContinue}>
-        Continue
-      </button>
+      <MainButton label="Continue" onClick={onContinue} />
     </div>
   );
 }

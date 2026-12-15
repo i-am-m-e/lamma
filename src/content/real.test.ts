@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { content } from './index';
 import { normalizeArabic, teachingItems, validateContent } from './load';
-import { buildLessonQuestions, subjectIds, tokens } from '../practice/questions';
+import { buildLessonQuestions, lessonSteps, subjectIds, tokens } from '../practice/questions';
 import { mulberry32 } from '../practice/rng';
 
 const AUDIO = join(__dirname, '../../public/audio');
@@ -165,4 +165,18 @@ describe('units 1–2 content', () => {
     const manifest = JSON.parse(readFileSync(join(AUDIO, 'manifest.json'), 'utf8'));
     expect(Object.keys(manifest).length).toBe(clipsOnDisk().size);
   });
+});
+
+test('every real lesson alternates at most two cards with a quick question, and ends on one', () => {
+  for (const u of content.units) {
+    for (const lesson of u.lessons) {
+      for (const seed of [1, 2, 3]) {
+        const steps = lessonSteps(lesson, content, mulberry32(seed));
+        const pattern = steps.map((s) => (s.kind === 'teach' ? 'T' : 'C')).join('');
+        expect(pattern, lesson.id).toMatch(/^(TTC)*(TC)?$/);
+        const taught = steps.flatMap((s) => (s.kind === 'teach' ? s.ids : []));
+        expect(taught.sort(), lesson.id).toEqual([...lesson.phraseIds].sort());
+      }
+    }
+  }
 });
