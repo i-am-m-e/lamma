@@ -1,3 +1,10 @@
+import '@fontsource/nunito/400.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
+import '@fontsource/noto-naskh-arabic/arabic-400.css';
+import '@fontsource/noto-naskh-arabic/arabic-600.css';
+import './styles.css';
 import { render } from 'preact';
+import { App } from './app';
 
-render(<h1>لمّة Lamma</h1>, document.getElementById('app')!);
+render(<App />, document.getElementById('app')!);
