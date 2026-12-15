@@ -5,17 +5,18 @@ import { lessonXp } from '../domain/game';
 import { addXp, type Progress } from '../domain/progress';
 import { dueIds, grade, introduce, type Card } from '../domain/srs';
 import { REVIEW_XP } from '../domain/streak';
-import type { Day } from '../domain/dates';
+import { addDays, type Day } from '../domain/dates';
 import { buildLessonQuestions, buildReviewQuestions, dueIn, lessonSteps, type Q, type Step } from '../practice/questions';
 import { mulberry32 } from '../practice/rng';
 import { withoutAudience } from './audience';
 import { useApp } from './ctx';
 import { nextLesson } from './Home';
-import { LeaveSheet, LessonHeader, MainButton } from './kit';
+import { LeaveSheet, LessonHeader, MainButton, RotateCcw } from './kit';
 import { PhraseCard } from './PhraseCard';
 import { Feedback, Practice, QuestionView, type Answered, type PracticeResult } from './Practice';
 import { chime } from './sfx';
 import { Summary, type Chip } from './Summary';
+import { TabBar } from './TabBar';
 
 function findLesson(c: Content, id: string): Lesson | undefined {
   for (const u of c.units) for (const l of u.lessons) if (l.id === id) return l;
@@ -89,16 +90,18 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
       ),
     );
     const after = nextLesson(content, { ...progress, lessonsDone: { ...progress.lessonsDone, [lesson!.id]: day } });
+    // One chip per card, as Home counts them: a woman/man/group set is one.
+    const chips = teachingItems(lesson!, content).map((ids) => {
+      const p = content.phrases[ids[0]];
+      return { ar: p.ar, en: withoutAudience(p.en) };
+    });
     setDone({
       xp,
       accuracy: r.accuracy,
       bestRun: r.bestRun,
       xpToday: (progress.xpByDay[day] ?? 0) + xp.total,
-      phrases: lesson!.phraseIds.length,
-      chips: teachingItems(lesson!, content).map((ids) => {
-        const p = content.phrases[ids[0]];
-        return { ar: p.ar, en: withoutAudience(p.en) };
-      }),
+      phrases: chips.length,
+      chips,
       missed: Object.keys(r.firstTry).filter((id) => r.firstTry[id] === false && id in content.phrases),
       next: after ? `#/lesson/${after.id}` : undefined,
     });
@@ -195,12 +198,16 @@ export function ReviewScreen({ seed }: { seed?: number }) {
 
   if (questions.length === 0) {
     return (
-      <main class="screen">
+      <main class="screen with-tabs">
         <h1>Review</h1>
-        <p>Nothing due — come back tomorrow.</p>
-        <a class="btn primary" href="#/">
-          ← Home
-        </a>
+        <section class="card empty-card">
+          <div class="empty-icon" aria-hidden="true">
+            <RotateCcw />
+          </div>
+          <h2>Nothing due today</h2>
+          <p>{comingBack(content, progress.cards, today)}</p>
+        </section>
+        <TabBar current="review" />
       </main>
     );
   }
@@ -232,4 +239,23 @@ export function ReviewScreen({ seed }: { seed?: number }) {
       )}
     </main>
   );
+}
+
+/** When the next phrases come back, for the empty review screen. */
+function comingBack(c: Content, cards: Record<string, Card>, today: Day): string {
+  const due = Object.entries(cards)
+    .filter(([id, card]) => id in c.phrases && card.due > today)
+    .map(([, card]) => card.due)
+    .sort();
+  const first = due[0];
+  if (!first) return "Finish a lesson and its phrases will come back here just before you'd forget them.";
+  const n = due.filter((d) => d === first).length;
+  const date = new Date(`${first}T12:00:00`);
+  const when =
+    first === addDays(today, 1)
+      ? 'tomorrow'
+      : first <= addDays(today, 6)
+        ? `on ${date.toLocaleDateString('en-GB', { weekday: 'long' })}`
+        : `on ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`;
+  return n === 1 ? `1 phrase comes back ${when}.` : `${n} phrases come back ${when}.`;
 }

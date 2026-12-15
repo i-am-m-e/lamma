@@ -167,10 +167,19 @@ test('the summary shows the perfect bonus only when there were no mistakes', () 
   expect(screen.getByText('75%')).toBeTruthy();
 });
 
-test('review with nothing due says so and offers the way home', () => {
-  renderWithApp(<ReviewScreen seed={1} />, { content: c });
-  expect(screen.getByText(/Nothing due/)).toBeTruthy();
-  expect(screen.getByRole('link', { name: /Home/ }).getAttribute('href')).toBe('#/');
+test('review with nothing due says when phrases come back, and keeps the tab bar', () => {
+  const progress: Progress = {
+    ...defaultProgress(),
+    cards: {
+      'u1-ezzayek': { box: 1, due: '2026-12-15', seen: 1, wrong: 0 },
+      'u1-hamdulillah': { box: 1, due: '2026-12-15', seen: 1, wrong: 0 },
+    },
+  };
+  renderWithApp(<ReviewScreen seed={1} />, { content: c, progress });
+  expect(screen.getByRole('heading', { name: 'Nothing due today' })).toBeTruthy();
+  expect(screen.getByText('2 phrases come back tomorrow.')).toBeTruthy();
+  const tabs = screen.getByRole('navigation', { name: 'Main' });
+  expect(within(tabs).getByRole('link', { name: /Review/ }).getAttribute('aria-current')).toBe('page');
 });
 
 test('a review grades only the due cards and adds 10 XP', () => {
@@ -309,7 +318,8 @@ function lessonWithOneMiss() {
 test('lesson complete shows phrases, percent and chips', () => {
   const { qs } = lessonWithOneMiss();
   expect(screen.getByRole('heading', { name: 'Lesson complete' })).toBeTruthy();
-  expect(screen.getByText('Phrases').nextElementSibling?.textContent).toBe(String(l1.phraseIds.length));
+  // Counted the way Home counts them: a woman/man/group set is one phrase.
+  expect(screen.getByText('Phrases').nextElementSibling?.textContent).toBe(String(teachingItems(l1, c).length));
   expect(screen.getByText('Correct').nextElementSibling?.textContent).toBe(`${Math.round(((qs.length - 1) / qs.length) * 100)}%`);
   const chips = within(screen.getByRole('list', { name: 'What you learned' })).getAllByRole('listitem');
   expect(chips).toHaveLength(teachingItems(l1, c).length);
