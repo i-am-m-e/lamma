@@ -17,9 +17,13 @@ Clips whose takes all had a stray burst are listed in docs/audio-report.md for a
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
+import io
 import json
+import re
 import sys
+import time
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -203,6 +207,114 @@ def stretch(wav: np.ndarray, rate: int, factor: float, frame: int = 1024, search
         prev = pos
         k += 1
     return y[:out_len].astype(np.float32)
+
+
+# ---------------------------------------------------------------- voice engines
+
+class Refused(Exception):
+    """The engine won't voice this text (for example, Gemini's content filter)."""
+
+
+class OutOfQuota(Exception):
+    """The engine's limit resets later: stop the run and carry on next time."""
+
+
+# url, headers, body -> (status, response headers, body); never raises for an HTTP status
+Post = Callable[[str, "dict[str, str]", bytes], "tuple[int, dict[str, str], bytes]"]
+
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_GAP = 20.5  # seconds between requests: the free tier allows 3 a minute
+LONGEST_WAIT = 120  # seconds; a longer wait means the daily cap
+VOWEL_MARKS = re.compile("[\u064b-\u0652]")  # they trip Gemini's content filter
+
+
+def _post(url: str, headers: dict[str, str], body: bytes) -> tuple[int, dict[str, str], bytes]:
+    import urllib.error
+    import urllib.request
+
+    request = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=180) as r:
+            return r.status, dict(r.headers), r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers or {}), e.read()
+
+
+def _json(raw: bytes) -> dict:
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _decode(mime: str, data: bytes) -> tuple[np.ndarray, int]:
+    if mime.startswith(("audio/L16", "audio/pcm")):
+        rate = int(mime.split("rate=")[1].split(";")[0]) if "rate=" in mime else 24000
+        return np.frombuffer(data, dtype="<i2").astype(np.float32) / 32768, rate
+    wav, rate = sf.read(io.BytesIO(data), dtype="float32")
+    return (wav.mean(axis=1) if wav.ndim > 1 else wav).astype(np.float32), rate
+
+
+def _delay(error: dict) -> float | None:
+    for detail in error.get("details") or []:
+        if isinstance(detail, dict) and "retryDelay" in detail:
+            try:
+                return float(str(detail["retryDelay"]).rstrip("s"))
+            except ValueError:
+                return None
+    return None
+
+
+def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.monotonic) -> Engine:
+    """Gemini TTS as an Engine. Pace comes from the prompt; vowel marks are removed first."""
+    url = GEMINI_URL.format(model=GEMINI_MODEL)
+    headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
+    last: list[float] = []
+
+    def ask(body: bytes) -> dict:
+        for _ in range(5):
+            if last:
+                wait = GEMINI_GAP - (clock() - last[-1])
+                if wait > 0:
+                    sleep(wait)
+            last[:] = [clock()]
+            status, _, raw = post(url, headers, body)
+            data = _json(raw)
+            if status == 200:
+                return data
+            error = data.get("error") or {}
+            message = str(error.get("message") or "")[:300]
+            if status == 429:
+                delay = _delay(error)
+                if delay is None or delay > LONGEST_WAIT:
+                    raise OutOfQuota(f"Gemini: {message}")
+                sleep(delay)
+                continue
+            raise RuntimeError(f"Gemini HTTP {status}: {message}")
+        raise OutOfQuota("Gemini: still rate-limited after 5 tries")
+
+    def engine(clip: Clip, pace: Pace) -> tuple[np.ndarray, int]:
+        prompt = GEMINI_PROMPTS[pace]
+        if clip.style:
+            prompt = prompt.rstrip(":") + f". Sound like {clip.style}:"
+        speech = {"languageCode": "ar-EG", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": clip.voice}}}
+        body = {
+            "contents": [{"parts": [{"text": f"{prompt} {VOWEL_MARKS.sub('', clip.text)}"}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech},
+        }
+        data = ask(json.dumps(body, ensure_ascii=False).encode("utf-8"))
+        blocked = (data.get("promptFeedback") or {}).get("blockReason")
+        if blocked:
+            raise Refused(f"Gemini refused: {blocked}")
+        try:
+            part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+        except (KeyError, IndexError, TypeError):
+            reason = ((data.get("candidates") or [{}])[0] or {}).get("finishReason", "no audio")
+            raise Refused(f"Gemini sent no audio: {reason}") from None
+        return _decode(part["mimeType"], base64.b64decode(part["data"]))
+
+    return engine
 
 
 def _yaml(path: Path) -> dict:

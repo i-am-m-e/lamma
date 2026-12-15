@@ -287,3 +287,132 @@ def test_slow_rejects_rambling():
 def test_slower_needs_twenty_percent_more():
     assert not slower([(0.0, 1.0)], [(0.0, 1.15)])
     assert slower([(0.0, 1.0)], [(0.0, 1.25)])
+
+
+# ---------------------------------------------------------------- Gemini engine (no network: a fake post)
+
+import base64  # noqa: E402
+import io  # noqa: E402
+
+from make_audio import GEMINI_PROMPTS, OutOfQuota, Refused, gemini_voice  # noqa: E402
+
+KEY = "test-key-123"
+GREETING = Clip("p/x", "إزيِّك؟", "Achernar", "el-me")
+
+
+def wav_bytes(rate=24000, length=0.6):
+    buf = io.BytesIO()
+    sf.write(buf, tone([(0.1, length - 0.1)], length=length, rate=rate), rate, format="WAV")
+    return buf.getvalue()
+
+
+def gemini_ok(data: bytes, mime="audio/wav"):
+    part = {"inlineData": {"mimeType": mime, "data": base64.b64encode(data).decode()}}
+    return 200, {}, json.dumps({"candidates": [{"content": {"parts": [part]}}]}).encode()
+
+
+def gemini_error(status, message="nope", delay=None):
+    details = [{"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": delay}] if delay else []
+    return status, {}, json.dumps({"error": {"code": status, "message": message, "details": details}}).encode()
+
+
+class FakePost:
+    def __init__(self, *responses):
+        self.responses = list(responses)
+        self.calls: list[tuple[str, dict, dict]] = []
+
+    def __call__(self, url, headers, body):
+        self.calls.append((url, headers, json.loads(body.decode("utf-8"))))
+        return self.responses.pop(0)
+
+
+class FakeClock:
+    def __init__(self):
+        self.t = 0.0
+        self.sleeps: list[float] = []
+
+    def now(self):
+        return self.t
+
+    def sleep(self, seconds):
+        self.sleeps.append(seconds)
+        self.t += seconds
+
+
+def gemini(post, clock=None):
+    clock = clock or FakeClock()
+    return gemini_voice(KEY, post=post, sleep=clock.sleep, clock=clock.now)
+
+
+def spoken(call):
+    return call[2]["contents"][0]["parts"][0]["text"]
+
+
+def test_gemini_request_body():
+    post = FakePost(gemini_ok(wav_bytes()))
+    wav, rate = gemini(post)(GREETING, "n")
+    url, headers, body = post.calls[0]
+    assert url.endswith("/models/gemini-3.8-flash-tts:generateContent") and KEY not in url
+    assert headers["x-goog-api-key"] == KEY
+    assert spoken(post.calls[0]) == GEMINI_PROMPTS["n"] + " إزيك؟"  # vowel marks removed
+    config = body["generationConfig"]
+    assert config["responseModalities"] == ["AUDIO"]
+    assert config["speechConfig"]["languageCode"] == "ar-EG"
+    assert config["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Achernar"
+    assert rate == 24000 and len(wav) == int(0.6 * 24000)
+
+
+def test_gemini_keeps_punctuation_and_quotes():
+    post = FakePost(gemini_ok(wav_bytes()))
+    line = 'يلا يا ولاد، الأكل "جاهز"!'
+    gemini(post)(Clip("d/x", line, "Gacrux", "el"), "n")
+    assert spoken(post.calls[0]).endswith(" " + line)
+
+
+def test_gemini_slow_prompt_and_style():
+    post = FakePost(gemini_ok(wav_bytes()))
+    gemini(post)(Clip("p/x", "إزيِّك؟", "Leda", "el", "a seven-year-old girl"), "s")
+    assert spoken(post.calls[0]) == GEMINI_PROMPTS["s"].rstrip(":") + ". Sound like a seven-year-old girl: إزيك؟"
+
+
+def test_gemini_decodes_wav_and_pcm():
+    pcm = (tone([(0.1, 0.4)], length=0.5, rate=24000) * 32767).astype("<i2").tobytes()
+    post = FakePost(gemini_ok(pcm, "audio/L16;codec=pcm;rate=24000"), gemini_ok(pcm, "audio/pcm"))
+    engine = gemini(post)
+    for _ in range(2):
+        wav, rate = engine(GREETING, "n")
+        assert rate == 24000 and len(wav) == 12000 and wav.dtype == np.float32
+
+
+def test_gemini_block_is_refused():
+    blocked = (200, {}, json.dumps({"promptFeedback": {"blockReason": "PROHIBITED_CONTENT"}}).encode())
+    with pytest.raises(Refused, match="PROHIBITED_CONTENT"):
+        gemini(FakePost(blocked))(GREETING, "n")
+
+
+def test_gemini_short_wait_then_success():
+    clock = FakeClock()
+    post = FakePost(gemini_error(429, "slow down", "7s"), gemini_ok(wav_bytes()))
+    gemini(post, clock)(GREETING, "n")
+    assert len(post.calls) == 2 and 7.0 in clock.sleeps
+
+
+def test_gemini_long_wait_or_none_is_out_of_quota():
+    with pytest.raises(OutOfQuota):
+        gemini(FakePost(gemini_error(429, "daily limit", "3600s")))(GREETING, "n")
+    with pytest.raises(OutOfQuota):
+        gemini(FakePost(gemini_error(429, "daily limit")))(GREETING, "n")
+
+
+def test_gemini_spaces_requests():
+    clock = FakeClock()
+    engine = gemini(FakePost(gemini_ok(wav_bytes()), gemini_ok(wav_bytes())), clock)
+    engine(GREETING, "n")
+    engine(GREETING, "s")
+    assert clock.sleeps == [pytest.approx(20.5)]
+
+
+def test_gemini_error_never_contains_the_key():
+    with pytest.raises(RuntimeError) as e:
+        gemini(FakePost(gemini_error(500, "boom")))(GREETING, "n")
+    assert "Gemini HTTP 500: boom" in str(e.value) and KEY not in str(e.value)
