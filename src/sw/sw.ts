@@ -6,7 +6,7 @@ import { CacheFirst } from 'workbox-strategies';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (PrecacheEntry | string)[] };
 
-// A new version takes over straight away; the page reloads itself into it.
+// A new version takes over as soon as it has downloaded; she sees it the next time she opens Lamma.
 self.skipWaiting();
 clientsClaim();
 

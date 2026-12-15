@@ -1,5 +1,5 @@
 import type { Day } from './dates';
-import type { Card } from './srs';
+import { INTERVALS, type Card } from './srs';
 
 export interface Settings {
   name: string;
@@ -47,17 +47,46 @@ function pick<T>(v: unknown, ok: (x: unknown) => boolean, fallback: T): T {
   return ok(v) ? (v as T) : fallback;
 }
 
-/** Keep what is well-formed in a saved object and fill the rest from defaults. */
+const isDay = (v: unknown): v is Day => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
+
+/** Keep the entries of a saved record that pass `keep` (which may also tidy them); drop the rest. */
+function entries<T>(v: unknown, keep: (x: unknown) => T | undefined): Record<string, T> {
+  const out: Record<string, T> = {};
+  if (!isObject(v)) return out;
+  for (const [k, x] of Object.entries(v)) {
+    const kept = keep(x);
+    if (kept !== undefined) out[k] = kept;
+  }
+  return out;
+}
+
+function card(v: unknown): Card | undefined {
+  if (!isObject(v) || !isDay(v.due) || !isCount(v.box) || v.box < 1 || v.box > INTERVALS.length) return undefined;
+  return { box: v.box, due: v.due, seen: isCount(v.seen) ? v.seen : 0, wrong: isCount(v.wrong) ? v.wrong : 0 };
+}
+
+function flag(v: unknown): Flag | undefined {
+  if (!isObject(v)) return undefined;
+  const f: Flag = {};
+  if (typeof v.wrong === 'boolean') f.wrong = v.wrong;
+  if (typeof v.soundsOff === 'boolean') f.soundsOff = v.soundsOff;
+  if (typeof v.note === 'string') f.note = v.note;
+  return f;
+}
+
+/** Keep what is well-formed in a saved object, entry by entry, and fill the rest from defaults. */
 function sanitize(raw: Record<string, unknown>): Progress {
   const d = defaultProgress();
   const s = isObject(raw.settings) ? raw.settings : {};
+  const day = (v: unknown) => (isDay(v) ? v : undefined);
   return {
     version: 1,
-    lessonsDone: pick(raw.lessonsDone, isObject, d.lessonsDone),
-    dialoguesDone: pick(raw.dialoguesDone, isObject, d.dialoguesDone),
-    cards: pick(raw.cards, isObject, d.cards),
-    xpByDay: pick(raw.xpByDay, isObject, d.xpByDay),
-    flags: pick(raw.flags, isObject, d.flags),
+    lessonsDone: entries(raw.lessonsDone, day),
+    dialoguesDone: entries(raw.dialoguesDone, day),
+    cards: entries(raw.cards, card),
+    xpByDay: entries(raw.xpByDay, (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : undefined)),
+    flags: entries(raw.flags, flag),
     settings: {
       name: pick(s.name, (x) => typeof x === 'string', d.settings.name),
       helper: pick(s.helper, (x) => x === 'always' || x === 'tap' || x === 'off', d.settings.helper),
