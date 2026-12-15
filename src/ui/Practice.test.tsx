@@ -92,3 +92,76 @@ test('each new lesson card opens at the top of the page', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
   expect(scrolls).toContainEqual([0, 0]);
 });
+
+// ---------------------------------------------------------------- typing
+
+const COPY: Q = { kind: 'type', phraseId: 'u1-hamdulillah', show: true };
+const RECALL: Q = { kind: 'type', phraseId: 'u1-hamdulillah', show: false };
+
+function typeAnswer(value: string) {
+  fireEvent.input(screen.getByLabelText('Your answer in Arabic'), { target: { value } });
+}
+
+test('"Copy it" shows the Arabic and a right-to-left Arabic box with autocorrect off', () => {
+  renderWithApp(<QuestionView q={COPY} answered={false} onAnswer={() => {}} />, { content: c });
+  expect(screen.getAllByText('الحمد').length).toBeGreaterThan(0);
+  const box = screen.getByLabelText('Your answer in Arabic') as HTMLInputElement;
+  expect(box.getAttribute('dir')).toBe('rtl');
+  expect(box.getAttribute('lang')).toBe('ar');
+  expect(box.getAttribute('autocorrect')).toBe('off');
+  expect(box.getAttribute('autocomplete')).toBe('off');
+  expect(box.getAttribute('spellcheck')).toBe('false');
+  expect((screen.getByRole('button', { name: 'Check' }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+test('"From memory" shows the English, hides the Arabic and has a play button', () => {
+  renderWithApp(<QuestionView q={RECALL} answered={false} onAnswer={() => {}} />, { content: c });
+  expect(screen.getByText("Thank God (I'm fine)")).toBeTruthy();
+  expect(screen.queryByText('الحمد')).toBeNull();
+  expect(screen.getAllByRole('button', { name: /Play/ }).length).toBeGreaterThan(0);
+});
+
+test('Latin letters: the keyboard hint shows and Check waits', () => {
+  renderWithApp(<QuestionView q={COPY} answered={false} onAnswer={() => {}} />, { content: c });
+  typeAnswer('el7amdulillah');
+  expect(screen.getByText(/globe key/)).toBeTruthy();
+  expect((screen.getByRole('button', { name: 'Check' }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+test('a right answer is all green; Enter checks it', () => {
+  const onAnswer = vi.fn();
+  const { container } = renderWithApp(<QuestionView q={COPY} answered={false} onAnswer={onAnswer} />, { content: c });
+  typeAnswer('الحمد لله');
+  fireEvent.submit(screen.getByLabelText('Your answer in Arabic').closest('form')!);
+  expect(onAnswer).toHaveBeenCalledWith(true);
+  expect(container.querySelector('.pen .pen-bad, .pen .pen-extra, .pen .pen-missing')).toBeNull();
+  expect(container.querySelector('.pen .pen-ok')).toBeTruthy();
+});
+
+test('a spelling Egyptians also use is right, with the usual spelling shown', () => {
+  const onAnswer = vi.fn();
+  renderWithApp(<QuestionView q={{ kind: 'type', phraseId: 'u1-nawwarti', show: true }} answered={false} onAnswer={onAnswer} />, { content: c });
+  typeAnswer('نورتى');
+  fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+  expect(onAnswer).toHaveBeenCalledWith(true);
+  expect(screen.getByText(/Usually written/)).toBeTruthy();
+});
+
+test('a wrong letter is marked in red, with what to fix, and the joins kept', () => {
+  const onAnswer = vi.fn();
+  const { container } = renderWithApp(<QuestionView q={COPY} answered={false} onAnswer={onAnswer} />, { content: c });
+  typeAnswer('الهمد لله');
+  fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+  expect(onAnswer).toHaveBeenCalledWith(false);
+  expect(screen.getByText(/To fix/).textContent).toContain('ح, not ه');
+  // ل joins ه and ه joins م, so the red ه carries a zero-width joiner on both sides.
+  expect(container.querySelector('.pen .pen-bad')!.textContent).toBe('\u200dه\u200d');
+});
+
+test('a missing letter is shown where it belongs', () => {
+  const { container } = renderWithApp(<QuestionView q={COPY} answered={false} onAnswer={() => {}} />, { content: c });
+  typeAnswer('الحمد له');
+  fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+  expect(container.querySelector('.pen .pen-missing')!.textContent).toContain('ل');
+  expect(screen.getByText(/To fix/).textContent).toContain('add ل');
+});

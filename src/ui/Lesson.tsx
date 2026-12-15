@@ -52,7 +52,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
     if (!lesson) return [];
     const due = dueIds(progress.cards, today);
     const known = [...due, ...Object.keys(progress.cards).filter((id) => !due.includes(id))];
-    return buildLessonQuestions(lesson, content, known, mulberry32(base));
+    return buildLessonQuestions(lesson, content, known, mulberry32(base), { typing: progress.settings.typing });
   });
   const [steps] = useState<Step[]>(() => (lesson ? lessonSteps(lesson, content, mulberry32(base + 1)) : []));
   const [at, setAt] = useState(0);
@@ -130,7 +130,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
         title="Lesson complete"
         {...done}
         missed={done.missed.length}
-        onPractise={() => setDrill(buildReviewQuestions(done.missed, content, mulberry32(base + 2)))}
+        onPractise={() => setDrill(buildReviewQuestions(done.missed, content, mulberry32(base + 2), { typing: progress.settings.typing }))}
       />
     );
   }
@@ -190,6 +190,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
       dueIn(content, progress.cards, today),
       content,
       mulberry32(seed ?? Date.now()),
+      { typing: progress.settings.typing },
     ),
   );
   const [done, setDone] = useState<Done | null>(null);

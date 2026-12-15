@@ -2118,3 +2118,73 @@ input[type='text'] {
   font-weight: 600;
   text-decoration: none;
 }
+
+/* Typing questions: the answer box, and her answer marked like a teacher's red pen */
+.type-form {
+  margin-top: 16px;
+}
+
+.type-box {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-opt);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-ar);
+  font-size: 24px;
+}
+
+.type-box:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+
+.type-keyboard {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pen-box {
+  margin-top: 14px;
+}
+
+.pen {
+  margin: 4px 0 0;
+  font-family: var(--font-ar);
+  font-size: 26px;
+  line-height: 1.6;
+}
+
+.pen-ok {
+  color: var(--ok);
+}
+
+.pen-bad,
+.pen-extra {
+  color: var(--bad);
+}
+
+.pen-extra {
+  text-decoration: line-through;
+}
+
+.pen-missing {
+  color: var(--bad);
+  opacity: 0.55;
+  text-decoration: underline dotted;
+}
+
+.pen-fixes {
+  margin: 6px 0 0;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.pen-letter {
+  font-family: var(--font-ar);
+  font-size: 20px;
+  font-weight: 600;
+}

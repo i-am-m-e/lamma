@@ -23,7 +23,15 @@ export type Q =
   | { kind: 'match'; phraseIds: string[] }
   /** tileTr: each tile's word in Latin letters, or '' when the phrase's words don't line up. */
   | { kind: 'build'; phraseId: string; tiles: string[]; tileTr: string[]; answer: string[] }
-  | { kind: 'reply'; promptId: string; options: string[]; answer: number };
+  | { kind: 'reply'; promptId: string; options: string[]; answer: number }
+  /** Type the phrase on the Arabic keyboard: copying it (show) or from memory. */
+  | { kind: 'type'; phraseId: string; show: boolean };
+
+/** What a question set may include. */
+export interface QuestionOptions {
+  /** Typing questions (her setting). */
+  typing?: boolean;
+}
 
 const MIN_QUESTIONS = 8;
 const MAX_QUESTIONS = 12;
@@ -33,6 +41,11 @@ const MAX_REVIEW = 15;
 const INTERLEAVED = 2;
 const PAIRS: [CharacterId, CharacterId][] = [['farida', 'youssef'], ['hany', 'mai']];
 const ADDRESSABLE = new Set(['f', 'm', 'pl']);
+/** Longest phrase, in words, she is asked to type from memory. */
+const RECALL_WORDS = 3;
+
+const typeIt = (p: Phrase | undefined, show: boolean): Q | null =>
+  p && (show || tokens(p.ar).length <= RECALL_WORDS) ? { kind: 'type', phraseId: p.id, show } : null;
 
 /** The phrases a question tests: these get graded after the session. */
 export function subjectIds(q: Q): string[] {
@@ -201,7 +214,7 @@ function unitIds(c: Content, unit: number): string[] {
  * phrase learned earlier (interleaving). Then one question per new phrase (rotating kinds), the
  * ones not yet asked first, then the second earlier phrase while there is room.
  */
-export function buildLessonQuestions(lesson: Lesson, c: Content, knownIds: string[], rand: Rand): Q[] {
+export function buildLessonQuestions(lesson: Lesson, c: Content, knownIds: string[], rand: Rand, { typing = true }: QuestionOptions = {}): Q[] {
   const inLesson = new Set(lesson.phraseIds);
   const interleaved = knownIds.filter((id) => !inLesson.has(id) && c.phrases[id]).slice(0, INTERLEAVED);
   const pools = [unitIds(c, lesson.unit), knownIds, Object.keys(c.phrases)];
@@ -240,8 +253,10 @@ export function buildLessonQuestions(lesson: Lesson, c: Content, knownIds: strin
   }
   for (const group of [...groups.values()].slice(0, MAX_WHO_TO)) add(whoTo(group, null, c, rand));
 
+  if (typing) add(typeIt(c.phrases[pick(lesson.phraseIds, rand)!], true));
+
   const earlierKinds = ROTATION.slice(0, 3);
-  if (interleaved[0]) rotate(interleaved[0], 0, earlierKinds);
+  if (interleaved[0] && !(typing && add(typeIt(c.phrases[interleaved[0]], false)))) rotate(interleaved[0], 0, earlierKinds);
 
   const notAsked = lesson.phraseIds.filter((id) => !asked.has(id));
   const alreadyAsked = lesson.phraseIds.filter((id) => asked.has(id));
@@ -269,13 +284,13 @@ export function buildLessonQuestions(lesson: Lesson, c: Content, knownIds: strin
 }
 
 /** Up to 15 questions, one per due phrase, rotating kinds. Only the given phrases are tested. */
-export function buildReviewQuestions(ids: string[], c: Content, rand: Rand): Q[] {
+export function buildReviewQuestions(ids: string[], c: Content, rand: Rand, { typing = true }: QuestionOptions = {}): Q[] {
   const qs: Q[] = [];
   ids.slice(0, MAX_REVIEW).forEach((id, i) => {
     const p = c.phrases[id];
     if (!p) return;
     const pools = [unitIds(c, p.unit), Object.keys(c.phrases)];
-    const kinds = [...ROTATION, 'whoTo' as const];
+    const kinds = typing ? (['listen', 'read', 'type', 'toArabic', 'build', 'whoTo'] as const) : ([...ROTATION, 'whoTo'] as const);
     for (let k = 0; k < kinds.length; k++) {
       const kind = kinds[(i + k) % kinds.length];
       const q =
@@ -283,7 +298,9 @@ export function buildReviewQuestions(ids: string[], c: Content, rand: Rand): Q[]
           ? p.forms?.length && ADDRESSABLE.has(p.to)
             ? whoTo([p.id, ...p.forms], p.id, c, rand)
             : null
-          : make(kind, p, c, pools, rand, ids);
+          : kind === 'type'
+            ? typeIt(p, false)
+            : make(kind, p, c, pools, rand, ids);
       if (q) {
         qs.push(q);
         break;

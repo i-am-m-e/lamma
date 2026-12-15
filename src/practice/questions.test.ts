@@ -168,7 +168,7 @@ describe('build words she knows, in Latin letters too', () => {
     const ids = ['u1-ezzayek', 'u1-nawwarti', 'u1-ezzayoko', 'u1-da-nourek']; // the 4th is asked as a build
     let builds = 0;
     for (const seed of SEEDS) {
-      for (const q of buildReviewQuestions(ids, c, mulberry32(seed))) {
+      for (const q of buildReviewQuestions(ids, c, mulberry32(seed), { typing: false })) {
         if (q.kind !== 'build') continue;
         builds++;
         for (const t of q.tiles) expect(taught(ids).has(t), `${t} is not being reviewed (seed ${seed})`).toBe(true);
@@ -201,6 +201,41 @@ describe('build words she knows, in Latin letters too', () => {
     expect(wordsInLatin('أهلا وسهلا', 'ahlan wa sahlan')).toEqual(['ahlan', 'wa sahlan']);
     expect(wordsInLatin('وتاتا عاملة إيه؟', 'w Tata 3amla eh?')).toEqual(['w Tata', '3amla', 'eh']);
     expect(wordsInLatin('الحمد لله', 'el-7amdulillah')).toEqual(['', '']);
+  });
+});
+
+describe('typing questions', () => {
+  const typing = (qs: Q[]) => qs.filter((q): q is Extract<Q, { kind: 'type' }> => q.kind === 'type');
+
+  test('a lesson has one "copy it" question on one of its own phrases', () => {
+    for (const seed of SEEDS) {
+      const qs = typing(buildLessonQuestions(l1, c, [], mulberry32(seed)));
+      expect(qs).toHaveLength(1);
+      expect(qs[0].show).toBe(true);
+      expect(l1.phraseIds).toContain(qs[0].phraseId);
+    }
+  });
+
+  test('the first earlier phrase mixed into a lesson is typed from memory', () => {
+    for (const seed of SEEDS) {
+      const qs = typing(buildLessonQuestions(l2, c, ['u1-hamdulillah', 'u1-ezzayek'], mulberry32(seed)));
+      expect(qs.filter((q) => q.show)).toHaveLength(1);
+      expect(qs.filter((q) => !q.show)).toEqual([{ kind: 'type', phraseId: 'u1-hamdulillah', show: false }]);
+    }
+  });
+
+  test('reviews mix in typing from memory', () => {
+    const ids = ['u1-ezzayek', 'u1-hamdulillah', 'u1-da-nourek', 'u1-nawwarti'];
+    const qs = typing(SEEDS.flatMap((seed) => buildReviewQuestions(ids, c, mulberry32(seed))));
+    expect(qs.length).toBeGreaterThan(0);
+    for (const q of qs) expect(q.show).toBe(false);
+  });
+
+  test('with the setting off there are no typing questions', () => {
+    for (const seed of SEEDS) {
+      expect(typing(buildLessonQuestions(l2, c, ['u1-hamdulillah'], mulberry32(seed), { typing: false }))).toEqual([]);
+      expect(typing(buildReviewQuestions(['u1-ezzayek', 'u1-hamdulillah', 'u1-da-nourek'], c, mulberry32(seed), { typing: false }))).toEqual([]);
+    }
   });
 });
 

@@ -79,3 +79,11 @@ test('there is no speaking practice setting yet', () => {
   setup();
   expect(screen.queryByText(/Speaking/)).toBeNull();
 });
+
+test('typing questions can be turned off and on', () => {
+  const { now } = setup();
+  const box = screen.getByLabelText(/Typing questions/) as HTMLInputElement;
+  expect(box.checked).toBe(true);
+  fireEvent.click(box);
+  expect(now().settings.typing).toBe(false);
+});

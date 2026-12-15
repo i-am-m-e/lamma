@@ -6,6 +6,8 @@ export interface Settings {
   helper: 'always' | 'tap' | 'off';
   speed: 'n' | 's';
   sfx: boolean;
+  /** Typing questions on the Arabic keyboard; off for times she can't type. */
+  typing: boolean;
   /** Shows the tools for checking clips: "Sounds off" and the content check. */
   checking: boolean;
   /** She has seen the welcome screen. */
@@ -42,7 +44,7 @@ export function defaultProgress(): Progress {
     dialoguesDone: {},
     cards: {},
     xpByDay: {},
-    settings: { name: '', helper: 'always', speed: 's', sfx: true, checking: false, welcomed: false },
+    settings: { name: '', helper: 'always', speed: 's', sfx: true, typing: true, checking: false, welcomed: false },
     flags: {},
     seen: {},
   };
@@ -126,6 +128,7 @@ function sanitize(raw: Record<string, unknown>): Progress {
       // 1.0's slow clips weren't slow, so a 1.0 save starts on the new slow speed once.
       speed: raw.version === 1 ? 's' : pick(s.speed, (x) => x === 'n' || x === 's', d.settings.speed),
       sfx: pick(s.sfx, bool, d.settings.sfx),
+      typing: pick(s.typing, bool, d.settings.typing),
       checking: pick(s.checking, bool, d.settings.checking),
       welcomed: pick(s.welcomed, bool, Object.keys(lessonsDone).length > 0),
     },

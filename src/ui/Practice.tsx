@@ -9,6 +9,7 @@ import { Hint, LessonHeader, MainButton, PlayButton } from './kit';
 import { Build } from './questions/Build';
 import { Choice } from './questions/Choice';
 import { Match } from './questions/Match';
+import { TypeIt } from './questions/Type';
 import { chime } from './sfx';
 
 export interface PracticeResult {
@@ -103,6 +104,7 @@ const HINTS: Record<Q['kind'], string> = {
   reply: 'Tip: pick what you would say back.',
   build: 'Tip: tap the words in order. Tap one again to take it back.',
   match: 'Tip: tap an Arabic phrase, then what it means.',
+  type: 'Tip: use your Arabic keyboard. You never need the vowel marks.',
 };
 
 /** One question, with a one-line tip the first time she meets its kind. */
@@ -114,6 +116,9 @@ export function QuestionView({ q, answered, onAnswer }: { q: Q; answered: boolea
       break;
     case 'build':
       view = <Build q={q} answered={answered} onAnswer={onAnswer} />;
+      break;
+    case 'type':
+      view = <TypeIt q={q} answered={answered} onAnswer={onAnswer} />;
       break;
     default:
       view = <Choice q={q} answered={answered} onAnswer={onAnswer} />;
