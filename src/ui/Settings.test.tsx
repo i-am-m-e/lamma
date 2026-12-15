@@ -59,7 +59,23 @@ test('reset asks first, then erases progress but keeps settings', () => {
   expect(now().settings.name).toBe('Sam');
 });
 
-test('links to the content check', () => {
+test('the content check link shows only in checking mode', () => {
   setup();
+  expect(screen.queryByRole('link', { name: /Content check/ })).toBeNull();
+  const checking = defaultProgress();
+  checking.settings.checking = true;
+  setup(checking);
   expect(screen.getByRole('link', { name: /Content check/ }).getAttribute('href')).toBe('#/check');
+});
+
+test('speed offers Slow first, as the recommended choice, then Natural', () => {
+  setup();
+  const radios = screen.getAllByRole('radio', { name: /Slow|Natural/ });
+  expect(radios.map((r) => r.closest('label')!.textContent)).toEqual(['Slow (recommended)', 'Natural']);
+  expect((radios[0] as HTMLInputElement).checked).toBe(true);
+});
+
+test('there is no speaking practice setting yet', () => {
+  setup();
+  expect(screen.queryByText(/Speaking/)).toBeNull();
 });

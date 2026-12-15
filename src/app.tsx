@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { content } from './content';
 import { localDay } from './domain/dates';
+import type { Progress } from './domain/progress';
 import { useProgress } from './state';
 import { ContentCheck } from './ui/ContentCheck';
 import { AppCtx } from './ui/ctx';
@@ -8,6 +9,8 @@ import { DialogueScreen } from './ui/Dialogue';
 import { Home } from './ui/Home';
 import { LessonScreen, ReviewScreen } from './ui/Lesson';
 import { Settings } from './ui/Settings';
+import { TabBar } from './ui/TabBar';
+import { Welcome } from './ui/Welcome';
 
 export type Route =
   | { name: 'home' }
@@ -37,6 +40,11 @@ export function parseRoute(hash: string): Route {
   }
 }
 
+/** The first open shows the welcome in place of Home, once. */
+export function needsWelcome(route: Route, p: Progress): boolean {
+  return route.name === 'home' && !p.settings.welcomed;
+}
+
 function useRoute(): Route {
   const [route, setRoute] = useState(() => parseRoute(location.hash));
   useEffect(() => {
@@ -53,11 +61,22 @@ function useRoute(): Route {
 function Screen({ route }: { route: Route }) {
   const [progress, update] = useProgress();
   const today = localDay();
+  if (needsWelcome(route, progress)) return <Welcome />;
   switch (route.name) {
     case 'home':
-      return <Home content={content} progress={progress} today={today} />;
+      return (
+        <>
+          <Home content={content} progress={progress} today={today} />
+          <TabBar current="learn" />
+        </>
+      );
     case 'settings':
-      return <Settings progress={progress} update={update} today={today} />;
+      return (
+        <>
+          <Settings progress={progress} update={update} today={today} />
+          <TabBar current="settings" />
+        </>
+      );
     case 'lesson':
       return <LessonScreen key={route.id} lessonId={route.id} />;
     case 'review':
