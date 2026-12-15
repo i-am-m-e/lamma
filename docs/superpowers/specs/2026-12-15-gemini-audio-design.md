@@ -64,3 +64,29 @@ hand work. ElevenLabs voices any line Gemini refuses or garbles.
   ElevenLabs made, every time.
 - Keys come from the environment, then `.env` (git-ignored), then `~/.config/lamma-voices.env`.
 - Plain HTTP from Python's standard library: nothing new to install. VoiceTut code leaves the script.
+
+## Amendment: a free daily routine (owner-approved, 15 Dec)
+
+Gemini 3.8's free tier turned out to be 10 requests a day per model (about 4–5 lines), and the owner prefers
+not to pay unless the free route runs into a bind. ElevenLabs' free 10,000 characters a month count the
+bracketed cues, which were 82% of each line's cost.
+
+Owner decisions:
+- ElevenLabs cues become `[Egyptian accent]` (natural) and `[Egyptian accent] [slowly]` (slow): about 68
+  characters a line instead of 132. The owner heard both against the originals and found them fine; a version
+  with no accent cue had the wrong accent.
+- One command, run once a day. Gemini goes first, up to its daily cap. When the cap is reached, ElevenLabs
+  makes the remaining new or changed lines instead of the run stopping.
+- ElevenLabs lines stay unless the owner flags them as sounding wrong; flagged lines go to Gemini first the
+  next day.
+
+Builder's calls:
+- Gemini's daily order: flagged lines, then new or changed lines, then upgrading lines ElevenLabs made only
+  because Gemini was capped, so no daily request goes unused. An upgrade never spends ElevenLabs characters;
+  if Gemini refuses or fails it, the ElevenLabs clips stay and the line is not tried again.
+- ElevenLabs keeps a reserve of 1,000 characters for lines Gemini refuses or garbles; filling in for the daily
+  cap stops at the reserve. Lines left over keep their current audio until a later day.
+- The manifest records why ElevenLabs made a line: `refused`, `failed takes` or `quota`.
+- Flags arrive as clip ids or the pasted notes from the app's checking mode; the queue lives in the git-ignored
+  `.superpowers/audio-redo.txt`, so no feedback enters the repo.
+- The audition gives each character both voices, Gemini and ElevenLabs, since most lines start on ElevenLabs.

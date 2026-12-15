@@ -211,6 +211,29 @@ Delete `test_plan_uses_voiceText_and_the_speakers_voice` (replaced).
 - [ ] **Step 2: FAIL. Step 3: Implement. Step 4: PASS** plus `npm test` (the app's tests, unchanged).
 - [ ] **Step 5: Commit.**
 
+### Task 5b: Free daily routine (amendment, owner-approved 15 Dec)
+
+**Files:** Modify `scripts/make_audio.py`, `scripts/test_make_audio.py`. Spec: the design's Amendment section.
+
+**Interfaces:**
+- `ELEVEN_CUES = {"n": "[Egyptian accent]", "s": "[Egyptian accent] [slowly]"}`; `RESERVE = 1000`.
+- `eleven_cost(clip) -> int`: characters ElevenLabs charges for both clips, cues included.
+- `eleven_chars_left(key, get=_get) -> int`: limit minus used, from `GET /v1/user/subscription`.
+- `redo_ids(text, clips) -> list[str]`: clip ids named in pasted text (clip ids, or the notes' labels).
+- `Made.why`: "" for Gemini, else "refused" | "failed takes" | "quota". `class GeminiFailed(Exception)` with `.why`,
+  raised by `make_clip(..., eleven_ok=...)` when Gemini fails and ElevenLabs may not be used.
+- `run(..., budget=None, redo=())`: `budget` is ElevenLabs characters left (None: no limit). Order: redo, then
+  new or changed, then upgrades (entries with engine elevenlabs and why quota). After OutOfQuota: changed lines go
+  straight to ElevenLabs while `left - cost >= RESERVE`; the rest wait; redo and upgrades wait.
+- `Report` gains `filled`, `waiting`, `upgraded`, `redo_left`, `eleven_used`.
+- `audition` writes `<character>.gemini.mp3` and `<character>.elevenlabs.mp3`; a Gemini cap skips Gemini only.
+
+**Tests (RED first):** refusal records why; cap fills changed lines with ElevenLabs (why quota); fill stops at the
+reserve and keeps old files; a refusal may use the reserve; spare Gemini upgrades quota lines without ElevenLabs;
+a refused upgrade keeps the ElevenLabs clips and is not retried; redo goes first and survives a cap; cost counts
+cues; chars left reads the subscription; redo ids come from pasted notes; audition gives both engines and survives
+a Gemini cap.
+
 ### Task 6: Audition with real voices (network; needs the owner)
 
 - [ ] **Step 1:** `~/.virtualenvs/voicetut/bin/python scripts/make_audio.py --audition` (about 10 lines × 2
