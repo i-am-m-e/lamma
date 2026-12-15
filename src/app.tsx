@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { content } from './content';
 import { localDay } from './domain/dates';
 import { useProgress } from './state';
+import { ContentCheck } from './ui/ContentCheck';
 import { AppCtx } from './ui/ctx';
 import { DialogueScreen } from './ui/Dialogue';
 import { Home } from './ui/Home';
@@ -49,17 +50,6 @@ function useRoute(): Route {
   return route;
 }
 
-function Soon() {
-  return (
-    <main class="screen">
-      <a class="back" href="#/">
-        ← Home
-      </a>
-      <p>This part is coming in the next build.</p>
-    </main>
-  );
-}
-
 function Screen({ route }: { route: Route }) {
   const [progress, update] = useProgress();
   const today = localDay();
@@ -74,8 +64,8 @@ function Screen({ route }: { route: Route }) {
       return <ReviewScreen />;
     case 'dialogue':
       return <DialogueScreen unit={route.unit} />;
-    default:
-      return <Soon />;
+    case 'check':
+      return <ContentCheck />;
   }
 }
 
