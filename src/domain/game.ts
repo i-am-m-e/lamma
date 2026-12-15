@@ -1,0 +1,55 @@
+import type { Unit } from '../content/types';
+import type { Progress } from './progress';
+import { LESSON_XP } from './streak';
+
+export const PERFECT_BONUS = 5;
+export const RUN_BONUS = 2;
+export const RUN_LENGTH = 5;
+
+export function lessonXp(r: { mistakes: number; bestRun: number }) {
+  const base = LESSON_XP;
+  const perfect = r.mistakes === 0 ? PERFECT_BONUS : 0;
+  const runs = RUN_BONUS * Math.floor(r.bestRun / RUN_LENGTH);
+  return { total: base + perfect + runs, base, perfect, runs };
+}
+
+export const LEVELS: { xp: number; title: string; titleAr: string }[] = [
+  { xp: 0, title: 'Guest', titleAr: 'ضيفة' },
+  { xp: 60, title: 'Dear guest', titleAr: 'ضيفة عزيزة' },
+  { xp: 150, title: "Everyone's favourite", titleAr: 'حبيبة الكل' },
+  { xp: 300, title: 'Bint el-balad', titleAr: 'بنت البلد' },
+  { xp: 500, title: 'One of the family', titleAr: 'من العيلة' },
+  { xp: 800, title: 'Speaks Egyptian', titleAr: 'بتتكلم مصري' },
+  { xp: 1200, title: 'The funny one', titleAr: 'دمها خفيف' },
+  { xp: 1700, title: 'Sitt el-kol', titleAr: 'ست الكل' },
+  { xp: 2300, title: 'Ostaza', titleAr: 'أستاذة' },
+  { xp: 3000, title: 'True Egyptian', titleAr: 'مصرية أصيلة' },
+];
+
+export function level(totalXp: number) {
+  let i = 0;
+  while (i + 1 < LEVELS.length && totalXp >= LEVELS[i + 1].xp) i++;
+  const here = LEVELS[i];
+  const next = LEVELS[i + 1];
+  return {
+    n: i + 1,
+    title: here.title,
+    titleAr: here.titleAr,
+    into: totalXp - here.xp,
+    span: next ? next.xp - here.xp : 0,
+  };
+}
+
+export function totalXp(p: Progress): number {
+  return Object.values(p.xpByDay).reduce((sum, xp) => sum + xp, 0);
+}
+
+/** 1 = all lessons done; 2 = and the dialogue; 3 = and every phrase remembered (review box ≥ 3). */
+export function unitStars(unit: Unit, p: Progress): 0 | 1 | 2 | 3 {
+  if (!unit.lessons.every((l) => l.id in p.lessonsDone)) return 0;
+  if (unit.dialogue && !(unit.dialogue.id in p.dialoguesDone)) return 1;
+  const ids = unit.lessons.flatMap((l) => l.phraseIds);
+  const remembered = ids.every((id) => (p.cards[id]?.box ?? 0) >= 3);
+  if (remembered) return 3;
+  return unit.dialogue ? 2 : 1;
+}

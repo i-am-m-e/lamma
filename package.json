@@ -1,0 +1,36 @@
+{
+  "name": "lamma",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && tsc --noEmit -p src/sw && vite build",
+    "preview": "vite preview",
+    "test": "TZ=America/Edmonton vitest run",
+    "test:build": "TZ=America/Edmonton LAMMA_BUILT=1 vitest run src/pwa.test.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/sw"
+  },
+  "dependencies": {
+    "@fontsource/noto-naskh-arabic": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "js-yaml": "^5.6.0",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@testing-library/preact": "^3.2.6",
+    "@types/node": "^26.6.12",
+    "@vite-pwa/assets-generator": "^2.0.0",
+    "jsdom": "^29.1.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-core": "^7.4.1",
+    "workbox-precaching": "^7.4.1",
+    "workbox-range-requests": "^7.4.1",
+    "workbox-routing": "^7.4.1",
+    "workbox-strategies": "^7.4.1"
+  }
+}

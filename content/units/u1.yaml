@@ -1,0 +1,615 @@
+# Unit 1: the greeting round.
+# Block style only (one field per line): the audio script's YAML reader rejects "?" inside { }.
+# Where a woman's and a man's form are spelled alike, a vowel mark tells them apart:
+# kasra (ِ) for a woman, fatha (َ) for a man. The audio keeps these marks.
+n: 1
+title: The greeting round
+titleAr: السلام والكلام
+lessons:
+  - title: Arriving
+    phrases:
+      - id: u1-ezzayek
+        ar: إزيِّك؟
+        tr: ezzayek?
+        en: How are you? (to a woman)
+        to: f
+        forms: [u1-ezzayak, u1-ezzayoko]
+        note: One word, three forms. The ending changes with who you are talking to.
+      - id: u1-ezzayak
+        ar: إزيَّك؟
+        tr: ezzayak?
+        en: How are you? (to a man)
+        to: m
+        forms: [u1-ezzayek, u1-ezzayoko]
+      - id: u1-ezzayoko
+        ar: إزيكو؟
+        tr: ezzayoko?
+        en: How are you? (to a group)
+        to: pl
+        forms: [u1-ezzayek, u1-ezzayak]
+        note: Also written إزيكم.
+      - id: u1-3amla-eh
+        ar: عاملة إيه؟
+        tr: 3amla eh?
+        en: How are you doing? (to a woman)
+        to: f
+        forms: [u1-3amel-eh, u1-3amleen-eh]
+        note: Egyptians often ask twice in a row, ezzayek? 3amla eh?
+      - id: u1-3amel-eh
+        ar: عامل إيه؟
+        tr: 3amel eh?
+        en: How are you doing? (to a man)
+        to: m
+        forms: [u1-3amla-eh, u1-3amleen-eh]
+      - id: u1-3amleen-eh
+        ar: عاملين إيه؟
+        tr: 3amleen eh?
+        en: How are you doing? (to a group)
+        to: pl
+        forms: [u1-3amla-eh, u1-3amel-eh]
+      - id: u1-hamdulillah
+        ar: الحمد لله
+        tr: el-7amdulillah
+        en: Thank God (I'm well)
+        to: any
+        note: The usual answer to "how are you?", whatever kind of day you're having.
+      - id: u1-ana-kwayesa
+        ar: أنا كويسة
+        tr: ana kwayesa
+        en: I'm good
+        to: self
+        note: A man says ana kwayes.
+      - id: u1-ahlan
+        ar: أهلا وسهلا
+        tr: ahlan wa sahlan
+        en: Welcome! / Hello!
+        to: any
+        note: Often just ahlan.
+
+  - title: The welcome
+    phrases:
+      - id: u1-nawwarti
+        ar: نوّرتي!
+        tr: nawwarti!
+        en: You've lit up the place! (to a woman)
+        to: f
+        by: tata
+        replies: [u1-da-nourek]
+        note: What your host says when you arrive.
+      - id: u1-da-nourek
+        ar: ده نورِك
+        tr: da nourek
+        en: It's your light (to a woman)
+        to: f
+        forms: [u1-da-nourak]
+        note: The reply to nawwarti. The light is theirs, not yours.
+      - id: u1-da-nourak
+        ar: ده نورَك
+        tr: da nourak
+        en: It's your light (to a man)
+        to: m
+        forms: [u1-da-nourek]
+      - id: u1-wa7ashtini
+        ar: وحشتيني
+        tr: wa7ashtini
+        en: I missed you (to a woman)
+        to: f
+        forms: [u1-wa7ashtni, u1-wa7ashtoni]
+        replies: [u1-w-enti-kaman]
+        note: Said with a hug when it's been a while.
+      - id: u1-wa7ashtni
+        ar: وحشتني
+        tr: wa7ashtni
+        en: I missed you (to a man)
+        to: m
+        forms: [u1-wa7ashtini, u1-wa7ashtoni]
+      - id: u1-wa7ashtoni
+        ar: وحشتوني
+        tr: wa7ashtoni
+        en: I missed you (to a group)
+        to: pl
+        forms: [u1-wa7ashtini, u1-wa7ashtni]
+      - id: u1-w-enti-kaman
+        ar: وإنتي كمان
+        tr: w enti kaman
+        en: You too (to a woman)
+        to: f
+        forms: [u1-w-enta-kaman, u1-w-ento-kaman]
+        note: The reply to wa7ashtini. Literally "and you as well".
+      - id: u1-w-enta-kaman
+        ar: وإنتَ كمان
+        tr: w enta kaman
+        en: You too (to a man)
+        to: m
+        forms: [u1-w-enti-kaman, u1-w-ento-kaman]
+      - id: u1-w-ento-kaman
+        ar: وإنتو كمان
+        tr: w ento kaman
+        en: You too (to a group)
+        to: pl
+        forms: [u1-w-enti-kaman, u1-w-enta-kaman]
+
+  - title: Asking after people
+    phrases:
+      - id: u1-eh-el-akhbar
+        ar: إيه الأخبار؟
+        tr: eh el-akhbar?
+        en: What's new?
+        to: any
+        replies: [u1-kollo-tamam]
+        note: Literally "what's the news?"
+      - id: u1-kollo-tamam
+        ar: كله تمام
+        tr: kollo tamam
+        en: All good
+        to: any
+      - id: u1-w-tata
+        ar: وتاتا عاملة إيه؟
+        tr: w Tata 3amla eh?
+        en: And how's Tata doing?
+        to: any
+        note: Swap in anyone. For a man, 3amel, as in w Hany 3amel eh?
+      - id: u1-wel-welad
+        ar: والولاد؟
+        tr: wel-welad?
+        en: And the kids?
+        to: any
+        note: A whole question in one word. Everyone asks after the kids.
+      - id: u1-kollohom-kwayesin
+        ar: كلهم كويسين
+        tr: kollohom kwayesin
+        en: They're all well
+        to: any
+      - id: u1-sallemi
+        ar: سلّمي على الكل
+        tr: sallemi 3ala el-kol
+        en: Say hi to everyone (to a woman)
+        to: f
+        forms: [u1-sallem, u1-sallemo]
+        replies: [u1-yewsal]
+        note: Said when someone is leaving, to send greetings home with them.
+      - id: u1-sallem
+        ar: سلّم على الكل
+        tr: sallem 3ala el-kol
+        en: Say hi to everyone (to a man)
+        to: m
+        forms: [u1-sallemi, u1-sallemo]
+      - id: u1-sallemo
+        ar: سلّموا على الكل
+        tr: sallemo 3ala el-kol
+        en: Say hi to everyone (to a group)
+        to: pl
+        forms: [u1-sallemi, u1-sallem]
+      - id: u1-yewsal
+        ar: يوصل
+        tr: yewsal
+        en: I'll pass it on
+        to: any
+        note: The reply to sallemi 3ala... Literally "it will arrive".
+
+  - title: Saying goodbye
+    phrases:
+      - id: u1-lazem-amshi
+        ar: لازم أمشي
+        tr: lazem amshi
+        en: I have to go
+        to: self
+      - id: u1-ba3d-eznek
+        ar: بعد إذنِك
+        tr: ba3d eznek
+        en: Excuse me (to a woman)
+        to: f
+        forms: [u1-ba3d-eznak, u1-ba3d-eznoko]
+        note: Literally "after your permission". Use it to take your leave, or to get past someone.
+      - id: u1-ba3d-eznak
+        ar: بعد إذنَك
+        tr: ba3d eznak
+        en: Excuse me (to a man)
+        to: m
+        forms: [u1-ba3d-eznek, u1-ba3d-eznoko]
+      - id: u1-ba3d-eznoko
+        ar: بعد إذنكو
+        tr: ba3d eznoko
+        en: Excuse me (to a group)
+        to: pl
+        forms: [u1-ba3d-eznek, u1-ba3d-eznak]
+      - id: u1-ma3a-salama
+        ar: مع السلامة
+        tr: ma3a s-salama
+        en: Goodbye
+        to: any
+        replies: [u1-allah-ysallemek]
+        note: Literally "with safety".
+      - id: u1-allah-ysallemek
+        ar: الله يسلّمِك
+        tr: allah ysallemek
+        en: Goodbye (reply, to a woman)
+        to: f
+        forms: [u1-allah-ysallemak, u1-allah-ysallemko]
+        note: The reply to ma3a s-salama. Literally "God keep you safe".
+      - id: u1-allah-ysallemak
+        ar: الله يسلّمَك
+        tr: allah ysallemak
+        en: Goodbye (reply, to a man)
+        to: m
+        forms: [u1-allah-ysallemek, u1-allah-ysallemko]
+      - id: u1-allah-ysallemko
+        ar: الله يسلّمكو
+        tr: allah ysallemko
+        en: Goodbye (reply, to a group)
+        to: pl
+        forms: [u1-allah-ysallemek, u1-allah-ysallemak]
+      - id: u1-shokran
+        ar: شكرا على كل حاجة
+        tr: shokran 3ala kol 7aga
+        en: Thanks for everything
+        to: any
+
+  - title: Good night
+    phrases:
+      - id: u1-ashoufek
+        ar: أشوفِك بكرة
+        tr: ashoufek bokra
+        en: See you tomorrow (to a woman)
+        to: f
+        forms: [u1-ashoufak, u1-ashoufko]
+      - id: u1-ashoufak
+        ar: أشوفَك بكرة
+        tr: ashoufak bokra
+        en: See you tomorrow (to a man)
+        to: m
+        forms: [u1-ashoufek, u1-ashoufko]
+      - id: u1-ashoufko
+        ar: أشوفكو بكرة
+        tr: ashoufko bokra
+        en: See you tomorrow (to a group)
+        to: pl
+        forms: [u1-ashoufek, u1-ashoufak]
+      - id: u1-tesba7i
+        ar: تصبحي على خير
+        tr: tesba7i 3ala kheir
+        en: Good night (to a woman)
+        to: f
+        forms: [u1-tesba7, u1-tesba7o]
+        replies: [u1-w-enti-men-ahlo]
+        note: Literally "wake up to good things".
+      - id: u1-tesba7
+        ar: تصبح على خير
+        tr: tesba7 3ala kheir
+        en: Good night (to a man)
+        to: m
+        forms: [u1-tesba7i, u1-tesba7o]
+      - id: u1-tesba7o
+        ar: تصبحوا على خير
+        tr: tesba7o 3ala kheir
+        en: Good night (to a group)
+        to: pl
+        forms: [u1-tesba7i, u1-tesba7]
+      - id: u1-w-enti-men-ahlo
+        ar: وإنتي من أهله
+        tr: w enti men ahlo
+        en: And you (reply to good night, to a woman)
+        to: f
+        forms: [u1-w-enta-men-ahlo, u1-w-ento-men-ahlo]
+        note: The reply to tesba7i 3ala kheir. Literally "and you are one of its people", the people of good things.
+      - id: u1-w-enta-men-ahlo
+        ar: وإنتَ من أهله
+        tr: w enta men ahlo
+        en: And you (reply to good night, to a man)
+        to: m
+        forms: [u1-w-enti-men-ahlo, u1-w-ento-men-ahlo]
+      - id: u1-w-ento-men-ahlo
+        ar: وإنتو من أهله
+        tr: w ento men ahlo
+        en: And you (reply to good night, to a group)
+        to: pl
+        forms: [u1-w-enti-men-ahlo, u1-w-enta-men-ahlo]
+
+glossary:
+  - ar: إزيك
+    tr: ezzayek / ezzayak
+    en: how are you (to a woman / to a man)
+  - ar: عاملة
+    tr: 3amla
+    en: doing (a woman)
+  - ar: عامل
+    tr: 3amel
+    en: doing (a man)
+  - ar: عاملين
+    tr: 3amleen
+    en: doing (a group)
+  - ar: إيه
+    tr: eh
+    en: what
+  - ar: الحمد
+    tr: el-7amd
+    en: praise, thanks
+  - ar: لله
+    tr: lellah
+    en: to God
+  - ar: أنا
+    tr: ana
+    en: I, me
+  - ar: كويسة
+    tr: kwayesa
+    en: good, well (a woman)
+  - ar: أهلا
+    tr: ahlan
+    en: hello, welcome
+  - ar: وسهلا
+    tr: wa sahlan
+    en: and welcome (always after ahlan)
+  - ar: ده
+    tr: da
+    en: this, that, it
+  - ar: نورك
+    tr: nourek / nourak
+    en: your light (to a woman / to a man)
+  - ar: نورتي
+    tr: nawwarti
+    en: you lit up the place (to a woman)
+  - ar: وحشتيني
+    tr: wa7ashtini
+    en: I missed you (to a woman)
+  - ar: وإنتي
+    tr: w enti
+    en: and you (a woman)
+  - ar: وإنتَ
+    tr: w enta
+    en: and you (a man)
+  - ar: وإنتو
+    tr: w ento
+    en: and you (a group)
+  - ar: كمان
+    tr: kaman
+    en: too, also
+  - ar: الأخبار
+    tr: el-akhbar
+    en: the news
+  - ar: كله
+    tr: kollo
+    en: all of it, everything
+  - ar: تمام
+    tr: tamam
+    en: fine, OK, all good
+  - ar: وتاتا
+    tr: w Tata
+    en: and Tata
+  - ar: كلهم
+    tr: kollohom
+    en: all of them
+  - ar: كويسين
+    tr: kwayesin
+    en: good, well (a group)
+  - ar: سلّمي
+    tr: sallemi
+    en: say hi, greet (to a woman)
+  - ar: سلّم
+    tr: sallem
+    en: say hi, greet (to a man)
+  - ar: سلّموا
+    tr: sallemo
+    en: say hi, greet (to a group)
+  - ar: على
+    tr: 3ala
+    en: on, to, for
+  - ar: الكل
+    tr: el-kol
+    en: everyone
+  - ar: لازم
+    tr: lazem
+    en: must, have to
+  - ar: أمشي
+    tr: amshi
+    en: (I) go, leave
+  - ar: بعد
+    tr: ba3d
+    en: after
+  - ar: إذنك
+    tr: eznek / eznak
+    en: your permission (to a woman / to a man)
+  - ar: إذنكو
+    tr: eznoko
+    en: your permission (to a group)
+  - ar: مع
+    tr: ma3a
+    en: with
+  - ar: السلامة
+    tr: es-salama
+    en: safety
+  - ar: الله
+    tr: allah
+    en: God
+  - ar: يسلّمك
+    tr: ysallemek / ysallemak
+    en: keep you safe (to a woman / to a man)
+  - ar: يسلّمكو
+    tr: ysallemko
+    en: keep you safe (to a group)
+  - ar: شكرا
+    tr: shokran
+    en: thank you
+  - ar: كل
+    tr: kol
+    en: every, all
+  - ar: حاجة
+    tr: 7aga
+    en: thing
+  - ar: أشوفك
+    tr: ashoufek / ashoufak
+    en: I'll see you (to a woman / to a man)
+  - ar: أشوفكو
+    tr: ashoufko
+    en: I'll see you (to a group)
+  - ar: بكرة
+    tr: bokra
+    en: tomorrow
+  - ar: تصبحي
+    tr: tesba7i
+    en: may you wake up (to a woman)
+  - ar: تصبح
+    tr: tesba7
+    en: may you wake up (to a man)
+  - ar: تصبحوا
+    tr: tesba7o
+    en: may you wake up (to a group)
+  - ar: خير
+    tr: kheir
+    en: good things
+  - ar: من
+    tr: men
+    en: from, of, one of
+  - ar: أهله
+    tr: ahlo
+    en: its people
+  - ar: يا
+    tr: ya
+    en: (said before a name, like "oh" or "hey")
+  - ar: تاتا
+    tr: Tata
+    en: Tata (Grandma)
+  - ar: أوي
+    tr: awi
+    en: very, so much
+  - ar: حبيبتي
+    tr: 7abibti
+    en: my dear, sweetheart (to a woman or girl)
+  - ar: حبيبي
+    tr: 7abibi
+    en: my dear (to a man or boy)
+  - ar: هاني
+    tr: Hany
+    en: Hany
+  - ar: طنط
+    tr: tant
+    en: Auntie (what kids call a woman they know)
+  - ar: فريدة
+    tr: Farida
+    en: Farida
+  - ar: يلا
+    tr: yalla
+    en: come on, let's go
+  - ar: ولاد
+    tr: welad
+    en: kids (also a friendly "everyone")
+  - ar: الأكل
+    tr: el-akl
+    en: the food
+  - ar: جاهز
+    tr: gahez
+    en: ready
+
+dialogue:
+  id: u1-dlg
+  title: Lunch at Tata's
+  lines:
+    - id: l01
+      speaker: tata
+      ar: أهلا أهلا! نوّرتي!
+      tr: ahlan ahlan! nawwarti!
+      en: Welcome, welcome! You've lit up the place!
+    - id: l02
+      speaker: me
+      ar: ده نورِك يا تاتا.
+      tr: da nourek ya Tata.
+      en: It's your light, Tata.
+      wrong:
+        - ar: ده نورَك يا تاتا.
+          tr: da nourak ya Tata.
+        - ar: مع السلامة يا تاتا.
+          tr: ma3a s-salama ya Tata.
+    - id: l03
+      speaker: tata
+      ar: وحشتيني أوي! إزيِّك يا حبيبتي؟
+      tr: wa7ashtini awi! ezzayek ya 7abibti?
+      en: I missed you so much! How are you, dear?
+    - id: l04
+      speaker: me
+      ar: وإنتي كمان! الحمد لله، أنا كويسة.
+      tr: w enti kaman! el-7amdulillah, ana kwayesa.
+      en: You too! Thank God, I'm good.
+      wrong:
+        - ar: وإنتَ كمان! الحمد لله، أنا كويس.
+          tr: w enta kaman! el-7amdulillah, ana kwayes.
+        - ar: تصبحي على خير يا تاتا.
+          tr: tesba7i 3ala kheir ya Tata.
+    - id: l05
+      speaker: hany
+      ar: أهلا! عاملة إيه؟
+      tr: ahlan! 3amla eh?
+      en: Hi! How are you doing?
+    - id: l06
+      speaker: me
+      ar: الحمد لله. وإنتَ عامل إيه يا هاني؟
+      tr: el-7amdulillah. w enta 3amel eh ya Hany?
+      en: Thank God. And how are you doing, Hany?
+      wrong:
+        - ar: الحمد لله. وإنتي عاملة إيه يا هاني؟
+          tr: el-7amdulillah. w enti 3amla eh ya Hany?
+        - ar: بعد إذنَك يا هاني.
+          tr: ba3d eznak ya Hany.
+    - id: l07
+      speaker: hany
+      ar: كله تمام، الحمد لله.
+      tr: kollo tamam, el-7amdulillah.
+      en: All good, thank God.
+    - id: l08
+      speaker: farida
+      ar: أهلا يا طنط!
+      tr: ahlan ya tant!
+      en: Hi, Auntie!
+    - id: l09
+      speaker: me
+      ar: أهلا يا فريدة! إزيِّك يا حبيبتي؟
+      tr: ahlan ya Farida! ezzayek ya 7abibti?
+      en: Hi, Farida! How are you, sweetie?
+      wrong:
+        - ar: أهلا يا فريدة! إزيَّك يا حبيبي؟
+          tr: ahlan ya Farida! ezzayak ya 7abibi?
+        - ar: أهلا يا فريدة! إزيكو؟
+          tr: ahlan ya Farida! ezzayoko?
+    - id: l10
+      speaker: farida
+      ar: كويسة!
+      tr: kwayesa!
+      en: Good!
+    - id: l11
+      speaker: tata
+      ar: يلا يا ولاد، الأكل جاهز!
+      tr: yalla ya welad, el-akl gahez!
+      en: Come on, everyone, lunch is ready!
+    - id: l12
+      speaker: me
+      ar: شكرا يا تاتا!
+      tr: shokran ya Tata!
+      en: Thank you, Tata!
+      wrong:
+        - ar: وإنتي من أهله يا تاتا.
+          tr: w enti men ahlo ya Tata.
+        - ar: لازم أمشي.
+          tr: lazem amshi.
+  questions:
+    - q: What does Tata say when you arrive?
+      options:
+        - Good night
+        - You've lit up the place
+        - I have to go
+      answer: 1
+    - q: How is Hany doing?
+      options:
+        - All good
+        - He's tired
+        - He has to leave
+      answer: 0
+    - q: What does Farida call you?
+      options:
+        - Tata
+        - Auntie
+        - Sweetie
+      answer: 1
+    - q: Why does Tata say yalla?
+      options:
+        - The food is ready
+        - It's time to go home
+        - Farida is sleepy
+      answer: 0

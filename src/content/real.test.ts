@@ -1,0 +1,156 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { describe, expect, test } from 'vitest';
+import { content } from './index';
+import { normalizeArabic, validateContent } from './load';
+import { buildLessonQuestions, subjectIds, tokens } from '../practice/questions';
+import { mulberry32 } from '../practice/rng';
+
+const AUDIO = join(__dirname, '../../public/audio');
+
+/** Clip ids that have both their natural and slow MP3 on disk. */
+function clipsOnDisk(): Set<string> {
+  const files = new Set<string>();
+  const walk = (dir: string) => {
+    if (!existsSync(dir)) return;
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (name.endsWith('.mp3')) files.add(relative(AUDIO, full));
+    }
+  };
+  walk(AUDIO);
+  const ids = new Set<string>();
+  for (const f of files) {
+    const m = /^(.*)\.n\.mp3$/.exec(f);
+    if (m && files.has(`${m[1]}.s.mp3`)) ids.add(m[1]);
+  }
+  return ids;
+}
+
+const units = content.units.filter((u) => u.n <= 2);
+
+describe('units 1–2 content', () => {
+  test('validates with no problems (audio aside)', () => {
+    expect(validateContent(content)).toEqual([]);
+  });
+
+  test('4–5 lessons per unit, 6–9 phrases per lesson', () => {
+    expect(units.map((u) => u.n)).toEqual([1, 2]);
+    for (const u of units) {
+      expect(u.lessons.length).toBeGreaterThanOrEqual(4);
+      expect(u.lessons.length).toBeLessThanOrEqual(5);
+      for (const l of u.lessons) {
+        expect(l.phraseIds.length, l.id).toBeGreaterThanOrEqual(6);
+        expect(l.phraseIds.length, l.id).toBeLessThanOrEqual(9);
+      }
+    }
+  });
+
+  test('every forms group sits inside one lesson', () => {
+    for (const p of Object.values(content.phrases)) {
+      for (const f of p.forms ?? []) {
+        expect(content.phrases[f].lesson, `${p.id} ↔ ${f}`).toBe(p.lesson);
+        expect(content.phrases[f].unit, `${p.id} ↔ ${f}`).toBe(p.unit);
+      }
+    }
+  });
+
+  test('each unit has a dialogue: 10–14 lines, ≥3 learner lines with 2 wrong options, 3–4 questions', () => {
+    for (const u of units) {
+      const d = u.dialogue!;
+      expect(d, `unit ${u.n}`).toBeDefined();
+      expect(d.lines.length).toBeGreaterThanOrEqual(10);
+      expect(d.lines.length).toBeLessThanOrEqual(14);
+      const mine = d.lines.filter((l) => l.speaker === 'me');
+      expect(mine.length).toBeGreaterThanOrEqual(3);
+      for (const l of mine) expect(l.wrong).toHaveLength(2);
+      expect(d.questions.length).toBeGreaterThanOrEqual(3);
+      expect(d.questions.length).toBeLessThanOrEqual(4);
+    }
+  });
+
+  test("every word of a unit's multi-word phrases and dialogue lines is in that unit's glossary", () => {
+    const missing: string[] = [];
+    for (const u of units) {
+      const gloss = new Set(u.glossary.map((g) => normalizeArabic(g.ar)));
+      const check = (ar: string) => {
+        const words = tokens(ar);
+        if (words.length < 2) return;
+        for (const w of words) if (!gloss.has(normalizeArabic(w))) missing.push(`unit ${u.n}: ${w}`);
+      };
+      for (const p of Object.values(content.phrases)) if (p.unit === u.n) check(p.ar);
+      for (const l of u.dialogue!.lines) check(l.ar);
+    }
+    expect([...new Set(missing)]).toEqual([]);
+  });
+
+  test('privacy: capitalised names in English and helper text are only the made-up cast', () => {
+    const allowed = new Set([
+      'Tata', 'Khalto', 'Samia', 'Dina', 'Salma', 'Karim', 'Hany', 'Mai', 'Farida', 'Youssef',
+      'God', 'Allah', 'Mom', 'Dad', 'Grandma', 'Grandpa', 'Auntie', 'Uncle', 'Ramadan', 'Eid', 'I', 'OK',
+    ]);
+    const texts: string[] = [];
+    for (const p of Object.values(content.phrases)) texts.push(p.en, p.tr, p.note ?? '');
+    for (const u of units) {
+      texts.push(u.title, u.dialogue!.title);
+      for (const l of u.dialogue!.lines) texts.push(l.en, l.tr, ...(l.wrong ?? []).map((w) => w.tr));
+      for (const q of u.dialogue!.questions) texts.push(q.q, ...q.options);
+      for (const g of u.glossary) texts.push(g.en, g.tr);
+      for (const l of u.lessons) texts.push(l.title);
+    }
+    const strangers = new Set<string>();
+    for (const t of texts) {
+      // A capitalised word that does not start a sentence, a bracket or a quote.
+      for (const m of t.matchAll(/(?<![.?!(/]\s|^|["'(\[])\b([A-Z][a-z]+)/g)) {
+        if (!allowed.has(m[1])) strangers.add(m[1]);
+      }
+    }
+    expect([...strangers]).toEqual([]);
+  });
+
+  test('every real lesson builds 8–12 questions covering all its phrases, with earlier phrases mixed in', () => {
+    const learned: string[] = [];
+    for (const u of units) {
+      for (const lesson of u.lessons) {
+        for (const seed of [1, 2, 3]) {
+          const qs = buildLessonQuestions(lesson, content, learned, mulberry32(seed));
+          expect(qs.length, lesson.id).toBeGreaterThanOrEqual(8);
+          expect(qs.length, lesson.id).toBeLessThanOrEqual(12);
+          const covered = new Set(qs.flatMap(subjectIds));
+          for (const id of lesson.phraseIds) expect(covered.has(id), `${lesson.id} ${id}`).toBe(true);
+        }
+        learned.push(...lesson.phraseIds);
+      }
+    }
+  });
+
+  test('every real lesson keeps its reply, who-to and match questions within the 12, after earlier lessons', () => {
+    const learned: string[] = [];
+    for (const u of units) {
+      for (const lesson of u.lessons) {
+        const hasReply = lesson.phraseIds.some((id) => content.phrases[id].replies?.length);
+        const hasGroup = lesson.phraseIds.some((id) => content.phrases[id].forms?.length);
+        for (const seed of [1, 2, 3]) {
+          const qs = buildLessonQuestions(lesson, content, learned, mulberry32(seed));
+          const kinds = qs.map((q) => q.kind);
+          expect(kinds.filter((k) => k === 'match'), lesson.id).toHaveLength(1);
+          if (hasReply) expect(kinds, lesson.id).toContain('reply');
+          if (hasGroup) expect(kinds, lesson.id).toContain('whoTo');
+          const earlier = qs.flatMap(subjectIds).filter((id) => !lesson.phraseIds.includes(id));
+          if (learned.length) expect(earlier.length, `${lesson.id}: an earlier phrase is asked`).toBeGreaterThan(0);
+        }
+        learned.push(...lesson.phraseIds);
+      }
+    }
+  });
+
+  test('every phrase and dialogue line has both audio files', () => {
+    expect(validateContent(content, clipsOnDisk()).filter((p) => p.startsWith('missing audio'))).toEqual([]);
+  });
+
+  test('the manifest on disk matches the audio files', () => {
+    const manifest = JSON.parse(readFileSync(join(AUDIO, 'manifest.json'), 'utf8'));
+    expect(Object.keys(manifest).length).toBe(clipsOnDisk().size);
+  });
+});
