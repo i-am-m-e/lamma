@@ -198,6 +198,9 @@ def _post(url: str, headers: dict[str, str], body: bytes) -> tuple[int, dict[str
             return r.status, dict(r.headers), r.read()
     except urllib.error.HTTPError as e:
         return e.code, dict(e.headers or {}), e.read()
+    except (urllib.error.URLError, OSError) as e:  # no connection, timeout: a failed take, not a crash
+        reason = f"network: {getattr(e, 'reason', e)}"
+        return 0, {}, json.dumps({"error": {"message": reason}, "detail": {"message": reason}}).encode("utf-8")
 
 
 def _json(raw: bytes) -> dict:

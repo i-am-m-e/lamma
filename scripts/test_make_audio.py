@@ -532,3 +532,32 @@ def test_audition_one_line_per_character(content, tmp_path):
     assert eleven.calls == [("p/u1-b", "n"), ("p/u1-b", "s")]
     me, rate = sf.read(out / "me.mp3")
     assert len(me) / rate == pytest.approx(0.7 + 0.6 + 1.45, abs=0.2)  # natural, gap, slow
+
+
+# ---------------------------------------------------------------- network trouble is a failed take, not a crash
+
+def test_network_errors_become_status_0(monkeypatch):
+    import urllib.error
+    import urllib.request
+
+    from make_audio import _post
+
+    def down(*_a, **_k):
+        raise urllib.error.URLError("network is down")
+
+    def slow(*_a, **_k):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(urllib.request, "urlopen", down)
+    status, _, body = _post("https://example.invalid", {}, b"{}")
+    assert status == 0 and b"network is down" in body
+    monkeypatch.setattr(urllib.request, "urlopen", slow)
+    assert _post("https://example.invalid", {}, b"{}")[0] == 0
+
+
+def test_network_error_is_an_engine_error_for_both_engines():
+    down = (0, {}, json.dumps({"error": {"message": "network: down"}, "detail": {"message": "network: down"}}).encode())
+    with pytest.raises(RuntimeError, match="Gemini HTTP 0: network: down"):
+        gemini(FakePost(down))(GREETING, "n")
+    with pytest.raises(RuntimeError, match="ElevenLabs HTTP 0: network: down"):
+        elevenlabs_voice(KEY, post=FakePost(down))(GREETING, "n")
