@@ -1,0 +1,181 @@
+// The shared pieces of the Lamma look (Figma file "Lamma · redesign concepts"): buttons, the play
+// button, the speed switch, the lesson header, answer options and audience tags.
+import type { ComponentChildren } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import { Check, Gauge, User, Users, Volume2, X } from 'lucide-preact';
+import type { Speed } from '../audio/clips';
+import { playClip, playingClip, watchPlaying } from '../audio/player';
+import type { Audience } from '../content/types';
+import { useApp } from './ctx';
+
+export {
+  BookOpen,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Flame,
+  Gauge,
+  MessageCircle,
+  RotateCcw,
+  SlidersHorizontal,
+  User,
+  Users,
+  Volume2,
+  X,
+} from 'lucide-preact';
+
+interface ButtonProps {
+  label: ComponentChildren;
+  onClick?: () => void;
+  disabled?: boolean;
+  href?: string;
+}
+
+/** The one main action on a screen: full width, 56 px, teal. Grey while disabled. */
+export function MainButton({ label, onClick, disabled = false, href }: ButtonProps) {
+  if (href) {
+    return (
+      <a class="btn-main" href={href}>
+        {label}
+      </a>
+    );
+  }
+  return (
+    <button type="button" class="btn-main" disabled={disabled} onClick={onClick}>
+      {label}
+    </button>
+  );
+}
+
+/** A second, quieter action under the main one. */
+export function SecondButton({ label, onClick, disabled = false, href }: ButtonProps) {
+  if (href) {
+    return (
+      <a class="btn-second" href={href}>
+        {label}
+      </a>
+    );
+  }
+  return (
+    <button type="button" class="btn-second" disabled={disabled} onClick={onClick}>
+      {label}
+    </button>
+  );
+}
+
+/** True while `clip` is the clip playing. */
+export function usePlaying(clip: string): boolean {
+  const [on, setOn] = useState(playingClip() === clip);
+  useEffect(() => {
+    setOn(playingClip() === clip);
+    return watchPlaying(() => setOn(playingClip() === clip));
+  }, [clip]);
+  return on;
+}
+
+interface PlayProps {
+  clip: string;
+  /** Defaults to her speed setting. */
+  speed?: Speed;
+  size?: 'big' | 'small';
+  label?: string;
+}
+
+/** A round speaker button; sound bars while its clip plays. A second tap soon after plays it slow. */
+export function PlayButton({ clip, speed, size = 'big', label = 'Play' }: PlayProps) {
+  const { progress } = useApp();
+  const playing = usePlaying(clip);
+  return (
+    <button
+      type="button"
+      class={`play ${size}`}
+      data-playing={playing ? '' : undefined}
+      aria-label={label}
+      onClick={() => void playClip(clip, speed ?? progress.settings.speed)}
+    >
+      {playing ? (
+        <span class="bars" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+      ) : (
+        <Volume2 aria-hidden="true" />
+      )}
+    </button>
+  );
+}
+
+export const SPEED_LABEL: Record<Speed, string> = { n: 'Natural', s: 'Slow' };
+
+/** Natural / Slow. */
+export function SpeedSwitch({ value, onChange }: { value: Speed; onChange: (s: Speed) => void }) {
+  return (
+    <div class="speed-switch" role="group" aria-label="Speed">
+      {(['n', 's'] as const).map((s) => (
+        <button type="button" key={s} aria-pressed={value === s} onClick={() => onChange(s)}>
+          {s === 's' && <Gauge aria-hidden="true" />}
+          {SPEED_LABEL[s]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Close button, progress track and "3/8" count at the top of a lesson, review or chat. */
+export function LessonHeader({ step, total, onQuit }: { step: number; total: number; onQuit: () => void }) {
+  return (
+    <header class="lesson-head">
+      <button type="button" class="icon-btn" aria-label="Leave" onClick={onQuit}>
+        <X aria-hidden="true" />
+      </button>
+      <div class="track" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={step}>
+        <div class="track-fill" style={{ width: `${total ? (Math.min(step, total) / total) * 100 : 0}%` }} />
+      </div>
+      <span class="count" aria-hidden="true">
+        {step}/{total}
+      </span>
+    </header>
+  );
+}
+
+interface OptionProps {
+  selected?: boolean;
+  /** After checking: the right answer, her wrong pick, or one of the others. */
+  state?: 'right' | 'wrong' | 'dim';
+  disabled?: boolean;
+  onClick?: () => void;
+  children: ComponentChildren;
+}
+
+/** One answer: white row with a radio circle; teal when picked, green or red once checked. */
+export function AnswerOption({ selected = false, state, disabled = false, onClick, children }: OptionProps) {
+  const cls = ['option', selected && 'picked', state].filter(Boolean).join(' ');
+  return (
+    <button type="button" class={cls} aria-pressed={selected} disabled={disabled} onClick={onClick}>
+      <span class="option-body">{children}</span>
+      <span class="radio" aria-hidden="true">
+        {state === 'right' ? <Check /> : state === 'wrong' ? <X /> : null}
+      </span>
+    </button>
+  );
+}
+
+export const TAG_LABEL: Record<Audience, string> = {
+  f: 'To a woman',
+  m: 'To a man',
+  pl: 'To a group',
+  self: 'About yourself',
+  any: 'To anyone',
+};
+
+/** Who a phrase is said to, with the same colour and words everywhere in the app. */
+export function AudienceTag({ to }: { to: Audience }) {
+  const Icon = to === 'pl' ? Users : to === 'f' || to === 'm' ? User : null;
+  return (
+    <span class={`aud aud-${to}`}>
+      {Icon && <Icon aria-hidden="true" />}
+      {TAG_LABEL[to]}
+    </span>
+  );
+}

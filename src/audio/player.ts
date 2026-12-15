@@ -9,11 +9,35 @@ let interrupt: (() => void) | null = null;
 let last: { clipId: string; at: number } | null = null;
 export const REPLAY_SLOW_MS = 4000;
 
+/** The clip playing now, for play buttons that show sound bars while their clip plays. */
+let current: string | null = null;
+const watchers = new Set<() => void>();
+
+function setCurrent(clipId: string | null) {
+  if (current === clipId) return;
+  current = clipId;
+  for (const w of watchers) w();
+}
+
+export function playingClip(): string | null {
+  return current;
+}
+
+/** Calls `fn` whenever the playing clip changes; returns the unsubscribe. */
+export function watchPlaying(fn: () => void): () => void {
+  watchers.add(fn);
+  return () => void watchers.delete(fn);
+}
+
 /** A tiny silent WAV, used to unlock the element on her first tap. */
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 
 function element(): HTMLAudioElement {
-  if (!el) el = new Audio();
+  if (!el) {
+    el = new Audio();
+    el.addEventListener('ended', () => setCurrent(null));
+    el.addEventListener('error', () => setCurrent(null));
+  }
   return el;
 }
 
@@ -24,6 +48,7 @@ function start(clipId: string, speed: Speed): HTMLAudioElement {
   a.pause();
   a.src = clipUrl(clipId, speed);
   last = { clipId, at: Date.now() };
+  setCurrent(clipId);
   return a;
 }
 
@@ -39,6 +64,7 @@ export async function play(clipId: string, speed: Speed): Promise<boolean> {
     await start(clipId, speed).play();
     return true;
   } catch {
+    setCurrent(null);
     return false;
   }
 }
@@ -77,6 +103,7 @@ export function stopAudio(): void {
   interrupt?.();
   interrupt = null;
   el?.pause();
+  setCurrent(null);
 }
 
 /** Call from her first tap: plays silence so later clips may start without a tap. Never throws. */
