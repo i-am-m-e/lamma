@@ -19,6 +19,8 @@ export type Q =
 
 const MIN_QUESTIONS = 8;
 const MAX_QUESTIONS = 12;
+const MAX_REPLIES = 2;
+const MAX_WHO_TO = 2;
 const MAX_REVIEW = 15;
 const INTERLEAVED = 2;
 const PAIRS: [CharacterId, CharacterId][] = [['farida', 'youssef'], ['hany', 'mai']];
@@ -161,35 +163,38 @@ function unitIds(c: Content, unit: number): string[] {
 }
 
 /**
- * 8–12 questions for a lesson: one per new phrase (rotating kinds), up to two on phrases learned
- * earlier (interleaving), "who are you talking to?" per forms group, replies, and one match.
+ * 8–12 questions for a lesson. The ones that make it more than flashcards go in first so the cap
+ * never drops them: one match, up to two replies, up to two "who are you talking to?", and one
+ * phrase learned earlier (interleaving). Then one question per new phrase (rotating kinds), the
+ * ones not yet asked first, then the second earlier phrase while there is room.
  */
 export function buildLessonQuestions(lesson: Lesson, c: Content, knownIds: string[], rand: Rand): Q[] {
   const inLesson = new Set(lesson.phraseIds);
   const interleaved = knownIds.filter((id) => !inLesson.has(id) && c.phrases[id]).slice(0, INTERLEAVED);
   const pools = [unitIds(c, lesson.unit), knownIds, Object.keys(c.phrases)];
   const used = new Map<string, Set<string>>(); // phrase id → kinds already asked
-  const qs: Q[] = [];
+  const asked = new Set<string>();
+  const capped: Q[] = [];
   const add = (q: Q | null, id?: string, kind?: string) => {
-    if (!q) return false;
-    qs.push(q);
+    if (!q || capped.length >= MAX_QUESTIONS) return false;
+    capped.push(q);
+    for (const s of subjectIds(q)) asked.add(s);
     if (id && kind) (used.get(id) ?? used.set(id, new Set()).get(id)!).add(kind);
     return true;
   };
-
-  lesson.phraseIds.forEach((id, i) => {
-    for (let k = 0; k < ROTATION.length; k++) {
-      const kind = ROTATION[(i + k) % ROTATION.length];
-      if (add(make(kind, c.phrases[id], c, pools, rand), id, kind)) break;
+  const rotate = (id: string, i: number, kinds: readonly RotKind[] = ROTATION) => {
+    for (let k = 0; k < kinds.length; k++) {
+      const kind = kinds[(i + k) % kinds.length];
+      if (add(make(kind, c.phrases[id], c, pools, rand), id, kind)) return;
     }
-  });
+  };
 
-  interleaved.forEach((id, i) => {
-    for (let k = 0; k < 3; k++) {
-      const kind = ROTATION[(i + k) % 3];
-      if (add(make(kind, c.phrases[id], c, pools, rand), id, kind)) break;
-    }
-  });
+  add(match([...lesson.phraseIds, ...interleaved], c, rand));
+
+  let replies = 0;
+  for (const id of lesson.phraseIds) {
+    if (replies < MAX_REPLIES && c.phrases[id].replies?.length && add(reply(c.phrases[id], c, pools, rand))) replies++;
+  }
 
   const allowed = new Set([...lesson.phraseIds, ...interleaved]);
   const groups = new Map<string, string[]>();
@@ -199,15 +204,17 @@ export function buildLessonQuestions(lesson: Lesson, c: Content, knownIds: strin
     const group = [id, ...forms].sort();
     if (group.every((g) => allowed.has(g))) groups.set(group.join('|'), group);
   }
-  for (const group of groups.values()) add(whoTo(group, null, c, rand));
+  for (const group of [...groups.values()].slice(0, MAX_WHO_TO)) add(whoTo(group, null, c, rand));
 
-  for (const id of lesson.phraseIds) {
-    if (c.phrases[id].replies?.length) add(reply(c.phrases[id], c, pools, rand));
-  }
+  const earlierKinds = ROTATION.slice(0, 3);
+  if (interleaved[0]) rotate(interleaved[0], 0, earlierKinds);
 
-  add(match([...lesson.phraseIds, ...interleaved], c, rand));
+  const notAsked = lesson.phraseIds.filter((id) => !asked.has(id));
+  const alreadyAsked = lesson.phraseIds.filter((id) => asked.has(id));
+  for (const id of [...notAsked, ...alreadyAsked]) rotate(id, lesson.phraseIds.indexOf(id));
 
-  const capped = qs.slice(0, MAX_QUESTIONS);
+  interleaved.slice(1).forEach((id, i) => rotate(id, i + 1, earlierKinds));
+
   // Small lessons: ask the lesson's phrases again in kinds not used yet.
   for (let round = 0; capped.length < MIN_QUESTIONS && round < MIN_QUESTIONS; round++) {
     for (const id of lesson.phraseIds) {
