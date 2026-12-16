@@ -6,4 +6,4 @@ compatibility_date = "2026-12-01"
 # Filled in by `npx wrangler kv namespace create PROGRESS` (the id is not a secret).
 [[kv_namespaces]]
 binding = "PROGRESS"
-id = "TO-BE-CREATED"
+id = "d590829255804a8baaffb8e4d8b01b70"
