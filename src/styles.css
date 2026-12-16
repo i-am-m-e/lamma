@@ -2322,3 +2322,13 @@ input[type='password'] {
 .confirm.calm {
   border-color: var(--line);
 }
+
+/* The authenticator QR code: square, crisp, centred. */
+.account .qr {
+  display: block;
+  width: 184px;
+  height: 184px;
+  margin: 4px auto;
+  border-radius: 8px;
+  shape-rendering: crispEdges;
+}

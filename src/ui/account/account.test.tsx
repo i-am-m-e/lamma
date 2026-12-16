@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { describe, expect, test, vi } from 'vitest';
 import type { AccountActions, Failure, Signed } from '../../account/api';
+import { qrModules, qrPath } from '../../account/qr';
 import { Forgot, NewAccount, SignIn } from './screens';
 
 const TOKEN = 't'.repeat(43);
@@ -85,7 +86,7 @@ describe('making an account with a recovery code', () => {
 });
 
 describe('making an account with an authenticator app', () => {
-  test('shows the key as text and the app link, and needs the 6-digit code', async () => {
+  test('shows a QR code, the key as text and the app link, and needs the 6-digit code', async () => {
     const a = actions();
     const onDone = vi.fn();
     render(<NewAccount actions={a} onDone={onDone} />);
@@ -96,6 +97,10 @@ describe('making an account with an authenticator app', () => {
     expect(screen.getByText('ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Open in authenticator app/ }).getAttribute('href')).toBe(
       `otpauth://totp/Lamma:dina_k?secret=${SECRET}&issuer=Lamma`,
+    );
+    const qr = screen.getByRole('img', { name: 'QR code to scan with your authenticator app' });
+    expect(qr.querySelector('path')?.getAttribute('d')).toBe(
+      qrPath(qrModules(`otpauth://totp/Lamma:dina_k?secret=${SECRET}&issuer=Lamma`), 4),
     );
     const make = screen.getByRole('button', { name: 'Make my account' }) as HTMLButtonElement;
     expect(make.disabled).toBe(true);

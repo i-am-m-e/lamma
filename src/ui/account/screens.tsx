@@ -1,8 +1,9 @@
 /** Make an account, Sign in and Forgot password: reached from Settings → Your progress. */
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import type { AccountActions, Failure, Recovery, Signed } from '../../account/api';
 import { phoneAccount } from '../../account';
 import { checkUsername, otpauthUrl, passwordProblem, type PasswordProblem } from '../../account/keys';
+import { qrModules, qrPath } from '../../account/qr';
 
 interface ScreenProps {
   actions?: AccountActions;
@@ -12,6 +13,18 @@ interface ScreenProps {
 const toSettings = () => {
   location.hash = '#/settings';
 };
+
+/** Black on white with a 4-square margin, whatever the theme, so any camera can read it. */
+function QrCode({ text }: { text: string }) {
+  const modules = useMemo(() => qrModules(text), [text]);
+  const size = modules.length + 8;
+  return (
+    <svg class="qr" role="img" aria-label="QR code to scan with your authenticator app" viewBox={`0 0 ${size} ${size}`}>
+      <rect width={size} height={size} fill="#fff" />
+      <path d={qrPath(modules, 4)} fill="#000" />
+    </svg>
+  );
+}
 
 const USERNAME_PROBLEM = 'A username is 3 to 20 letters or numbers, and may use . _ or -';
 const PASSWORD_PROBLEM: Record<PasswordProblem, string> = {
@@ -245,10 +258,11 @@ export function NewAccount({ actions = phoneAccount, onDone = toSettings }: Scre
           }}
         >
           <h2>Add Lamma to your authenticator app</h2>
-          <p>On this phone, tap the link. On another device, type the key into the app.</p>
+          <p>On this phone, tap the link. On another device, scan the code or type the key.</p>
           <a class="btn quiet" href={otpauthUrl(checkUsername(username) ?? username, secret)}>
             Open in authenticator app
           </a>
+          <QrCode text={otpauthUrl(checkUsername(username) ?? username, secret)} />
           <div class="code-row">
             <code class="code">{secret.replace(/(.{4})(?!$)/g, '$1 ')}</code>
             <CopyButton text={secret} label="Copy key" />
