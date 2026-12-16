@@ -69,7 +69,7 @@ export function Welcome({ codes = Boolean(SYNC_URL) }: { codes?: boolean }) {
       <MainButton label="Start the first lesson" onClick={start} />
       {codes && (
         <a class="welcome-code" href="#/settings">
-          Already learning on another phone? Use your progress code
+          Already learning on another phone? Sign in or use a code
         </a>
       )}
     </main>

@@ -33,6 +33,7 @@ export interface AccountActions {
   signIn(username: string, password: string): Promise<Signed | Failure>;
   reset(username: string, recovery: string, password: string): Promise<Signed | Failure>;
   newSecret(): string;
+  signOut(): Promise<void>;
 }
 
 const TIMEOUT = 15_000;

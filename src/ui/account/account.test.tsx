@@ -14,6 +14,7 @@ function actions(answer: Promise<Signed | Failure> | (Signed | Failure) = ok()):
     signIn: vi.fn(async () => answer),
     reset: vi.fn(async () => answer),
     newSecret: vi.fn(() => SECRET),
+    signOut: vi.fn(async () => {}),
   };
 }
 
