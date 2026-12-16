@@ -7,3 +7,12 @@ compatibility_date = "2026-12-01"
 [[kv_namespaces]]
 binding = "PROGRESS"
 id = "d590829255804a8baaffb8e4d8b01b70"
+
+# Accounts for sign-in. Created with `npx wrangler d1 create lamma-accounts` (the id is not a secret).
+# Tables: `npx wrangler d1 migrations apply lamma-accounts --remote`.
+# Secrets PEPPER and TOTP_KEY are set with `wrangler secret put` and live only in Cloudflare.
+[[d1_databases]]
+binding = "DB"
+database_name = "lamma-accounts"
+database_id = "b5dd3814-5592-4f76-abc5-3e6ddce3362b"
+migrations_dir = "migrations"
