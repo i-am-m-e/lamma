@@ -40,7 +40,7 @@ export const WORDS: readonly string[] = `
 const CODE = /^[a-z]+-[a-z]+-[a-z]+-\d{4}$/;
 
 /** A random whole number from 0 to n − 1, from the browser's crypto randomness. */
-function cryptoInt(n: number): number {
+export function cryptoInt(n: number): number {
   const limit = Math.floor(0x1_0000_0000 / n) * n; // reject the tail so every value is equally likely
   const buf = new Uint32Array(1);
   do crypto.getRandomValues(buf);

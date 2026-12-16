@@ -92,18 +92,22 @@ test('typing questions can be turned off and on', () => {
 // ---------------------------------------------------------------- progress code
 
 function fakeSync(over: Partial<SyncState> = {}, result: UseCodeResult = 'loaded') {
-  const state: SyncState = { code: 'olive-tram-lantern-4821', savedAt: '2026-12-15T21:00:00.000Z', status: 'saved', ...over };
+  const state: SyncState = { code: 'olive-tram-lantern-4821', savedAt: '2026-12-15T21:00:00.000Z', status: 'saved', username: null, ...over };
   return {
     start: vi.fn(async () => {}),
     schedule: vi.fn(),
     useCode: vi.fn(async () => result),
+    signUp: vi.fn(async () => ({ ok: false as const, error: 'offline' as const })),
+    signIn: vi.fn(async () => ({ ok: false as const, error: 'offline' as const })),
+    signOut: vi.fn(async () => null),
     state: () => state,
     subscribe: () => () => {},
   } satisfies Sync;
 }
 
-function withSync(sync: Sync) {
-  render(<Settings progress={defaultProgress()} update={vi.fn()} today="2026-12-15" sync={sync} />);
+function withSync(sync: Sync, signOut = vi.fn(async () => {})) {
+  render(<Settings progress={defaultProgress()} update={vi.fn()} today="2026-12-15" sync={sync} signOut={signOut} />);
+  return signOut;
 }
 
 test('the progress code is shown with a Copy button and when it was saved', async () => {
@@ -166,9 +170,45 @@ test('a mistyped code is caught before anything is loaded', () => {
 test('a code that arrives while Settings is opening still shows', () => {
   const sync = fakeSync();
   const saved = sync.state();
-  const starting: SyncState = { code: '', savedAt: null, status: 'starting' };
+  const starting: SyncState = { code: '', savedAt: null, status: 'starting', username: null };
   // The first read happens while the page draws; the code lands before it starts listening.
   const reads = [starting];
   render(<Settings progress={defaultProgress()} update={vi.fn()} today="2026-12-15" sync={{ ...sync, state: () => reads.shift() ?? saved }} />);
   expect(screen.getByText('olive-tram-lantern-4821')).toBeTruthy();
+});
+
+// ---------------------------------------------------------------- accounts
+
+test('not signed in, it offers to make an account or sign in', () => {
+  withSync(fakeSync());
+  expect(screen.getByRole('link', { name: 'Make an account' }).getAttribute('href')).toBe('#/account/new');
+  expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('#/account/signin');
+});
+
+test('signed in, it shows the account and Sign out in place of the code', async () => {
+  const signOut = withSync(fakeSync({ username: 'dina_k', code: '' }));
+  expect(screen.getByText('Signed in as dina_k')).toBeTruthy();
+  expect(screen.getByText(/Saved online/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /Use a code/ })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Make an account' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Sign out…' }));
+  const ask = screen.getByRole('group', { name: 'Confirm signing out' });
+  expect(ask.textContent).toMatch(/progress stays/);
+  expect(ask.classList.contains('calm')).toBe(true); // not the red warning box: nothing is lost
+  expect(signOut).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+  await waitFor(() => expect(signOut).toHaveBeenCalled());
+});
+
+test('a sign-in the store no longer takes asks to sign in again', () => {
+  withSync(fakeSync({ username: 'dina_k', code: '', status: 'signed-out' }));
+  expect(screen.getByRole('alert').textContent).toMatch(/Please sign in again/);
+  expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('#/account/signin');
+});
+
+test('a retired code says its progress now belongs to an account', () => {
+  withSync(fakeSync({ status: 'retired' }));
+  expect(screen.getByRole('alert').textContent).toBe('This progress now belongs to an account. Sign in to keep going.');
+  expect(screen.getByRole('link', { name: 'Sign in' })).toBeTruthy();
+  expect(screen.queryByRole('link', { name: 'Make an account' })).toBeNull();
 });

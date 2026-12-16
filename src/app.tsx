@@ -3,6 +3,7 @@ import { content } from './content';
 import { localDay } from './domain/dates';
 import type { Progress } from './domain/progress';
 import { useProgress } from './state';
+import { AccountScreen, type AccountScreenName } from './ui/account/screens';
 import { ContentCheck } from './ui/ContentCheck';
 import { AppCtx } from './ui/ctx';
 import { DialogueScreen } from './ui/Dialogue';
@@ -18,6 +19,7 @@ export type Route =
   | { name: 'review' }
   | { name: 'dialogue'; unit: number }
   | { name: 'settings' }
+  | { name: 'account'; screen: AccountScreenName }
   | { name: 'check' };
 
 export function parseRoute(hash: string): Route {
@@ -33,6 +35,8 @@ export function parseRoute(hash: string): Route {
     }
     case 'settings':
       return { name: 'settings' };
+    case 'account':
+      return parts[1] === 'new' || parts[1] === 'signin' || parts[1] === 'forgot' ? { name: 'account', screen: parts[1] } : { name: 'home' };
     case 'check':
       return { name: 'check' };
     default:
@@ -74,6 +78,13 @@ function Screen({ route }: { route: Route }) {
       return (
         <>
           <Settings progress={progress} update={update} today={today} />
+          <TabBar current="settings" />
+        </>
+      );
+    case 'account':
+      return (
+        <>
+          <AccountScreen screen={route.screen} />
           <TabBar current="settings" />
         </>
       );

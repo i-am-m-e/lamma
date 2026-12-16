@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { Day } from '../domain/dates';
 import { defaultProgress, exportProgress, importProgress, type Progress, type Settings as S } from '../domain/progress';
+import { phoneAccount } from '../account';
 import { sync as phoneSync } from '../sync';
 import type { Sync } from '../sync/sync';
 import { ProgressCode } from './ProgressCode';
@@ -11,6 +12,8 @@ interface Props {
   today: Day;
   /** Saving progress online; the app's own link unless a test gives one. */
   sync?: Sync;
+  /** Signs this phone out of its account (Settings → Your progress). */
+  signOut?: () => Promise<void>;
 }
 
 type Message = { kind: 'ok' | 'error'; text: string } | null;
@@ -25,7 +28,7 @@ function readText(file: File): Promise<string> {
   });
 }
 
-export function Settings({ progress, update, today, sync = phoneSync }: Props) {
+export function Settings({ progress, update, today, sync = phoneSync, signOut = () => phoneAccount.signOut() }: Props) {
   const s = progress.settings;
   const [message, setMessage] = useState<Message>(null);
   const [confirming, setConfirming] = useState(false);
@@ -145,7 +148,7 @@ export function Settings({ progress, update, today, sync = phoneSync }: Props) {
 
       <section class="field">
         <h2>Your progress</h2>
-        <ProgressCode sync={sync} />
+        <ProgressCode sync={sync} signOut={signOut} />
         <button type="button" class="btn" onClick={exportBackup}>
           Export a backup
         </button>

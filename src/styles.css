@@ -956,7 +956,8 @@ small.inline {
   color: var(--muted);
 }
 
-input[type='text'] {
+input[type='text'],
+input[type='password'] {
   width: 100%;
   min-height: 52px;
   padding: 10px 14px;
@@ -2245,4 +2246,89 @@ input[type='text'] {
   color: var(--primary);
   font-weight: 600;
   text-align: center;
+}
+
+/* Accounts: Make an account, Sign in, Forgot password */
+.back-link {
+  display: inline-block;
+  padding: 12px 0;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.account form {
+  display: grid;
+  gap: 4px;
+}
+
+.account h2 {
+  margin-bottom: 4px;
+}
+
+.password-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.password-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.password-row .btn {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 48px;
+  margin: 0;
+}
+
+.save-code {
+  display: grid;
+  gap: 12px;
+}
+
+.account .links {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.account .links a {
+  padding: 12px 4px;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.small-print {
+  display: block;
+  margin-top: 16px;
+  color: var(--muted);
+}
+
+.account-links {
+  display: grid;
+  gap: 8px;
+}
+
+.signed-in {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* A confirm step where nothing is lost (signing out): no warning colour. */
+.confirm.calm {
+  border-color: var(--line);
+}
+
+/* The authenticator QR code: square, crisp, centred. */
+.account .qr {
+  display: block;
+  width: 184px;
+  height: 184px;
+  margin: 4px auto;
+  border-radius: 8px;
+  shape-rendering: crispEdges;
 }
