@@ -1,9 +1,10 @@
 import { useState } from 'preact/hooks';
+import { SYNC_URL } from '../sync/config';
 import { useApp } from './ctx';
 import { Check, MainButton, RotateCcw, Volume2 } from './kit';
 
-/** First open only: what Lamma is, the three steps, and Start. */
-export function Welcome() {
+/** First open only: what Lamma is, the three steps, and Start (or a way back in with a progress code). */
+export function Welcome({ codes = Boolean(SYNC_URL) }: { codes?: boolean }) {
   const { content, update } = useApp();
   const [name, setName] = useState('');
   const first = content.units[0]?.lessons[0];
@@ -66,6 +67,11 @@ export function Welcome() {
         />
       </div>
       <MainButton label="Start the first lesson" onClick={start} />
+      {codes && (
+        <a class="welcome-code" href="#/settings">
+          Already learning on another phone? Use your progress code
+        </a>
+      )}
     </main>
   );
 }
