@@ -7,7 +7,9 @@ import { dueIds, grade, introduce, type Card } from '../domain/srs';
 import { REVIEW_XP } from '../domain/streak';
 import { addDays, type Day } from '../domain/dates';
 import { buildLessonQuestions, buildReviewQuestions, dueIn, lessonSteps, type Q, type Step } from '../practice/questions';
+import { clearPlace, loadPlace, savePlace, type PracticePlace } from '../practice/place';
 import { mulberry32 } from '../practice/rng';
+import { storage } from '../state';
 import { withoutAudience } from './audience';
 import { useApp } from './ctx';
 import { nextLesson } from './Home';
@@ -48,14 +50,17 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
   const { content, progress, update, today, now } = useApp();
   const lesson = findLesson(content, lessonId);
   const [base] = useState(() => seed ?? Date.now());
+  // A lesson she left partway carries on from where she was.
+  const [saved] = useState(() => (lesson ? loadPlace(storage(), lesson.id, content) : null));
   const [questions] = useState(() => {
+    if (saved) return saved.questions;
     if (!lesson) return [];
     const due = dueIds(progress.cards, today);
     const known = [...due, ...Object.keys(progress.cards).filter((id) => !due.includes(id))];
     return buildLessonQuestions(lesson, content, known, mulberry32(base), { typing: progress.settings.typing });
   });
-  const [steps] = useState<Step[]>(() => (lesson ? lessonSteps(lesson, content, mulberry32(base + 1)) : []));
-  const [at, setAt] = useState(0);
+  const [steps] = useState<Step[]>(() => saved?.steps ?? (lesson ? lessonSteps(lesson, content, mulberry32(base + 1)) : []));
+  const [at, setAt] = useState(saved?.at ?? 0);
   const [checked, setChecked] = useState<Answered | null>(null);
   const [asking, setAsking] = useState(false);
   const [done, setDone] = useState<LessonDone | null>(null);
@@ -76,9 +81,14 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
     location.hash = '#/';
   };
   const quit = () => (at === 0 ? leave() : setAsking(true));
-  const sheet = asking && <LeaveSheet what="lesson" onStay={() => setAsking(false)} onLeave={leave} />;
+  const sheet = asking && (
+    <LeaveSheet what="lesson" body="You can pick up where you left off." onStay={() => setAsking(false)} onLeave={leave} />
+  );
+  const keep = (stepsDone: number, practice?: PracticePlace) =>
+    savePlace(storage(), lesson.id, { v: 1, steps, questions, at: stepsDone, practice });
 
   function finish(r: PracticeResult) {
+    clearPlace(storage(), lesson!.id);
     const xp = lessonXp({ mistakes: r.mistakes, bestRun: r.bestRun });
     const ids = new Set([...lesson!.phraseIds, ...Object.keys(r.firstTry)]);
     const day = now();
@@ -139,13 +149,21 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
     window.scrollTo(0, 0);
     setChecked(null);
     setAt(at + 1);
+    keep(at + 1);
   };
 
   const step = steps[at];
   if (!step) {
     return (
       <main class="screen lesson">
-        <Practice questions={questions} onFinish={finish} onQuit={quit} before={steps.length} />
+        <Practice
+          questions={questions}
+          onFinish={finish}
+          onQuit={quit}
+          before={steps.length}
+          place={saved?.practice}
+          onPlace={(p) => keep(steps.length, p)}
+        />
         {sheet}
       </main>
     );

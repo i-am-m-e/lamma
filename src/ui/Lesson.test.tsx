@@ -8,6 +8,7 @@ import { defaultProgress, type Progress } from '../domain/progress';
 import { dueIds } from '../domain/srs';
 import { teachingItems } from '../content/load';
 import { buildLessonQuestions, buildReviewQuestions, lessonSteps, subjectIds, type Q } from '../practice/questions';
+import { loadPlace } from '../practice/place';
 import { mulberry32 } from '../practice/rng';
 import { LessonScreen, ReviewScreen } from './Lesson';
 import { Summary } from './Summary';
@@ -33,6 +34,7 @@ afterAll(() => vi.unstubAllGlobals());
 afterEach(() => {
   FakeAudio.played = [];
   location.hash = '';
+  localStorage.clear();
 });
 
 /** Go through the new cards and the quick questions between them, to the practice round. */
@@ -246,6 +248,7 @@ test('the close button leaves at once on the first card, and asks once she has s
   fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
   fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
   const ask = screen.getByRole('alertdialog', { name: 'Leave this lesson?' });
+  expect(within(ask).getByText('You can pick up where you left off.')).toBeTruthy();
   fireEvent.click(within(ask).getByRole('button', { name: 'Keep going' }));
   expect(screen.queryByRole('alertdialog')).toBeNull();
   expect(location.hash).toBe('#/lesson/u1l1');
@@ -347,4 +350,72 @@ test('practise the ones I missed runs only those, and saves nothing more', () =>
   expect(after.cards).toEqual(before.cards);
   expect(after.xpByDay).toEqual(before.xpByDay);
   expect(after.lessonsDone).toEqual(before.lessonsDone);
+});
+
+const bar = () => screen.getAllByRole('progressbar').at(-1)!.getAttribute('aria-valuenow');
+
+test('leaving partway and opening the lesson again carries on from the same card', () => {
+  const first = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
+  expect(bar()).toBe('1');
+  first.unmount();
+  renderWithApp(<LessonScreen lessonId="u1l1" seed={99} />, { content: c });
+  expect(screen.getByRole('region', { name: 'New phrase' })).toBeTruthy();
+  expect(bar()).toBe('1');
+  fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
+  expect(screen.getByRole('region', { name: 'Quick check' })).toBeTruthy();
+});
+
+test('answers in the practice round survive leaving: same questions, and mistakes and runs still count', () => {
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const first = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  learn();
+  pick(qs[0], false);
+  next();
+  pick(qs[1], true);
+  next();
+  const answeredBar = bar();
+  first.unmount();
+  const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={99} />, { content: c });
+  expect(bar()).toBe(answeredBar);
+  for (const q of qs.slice(2)) {
+    pick(q, true);
+    next();
+  }
+  expect(screen.getByText('Again')).toBeTruthy();
+  pick(qs[0], true);
+  next();
+  expect(screen.getByText('Lesson complete')).toBeTruthy();
+  const p = app.progress();
+  expect(p.lessonsDone.u1l1).toBe(TODAY);
+  expect(p.xpByDay[TODAY]).toBe(lessonXp({ mistakes: 1, bestRun: qs.length }).total);
+  expect(loadPlace(localStorage, 'u1l1', c)).toBeNull();
+});
+
+test('a lesson left on its first card, with nothing done, keeps no place', () => {
+  renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
+  expect(loadPlace(localStorage, 'u1l1', c)).toBeNull();
+});
+
+test('a review still warns that leaving loses it', () => {
+  const progress = { ...defaultProgress(), cards: Object.fromEntries(l1.phraseIds.map((id) => [id, { box: 1, due: TODAY, seen: 1, wrong: 0 }])) };
+  renderWithApp(<ReviewScreen seed={3} />, { content: c, progress });
+  fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
+  expect(screen.getByText("What you've done in it so far won't be saved.")).toBeTruthy();
+});
+
+test('closed after the last answer but before Continue: reopening finishes the lesson', () => {
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const first = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  learn();
+  for (const [i, q] of qs.entries()) {
+    pick(q, true);
+    if (i < qs.length - 1) next();
+  }
+  first.unmount();
+  const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={99} />, { content: c });
+  expect(screen.getByText('Lesson complete')).toBeTruthy();
+  expect(app.progress().lessonsDone.u1l1).toBe(TODAY);
+  expect(loadPlace(localStorage, 'u1l1', c)).toBeNull();
 });

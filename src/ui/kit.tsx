@@ -136,12 +136,22 @@ export function Hint({ id, children }: { id: string; children: ComponentChildren
 }
 
 /** "Leave this lesson?" Keep going is the main action. */
-export function LeaveSheet({ what, onStay, onLeave }: { what: string; onStay: () => void; onLeave: () => void }) {
+export function LeaveSheet({
+  what,
+  body = "What you've done in it so far won't be saved.",
+  onStay,
+  onLeave,
+}: {
+  what: string;
+  body?: string;
+  onStay: () => void;
+  onLeave: () => void;
+}) {
   return (
     <div class="sheet-backdrop">
       <div class="sheet" role="alertdialog" aria-labelledby="leave-title" aria-describedby="leave-body" aria-modal="true">
         <h2 id="leave-title">Leave this {what}?</h2>
-        <p id="leave-body">What you've done in it so far won't be saved.</p>
+        <p id="leave-body">{body}</p>
         <MainButton label="Keep going" onClick={onStay} />
         <SecondButton label="Leave" onClick={onLeave} />
       </div>

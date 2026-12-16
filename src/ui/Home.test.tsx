@@ -6,6 +6,9 @@ import { buildContent } from '../content/load';
 import { defaultProgress, type Progress } from '../domain/progress';
 import { renderWithApp } from './testing';
 import { Home, nextLesson } from './Home';
+import { savePlace } from '../practice/place';
+import { lessonSteps } from '../practice/questions';
+import { mulberry32 } from '../practice/rng';
 
 beforeAll(() => vi.stubGlobal('Audio', class extends EventTarget {}));
 afterAll(() => vi.unstubAllGlobals());
@@ -136,4 +139,13 @@ test('all lessons done: the card says so instead', () => {
   home(withProgress({ lessonsDone: { u1l1: TODAY, u1l2: TODAY } }));
   expect(screen.queryByRole('region', { name: 'Next lesson' })).toBeNull();
   expect(screen.getByText(/Every lesson is done/)).toBeTruthy();
+});
+
+test('a lesson left partway says Carry on instead of Start lesson', () => {
+  savePlace(localStorage, 'u1l1', { v: 1, steps: lessonSteps(c.units[0].lessons[0], c, mulberry32(1)), questions: [], at: 1 });
+  home(defaultProgress());
+  const card = screen.getByRole('region', { name: 'Next lesson' });
+  expect(within(card).getByRole('link', { name: /Carry on/ }).getAttribute('href')).toBe('#/lesson/u1l1');
+  expect(within(card).queryByText(/Start lesson/)).toBeNull();
+  localStorage.clear();
 });
