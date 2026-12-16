@@ -1,0 +1,9 @@
+# Lamma's progress store. Deploy from this folder: npx wrangler deploy
+name = "lamma-sync"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Filled in by `npx wrangler kv namespace create PROGRESS` (the id is not a secret).
+[[kv_namespaces]]
+binding = "PROGRESS"
+id = "TO-BE-CREATED"
