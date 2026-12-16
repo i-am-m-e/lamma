@@ -5,6 +5,8 @@ import { phoneAccount } from '../account';
 import { sync as phoneSync } from '../sync';
 import type { Sync } from '../sync/sync';
 import { ProgressCode } from './ProgressCode';
+import { clearPlace } from '../practice/place';
+import { storage } from '../state';
 
 interface Props {
   progress: Progress;
@@ -72,6 +74,7 @@ export function Settings({ progress, update, today, sync = phoneSync, signOut = 
 
   function erase() {
     update((p) => ({ ...defaultProgress(), settings: p.settings }));
+    clearPlace(storage()); // no half-done lesson carries on after a reset
     setConfirming(false);
     setMessage({ kind: 'ok', text: 'Progress erased. Your settings are kept.' });
   }

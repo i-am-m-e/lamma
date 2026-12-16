@@ -1,5 +1,16 @@
 import { subjectIds, type Q } from './questions';
 
+/** A session's state as plain data, to keep on the phone and carry on from later. */
+export interface SessionPlace {
+  queue: Q[];
+  /** Per queued question: true for a comeback of one answered wrong. */
+  retry: boolean[];
+  first: Record<string, boolean>;
+  run: number;
+  best: number;
+  wrong: number;
+}
+
 /** Runs a list of questions: a wrong answer comes back once at the end. */
 export class Session {
   private queue: Q[];
@@ -11,6 +22,30 @@ export class Session {
 
   constructor(qs: Q[]) {
     this.queue = [...qs];
+  }
+
+  /** Carry on from a saved place. */
+  static restore(place: SessionPlace): Session {
+    const s = new Session(place.queue);
+    s.queue.forEach((q, i) => {
+      if (place.retry[i]) s.retries.add(q);
+    });
+    s.first = new Map(Object.entries(place.first));
+    s.currentRun = place.run;
+    s.best = place.best;
+    s.wrong = place.wrong;
+    return s;
+  }
+
+  snapshot(): SessionPlace {
+    return {
+      queue: [...this.queue],
+      retry: this.queue.map((q) => this.retries.has(q)),
+      first: Object.fromEntries(this.first),
+      run: this.currentRun,
+      best: this.best,
+      wrong: this.wrong,
+    };
   }
 
   current(): Q | null {

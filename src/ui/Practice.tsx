@@ -3,6 +3,7 @@ import { phraseClip } from '../audio/clips';
 import { play } from '../audio/player';
 import type { Phrase } from '../content/types';
 import { subjectIds, type Q } from '../practice/questions';
+import type { PracticePlace } from '../practice/place';
 import { Session } from '../practice/session';
 import { useApp } from './ctx';
 import { Hint, LessonHeader, MainButton, PlayButton } from './kit';
@@ -34,16 +35,20 @@ interface Props {
   onQuit: () => void;
   /** Steps already done before this round, so the progress bar runs on from them. */
   before?: number;
+  /** Carry on a round left partway. */
+  place?: PracticePlace;
+  /** Hears where the round is after each answer, so it can be kept. */
+  onPlace?: (place: PracticePlace) => void;
 }
 
 /** Runs questions one at a time with feedback; a wrong one comes back once at the end. */
-export function Practice({ questions, onFinish, onQuit, before = 0 }: Props) {
+export function Practice({ questions, onFinish, onQuit, before = 0, place, onPlace }: Props) {
   const { progress } = useApp();
-  const [session] = useState(() => new Session(questions));
+  const [session] = useState(() => (place ? Session.restore(place) : new Session(questions)));
   const [answered, setAnswered] = useState<Answered | null>(null);
   const [step, setStep] = useState(0);
-  const [count, setCount] = useState(0);
-  const firstWrong = useRef(0);
+  const [count, setCount] = useState(place?.count ?? 0);
+  const firstWrong = useRef(place?.firstWrong ?? 0);
   const finished = useRef(false);
 
   function finish() {
@@ -58,8 +63,9 @@ export function Practice({ questions, onFinish, onQuit, before = 0 }: Props) {
     });
   }
 
+  // Nothing to ask, or a round kept after its last answer: finish straight away.
   useEffect(() => {
-    if (questions.length === 0) finish();
+    if (session.done()) finish();
   }, []);
 
   const q = answered?.q ?? session.current();
@@ -71,6 +77,7 @@ export function Practice({ questions, onFinish, onQuit, before = 0 }: Props) {
     const retry = session.isRetry();
     if (!correct && !retry) firstWrong.current++;
     session.answer(correct, missed);
+    onPlace?.({ ...session.snapshot(), count: count + 1, firstWrong: firstWrong.current });
     chime(correct, progress.settings.sfx);
     setCount(count + 1);
     setAnswered({ q: shown, correct, missed, run: session.run(), retry });

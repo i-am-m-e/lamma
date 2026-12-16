@@ -69,3 +69,27 @@ test('remaining counts what is left, retries included; isRetry marks a comeback'
   expect(s.remaining()).toBe(0);
   expect(s.isRetry()).toBe(false);
 });
+
+test('a saved session, restored after a JSON round trip, carries on exactly where it was', () => {
+  const s = new Session([read('a'), read('b'), match, read('c')]);
+  s.answer(true);
+  s.answer(false); // b comes back at the end
+  s.answer(false, ['m2']); // the match comes back too
+  const restored = Session.restore(JSON.parse(JSON.stringify(s.snapshot())));
+  expect(restored.current()).toEqual(read('c'));
+  expect(restored.remaining()).toBe(3);
+  expect(restored.isRetry()).toBe(false);
+  expect(restored.run()).toBe(0);
+  expect(restored.bestRun()).toBe(1);
+  expect(restored.mistakes()).toBe(2);
+  expect(restored.firstTry()).toEqual(s.firstTry());
+  restored.answer(true); // c
+  expect(restored.isRetry()).toBe(true);
+  expect(restored.current()).toEqual(read('b'));
+  restored.answer(false); // a comeback answered wrong is not asked a third time
+  expect(restored.current()).toEqual(match);
+  restored.answer(true);
+  expect(restored.done()).toBe(true);
+  expect(restored.mistakes()).toBe(3);
+  expect(restored.firstTry()).toEqual({ a: true, b: false, m1: true, m2: false, m3: true, m4: true, c: true });
+});

@@ -9,6 +9,8 @@ import { dueIn } from '../practice/questions';
 import { Check, ChevronRight, Flame, MessageCircle, PlayButton, RotateCcw } from './kit';
 import { Stars } from './Stars';
 import { TeaGlass } from './TeaGlass';
+import { loadPlace } from '../practice/place';
+import { storage } from '../state';
 
 /** The first lesson not done yet, in unit order. */
 export function nextLesson(c: Content, p: Progress): Lesson | null {
@@ -72,7 +74,13 @@ export function Home({ content, progress, today }: { content: Content; progress:
       )}
 
       {next && nextUnit ? (
-        <NextCard lesson={next} unit={nextUnit} content={content} progress={progress} />
+        <NextCard
+          lesson={next}
+          unit={nextUnit}
+          content={content}
+          progress={progress}
+          resume={loadPlace(storage(), next.id, content) !== null}
+        />
       ) : (
         <p class="all-done">Every lesson is done. Mabrook!</p>
       )}
@@ -97,7 +105,20 @@ export function Home({ content, progress, today }: { content: Content; progress:
   );
 }
 
-function NextCard({ lesson, unit, content, progress }: { lesson: Lesson; unit: Unit; content: Content; progress: Progress }) {
+function NextCard({
+  lesson,
+  unit,
+  content,
+  progress,
+  resume,
+}: {
+  lesson: Lesson;
+  unit: Unit;
+  content: Content;
+  progress: Progress;
+  /** She left this lesson partway, so it carries on. */
+  resume: boolean;
+}) {
   const done = unit.lessons.filter((l) => l.id in progress.lessonsDone).length;
   const minutes = Math.round(teachingItems(lesson, content).length * 0.5 + 3);
   return (
@@ -120,7 +141,7 @@ function NextCard({ lesson, unit, content, progress }: { lesson: Lesson; unit: U
         Lesson {lesson.n} of {unit.lessons.length} · about {minutes} min
       </p>
       <a class="next-go" href={`#/lesson/${lesson.id}`}>
-        Start lesson
+        {resume ? 'Carry on' : 'Start lesson'}
         <ChevronRight aria-hidden="true" />
       </a>
     </section>

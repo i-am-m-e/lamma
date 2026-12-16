@@ -55,7 +55,9 @@ test('reset asks first, then erases progress but keeps settings', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(update).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: /Reset progress/ }));
+  localStorage.setItem('lamma.lessonPlaces', JSON.stringify({ u1l1: { v: 1, steps: [], questions: [], at: 0 } }));
   fireEvent.click(screen.getByRole('button', { name: /Erase/ }));
+  expect(localStorage.getItem('lamma.lessonPlaces')).toBeNull(); // no half-done lesson carries on after a reset
   expect(now().lessonsDone).toEqual({});
   expect(now().settings.name).toBe('Sam');
 });
