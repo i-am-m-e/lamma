@@ -2188,3 +2188,61 @@ input[type='text'] {
   font-size: 20px;
   font-weight: 600;
 }
+
+/* Settings → Your progress: the progress code */
+.progress-code {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.code-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.code-row .btn {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 48px;
+  margin: 0;
+}
+
+.code-row .code {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-btn);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 600;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.code-form {
+  display: grid;
+  gap: 8px;
+}
+
+.code-form input {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-opt);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.welcome-code {
+  display: block;
+  margin-top: 4px;
+  padding: 12px 4px;
+  color: var(--primary);
+  font-weight: 600;
+  text-align: center;
+}

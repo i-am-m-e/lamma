@@ -39,3 +39,13 @@ test('the welcome shows once, and only in place of Home', () => {
   expect(needsWelcome({ name: 'lesson', id: 'u1l1' }, fresh)).toBe(false);
   expect(needsWelcome({ name: 'settings' }, fresh)).toBe(false);
 });
+
+test('someone already learning on another phone is pointed to their progress code', () => {
+  renderWithApp(<Welcome codes />, { content: c });
+  expect(screen.getByRole('link', { name: /Already learning/ }).getAttribute('href')).toBe('#/settings');
+});
+
+test('with saving online off, there is no progress-code link', () => {
+  renderWithApp(<Welcome codes={false} />, { content: c });
+  expect(screen.queryByRole('link', { name: /Already learning/ })).toBeNull();
+});

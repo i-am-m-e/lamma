@@ -3,7 +3,7 @@ import { content } from './content';
 import { loadProgress, migrate, saveProgress, defaultProgress, type Progress } from './domain/progress';
 
 /** localStorage, or nothing when the browser refuses it (some private modes do). */
-function storage(): Storage | null {
+export function storage(): Storage | null {
   try {
     return globalThis.localStorage ?? null;
   } catch {
@@ -13,6 +13,7 @@ function storage(): Storage | null {
 
 let current: Progress | null = null;
 const listeners = new Set<() => void>();
+const savedListeners = new Set<(p: Progress) => void>();
 
 export function getProgress(): Progress {
   if (!current) {
@@ -32,6 +33,13 @@ export function updateProgress(update: (p: Progress) => Progress): void {
     // Storage full or blocked: progress still works for this visit.
   }
   for (const l of listeners) l();
+  for (const l of savedListeners) l(current);
+}
+
+/** Hear about every change to progress (saving it online listens here). Returns a way to stop. */
+export function onProgressSaved(fn: (p: Progress) => void): () => void {
+  savedListeners.add(fn);
+  return () => void savedListeners.delete(fn);
 }
 
 export function useProgress(): [Progress, typeof updateProgress] {
