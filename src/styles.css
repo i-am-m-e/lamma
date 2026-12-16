@@ -2317,3 +2317,8 @@ input[type='password'] {
   font-size: 17px;
   font-weight: 700;
 }
+
+/* A confirm step where nothing is lost (signing out): no warning colour. */
+.confirm.calm {
+  border-color: var(--line);
+}

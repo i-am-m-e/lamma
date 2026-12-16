@@ -194,6 +194,7 @@ test('signed in, it shows the account and Sign out in place of the code', async 
   fireEvent.click(screen.getByRole('button', { name: 'Sign out…' }));
   const ask = screen.getByRole('group', { name: 'Confirm signing out' });
   expect(ask.textContent).toMatch(/progress stays/);
+  expect(ask.classList.contains('calm')).toBe(true); // not the red warning box: nothing is lost
   expect(signOut).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
   await waitFor(() => expect(signOut).toHaveBeenCalled());

@@ -51,7 +51,7 @@ function SignedIn({ state, signOut }: { state: SyncState; signOut: () => Promise
         <small>{savedLine(state)}</small>
       )}
       {confirming ? (
-        <div class="confirm" role="group" aria-label="Confirm signing out">
+        <div class="confirm calm" role="group" aria-label="Confirm signing out">
           <p>Sign out on this phone? Your progress stays here, saved under a new progress code. You can sign in again any time.</p>
           <button type="button" class="btn" disabled={busy} onClick={confirm}>
             Sign out
