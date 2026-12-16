@@ -29,6 +29,8 @@ function server() {
     calls,
     down: false,
     hold: null as Promise<void> | null,
+    /** Holds back only the requests for one code. */
+    holds: new Map<string, Promise<void>>(),
     puts: () => calls.filter((c) => c.method === 'PUT'),
     fetch: vi.fn(async (url: string | URL | Request, init: RequestInit = {}) => {
       const method = init.method ?? 'GET';
@@ -36,6 +38,7 @@ function server() {
       const body = init.body ? JSON.parse(String(init.body)) : undefined;
       calls.push({ method, code, body });
       if (s.hold) await s.hold;
+      if (s.holds.has(code)) await s.holds.get(code);
       if (s.down) throw new TypeError('Failed to fetch');
       if (method === 'PUT') {
         saved.set(code, String(init.body));
@@ -163,7 +166,54 @@ describe('saving progress online', () => {
   });
 });
 
+describe('two phones on one code', () => {
+  test("a change is merged with what the other phone saved meanwhile, never sent over it", async () => {
+    const srv = server();
+    const { sync, change, progress } = setup({}, { srv });
+    await sync.start();
+    srv.saved.set(CODE, remoteCopy({ lessonsDone: { u2l1: '2026-12-15' } })); // the other phone, a minute later
+    change({ lessonsDone: { u1l1: '2026-12-15' } });
+    sync.schedule();
+    await vi.advanceTimersByTimeAsync(3_100);
+    expect(srv.puts().at(-1)!.body!.progress.lessonsDone).toEqual({ u1l1: '2026-12-15', u2l1: '2026-12-15' });
+    expect(progress().lessonsDone).toEqual({ u1l1: '2026-12-15', u2l1: '2026-12-15' });
+  });
+});
+
 describe('using a code from another phone', () => {
+  test("a code loaded while the opening catch-up is still on its way isn't mixed with this phone's code", async () => {
+    const srv = server();
+    srv.saved.set(CODE, remoteCopy({ lessonsDone: { u2l1: '2026-12-10' } }));
+    srv.saved.set(OTHER, remoteCopy({ lessonsDone: { u3l1: '2026-12-12' } }));
+    const storage = memoryStorage();
+    storage.setItem(SYNC_KEY, JSON.stringify({ code: CODE }));
+    let release!: () => void;
+    srv.holds.set(CODE, new Promise((r) => (release = r)));
+    const { sync, progress } = setup({}, { srv, storage });
+    const started = sync.start();
+    const loading = sync.useCode(OTHER);
+    await vi.advanceTimersByTimeAsync(10);
+    srv.holds.clear();
+    release();
+    await started;
+    expect(await loading).toBe('loaded');
+    await vi.advanceTimersByTimeAsync(3_100);
+    expect(progress().lessonsDone).toEqual({ u3l1: '2026-12-12' });
+    expect(JSON.parse(srv.saved.get(OTHER)!).progress.lessonsDone).toEqual({ u3l1: '2026-12-12' });
+    expect(sync.state().code).toBe(OTHER);
+  });
+
+  test("this phone's progress is saved under its own code first, even if it was offline until now", async () => {
+    const srv = server();
+    srv.saved.set(OTHER, remoteCopy({ lessonsDone: { u3l1: '2026-12-12' } }));
+    srv.down = true;
+    const { sync } = setup({ lessonsDone: { u1l1: '2026-12-15' } }, { srv });
+    await sync.start();
+    srv.down = false;
+    expect(await sync.useCode(OTHER)).toBe('loaded');
+    expect(JSON.parse(srv.saved.get(CODE)!).progress.lessonsDone).toEqual({ u1l1: '2026-12-15' });
+  });
+
   test("loads that code's progress, keeping this phone's own progress saved under its old code", async () => {
     const srv = server();
     srv.saved.set(OTHER, remoteCopy({ lessonsDone: { u2l1: '2026-12-10' }, settings: { ...defaultProgress().settings, helper: 'off' } }));

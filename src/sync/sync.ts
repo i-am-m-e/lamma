@@ -26,21 +26,30 @@ export interface SyncDeps {
   newCode?: () => string;
 }
 
+/** JSON with every object's keys in order, so the same progress always reads the same. */
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : v,
+  );
+}
+
 interface Remote {
   progress: Progress;
   savedAt: string | null;
 }
 
 /**
- * Keeps this phone's progress and its online copy in step. On opening: fetch the online copy, merge it
- * in, and send back the result. After a change: send it 3 seconds later. Nothing is ever sent before the
- * online copy has been merged in, so a fresh or offline phone can't overwrite progress made elsewhere.
- * Every failure is silent: progress on the phone works as before, and the next change tries again.
+ * Keeps this phone's progress and its online copy in step. On opening, and 3 seconds after a change:
+ * fetch the online copy, merge it in, and send back the result if it differs. Nothing is ever sent
+ * without first merging the online copy, so no phone can overwrite progress made on another.
+ * One catch-up runs at a time. Every failure is silent: progress on the phone works as before, and the
+ * next change tries again.
  */
 export function createSync(deps: SyncDeps) {
   const now = deps.now ?? (() => new Date());
   let state: SyncState = { code: '', savedAt: null, status: deps.url ? 'starting' : 'off' };
-  let pulled = false;
   let lastSent: string | null = null; // the online copy as we last knew it
   let timer: ReturnType<typeof setTimeout> | null = null;
   let running: Promise<void> | null = null;
@@ -98,7 +107,7 @@ export function createSync(deps: SyncDeps) {
 
   async function push(): Promise<void> {
     const copy = withoutName(deps.getProgress());
-    const json = JSON.stringify(copy);
+    const json = canonical(copy);
     if (json === lastSent) {
       if (state.status !== 'saved') set({ status: 'saved' });
       return;
@@ -120,39 +129,54 @@ export function createSync(deps: SyncDeps) {
     if (remote !== 'missing') {
       const local = deps.getProgress();
       const merged = mergeProgress(local, remote.progress);
-      if (JSON.stringify(merged) !== JSON.stringify(local)) deps.setProgress(merged);
-      lastSent = JSON.stringify(withoutName(remote.progress));
+      if (canonical(merged) !== canonical(local)) deps.setProgress(merged);
+      lastSent = canonical(withoutName(remote.progress));
       if (remote.savedAt) set({ savedAt: remote.savedAt });
     }
-    pulled = true;
     await push();
   }
 
-  /** On opening: find or make this phone's code, then catch up with the online copy. */
+  /** Find this phone's code, or make one the first time. */
+  function ensureCode(): void {
+    if (state.code) return;
+    const kept = recall();
+    const code = typeof kept.code === 'string' && isCode(kept.code) ? kept.code : (deps.newCode ?? makeCode)();
+    set({ code, savedAt: typeof kept.savedAt === 'string' ? kept.savedAt : null });
+    remember();
+  }
+
+  /** Runs `fn` once nothing else is talking to the store, so two catch-ups never cross. */
+  async function exclusive<T>(fn: () => Promise<T>): Promise<T> {
+    while (running) await running;
+    const result = fn();
+    const done: Promise<void> = result.then(
+      () => undefined,
+      () => undefined,
+    );
+    running = done;
+    void done.then(() => {
+      if (running === done) running = null;
+    });
+    return result;
+  }
+
+  /** On opening (and on coming back to the app): catch up with the online copy. */
   function start(): Promise<void> {
     if (!deps.url) return Promise.resolve();
     if (running) return running;
-    running = (async () => {
-      if (!state.code) {
-        const kept = recall();
-        const code = typeof kept.code === 'string' && isCode(kept.code) ? kept.code : (deps.newCode ?? makeCode)();
-        set({ code, savedAt: typeof kept.savedAt === 'string' ? kept.savedAt : null });
-        remember();
-      }
+    return exclusive(async () => {
+      ensureCode();
       await pullAndPush();
-    })().finally(() => {
-      running = null;
     });
-    return running;
   }
 
-  /** After a change: send it 3 seconds later (catching up first if the online copy never arrived). */
+  /** After a change: catch up 3 seconds later, once any catch-up already on its way has finished. */
   function schedule(): void {
     if (!deps.url) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       timer = null;
-      void (running ?? (pulled ? push() : start()));
+      void (running ? running.then(start) : start());
     }, DELAY);
   }
 
@@ -163,18 +187,23 @@ export function createSync(deps: SyncDeps) {
   async function useCode(text: string): Promise<UseCodeResult> {
     const code = normalizeCode(text);
     if (!isCode(code)) return 'invalid';
-    if (code === state.code) return 'same';
-    const remote = await readRemote(code);
-    if (remote === null) return 'offline';
-    if (remote === 'missing') return 'not-found';
-    if (pulled) await push();
-    const restored = restore(deps.getProgress(), remote.progress);
-    lastSent = JSON.stringify(withoutName(restored));
-    pulled = true;
-    set({ code, savedAt: remote.savedAt, status: 'saved' });
-    remember();
-    deps.setProgress(restored);
-    return 'loaded';
+    if (!deps.url) return 'offline';
+    return exclusive(async () => {
+      ensureCode();
+      if (code === state.code) return 'same';
+      const remote = await readRemote(code);
+      if (remote === null) return 'offline';
+      if (remote === 'missing') return 'not-found';
+      // Save this phone's own progress under its own code first, as the confirm step promises.
+      await pullAndPush();
+      if (state.status !== 'saved') return 'offline';
+      const restored = restore(deps.getProgress(), remote.progress);
+      lastSent = canonical(withoutName(restored));
+      set({ code, savedAt: remote.savedAt, status: 'saved' });
+      remember();
+      deps.setProgress(restored);
+      return 'loaded';
+    });
   }
 
   return {

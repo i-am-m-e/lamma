@@ -43,8 +43,9 @@ visit, and it never reaches a second device.
 - **What is stored.** The progress object without `settings.name`: lessons and chats done, review
   cards, XP by day, hints seen, flags, the other settings.
 - **When.** On opening: fetch the code's copy, merge it in, save, and send back if anything changed.
-  After any change: send 3 seconds later, skipping a copy identical to the last one sent. Offline or
-  any error: silent; it tries again on the next change or opening.
+  After any change, 3 seconds later, and on coming back to the app: the same catch-up (fetch, merge,
+  send if changed), so a phone never sends over what another phone saved meantime. One catch-up runs
+  at a time. Offline or any error: silent; it tries again on the next change or opening.
 - **Merging two copies** (a second device, or catching up): lessons and chats done = union, earlier
   day wins; review cards = the one further along (higher box, then later due day: the rule `migrate`
   already uses); XP = the larger figure per day; hints seen and flags = union; settings = this
