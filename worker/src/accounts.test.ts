@@ -1,0 +1,259 @@
+import { beforeEach, describe, expect, test } from 'vitest';
+import { testDb } from '../test/d1';
+import { handle, type Env } from './index';
+import { totpAt } from './totp';
+
+const APP = 'https://i-am-m-e.github.io';
+const T = 1_800_000_000;
+const DAY = 86_400;
+const KEY = 'k'.repeat(43);
+const WRONG = 'w'.repeat(43);
+const NEW_KEY = 'n'.repeat(43);
+const SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+const CODE = 'olive-tram-lantern-4821';
+const SAVED_AT = '2026-12-15T21:00:00.000Z';
+const PROGRESS = { version: 2, lessonsDone: { u1l1: '2026-12-15' }, settings: { name: 'Tata', helper: 'tap' } };
+
+let store: Map<string, string>;
+let db: ReturnType<typeof testDb>;
+let env: Env;
+
+beforeEach(() => {
+  store = new Map();
+  db = testDb();
+  env = {
+    PROGRESS: { get: async (k) => store.get(k) ?? null, put: async (k, v) => void store.set(k, v) },
+    DB: db,
+    PEPPER: 'test-pepper',
+    TOTP_KEY: Buffer.alloc(32, 3).toString('base64'),
+  };
+});
+
+type Opts = { method?: string; body?: unknown; token?: string; ip?: string; at?: number };
+
+async function call(path: string, { method = 'POST', body, token, ip = '203.0.113.5', at = T }: Opts = {}) {
+  const headers: Record<string, string> = { origin: APP, 'cf-connecting-ip': ip };
+  if (body !== undefined) headers['content-type'] = 'application/json';
+  if (token) headers.authorization = `Bearer ${token}`;
+  const init: RequestInit = { method, headers, body: body === undefined ? undefined : JSON.stringify(body) };
+  const res = await handle(new Request(`https://lamma-sync.example.workers.dev${path}`, init), env, at * 1000);
+  const text = await res.text();
+  return { status: res.status, body: text ? JSON.parse(text) : null, headers: res.headers };
+}
+
+const signup = (username = 'dina_k', extra: object = {}, opts: Opts = {}) =>
+  call('/v1/account/signup', { body: { username, key: KEY, recovery: { kind: 'code' }, ...extra }, ...opts });
+const signin = (username = 'dina_k', key = KEY, opts: Opts = {}) => call('/v1/account/signin', { body: { username, key }, ...opts });
+const reset = (recovery: string, opts: Opts = {}, username = 'dina_k') =>
+  call('/v1/account/reset', { body: { username, recovery, key: NEW_KEY }, ...opts });
+const load = (token: string, at = T) => call('/v1/account/progress', { method: 'GET', token, at });
+const totpSignup = (code: string, username = 'dina_k') => signup(username, { recovery: { kind: 'totp', secret: SECRET, code } });
+const stepOf = (s: number) => Math.floor(s / 30);
+
+describe('making an account and signing in', () => {
+  test('sign up, sign in, then save and load progress', async () => {
+    const up = await signup('dina_k', { progress: PROGRESS, savedAt: SAVED_AT });
+    expect(up.status).toBe(201);
+    expect(up.body.username).toBe('dina_k');
+    expect(up.body.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(up.body.recoveryCode).toMatch(/^[0-9A-Z]{4}(-[0-9A-Z]{4}){3}$/);
+
+    const inn = await signin('Dina_K');
+    expect(inn.status).toBe(200);
+    expect(inn.body.username).toBe('dina_k');
+    expect(inn.body.token).not.toBe(up.body.token);
+
+    const got = await load(inn.body.token);
+    expect(got.status).toBe(200);
+    expect(got.body.progress.lessonsDone).toEqual({ u1l1: '2026-12-15' });
+
+    const next = { progress: { version: 2, lessonsDone: { u1l1: '2026-12-15', u1l2: '2026-12-16' } }, savedAt: SAVED_AT };
+    expect((await call('/v1/account/progress', { method: 'PUT', body: next, token: inn.body.token })).status).toBe(204);
+    expect((await load(up.body.token)).body).toEqual(next);
+  });
+
+  test('an account with nothing saved yet has no progress', async () => {
+    const up = await signup();
+    expect((await load(up.body.token)).status).toBe(404);
+  });
+
+  test('a username is taken whatever its case', async () => {
+    expect((await signup('dina_k')).status).toBe(201);
+    const again = await signup('Dina_K');
+    expect(again.status).toBe(409);
+    expect(again.body).toEqual({ error: 'taken' });
+  });
+
+  test('two sign-ups racing for one name: exactly one wins', async () => {
+    const both = await Promise.all([signup('salma'), signup('SALMA')]);
+    expect(both.map((r) => r.status).sort()).toEqual([201, 409]);
+  });
+
+  test('a wrong password and an unknown username get the same answer', async () => {
+    await signup();
+    const wrong = await signin('dina_k', WRONG);
+    const unknown = await signin('nobody_here');
+    expect(wrong.status).toBe(401);
+    expect(unknown.status).toBe(401);
+    expect(wrong.body).toEqual({ error: 'wrong' });
+    expect(unknown.body).toEqual(wrong.body);
+  });
+
+  test('a wrong authenticator code at sign-up is refused, and the name stays free', async () => {
+    const real = await totpAt(SECRET, stepOf(T));
+    const bad = await totpSignup(real === '000000' ? '111111' : '000000');
+    expect(bad.status).toBe(400);
+    expect(bad.body).toEqual({ error: 'totp' });
+    const good = await totpSignup(real);
+    expect(good.status).toBe(201);
+    expect(good.body.recoveryCode).toBeUndefined();
+  });
+
+  test('requests that are not right are refused', async () => {
+    expect((await signup('ab')).status).toBe(400);
+    expect((await call('/v1/account/signup', { body: { username: 'dina_k', key: 'short', recovery: { kind: 'code' } } })).status).toBe(400);
+    expect((await signup('dina_k', { recovery: { kind: 'email' } })).status).toBe(400);
+    expect((await signup('dina_k', { progress: { version: 9 }, savedAt: SAVED_AT })).status).toBe(400);
+    expect((await call('/v1/account/signin', { body: 'not json' })).status).toBe(400);
+    expect((await call('/v1/account/signin', { method: 'GET' })).status).toBe(405);
+    expect((await call('/v1/account/progress', { method: 'GET' })).status).toBe(401);
+    const up = await signup();
+    expect((await call('/v1/account/progress', { method: 'PUT', body: { progress: { version: 9 }, savedAt: SAVED_AT }, token: up.body.token })).status).toBe(400);
+    expect((await call('/v1/account/progress', { method: 'POST', token: up.body.token })).status).toBe(405);
+  });
+});
+
+describe('guess limits', () => {
+  test('the sixth wrong try waits, even from a different address each time', async () => {
+    await signup();
+    for (let i = 0; i < 5; i++) expect((await signin('dina_k', WRONG, { ip: `198.51.100.${i}` })).status).toBe(401);
+    const sixth = await signin('dina_k', WRONG, { ip: '198.51.100.9' });
+    expect(sixth.status).toBe(429);
+    expect(sixth.body).toEqual({ error: 'wait', retryAfter: 60 });
+    expect(sixth.headers.get('retry-after')).toBe('60');
+    expect((await signin('dina_k', KEY, { ip: '198.51.100.9' })).status).toBe(429);
+    expect((await signin('dina_k', KEY, { at: T + 60 })).status).toBe(200);
+  });
+
+  test('a successful sign-in clears the wrong tries', async () => {
+    await signup();
+    for (let i = 0; i < 4; i++) await signin('dina_k', WRONG);
+    expect((await signin()).status).toBe(200);
+    for (let i = 0; i < 5; i++) expect((await signin('dina_k', WRONG)).status).toBe(401);
+  });
+
+  test('the 21st wrong try in an hour from one address waits, across usernames', async () => {
+    for (let i = 0; i < 20; i++) expect((await signin(`guess${i}x`, WRONG)).status).toBe(401);
+    expect((await signin('another', WRONG)).status).toBe(429);
+    expect((await signin('another', WRONG, { ip: '198.51.100.7' })).status).toBe(401);
+  });
+
+  test('the 11th sign-up from one address in a day waits', async () => {
+    for (let i = 0; i < 10; i++) expect((await signup(`family${i}`)).status).toBe(201);
+    expect((await signup('family10')).status).toBe(429);
+    expect((await signup('family10', {}, { at: T + DAY })).status).toBe(201);
+  });
+
+  test('wrong recovery codes wait after five tries', async () => {
+    await signup();
+    for (let i = 0; i < 5; i++) expect((await reset('AAAA-AAAA-AAAA-AAAA')).status).toBe(401);
+    expect((await reset('AAAA-AAAA-AAAA-AAAA')).status).toBe(429);
+  });
+});
+
+describe('forgotten passwords', () => {
+  test('the recovery code sets a new password and gives a new code; the old code is used up', async () => {
+    const up = await signup();
+    const r = await reset(up.body.recoveryCode.toLowerCase().replace(/-/g, ' '));
+    expect(r.status).toBe(200);
+    expect(r.body.recoveryCode).toMatch(/^[0-9A-Z]{4}(-[0-9A-Z]{4}){3}$/);
+    expect(r.body.recoveryCode).not.toBe(up.body.recoveryCode);
+    expect((await signin('dina_k', KEY)).status).toBe(401);
+    expect((await signin('dina_k', NEW_KEY)).status).toBe(200);
+    expect((await reset(up.body.recoveryCode)).status).toBe(401);
+    expect((await reset(r.body.recoveryCode)).status).toBe(200);
+  });
+
+  test('an authenticator code works once, and never the one used at sign-up', async () => {
+    expect((await totpSignup(await totpAt(SECRET, stepOf(T)))).status).toBe(201);
+    expect((await reset(await totpAt(SECRET, stepOf(T)))).status).toBe(401);
+    const next = await totpAt(SECRET, stepOf(T) + 1);
+    const r = await reset(next, { at: T + 30 });
+    expect(r.status).toBe(200);
+    expect(r.body.recoveryCode).toBeUndefined();
+    expect((await reset(next, { at: T + 30 })).status).toBe(401);
+    expect((await signin('dina_k', NEW_KEY, { at: T + 30 })).status).toBe(200);
+  });
+
+  test('a reset signs out every phone', async () => {
+    const up = await signup('dina_k', { progress: PROGRESS, savedAt: SAVED_AT });
+    const other = await signin();
+    const r = await reset(up.body.recoveryCode);
+    for (const old of [up.body.token, other.body.token]) {
+      const res = await load(old);
+      expect(res.status).toBe(401);
+      expect(res.body).toEqual({ error: 'signed-out' });
+    }
+    expect((await load(r.body.token)).status).toBe(200);
+  });
+});
+
+describe('sessions', () => {
+  test('signing out ends that session only', async () => {
+    const up = await signup('dina_k', { progress: PROGRESS, savedAt: SAVED_AT });
+    const other = await signin();
+    expect((await call('/v1/account/signout', { token: up.body.token })).status).toBe(204);
+    expect((await load(up.body.token)).status).toBe(401);
+    expect((await load(other.body.token)).status).toBe(200);
+  });
+
+  test('a session lasts a year from its last use', async () => {
+    const up = await signup('dina_k', { progress: PROGRESS, savedAt: SAVED_AT });
+    expect((await load(up.body.token, T + 300 * DAY)).status).toBe(200);
+    expect((await load(up.body.token, T + 600 * DAY)).status).toBe(200);
+    expect((await load(up.body.token, T + 966 * DAY + 1)).status).toBe(401);
+    expect((await load(up.body.token, T + 967 * DAY)).status).toBe(401);
+  });
+});
+
+describe('moving from a progress code to an account', () => {
+  test('sign-up retires the code: it then answers 410 and is never written again', async () => {
+    store.set(CODE, JSON.stringify({ progress: PROGRESS, savedAt: SAVED_AT }));
+    expect((await signup('dina_k', { progress: PROGRESS, savedAt: SAVED_AT, code: CODE })).status).toBe(201);
+    const got = await call(`/v1/progress/${CODE}`, { method: 'GET' });
+    expect(got.status).toBe(410);
+    expect(got.body).toEqual({ error: 'retired' });
+    const put = await call(`/v1/progress/${CODE}`, { method: 'PUT', body: { progress: PROGRESS, savedAt: SAVED_AT } });
+    expect(put.status).toBe(410);
+    expect(JSON.parse(store.get(CODE)!)).toEqual({ retired: true });
+  });
+});
+
+describe('what is stored', () => {
+  test('no name, and nothing that contains the password key', async () => {
+    const up = await signup('dina_k', { progress: PROGRESS, savedAt: SAVED_AT });
+    await call('/v1/account/progress', { method: 'PUT', body: { progress: PROGRESS, savedAt: SAVED_AT }, token: up.body.token });
+    const tables = ['accounts', 'sessions', 'attempts'].map((t) => JSON.stringify(db.raw.prepare(`SELECT * FROM ${t}`).all()));
+    const kv = [...store.values()];
+    for (const text of [...tables, ...kv]) {
+      expect(text).not.toContain(KEY);
+      expect(text).not.toContain('Tata');
+      expect(text).not.toContain(up.body.token);
+    }
+    const saved = JSON.parse(kv[0]);
+    expect(saved.progress.settings).toEqual({ name: '', helper: 'tap' });
+  });
+});
+
+describe('permissions for the app', () => {
+  test('the app may post and send its sign-in token', async () => {
+    const res = await handle(
+      new Request('https://lamma-sync.example.workers.dev/v1/account/signin', { method: 'OPTIONS', headers: { origin: APP } }),
+      env,
+      T * 1000,
+    );
+    expect(res.status).toBe(204);
+    expect(res.headers.get('access-control-allow-methods')).toContain('POST');
+    expect(res.headers.get('access-control-allow-headers')).toContain('authorization');
+  });
+});
