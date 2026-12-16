@@ -1,50 +1,78 @@
-"""Make Lamma's audio clips with VoiceTut-TTS, on the Mac, ahead of time.
+"""Make Lamma's audio clips ahead of time, on the Mac: Gemini first, ElevenLabs when Gemini can't.
 
-    ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py            # make new or changed clips
-    ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py --dry-run  # list what would be made
+    ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py              # the daily run
+    ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py --redo "u1-dlg/l03 p/u2-thanks"
+                                                                          # ...and queue lines that sound wrong
+    ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py --dry-run    # list what would be made
+    ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py --audition   # each character in both voices
 
-Each phrase and dialogue line gets two MP3s: natural speed (.n) and slow (.s), under
-public/audio/<clip id>.<speed>.mp3. public/audio/manifest.json remembers what text, voice and
-pipeline each file was made from, so re-running only remakes what changed.
+Each phrase and dialogue line gets two MP3s, natural (.n) and slow (.s), under
+public/audio/<clip id>.<speed>.mp3. Gemini (gemini-3.8-flash-tts) records both, its pace set by the
+prompt. If it refuses a line, or two takes of a clip fail the checks (too long, too short, a stray sound,
+or a slow take not clearly slower), ElevenLabs records both clips of that line instead, at 0.7x.
+public/audio/manifest.json remembers what each file was made from, by which engine and why, and is saved
+after every clip, so re-running only makes what is missing or changed.
 
-Why the clip lengths are set by hand: left alone, the voice engine stretches any phrase shorter than
-about 2 seconds toward 2 seconds, and fills the extra time with a stray sound after the word. So each
-natural take is given the length the engine itself would estimate without that stretch. Up to three
-takes are made; the first with no stray burst wins. The slow file is that same take slowed down with
-WSOLA (pitch kept), because giving the engine more time makes it pad, not slow down.
-Clips whose takes all had a stray burst are listed in docs/audio-report.md for a person to check.
+Built to stay on free tiers, run once a day. Gemini's free tier allows 3 requests a minute and 10 a day
+(about 4 lines). Gemini takes, in order: lines queued with --redo (kept in the git-ignored
+.superpowers/audio-redo.txt, so flags never enter the repo), new or changed lines, then lines ElevenLabs
+made only because Gemini had hit its cap. Once the cap is hit, ElevenLabs makes the remaining new or
+changed lines, keeping RESERVE characters of its monthly allowance for lines Gemini refuses; whatever is
+left keeps its current audio until the next run.
+Keys: GEMINI_API_KEY and ELEVENLABS_API_KEY, from the environment, .env, or ~/.config/lamma-voices.env.
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
+import io
 import json
+import os
+import re
 import sys
+import time
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Literal
 
 import numpy as np
 import soundfile as sf
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-NATURAL = 1.05  # times the engine's unstretched length estimate
-MARGIN = 0.2  # seconds added to that estimate
-SLOW = 0.65  # the slow file plays the natural take at this rate
-TAKES = 3
-RETRIES = 3
-PIPELINE = f"v2 natural={NATURAL}+{MARGIN} slow={SLOW} takes={TAKES}"
+TAKES = 2
 
-# text, voice name, seed -> (natural-speed waveform, sample rate)
-Synth = Callable[[str, str, int], "tuple[np.ndarray, int]"]
+GEMINI_MODEL = "gemini-3.8-flash-tts"
+ELEVEN_MODEL = "eleven_v4"
+ELEVEN_SPEED = 0.7  # the slowest ElevenLabs allows
+GEMINI_PROMPTS = {
+    "n": "Speak in an Egyptian Cairene accent, slowly and clearly, like a warm aunt helping a beginner learn:",
+    "s": "Speak in an Egyptian Cairene accent, very slowly, saying each word clearly with a small pause after it, "
+    "like a warm aunt helping a complete beginner:",
+}
+ELEVEN_CUES = {  # ElevenLabs counts these as characters; the owner preferred these short ones by ear
+    "n": "[Egyptian accent]",
+    "s": "[Egyptian accent] [slowly]",
+}
+RESERVE = 1000  # ElevenLabs characters kept for lines Gemini refuses or garbles
+_WORDING = hashlib.sha1(json.dumps([GEMINI_PROMPTS, ELEVEN_CUES], sort_keys=True).encode("utf-8")).hexdigest()[:8]
+PIPELINE = f"v3 {GEMINI_MODEL} takes={TAKES} wording={_WORDING}"
 
+Pace = Literal["n", "s"]
 
 @dataclass(frozen=True)
 class Clip:
     clip_id: str
     text: str
-    voice: str
+    voice: str  # Gemini voice name
+    fallback: str  # ElevenLabs voice ID
+    style: str = ""  # extra delivery note, for example "a seven-year-old girl"
+
+
+# a clip and a pace -> (waveform, sample rate)
+Engine = Callable[[Clip, Pace], "tuple[np.ndarray, int]"]
 
 
 @dataclass
@@ -53,7 +81,15 @@ class Report:
     skipped: list[str] = field(default_factory=list)
     removed: list[str] = field(default_factory=list)
     failed: list[str] = field(default_factory=list)
-    weak: list[str] = field(default_factory=list)  # clip ids whose every take had a stray burst
+    fallback: list[str] = field(default_factory=list)  # clip ids ElevenLabs made
+    why: dict[str, str] = field(default_factory=dict)  # ...and why: refused, failed takes, quota
+    stopped: str = ""  # why Gemini stopped early (its daily cap), if it did
+    filled: list[str] = field(default_factory=list)  # made by ElevenLabs because Gemini was capped
+    waiting: list[str] = field(default_factory=list)  # new or changed, left for a later run
+    upgraded: list[str] = field(default_factory=list)  # ElevenLabs stand-ins that Gemini has now remade
+    redo_left: list[str] = field(default_factory=list)  # queued redos still to do
+    eleven_used: int = 0  # ElevenLabs characters spent
+    eleven_left: int | None = None  # ...and left this month, if known
 
 
 # ---------------------------------------------------------------- checking and shaping a take
@@ -98,11 +134,34 @@ def passes(segments: list[tuple[float, float]], words: int) -> bool:
     return len(segments) == 1 if words == 1 else True
 
 
-def _badness(segments: list[tuple[float, float]], words: int) -> float:
-    if not segments:
-        return float("inf")
-    extra = max(0, len(segments) - 1) if words == 1 else 0
-    return len(_strays(segments)) * 2 + extra + sum(segments[i][1] - segments[i][0] for i in _strays(segments))
+MIN_SPAN = 0.25  # seconds: anything shorter is a blip, not the line
+NATURAL_LIMIT = (1.0, 0.2)  # a natural take may last up to 1.0 s + 0.2 s per letter
+SLOW_LIMIT = (2.0, 0.35)  # a slow take may last up to 2.0 s + 0.35 s per letter
+SLOWER = 1.2  # the slow take must be at least this many times as long as the natural one
+
+
+def letters(text: str) -> int:
+    """Arabic letters in the text: no spaces, punctuation or vowel marks."""
+    return sum(1 for ch in text if unicodedata.category(ch) == "Lo")
+
+
+def span(segments: list[tuple[float, float]]) -> float:
+    return segments[-1][1] - segments[0][0] if segments else 0.0
+
+
+def fits(segments: list[tuple[float, float]], text: str, pace: Pace) -> bool:
+    """A usable take: long enough to be speech, short enough not to be rambling.
+
+    The natural take also gets the stray-sound check. The slow one doesn't: its pauses between words
+    leave short bursts on purpose."""
+    base, per = NATURAL_LIMIT if pace == "n" else SLOW_LIMIT
+    if not MIN_SPAN <= span(segments) <= base + per * letters(text):
+        return False
+    return passes(segments, len(text.split())) if pace == "n" else True
+
+
+def slower(natural: list[tuple[float, float]], slow: list[tuple[float, float]]) -> bool:
+    return span(slow) >= SLOWER * span(natural)
 
 
 def trim(wav: np.ndarray, rate: int, segments: list[tuple[float, float]], drop_strays: bool = False) -> np.ndarray:
@@ -126,32 +185,183 @@ def trim(wav: np.ndarray, rate: int, segments: list[tuple[float, float]], drop_s
     return out
 
 
-def stretch(wav: np.ndarray, rate: int, factor: float, frame: int = 1024, search: int = 256) -> np.ndarray:
-    """Play `wav` at `factor` speed without changing its pitch (WSOLA). factor < 1 makes it longer."""
-    x = np.asarray(wav, dtype=np.float64)
-    if len(x) == 0:
-        return x.astype(np.float32)
-    hop = frame // 2
-    window = np.hanning(frame + 1)[:-1]  # periodic: overlapping halves sum to 1
-    pad = frame + search
-    xp = np.pad(x, (pad, pad + frame))
-    out_len = int(round(len(x) / factor))
-    y = np.zeros(out_len + 2 * frame)
-    prev = 0
-    k = 0
-    while k * hop < out_len:
-        nominal = int(round(k * hop * factor))
-        if k == 0:
-            pos = 0
-        else:
-            follow = xp[pad + prev + hop : pad + prev + hop + frame]
-            lo = max(-search, nominal - search)
-            region = xp[pad + lo : pad + nominal + search + frame]
-            pos = lo + int(np.argmax(np.correlate(region, follow, mode="valid")))
-        y[k * hop : k * hop + frame] += xp[pad + pos : pad + pos + frame] * window
-        prev = pos
-        k += 1
-    return y[:out_len].astype(np.float32)
+# ---------------------------------------------------------------- voice engines
+
+class Refused(Exception):
+    """The engine won't voice this text (for example, Gemini's content filter)."""
+
+
+class OutOfQuota(Exception):
+    """The engine's limit resets later: stop the run and carry on next time."""
+
+
+# url, headers, body -> (status, response headers, body); never raises for an HTTP status
+Post = Callable[[str, "dict[str, str]", bytes], "tuple[int, dict[str, str], bytes]"]
+
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_GAP = 20.5  # seconds between requests: the free tier allows 3 a minute
+LONGEST_WAIT = 120  # seconds; a longer wait means the daily cap
+VOWEL_MARKS = re.compile("[\u064b-\u0652]")  # they trip Gemini's content filter
+
+
+def _post(url: str, headers: dict[str, str], body: bytes) -> tuple[int, dict[str, str], bytes]:
+    import urllib.request
+
+    return _send(urllib.request.Request(url, data=body, headers=headers, method="POST"))
+
+
+def _get(url: str, headers: dict[str, str]) -> tuple[int, dict[str, str], bytes]:
+    import urllib.request
+
+    return _send(urllib.request.Request(url, headers=headers, method="GET"))
+
+
+def _send(request) -> tuple[int, dict[str, str], bytes]:
+    import urllib.error
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(request, timeout=180) as r:
+            return r.status, dict(r.headers), r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers or {}), e.read()
+    except (urllib.error.URLError, OSError) as e:  # no connection, timeout: a failed take, not a crash
+        reason = f"network: {getattr(e, 'reason', e)}"
+        return 0, {}, json.dumps({"error": {"message": reason}, "detail": {"message": reason}}).encode("utf-8")
+
+
+def _json(raw: bytes) -> dict:
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _decode(mime: str, data: bytes) -> tuple[np.ndarray, int]:
+    if mime.startswith(("audio/L16", "audio/pcm")):
+        rate = int(mime.split("rate=")[1].split(";")[0]) if "rate=" in mime else 24000
+        return np.frombuffer(data, dtype="<i2").astype(np.float32) / 32768, rate
+    wav, rate = sf.read(io.BytesIO(data), dtype="float32")
+    return (wav.mean(axis=1) if wav.ndim > 1 else wav).astype(np.float32), rate
+
+
+def _delay(error: dict) -> float | None:
+    for detail in error.get("details") or []:
+        if isinstance(detail, dict) and "retryDelay" in detail:
+            try:
+                return float(str(detail["retryDelay"]).rstrip("s"))
+            except ValueError:
+                return None
+    return None
+
+
+def _quota_message(error: dict, delay: float | None, message: str) -> str:
+    """Which limit ran out and when it comes back, instead of Google's long text."""
+    for detail in error.get("details") or []:
+        for v in (detail.get("violations") or []) if isinstance(detail, dict) else []:
+            quota = str(v.get("quotaId") or "")
+            per = "a day" if "PerDay" in quota else "a minute" if "PerMinute" in quota else "per period"
+            tier = " (free tier)" if "FreeTier" in quota else ""
+            when = f"; it resets in about {delay / 3600:.1f} hours" if delay else ""
+            return f"Gemini's limit of {v.get('quotaValue')} requests {per}{tier} is used up{when}"
+    return f"Gemini: {message[:200]}"
+
+
+def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.monotonic) -> Engine:
+    """Gemini TTS as an Engine. Pace comes from the prompt; vowel marks are removed first."""
+    url = GEMINI_URL.format(model=GEMINI_MODEL)
+    headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
+    last: list[float] = []
+
+    def ask(body: bytes) -> dict:
+        for _ in range(5):
+            if last:
+                wait = GEMINI_GAP - (clock() - last[-1])
+                if wait > 0:
+                    sleep(wait)
+            last[:] = [clock()]
+            status, _, raw = post(url, headers, body)
+            data = _json(raw)
+            if status == 200:
+                return data
+            error = data.get("error") or {}
+            message = str(error.get("message") or "")[:300]
+            if status == 429:
+                delay = _delay(error)
+                if delay is None or delay > LONGEST_WAIT:
+                    raise OutOfQuota(_quota_message(error, delay, message))
+                sleep(delay)
+                continue
+            raise RuntimeError(f"Gemini HTTP {status}: {message}")
+        raise OutOfQuota("Gemini: still rate-limited after 5 tries")
+
+    def engine(clip: Clip, pace: Pace) -> tuple[np.ndarray, int]:
+        prompt = GEMINI_PROMPTS[pace]
+        if clip.style:
+            prompt = prompt.rstrip(":") + f". Sound like {clip.style}:"
+        speech = {"languageCode": "ar-EG", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": clip.voice}}}
+        body = {
+            "contents": [{"parts": [{"text": f"{prompt} {VOWEL_MARKS.sub('', clip.text)}"}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech},
+        }
+        data = ask(json.dumps(body, ensure_ascii=False).encode("utf-8"))
+        blocked = (data.get("promptFeedback") or {}).get("blockReason")
+        if blocked:
+            raise Refused(f"Gemini refused: {blocked}")
+        try:
+            part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+        except (KeyError, IndexError, TypeError):
+            reason = ((data.get("candidates") or [{}])[0] or {}).get("finishReason", "no audio")
+            raise Refused(f"Gemini sent no audio: {reason}") from None
+        return _decode(part["mimeType"], base64.b64decode(part["data"]))
+
+    return engine
+
+
+ELEVEN_URL = "https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_128"
+
+
+def elevenlabs_voice(key: str, post: Post = _post) -> Engine:
+    """ElevenLabs as an Engine: a built-in voice (clip.fallback) with an Egyptian-accent cue, at 0.7x."""
+    headers = {"xi-api-key": key, "Content-Type": "application/json"}
+
+    def engine(clip: Clip, pace: Pace) -> tuple[np.ndarray, int]:
+        body = {
+            "text": f"{ELEVEN_CUES[pace]} {clip.text}",
+            "model_id": ELEVEN_MODEL,
+            "language_code": "ar",
+            "voice_settings": {"speed": ELEVEN_SPEED},
+        }
+        status, _, raw = post(ELEVEN_URL.format(voice=clip.fallback), headers, json.dumps(body, ensure_ascii=False).encode("utf-8"))
+        if status != 200:
+            raise _eleven_error(status, raw)
+        return _decode("audio/mpeg", raw)
+
+    return engine
+
+
+def _eleven_error(status: int, raw: bytes) -> RuntimeError:
+    detail = _json(raw).get("detail")
+    message = detail.get("message") if isinstance(detail, dict) else detail
+    return RuntimeError(f"ElevenLabs HTTP {status}: {str(message or '')[:300]}")
+
+
+ELEVEN_SUBSCRIPTION_URL = "https://api.elevenlabs.io/v1/user/subscription"
+
+
+def eleven_chars_left(key: str, get=_get) -> int:
+    """ElevenLabs characters left this month."""
+    status, _, raw = get(ELEVEN_SUBSCRIPTION_URL, {"xi-api-key": key})
+    if status != 200:
+        raise _eleven_error(status, raw)
+    data = _json(raw)
+    return int(data["character_limit"]) - int(data["character_count"])
+
+
+def eleven_cost(clip: Clip) -> int:
+    """Characters ElevenLabs charges for both clips of a line, cues included."""
+    return sum(len(f"{ELEVEN_CUES[pace]} {clip.text}") for pace in ("n", "s"))
 
 
 def _yaml(path: Path) -> dict:
@@ -160,89 +370,193 @@ def _yaml(path: Path) -> dict:
 
 def plan_clips(content_dir: Path) -> list[Clip]:
     """Every clip the content needs, in content order. Mirrors src/content/load.ts defaults."""
+    return [clip for _, clip in _plan(content_dir)]
+
+
+def _plan(content_dir: Path) -> list[tuple[str, Clip]]:
+    """(character id, clip) for every clip, in content order."""
     cast = _yaml(content_dir / "cast.yaml")
 
-    def voice(character: str) -> str:
-        return str(cast[character]["voice"])
+    def voice(character: str) -> dict[str, str]:
+        c = cast[character]
+        return {"voice": str(c["voice"]), "fallback": str(c.get("fallback") or ""), "style": str(c.get("style") or "")}
 
-    clips: list[Clip] = []
+    clips: list[tuple[str, Clip]] = []
     for unit_file in sorted((content_dir / "units").glob("*.yaml")):
         unit = _yaml(unit_file)
         for lesson in unit.get("lessons") or []:
             for p in lesson.get("phrases") or []:
                 text = str(p.get("voiceText") or p["ar"])
-                clips.append(Clip(f"p/{p['id']}", text, voice(p.get("by") or "me")))
+                who = p.get("by") or "me"
+                clips.append((who, Clip(f"p/{p['id']}", text, **voice(who))))
         dialogue = unit.get("dialogue")
         if dialogue:
             for line in dialogue.get("lines") or []:
                 text = str(line.get("voiceText") or line["ar"])
-                clips.append(Clip(f"d/{dialogue['id']}/{line['id']}", text, voice(line["speaker"])))
+                clips.append((line["speaker"], Clip(f"d/{dialogue['id']}/{line['id']}", text, **voice(line["speaker"]))))
     return clips
 
 
 def _fingerprint(clip: Clip) -> str:
-    return hashlib.sha1(f"{clip.text}|{clip.voice}|{PIPELINE}".encode("utf-8")).hexdigest()
+    return hashlib.sha1(f"{clip.text}|{clip.voice}|{clip.style}|{PIPELINE}".encode("utf-8")).hexdigest()
 
 
-def _take(synth: Synth, clip: Clip, seed: int, retries: int):
-    error: Exception | None = None
-    for _ in range(retries):
+@dataclass
+class Made:
+    n: tuple[np.ndarray, int]  # natural clip, trimmed, and its sample rate
+    s: tuple[np.ndarray, int]  # slow clip
+    engine: str  # "gemini" or "elevenlabs"
+    why: str = ""  # why ElevenLabs made it: "refused", "failed takes" or "quota"
+
+
+class GeminiFailed(Exception):
+    """Gemini couldn't make the line and ElevenLabs wasn't to be used."""
+
+    def __init__(self, why: str):
+        super().__init__(why)
+        self.why = why
+
+
+def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=None, log=print):
+    """The first Gemini take that passes its checks, as (wav, rate, segments); else "refused" or "failed takes"."""
+    for take in range(1, takes + 1):
         try:
-            wav, rate = synth(clip.text, clip.voice, seed)
-            return np.asarray(wav, dtype=np.float32), rate
-        except Exception as e:  # noqa: BLE001 - any voice failure is retried, then reported
-            error = e
-    raise RuntimeError(str(error))
+            wav, rate = gemini(clip, pace)
+        except Refused as e:
+            log(f"  {clip.clip_id}.{pace}: {e}")
+            return "refused"
+        except RuntimeError as e:
+            log(f"  {clip.clip_id}.{pace} take {take}: {e}")
+            continue
+        wav = np.asarray(wav, dtype=np.float32)
+        segs = bursts(wav, rate)
+        if fits(segs, clip.text, pace) and (natural is None or slower(natural, segs)):
+            return wav, rate, segs
+        log(f"  {clip.clip_id}.{pace} take {take}: {span(segs):.2f}s of speech, rejected")
+    return "failed takes"
+
+
+def _eleven_pair(clip: Clip, eleven: Engine) -> list[tuple[np.ndarray, int]]:
+    pair = []
+    for pace in ("n", "s"):
+        wav, rate = eleven(clip, pace)
+        wav = np.asarray(wav, dtype=np.float32)
+        pair.append((trim(wav, rate, bursts(wav, rate)), rate))
+    return pair
+
+
+def make_clip(clip: Clip, gemini: Engine, eleven: Engine, takes: int = TAKES, log=print, eleven_ok: bool = True) -> Made:
+    """Both paces from Gemini if it can; otherwise both from ElevenLabs, so a line keeps one voice.
+
+    Raises GeminiFailed instead when ElevenLabs is not to be used. OutOfQuota and ElevenLabs errors are
+    left to the caller."""
+    natural = _gemini_take(clip, gemini, "n", takes, log=log)
+    slow = _gemini_take(clip, gemini, "s", takes, natural=natural[2], log=log) if isinstance(natural, tuple) else natural
+    if isinstance(slow, tuple):
+        return Made(
+            (trim(natural[0], natural[1], natural[2]), natural[1]), (trim(slow[0], slow[1], slow[2]), slow[1]), "gemini"
+        )
+    if not eleven_ok:
+        raise GeminiFailed(slow)
+    log(f"  {clip.clip_id}: handing the line to ElevenLabs")
+    n, s_ = _eleven_pair(clip, eleven)
+    return Made(n, s_, "elevenlabs", slow)
 
 
 def run(
     content_dir: Path,
     out_dir: Path,
-    synth: Synth,
+    gemini: Engine,
+    eleven: Engine,
     takes: int = TAKES,
-    retries: int = RETRIES,
     log: Callable[..., None] = print,
+    budget: int | None = None,
+    redo: list[str] | tuple[str, ...] = (),
 ) -> Report:
+    """One day's run. budget: ElevenLabs characters left this month (None: no limit). redo: clip ids to
+    remake, Gemini first; any Gemini can't reach today stay in report.redo_left."""
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / "manifest.json"
     old = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     clips = plan_clips(content_dir)
-    manifest: dict[str, dict[str, str]] = {}
+    by_id = {c.clip_id: c for c in clips}
+    paths = {c.clip_id: {k: out_dir / f"{c.clip_id}.{k}.mp3" for k in ("n", "s")} for c in clips}
+    # Start from the old entries of clips still wanted, so a stop or a crash keeps what is on disk.
+    manifest: dict[str, dict[str, str]] = {c.clip_id: old[c.clip_id] for c in clips if c.clip_id in old}
     report = Report()
+    left = budget
 
-    for i, clip in enumerate(clips, 1):
-        fp = _fingerprint(clip)
-        paths = {key: out_dir / f"{clip.clip_id}.{key}.mp3" for key in ("n", "s")}
-        if old.get(clip.clip_id) == {"n": fp, "s": fp} and all(p.exists() for p in paths.values()):
-            manifest[clip.clip_id] = {"n": fp, "s": fp}
-            report.skipped += [f"{clip.clip_id}.n", f"{clip.clip_id}.s"]
-            continue
-        words = len(clip.text.split())
-        best = None  # (badness, wav, rate, segments)
-        try:
-            for seed in range(1, takes + 1):
-                wav, rate = _take(synth, clip, seed, retries)
-                segs = bursts(wav, rate)
-                score = 0.0 if passes(segs, words) else _badness(segs, words)
-                if best is None or score < best[0]:
-                    best = (score, wav, rate, segs)
-                if score == 0.0:
-                    break
-        except RuntimeError as e:
-            report.failed.append(f"{clip.clip_id}: {e}")
-            log(f"[{i}/{len(clips)}] {clip.clip_id} FAILED: {e}")
-            continue
-        score, wav, rate, segs = best
-        weak = score > 0.0
-        natural = trim(wav, rate, segs, drop_strays=weak)
-        for key, audio in (("n", natural), ("s", stretch(natural, rate, SLOW))):
-            paths[key].parent.mkdir(parents=True, exist_ok=True)
-            sf.write(str(paths[key]), audio, rate, format="MP3")
-            report.made.append(f"{clip.clip_id}.{key}")
-        if weak:
-            report.weak.append(clip.clip_id)
-        manifest[clip.clip_id] = {"n": fp, "s": fp}
-        log(f"[{i}/{len(clips)}] {clip.clip_id} made{' (weak)' if weak else ''}")
+    def save() -> None:
+        kept = {cid: e for cid, e in manifest.items() if all(p.exists() for p in paths[cid].values())}
+        manifest_path.write_text(json.dumps(kept, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+    def current(clip: Clip) -> bool:
+        entry, fp = manifest.get(clip.clip_id) or {}, _fingerprint(clip)
+        return entry.get("n") == fp and entry.get("s") == fp and all(p.exists() for p in paths[clip.clip_id].values())
+
+    fresh = {c.clip_id for c in clips if current(c)}
+    redo_ids_ = [cid for cid in dict.fromkeys(redo) if cid in by_id]
+    queue = [(by_id[cid], "redo") for cid in redo_ids_]
+    queue += [(c, "new") for c in clips if c.clip_id not in redo_ids_ and c.clip_id not in fresh]
+    queue += [
+        (c, "upgrade")
+        for c in clips
+        if c.clip_id not in redo_ids_ and c.clip_id in fresh and manifest[c.clip_id].get("why") == "quota"
+    ]
+    remade: set[str] = set()
+
+    for i, (clip, kind) in enumerate(queue, 1):
+        cid, fp, cost, tag = clip.clip_id, _fingerprint(clip), eleven_cost(clip), f"[{i}/{len(queue)}]"
+        made = None
+        if not report.stopped:
+            eleven_ok = kind != "upgrade" and (left is None or left >= cost)  # a refusal may use the reserve
+            try:
+                made = make_clip(clip, gemini, eleven, takes, log, eleven_ok=eleven_ok)
+            except OutOfQuota as e:
+                report.stopped = str(e)
+                log(f"{tag} Gemini stopped: {e}")
+            except GeminiFailed as e:
+                if kind == "upgrade":  # keep the ElevenLabs clips, and don't ask Gemini again
+                    manifest[cid]["why"] = e.why
+                    save()
+                elif kind == "new":
+                    report.waiting.append(cid)
+                log(f"{tag} {cid}: Gemini {e.why}; not using ElevenLabs for it today")
+                continue
+            except RuntimeError as e:
+                report.failed.append(f"{cid}: {e}")
+                log(f"{tag} {cid} FAILED: {e}")
+                continue
+        if made is None:  # Gemini is done for today: only new or changed lines go to ElevenLabs
+            if kind != "new":
+                continue
+            if left is not None and left - cost < RESERVE:
+                report.waiting.append(cid)
+                continue
+            try:
+                n, s_ = _eleven_pair(clip, eleven)
+            except RuntimeError as e:
+                report.failed.append(f"{cid}: {e}")
+                log(f"{tag} {cid} FAILED: {e}")
+                continue
+            made = Made(n, s_, "elevenlabs", "quota")
+            report.filled.append(cid)
+        for key, (audio, rate) in (("n", made.n), ("s", made.s)):
+            path = paths[cid][key]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            sf.write(str(path), audio, rate, format="MP3")
+            report.made.append(f"{cid}.{key}")
+        entry = {"n": fp, "s": fp, "engine": made.engine}
+        if made.engine == "elevenlabs":
+            entry["why"] = made.why
+            report.eleven_used += cost
+            left = None if left is None else left - cost
+        elif kind == "upgrade":
+            report.upgraded.append(cid)
+        manifest[cid] = entry
+        remade.add(cid)
+        save()
+        log(f"{tag} {cid} made by {made.engine}")
 
     wanted = {f"{c.clip_id}.{k}.mp3" for c in clips for k in ("n", "s")}
     for mp3 in sorted(out_dir.rglob("*.mp3")):
@@ -251,42 +565,83 @@ def run(
             mp3.unlink()
             report.removed.append(rel)
 
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    save()
+    report.skipped = [f"{c.clip_id}.{k}" for c in clips if c.clip_id in fresh - remade for k in ("n", "s")]
+    report.redo_left = [cid for cid in redo_ids_ if cid not in remade]
+    eleven_made = {cid: e for cid, e in manifest.items() if e.get("engine") == "elevenlabs"}
+    report.fallback = sorted(eleven_made)
+    report.why = {cid: e.get("why", "") for cid, e in eleven_made.items()}
+    report.eleven_left = left
     return report
 
 
-def voicetut_synth(tts=None, estimate=None, seed=None) -> Synth:
-    """VoiceTut as a Synth that makes the natural-speed take.
+def redo_ids(text: str, clips: list[Clip]) -> list[str]:
+    """Clip ids named in text: clip ids (p/u1-hello), or the labels the app's checking-mode notes use
+    (u1-hello, u1-dlg/l03). In lesson order."""
+    words = set(re.findall(r"[A-Za-z0-9_/-]+", text))
+    return [c.clip_id for c in clips if c.clip_id in words or c.clip_id.split("/", 1)[1] in words]
 
-    The engine's own text clean-up strips every vowel mark and re-adds its own, which would turn
-    إزيِّك (to a woman) into إزيَّك (to a man). So we keep our marks and only let its vowel table
-    fill in words we left unmarked.
-    """
-    if tts is None:
-        from voicetut_tts import VoiceTutTTS
 
-        tts = VoiceTutTTS.from_pretrained("mohammedaly22/VoiceTut-TTS")
-    if seed is None:
-        import torch
+KEY_FILES = (ROOT / ".env", Path.home() / ".config" / "lamma-voices.env")
 
-        seed = torch.manual_seed
-    if estimate is None:
 
-        def estimate(text: str, voice: str) -> float:
-            """Seconds the engine would give this text, without its stretch for short phrases."""
-            speaker = tts.registry.get(voice)
-            frames = tts.model.audio_tokenizer.config.frame_rate
-            ref_frames = sf.info(speaker.audio_path).duration * frames
-            est = tts.model.duration_estimator.estimate_duration(text, speaker.reference_text, ref_frames, low_threshold=None)
-            return est / frames
+def load_keys(names: list[str], env=os.environ, files=KEY_FILES) -> dict[str, str]:
+    """Each key from the environment, else the first file that has it. Never prints a value."""
+    found: dict[str, str] = {n: env[n] for n in names if env.get(n)}
+    for path in files:
+        if not Path(path).exists():
+            continue
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            name, eq, value = line.strip().removeprefix("export ").partition("=")
+            name, value = name.strip(), value.strip().strip("'\"")
+            if eq and name in names and value and name not in found:
+                found[name] = value
+    missing = [n for n in names if n not in found]
+    if missing:
+        raise SystemExit(f"missing {', '.join(missing)}: set it, or add it to .env or ~/.config/lamma-voices.env")
+    return found
 
-    def synth(text: str, voice: str, take_seed: int):
-        marked = tts.normalizer.apply_diacritics(text)
-        seed(take_seed)
-        length = estimate(marked, voice) * NATURAL + MARGIN
-        return tts.synthesize(marked, speaker=voice, normalize=False, duration=length), tts.sampling_rate
 
-    return synth
+def _resample(wav: np.ndarray, rate: int, to: int) -> np.ndarray:
+    if rate == to or len(wav) == 0:
+        return wav
+    n = int(round(len(wav) * to / rate))
+    return np.interp(np.linspace(0, len(wav) - 1, n), np.arange(len(wav)), wav).astype(np.float32)
+
+
+def audition(content_dir: Path, out_dir: Path, gemini: Engine, eleven: Engine, log=print) -> Path:
+    """The first line each character speaks, natural then slow, in both voices: <who>.gemini.mp3 and
+    <who>.elevenlabs.mp3, plus audition.mp3 of them all. Once Gemini hits its cap the rest are ElevenLabs
+    only. Leaves public/audio and the manifest alone."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    firsts: dict[str, Clip] = {}
+    for who, clip in _plan(content_dir):
+        firsts.setdefault(who, clip)
+    everyone: list[np.ndarray] = []
+    rate_all = 44100
+    gemini_done = False
+    for who, clip in firsts.items():
+        takes: list[Made] = []
+        if not gemini_done:
+            try:
+                takes.append(make_clip(clip, gemini, eleven, log=log, eleven_ok=False))
+            except OutOfQuota as e:
+                gemini_done = True
+                log(f"Gemini stopped: {e}. ElevenLabs only from here.")
+            except GeminiFailed as e:
+                log(f"{who}: Gemini {e.why}")
+        n, s_ = _eleven_pair(clip, eleven)
+        takes.append(Made(n, s_, "elevenlabs"))
+        for made in takes:
+            (n, rate), (s_, s_rate) = made.n, made.s
+            one = np.concatenate([n, np.zeros(int(0.6 * rate), dtype=np.float32), _resample(s_, s_rate, rate)])
+            sf.write(str(out_dir / f"{who}.{made.engine}.mp3"), one, rate, format="MP3")
+            everyone += [_resample(one, rate, rate_all), np.zeros(rate_all, dtype=np.float32)]
+            voice = clip.voice if made.engine == "gemini" else clip.fallback
+            log(f"{who}.{made.engine}.mp3: {voice} — {clip.text}")
+    path = out_dir / "audition.mp3"
+    sf.write(str(path), np.concatenate(everyone) if everyone else np.zeros(1, dtype=np.float32), rate_all, format="MP3")
+    return path
 
 
 def write_report(report: Report, clips: list[Clip], path: Path) -> None:
@@ -296,46 +651,97 @@ def write_report(report: Report, clips: list[Clip], path: Path) -> None:
         "",
         f"Made by `scripts/make_audio.py` ({PIPELINE}).",
         "",
-        "Each clip gets up to three takes; the first with no stray sound after the words is kept.",
-        "The clips below had a stray sound in every take. The quietest take was kept and any stray",
-        "sound at its end was cut. Please listen to these in Settings → Content check.",
+        "Gemini records every line twice, natural and slow. A line goes to ElevenLabs when Gemini refuses it,",
+        "when two takes fail the checks, or when Gemini's daily cap is reached (Gemini remakes those later);",
+        "ElevenLabs then records both clips, the slow one at 0.7x, with an Egyptian-accent cue. Please listen",
+        "to these lines in Settings → Content check.",
+        "",
+        "## Lines made by ElevenLabs",
         "",
     ]
-    if report.weak:
-        lines += [f"- `{cid}`: {texts.get(cid, '')}" for cid in sorted(report.weak)]
-    else:
-        lines.append("None: every clip had a clean take.")
+    reasons = {"quota": "for now: Gemini's daily cap"}
+    lines += [
+        f"- `{cid}` (ElevenLabs, {reasons.get(report.why.get(cid, ''), report.why.get(cid) or 'reason not recorded')}): "
+        f"{texts.get(cid, '')}"
+        for cid in report.fallback
+    ] or ["None: Gemini made every line."]
     if report.failed:
-        lines += ["", "Clips the voice could not make at all:", ""] + [f"- {f}" for f in report.failed]
+        lines += ["", "## Lines neither engine could make", ""] + [f"- {f}" for f in report.failed]
+    if report.waiting:
+        lines += ["", "## Waiting for a later run (old audio kept)", ""]
+        lines += [f"- `{cid}`: {texts.get(cid, '')}" for cid in report.waiting]
+    if report.stopped:
+        lines += ["", "## Gemini stopped early", "", f"{report.stopped}. Run the same command again later: it carries on."]
+    if report.eleven_used or report.eleven_left is not None:
+        left = "" if report.eleven_left is None else f"; {report.eleven_left} left this month"
+        lines += ["", "## ElevenLabs characters", "", f"{report.eleven_used} used this run{left}."]
     lines += [
         "",
-        "Not checked: whether each word is the right word. That needs a speech recognizer",
-        "(for example Whisper), which is a large download and waits for the owner's OK.",
+        "## Not checked",
+        "",
+        "- Whether each word is the right word. That needs a speech recognizer (for example Whisper), a large",
+        "  download that waits for the owner's OK.",
+        "- Vowel marks are removed before Gemini sees a line (they trip its filter), so a word whose marks say",
+        "  who is addressed (إزيِّك to a woman, إزيَّك to a man) may be read the other way. Listen for those.",
         "",
     ]
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true", help="list the clips without making any")
+    parser.add_argument("--audition", action="store_true", help="each character in both voices, into .superpowers/audition/")
+    parser.add_argument("--redo", metavar="TEXT", help="clip ids, or notes pasted from the app's checking mode, to remake")
     args = parser.parse_args()
     content_dir, out_dir = ROOT / "content", ROOT / "public" / "audio"
+    clips = plan_clips(content_dir)
 
     if args.dry_run:
-        for clip in plan_clips(content_dir):
-            print(f"{clip.clip_id}\t{clip.voice}\t{clip.text}")
+        for clip in clips:
+            print(f"{clip.clip_id}\t{clip.voice}\t{clip.fallback}\t{clip.text}")
         return 0
 
-    report = run(content_dir, out_dir, voicetut_synth(), log=lambda m: print(m, flush=True))
-    if report.made or report.failed:
-        write_report(report, plan_clips(content_dir), ROOT / "docs" / "audio-report.md")
+    keys = load_keys(["GEMINI_API_KEY", "ELEVENLABS_API_KEY"])
+    gemini, eleven = gemini_voice(keys["GEMINI_API_KEY"]), elevenlabs_voice(keys["ELEVENLABS_API_KEY"])
+    log = lambda m: print(m, flush=True)  # noqa: E731
+
+    if args.audition:
+        print(f"audition: {audition(content_dir, ROOT / '.superpowers' / 'audition', gemini, eleven, log=log)}")
+        return 0
+
+    queue_path = ROOT / ".superpowers" / "audio-redo.txt"
+    redo = queue_path.read_text(encoding="utf-8").split() if queue_path.exists() else []
+    if args.redo:
+        added = redo_ids(args.redo, clips)
+        print(f"queued for a redo: {' '.join(added) or 'no line ids found in that text'}")
+        redo = list(dict.fromkeys(redo + added))
+        queue_path.parent.mkdir(parents=True, exist_ok=True)
+        queue_path.write_text("\n".join(redo) + "\n", encoding="utf-8")
+    try:
+        budget = eleven_chars_left(keys["ELEVENLABS_API_KEY"])
+    except RuntimeError as e:
+        print(f"ElevenLabs balance unknown ({e}); not using ElevenLabs this run")
+        budget = 0
+
+    report = run(content_dir, out_dir, gemini, eleven, log=log, budget=budget, redo=redo)
+    if report.redo_left:
+        queue_path.write_text("\n".join(report.redo_left) + "\n", encoding="utf-8")
+    elif queue_path.exists():
+        queue_path.unlink()
+    if report.made or report.failed or report.stopped or report.waiting:
+        write_report(report, clips, ROOT / "docs" / "audio-report.md")
     print(
-        f"made {len(report.made)}, skipped {len(report.skipped)}, removed {len(report.removed)}, "
-        f"weak {len(report.weak)}, failed {len(report.failed)}"
+        f"made {len(report.made)}, skipped {len(report.skipped)}, removed {len(report.removed)}; "
+        f"ElevenLabs stand-ins {len(report.filled)}, upgraded to Gemini {len(report.upgraded)}, "
+        f"waiting {len(report.waiting)}, redos left {len(report.redo_left)}, failed {len(report.failed)}; "
+        f"ElevenLabs characters used {report.eleven_used}, left {report.eleven_left}"
     )
     for f in report.failed:
         print(f"  failed: {f}")
+    if report.stopped:
+        print(f"Gemini stopped: {report.stopped}. Run the same command tomorrow: it carries on.")
     return 1 if report.failed else 0
 
 

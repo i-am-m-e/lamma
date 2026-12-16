@@ -1,10 +1,12 @@
-me: { name: You, ar: إنتي, gender: f, voice: Yasmin }
-tata: { name: Tata, ar: تاتا, gender: f, voice: Hanan }
-samia: { name: Khalto Samia, ar: خالتو سامية, gender: f, voice: Mariam }
-dina: { name: Dina, ar: دينا, gender: f, voice: Rana }
-salma: { name: Salma, ar: سلمى, gender: f, voice: Yara }
-karim: { name: Karim, ar: كريم, gender: m, voice: Hassan }
-hany: { name: Hany, ar: هاني, gender: m, voice: Mohammed }
-mai: { name: Mai, ar: مي, gender: f, voice: Sarah }
-farida: { name: Farida, ar: فريدة, gender: f, child: true, voice: Hadeer }
-youssef: { name: Youssef, ar: يوسف, gender: m, child: true, voice: Ali }
+# voice: Gemini voice name. fallback: ElevenLabs built-in voice ID, used when Gemini refuses or garbles a line.
+# style: extra delivery note given to Gemini. Picks are checked by ear with `make_audio.py --audition`.
+me: { name: You, ar: إنتي, gender: f, voice: Achernar, fallback: hpp4J3VqNfWAUOO0d1Us }
+tata: { name: Tata, ar: تاتا, gender: f, voice: Gacrux, fallback: pFZP5JQG7iQjIQuC4Bku, style: an Egyptian grandmother }
+samia: { name: Khalto Samia, ar: خالتو سامية, gender: f, voice: Sulafat, fallback: XrExE9yKIg1WjnnlVkGX }
+dina: { name: Dina, ar: دينا, gender: f, voice: Laomedeia, fallback: EXAVITQu4vr4xnSDxMaL }
+salma: { name: Salma, ar: سلمى, gender: f, voice: Despina, fallback: FGY2WhTYpPnrIDTdsKH5 }
+karim: { name: Karim, ar: كريم, gender: m, voice: Achird, fallback: iP95p4xoKVk53GoZ742B }
+hany: { name: Hany, ar: هاني, gender: m, voice: Iapetus, fallback: cjVigY5qzO86Huf0OWal }
+mai: { name: Mai, ar: مي, gender: f, voice: Aoede, fallback: Xb7hH8MSUJpSbSDYk0k2 }
+farida: { name: Farida, ar: فريدة, gender: f, child: true, voice: Leda, fallback: cgSgspJ2msm6clMCkdW9, style: a seven-year-old girl }
+youssef: { name: Youssef, ar: يوسف, gender: m, child: true, voice: Puck, fallback: TX3LPaxmHKxFdv7VOQHJ, style: a seven-year-old boy }

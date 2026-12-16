@@ -1,16 +1,17 @@
-"""Tests for the clip planner and generator. A fake voice stands in for VoiceTut."""
+"""Tests for the clip planner and generator. Fake engines stand in for Gemini and ElevenLabs: no network."""
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
 import soundfile as sf
 
-from make_audio import SLOW, Clip, bursts, passes, plan_clips, run, stretch, trim
+from make_audio import Clip, OutOfQuota, Refused, bursts, passes, plan_clips, run, trim
 
 CAST = """
-me: { name: You, ar: إنتي, gender: f, voice: Yasmin }
-tata: { name: Tata, ar: تاتا, gender: f, voice: Hanan }
+me: { name: You, ar: إنتي, gender: f, voice: Achernar, fallback: el-me }
+tata: { name: Tata, ar: تاتا, gender: f, voice: Gacrux, fallback: el-tata, style: "an older woman" }
 """
 
 UNIT = """
@@ -67,116 +68,245 @@ CLEAN = [(0.2, 0.65)]
 STRAY = [(0.2, 0.65), (0.98, 1.15)]
 
 
-class FakeVoice:
-    """Returns a stray take for the seeds in `stray_seeds`, a clean one otherwise."""
+SLOW_TAKE = [(0.2, 1.4)]  # 1.2 s: clearly slower than the 0.45 s natural take
 
-    def __init__(self, fail_times: int = 0, stray_seeds=()):
-        self.calls: list[tuple[str, str, int]] = []
-        self.fail_times = fail_times
-        self.stray_seeds = set(stray_seeds)
 
-    def __call__(self, text: str, voice: str, seed: int):
-        self.calls.append((text, voice, seed))
-        if self.fail_times > 0:
-            self.fail_times -= 1
-            raise RuntimeError("voice glitch")
-        return tone(STRAY if seed in self.stray_seeds else CLEAN), RATE
+class FakeEngine:
+    """Scripted outcomes per (clip id, pace), used up one per call; "clean" once the script runs out.
+
+    Outcomes: "clean", "ramble" (9 s), "same" (a slow take no slower than the natural one), "silent",
+    or an exception instance to raise."""
+
+    def __init__(self, script=None):
+        self.script = {k: list(v) for k, v in (script or {}).items()}
+        self.calls: list[tuple[str, str]] = []
+
+    def __call__(self, clip, pace):
+        self.calls.append((clip.clip_id, pace))
+        queue = self.script.get((clip.clip_id, pace)) or []
+        outcome = queue.pop(0) if queue else "clean"
+        if isinstance(outcome, BaseException):
+            raise outcome
+        if outcome == "silent":
+            return np.zeros(int(1.4 * RATE), dtype=np.float32), RATE
+        segs = {"clean": CLEAN if pace == "n" else SLOW_TAKE, "ramble": [(0.1, 9.0)], "same": CLEAN}[outcome]
+        return tone(segs, length=max(1.4, segs[-1][1] + 0.3)), RATE
 
 
 def quiet(*_args):
     pass
 
 
-def test_plan_uses_voiceText_and_the_speakers_voice(content):
-    assert plan_clips(content) == [
-        Clip("p/u1-a", "إزيك؟", "Yasmin"),
-        Clip("p/u1-b", "نوّرتي!", "Hanan"),
-        Clip("d/u1-dlg/l01", "أهلا", "Hanan"),
-    ]
+ALL = ["p/u1-a", "p/u1-b", "d/u1-dlg/l01"]
 
 
-def test_run_makes_both_speeds_then_skips_unchanged(content, tmp_path):
+def manifest_of(out):
+    return json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+
+
+def edit_unit(content, old, new):
+    unit = content / "units" / "u1.yaml"
+    unit.write_text(unit.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+
+def test_gemini_makes_both_paces_and_skips_unchanged(content, tmp_path):
     out = tmp_path / "audio"
-    voice = FakeVoice()
-    first = run(content, out, voice, log=quiet)
-    assert sorted(first.made) == sorted(
-        ["p/u1-a.n", "p/u1-a.s", "p/u1-b.n", "p/u1-b.s", "d/u1-dlg/l01.n", "d/u1-dlg/l01.s"]
-    )
-    assert (out / "p" / "u1-a.n.mp3").stat().st_size > 0
-    assert (out / "d" / "u1-dlg" / "l01.s.mp3").exists()
-    assert {c[2] for c in voice.calls} == {1}  # one clean natural take per clip; slow is made from it
+    gemini, eleven = FakeEngine(), FakeEngine()
+    first = run(content, out, gemini, eleven, log=quiet)
+    assert sorted(first.made) == sorted(f"{c}.{k}" for c in ALL for k in "ns")
+    assert eleven.calls == [] and first.fallback == []
+    assert (out / "p" / "u1-a.n.mp3").stat().st_size > 0 and (out / "d" / "u1-dlg" / "l01.s.mp3").exists()
+    assert {v["engine"] for v in manifest_of(out).values()} == {"gemini"}
 
-    second = run(content, out, FakeVoice(), log=quiet)
-    assert second.made == []
-    assert len(second.skipped) == 6
+    second = run(content, out, FakeEngine(), FakeEngine(), log=quiet)
+    assert second.made == [] and len(second.skipped) == 6
+
+
+def test_slow_file_is_recorded_not_stretched(content, tmp_path):
+    out = tmp_path / "audio"
+    run(content, out, FakeEngine(), FakeEngine(), log=quiet)
+    natural, rate = sf.read(out / "p" / "u1-a.n.mp3")
+    slow, _ = sf.read(out / "p" / "u1-a.s.mp3")
+    assert len(natural) / rate == pytest.approx(0.45 + 0.25, abs=0.1)  # trimmed natural take
+    assert len(slow) / rate == pytest.approx(1.2 + 0.25, abs=0.1)  # the slow take itself, trimmed
+
+
+def test_refusal_sends_the_whole_line_to_elevenlabs(content, tmp_path):
+    out = tmp_path / "audio"
+    gemini = FakeEngine({("p/u1-a", "n"): [Refused("PROHIBITED_CONTENT")]})
+    eleven = FakeEngine()
+    report = run(content, out, gemini, eleven, log=quiet)
+    assert eleven.calls == [("p/u1-a", "n"), ("p/u1-a", "s")]
+    assert [c for c in gemini.calls if c[0] == "p/u1-a"] == [("p/u1-a", "n")]  # no retry after a refusal
+    assert report.fallback == ["p/u1-a"] and manifest_of(out)["p/u1-a"]["engine"] == "elevenlabs"
+    assert manifest_of(out)["p/u1-a"]["why"] == "refused" and "why" not in manifest_of(out)["p/u1-b"]
+
+
+def test_one_rambling_take_is_retried(content, tmp_path):
+    gemini = FakeEngine({("p/u1-a", "n"): ["ramble"]})
+    eleven = FakeEngine()
+    report = run(content, tmp_path / "audio", gemini, eleven, log=quiet)
+    assert eleven.calls == [] and report.fallback == []
+    assert gemini.calls.count(("p/u1-a", "n")) == 2
+
+
+def test_two_rambling_takes_fall_back(content, tmp_path):
+    eleven = FakeEngine()
+    run(content, tmp_path / "audio", FakeEngine({("p/u1-a", "n"): ["ramble", "ramble"]}), eleven, log=quiet)
+    assert eleven.calls == [("p/u1-a", "n"), ("p/u1-a", "s")]
+
+
+def test_silent_takes_fall_back(content, tmp_path):
+    eleven = FakeEngine()
+    run(content, tmp_path / "audio", FakeEngine({("p/u1-a", "s"): ["silent", "silent"]}), eleven, log=quiet)
+    assert eleven.calls == [("p/u1-a", "n"), ("p/u1-a", "s")]
+
+
+def test_slow_not_slower_falls_back(content, tmp_path):
+    eleven = FakeEngine()
+    run(content, tmp_path / "audio", FakeEngine({("p/u1-b", "s"): ["same", "same"]}), eleven, log=quiet)
+    assert eleven.calls == [("p/u1-b", "n"), ("p/u1-b", "s")]
+
+
+def test_gemini_errors_count_as_failed_takes(content, tmp_path):
+    eleven = FakeEngine()
+    gemini = FakeEngine({("p/u1-a", "n"): [RuntimeError("Gemini HTTP 500: x"), RuntimeError("Gemini HTTP 500: x")]})
+    report = run(content, tmp_path / "audio", gemini, eleven, log=quiet)
+    assert report.fallback == ["p/u1-a"] and report.failed == []
+    assert manifest_of(tmp_path / "audio")["p/u1-a"]["why"] == "failed takes"
+
+
+def cost_of(content, clip_id):
+    return next(eleven_cost(c) for c in plan_clips(content) if c.clip_id == clip_id)
+
+
+def made_once(content, out):
+    run(content, out, FakeEngine(), FakeEngine(), log=quiet)
+    return manifest_of(out)
+
+
+def test_cap_hands_changed_lines_to_elevenlabs(content, tmp_path):
+    out = tmp_path / "audio"
+    made_once(content, out)
+    edit_unit(content, "voiceText: نوّرتي!", "voiceText: نوّرتي يا حبيبتي!")
+    edit_unit(content, "ar: أهلا,", "ar: أهلا وسهلا,")
+    gemini = FakeEngine({("p/u1-b", "n"): [OutOfQuota("Gemini: daily limit")]})
+    eleven = FakeEngine()
+    report = run(content, out, gemini, eleven, log=quiet)
+    assert "daily limit" in report.stopped
+    assert report.filled == ["p/u1-b", "d/u1-dlg/l01"] and report.waiting == []
+    assert eleven.calls == [("p/u1-b", "n"), ("p/u1-b", "s"), ("d/u1-dlg/l01", "n"), ("d/u1-dlg/l01", "s")]
+    assert not any(c[0] == "d/u1-dlg/l01" for c in gemini.calls)  # no Gemini calls after the cap
+    entry = manifest_of(out)["d/u1-dlg/l01"]
+    assert entry["engine"] == "elevenlabs" and entry["why"] == "quota"
+
+
+def test_fill_stops_at_the_reserve_and_keeps_old_files(content, tmp_path):
+    out = tmp_path / "audio"
+    before = made_once(content, out)
+    edit_unit(content, "voiceText: نوّرتي!", "voiceText: نوّرتي يا حبيبتي!")
+    edit_unit(content, "ar: أهلا,", "ar: أهلا وسهلا,")
+    budget = RESERVE + cost_of(content, "p/u1-b")  # enough for one line above the reserve
+    gemini = FakeEngine({("p/u1-b", "n"): [OutOfQuota("cap")]})
+    report = run(content, out, gemini, FakeEngine(), log=quiet, budget=budget)
+    assert report.filled == ["p/u1-b"] and report.waiting == ["d/u1-dlg/l01"]
+    assert report.eleven_used == cost_of(content, "p/u1-b")
+    assert manifest_of(out)["d/u1-dlg/l01"] == before["d/u1-dlg/l01"]
+    assert (out / "d" / "u1-dlg" / "l01.n.mp3").exists()
+
+
+def test_refusal_may_use_the_reserve_but_not_more(content, tmp_path):
+    refuse = {("p/u1-a", "n"): [Refused("PROHIBITED_CONTENT")]}
+    eleven = FakeEngine()
+    report = run(content, tmp_path / "a", FakeEngine(refuse), eleven, log=quiet, budget=RESERVE)
+    assert report.fallback == ["p/u1-a"] and eleven.calls == [("p/u1-a", "n"), ("p/u1-a", "s")]
+
+    eleven = FakeEngine()
+    report = run(content, tmp_path / "b", FakeEngine(refuse), eleven, log=quiet, budget=10)
+    assert eleven.calls == [] and report.waiting == ["p/u1-a"]
+    assert "p/u1-a" not in manifest_of(tmp_path / "b")
+
+
+def test_spare_gemini_upgrades_quota_lines(content, tmp_path):
+    out = tmp_path / "audio"
+    first = run(content, out, FakeEngine({("p/u1-a", "n"): [OutOfQuota("cap")]}), FakeEngine(), log=quiet)
+    assert first.filled == ALL
+    eleven = FakeEngine()
+    second = run(content, out, FakeEngine(), eleven, log=quiet)
+    assert second.upgraded == ALL and eleven.calls == []
+    assert {e["engine"] for e in manifest_of(out).values()} == {"gemini"}
+    assert not any("why" in e for e in manifest_of(out).values())
+
+
+def test_refused_upgrade_keeps_elevenlabs_and_is_not_retried(content, tmp_path):
+    out = tmp_path / "audio"
+    run(content, out, FakeEngine({("p/u1-a", "n"): [OutOfQuota("cap")]}), FakeEngine(), log=quiet)
+    kept = (out / "p" / "u1-a.n.mp3").read_bytes()
+    eleven = FakeEngine()
+    second = run(content, out, FakeEngine({("p/u1-a", "n"): [Refused("PROHIBITED_CONTENT")]}), eleven, log=quiet)
+    assert eleven.calls == [] and "p/u1-a" not in second.upgraded
+    assert (out / "p" / "u1-a.n.mp3").read_bytes() == kept
+    assert manifest_of(out)["p/u1-a"]["why"] == "refused"
+    gemini = FakeEngine()
+    run(content, out, gemini, FakeEngine(), log=quiet)
+    assert gemini.calls == []  # nothing left to do: the refused line is not tried again
+
+
+def test_redo_goes_first_and_survives_a_cap(content, tmp_path):
+    out = tmp_path / "audio"
+    made_once(content, out)
+    edit_unit(content, "ar: أهلا,", "ar: أهلا وسهلا,")
+    gemini = FakeEngine()
+    report = run(content, out, gemini, FakeEngine(), log=quiet, redo=["p/u1-b"])
+    assert gemini.calls[0] == ("p/u1-b", "n") and report.redo_left == []
+    assert sorted(report.made) == ["d/u1-dlg/l01.n", "d/u1-dlg/l01.s", "p/u1-b.n", "p/u1-b.s"]
+
+    eleven = FakeEngine()
+    report = run(content, out, FakeEngine({("p/u1-a", "n"): [OutOfQuota("cap")]}), eleven, log=quiet, redo=["p/u1-a"])
+    assert report.redo_left == ["p/u1-a"] and eleven.calls == []  # a flagged line waits for Gemini
+
+
+def test_crash_midway_keeps_finished_clips(content, tmp_path):
+    out = tmp_path / "audio"
+    gemini = FakeEngine({("d/u1-dlg/l01", "n"): [KeyboardInterrupt()]})
+    with pytest.raises(KeyboardInterrupt):
+        run(content, out, gemini, FakeEngine(), log=quiet)
+    assert sorted(manifest_of(out)) == ["p/u1-a", "p/u1-b"]
+
+
+def test_elevenlabs_failure_reports_and_keeps_old_files(content, tmp_path):
+    out = tmp_path / "audio"
+    run(content, out, FakeEngine(), FakeEngine(), log=quiet)
+    before = manifest_of(out)
+    edit_unit(content, "ar: إزيك؟", "ar: إزيك يا حبيبتي؟")
+    gemini = FakeEngine({("p/u1-a", "n"): [Refused("PROHIBITED_CONTENT")]})
+    eleven = FakeEngine({("p/u1-a", "n"): [RuntimeError("ElevenLabs HTTP 401: out of characters")]})
+    report = run(content, out, gemini, eleven, log=quiet)
+    assert report.failed == ["p/u1-a: ElevenLabs HTTP 401: out of characters"]
+    assert manifest_of(out)["p/u1-a"] == before["p/u1-a"]
+    assert (out / "p" / "u1-a.n.mp3").exists() and (out / "p" / "u1-a.s.mp3").exists()
 
 
 def test_changed_text_remakes_only_that_clip(content, tmp_path):
     out = tmp_path / "audio"
-    run(content, out, FakeVoice(), log=quiet)
-    unit = content / "units" / "u1.yaml"
-    unit.write_text(unit.read_text(encoding="utf-8").replace("ar: أهلا", "ar: أهلا وسهلا"), encoding="utf-8")
-    again = run(content, out, FakeVoice(), log=quiet)
+    run(content, out, FakeEngine(), FakeEngine(), log=quiet)
+    edit_unit(content, "ar: أهلا,", "ar: أهلا وسهلا,")
+    again = run(content, out, FakeEngine(), FakeEngine(), log=quiet)
     assert sorted(again.made) == ["d/u1-dlg/l01.n", "d/u1-dlg/l01.s"]
 
 
 def test_removed_phrase_deletes_its_files(content, tmp_path):
     out = tmp_path / "audio"
-    run(content, out, FakeVoice(), log=quiet)
+    run(content, out, FakeEngine(), FakeEngine(), log=quiet)
     unit = content / "units" / "u1.yaml"
     text = unit.read_text(encoding="utf-8")
     start = text.index("      - id: u1-a")
     end = text.index("      - id: u1-b")
     unit.write_text(text[:start] + text[end:], encoding="utf-8")
-    again = run(content, out, FakeVoice(), log=quiet)
+    again = run(content, out, FakeEngine(), FakeEngine(), log=quiet)
     assert sorted(again.removed) == ["p/u1-a.n.mp3", "p/u1-a.s.mp3"]
     assert not (out / "p" / "u1-a.n.mp3").exists()
-    assert "p/u1-a" not in json.loads((out / "manifest.json").read_text())
-
-
-def test_a_glitch_is_retried(content, tmp_path):
-    report = run(content, tmp_path / "audio", FakeVoice(fail_times=2), log=quiet)
-    assert report.failed == []
-    assert len(report.made) == 6
-
-
-def test_a_clip_that_keeps_failing_is_reported_not_skipped(content, tmp_path):
-    out = tmp_path / "audio"
-    report = run(content, out, FakeVoice(fail_times=10**6), log=quiet)
-    assert len(report.failed) == 3  # one line per clip; neither speed is written
-    assert any(f.startswith("p/u1-a:") for f in report.failed)
-    assert json.loads((out / "manifest.json").read_text()) == {}
-
-
-class FakeNormalizer:
-    def apply_diacritics(self, text: str) -> str:
-        return text.replace("اهلا", "أَهْلًا")  # stands in for the engine's vowel table
-
-
-class FakeTTS:
-    sampling_rate = 24000
-
-    def __init__(self):
-        self.normalizer = FakeNormalizer()
-        self.calls: list[tuple[str, dict]] = []
-
-    def synthesize(self, text, **kwargs):
-        self.calls.append((text, kwargs))
-        return np.zeros(10, dtype=np.float32)
-
-
-def test_voicetut_keeps_our_vowel_marks_and_asks_for_an_exact_length():
-    from make_audio import MARGIN, NATURAL, voicetut_synth
-
-    tts = FakeTTS()
-    seeds = []
-    synth = voicetut_synth(tts, estimate=lambda text, voice: 0.4, seed=seeds.append)
-    wav, rate = synth("اهلا! إزيِّك؟", "Yasmin", 2)
-    assert rate == 24000
-    text, kwargs = tts.calls[0]
-    assert text == "أَهْلًا! إزيِّك؟"  # kasra kept: "to a woman" must not become "to a man"
-    assert kwargs == {"speaker": "Yasmin", "normalize": False, "duration": pytest.approx(0.4 * NATURAL + MARGIN)}
-    assert seeds == [2]
+    assert "p/u1-a" not in manifest_of(out)
 
 
 def test_one_clean_burst_passes():
@@ -209,35 +339,393 @@ def test_trim_drops_a_trailing_stray_when_asked():
     assert len(out) / RATE == pytest.approx(0.45 + 0.1 + 0.15, abs=0.08)  # burst edges are read in 64 ms frames
 
 
-def test_stretch_keeps_pitch_and_lengthens():
-    wav = tone([(0.0, 1.0)], length=1.0)
-    out = stretch(wav, RATE, SLOW)
-    assert len(out) / RATE == pytest.approx(1 / SLOW, rel=0.05)
-    spectrum = np.abs(np.fft.rfft(out[RATE // 4 : RATE // 4 + RATE // 2]))
-    peak = np.argmax(spectrum) * RATE / (RATE // 2)
-    assert peak == pytest.approx(220, rel=0.02)
+# ---------------------------------------------------------------- length checks (Gemini takes)
+
+from make_audio import fits, letters, slower, span  # noqa: E402
 
 
-def test_takes_retry_until_clean(content, tmp_path):
-    out = tmp_path / "audio"
-    voice = FakeVoice(stray_seeds={1})
-    report = run(content, out, voice, log=quiet)
-    assert report.weak == []
-    assert {c[2] for c in voice.calls} == {1, 2}
-    natural, rate = sf.read(out / "p" / "u1-a.n.mp3")
-    assert len(natural) / rate < 0.9  # the clean seed-2 take, trimmed; the stray take was 1.4 s
+def test_letters_ignores_marks_spaces_and_punctuation():
+    assert letters("إزيِّك؟") == 4
+    assert letters("سلّم على الكل") == 10
 
 
-def test_all_takes_fail_ships_the_cleanest_and_reports_it(content, tmp_path):
-    out = tmp_path / "audio"
-    report = run(content, out, FakeVoice(stray_seeds={1, 2, 3}), log=quiet)
-    assert sorted(report.weak) == ["d/u1-dlg/l01", "p/u1-a", "p/u1-b"]
-    assert (out / "p" / "u1-a.n.mp3").exists() and (out / "p" / "u1-a.s.mp3").exists()
+def test_span_runs_from_first_start_to_last_end():
+    assert span([]) == 0
+    assert span([(0.2, 0.5), (0.9, 1.4)]) == pytest.approx(1.2)
 
 
-def test_slow_file_is_the_stretched_natural_take(content, tmp_path):
-    out = tmp_path / "audio"
-    run(content, out, FakeVoice(), log=quiet)
-    natural, rate = sf.read(out / "p" / "u1-a.n.mp3")
-    slow, _ = sf.read(out / "p" / "u1-a.s.mp3")
-    assert len(slow) / len(natural) == pytest.approx(1 / SLOW, rel=0.08)
+def test_natural_fits_a_normal_take():
+    assert fits([(0.2, 0.9)], "إزيك؟", "n")
+
+
+def test_natural_rejects_rambling_and_a_blip():
+    assert not fits([(0.0, 3.0)], "إزيك؟", "n")  # longer than 1.0 + 0.2 × 4 letters
+    assert not fits([(0.2, 0.3)], "إزيك؟", "n")  # shorter than 0.25 s
+
+
+def test_natural_keeps_the_stray_sound_check():
+    assert not fits([(0.2, 0.65), (0.98, 1.15)], "إزيك؟", "n")
+
+
+def test_silent_take_fits_nothing():
+    assert not fits([], "إزيك؟", "n")
+    assert not fits([], "إزيك؟", "s")
+
+
+def test_slow_allows_word_pauses():
+    assert fits([(0.2, 1.0), (2.1, 2.6), (3.9, 4.3), (5.0, 5.4)], "سلّم على الكل", "s")
+
+
+def test_slow_rejects_rambling():
+    assert not fits([(0.0, 4.5), (4.7, 6.6), (7.0, 9.4), (10.2, 11.0)], "إزيك؟", "s")
+
+
+def test_slower_needs_twenty_percent_more():
+    assert not slower([(0.0, 1.0)], [(0.0, 1.15)])
+    assert slower([(0.0, 1.0)], [(0.0, 1.25)])
+
+
+# ---------------------------------------------------------------- Gemini engine (no network: a fake post)
+
+import base64  # noqa: E402
+import io  # noqa: E402
+
+from make_audio import GEMINI_PROMPTS, OutOfQuota, Refused, gemini_voice  # noqa: E402
+
+KEY = "test-key-123"
+GREETING = Clip("p/x", "إزيِّك؟", "Achernar", "el-me")
+
+
+def wav_bytes(rate=24000, length=0.6):
+    buf = io.BytesIO()
+    sf.write(buf, tone([(0.1, length - 0.1)], length=length, rate=rate), rate, format="WAV")
+    return buf.getvalue()
+
+
+def gemini_ok(data: bytes, mime="audio/wav"):
+    part = {"inlineData": {"mimeType": mime, "data": base64.b64encode(data).decode()}}
+    return 200, {}, json.dumps({"candidates": [{"content": {"parts": [part]}}]}).encode()
+
+
+def gemini_error(status, message="nope", delay=None):
+    details = [{"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": delay}] if delay else []
+    return status, {}, json.dumps({"error": {"code": status, "message": message, "details": details}}).encode()
+
+
+class FakePost:
+    def __init__(self, *responses):
+        self.responses = list(responses)
+        self.calls: list[tuple[str, dict, dict]] = []
+
+    def __call__(self, url, headers, body):
+        self.calls.append((url, headers, json.loads(body.decode("utf-8"))))
+        return self.responses.pop(0)
+
+
+class FakeClock:
+    def __init__(self):
+        self.t = 0.0
+        self.sleeps: list[float] = []
+
+    def now(self):
+        return self.t
+
+    def sleep(self, seconds):
+        self.sleeps.append(seconds)
+        self.t += seconds
+
+
+def gemini(post, clock=None):
+    clock = clock or FakeClock()
+    return gemini_voice(KEY, post=post, sleep=clock.sleep, clock=clock.now)
+
+
+def spoken(call):
+    return call[2]["contents"][0]["parts"][0]["text"]
+
+
+def test_gemini_request_body():
+    post = FakePost(gemini_ok(wav_bytes()))
+    wav, rate = gemini(post)(GREETING, "n")
+    url, headers, body = post.calls[0]
+    assert url.endswith("/models/gemini-3.8-flash-tts:generateContent") and KEY not in url
+    assert headers["x-goog-api-key"] == KEY
+    assert spoken(post.calls[0]) == GEMINI_PROMPTS["n"] + " إزيك؟"  # vowel marks removed
+    config = body["generationConfig"]
+    assert config["responseModalities"] == ["AUDIO"]
+    assert config["speechConfig"]["languageCode"] == "ar-EG"
+    assert config["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Achernar"
+    assert rate == 24000 and len(wav) == int(0.6 * 24000)
+
+
+def test_gemini_keeps_punctuation_and_quotes():
+    post = FakePost(gemini_ok(wav_bytes()))
+    line = 'يلا يا ولاد، الأكل "جاهز"!'
+    gemini(post)(Clip("d/x", line, "Gacrux", "el"), "n")
+    assert spoken(post.calls[0]).endswith(" " + line)
+
+
+def test_gemini_slow_prompt_and_style():
+    post = FakePost(gemini_ok(wav_bytes()))
+    gemini(post)(Clip("p/x", "إزيِّك؟", "Leda", "el", "a seven-year-old girl"), "s")
+    assert spoken(post.calls[0]) == GEMINI_PROMPTS["s"].rstrip(":") + ". Sound like a seven-year-old girl: إزيك؟"
+
+
+def test_gemini_decodes_wav_and_pcm():
+    pcm = (tone([(0.1, 0.4)], length=0.5, rate=24000) * 32767).astype("<i2").tobytes()
+    post = FakePost(gemini_ok(pcm, "audio/L16;codec=pcm;rate=24000"), gemini_ok(pcm, "audio/pcm"))
+    engine = gemini(post)
+    for _ in range(2):
+        wav, rate = engine(GREETING, "n")
+        assert rate == 24000 and len(wav) == 12000 and wav.dtype == np.float32
+
+
+def test_gemini_block_is_refused():
+    blocked = (200, {}, json.dumps({"promptFeedback": {"blockReason": "PROHIBITED_CONTENT"}}).encode())
+    with pytest.raises(Refused, match="PROHIBITED_CONTENT"):
+        gemini(FakePost(blocked))(GREETING, "n")
+
+
+def test_gemini_short_wait_then_success():
+    clock = FakeClock()
+    post = FakePost(gemini_error(429, "slow down", "7s"), gemini_ok(wav_bytes()))
+    gemini(post, clock)(GREETING, "n")
+    assert len(post.calls) == 2 and 7.0 in clock.sleeps
+
+
+def test_gemini_long_wait_or_none_is_out_of_quota():
+    with pytest.raises(OutOfQuota):
+        gemini(FakePost(gemini_error(429, "daily limit", "3600s")))(GREETING, "n")
+    with pytest.raises(OutOfQuota):
+        gemini(FakePost(gemini_error(429, "daily limit")))(GREETING, "n")
+
+
+def test_gemini_spaces_requests():
+    clock = FakeClock()
+    engine = gemini(FakePost(gemini_ok(wav_bytes()), gemini_ok(wav_bytes())), clock)
+    engine(GREETING, "n")
+    engine(GREETING, "s")
+    assert clock.sleeps == [pytest.approx(20.5)]
+
+
+def test_gemini_error_never_contains_the_key():
+    with pytest.raises(RuntimeError) as e:
+        gemini(FakePost(gemini_error(500, "boom")))(GREETING, "n")
+    assert "Gemini HTTP 500: boom" in str(e.value) and KEY not in str(e.value)
+
+
+
+# ---------------------------------------------------------------- ElevenLabs engine (no network)
+
+from make_audio import ELEVEN_CUES, elevenlabs_voice  # noqa: E402
+
+
+def mp3_bytes(rate=44100):
+    buf = io.BytesIO()
+    sf.write(buf, tone([(0.1, 0.5)], length=0.6, rate=rate), rate, format="MP3")
+    return buf.getvalue()
+
+
+def test_elevenlabs_request_body():
+    post = FakePost((200, {"content-type": "audio/mpeg"}, mp3_bytes()), (200, {}, mp3_bytes()))
+    engine = elevenlabs_voice(KEY, post=post)
+    wav, rate = engine(GREETING, "n")
+    engine(GREETING, "s")
+    url, headers, body = post.calls[0]
+    assert url == "https://api.elevenlabs.io/v1/text-to-speech/el-me?output_format=mp3_44100_128"
+    assert headers["xi-api-key"] == KEY
+    assert body == {
+        "text": f"{ELEVEN_CUES['n']} إزيِّك؟",
+        "model_id": "eleven_v4",
+        "language_code": "ar",
+        "voice_settings": {"speed": 0.7},
+    }
+    assert post.calls[1][2]["text"] == f"{ELEVEN_CUES['s']} إزيِّك؟"
+    assert rate == 44100 and len(wav) > 0.4 * rate
+
+
+def test_elevenlabs_error_never_contains_the_key():
+    refused = (401, {}, json.dumps({"detail": {"message": "quota exceeded"}}).encode())
+    with pytest.raises(RuntimeError) as e:
+        elevenlabs_voice(KEY, post=FakePost(refused))(GREETING, "n")
+    assert "ElevenLabs HTTP 401: quota exceeded" in str(e.value) and KEY not in str(e.value)
+
+
+# ---------------------------------------------------------------- keys, report, audition
+
+from make_audio import Report, audition, load_keys, write_report  # noqa: E402
+
+NAMES = ["GEMINI_API_KEY", "ELEVENLABS_API_KEY"]
+
+
+def key_files(tmp_path):
+    dotenv, config = tmp_path / ".env", tmp_path / "lamma-voices.env"
+    dotenv.write_text("# keys\n\nELEVENLABS_API_KEY=from-dotenv\nGEMINI_API_KEY=from-dotenv-g\n", encoding="utf-8")
+    config.write_text("GEMINI_API_KEY=from-config\n", encoding="utf-8")
+    return dotenv, config
+
+
+def test_keys_env_beats_files_and_files_keep_their_order(tmp_path):
+    files = key_files(tmp_path)
+    assert load_keys(NAMES, env={"GEMINI_API_KEY": "from-env"}, files=files) == {
+        "GEMINI_API_KEY": "from-env",
+        "ELEVENLABS_API_KEY": "from-dotenv",
+    }
+    assert load_keys(NAMES, env={}, files=files)["GEMINI_API_KEY"] == "from-dotenv-g"
+
+
+def test_missing_key_names_it_without_values(tmp_path):
+    config = tmp_path / "lamma-voices.env"
+    config.write_text("GEMINI_API_KEY=secret-value\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as e:
+        load_keys(NAMES, env={}, files=(tmp_path / "missing.env", config))
+    assert "ELEVENLABS_API_KEY" in str(e.value) and "secret-value" not in str(e.value)
+
+
+def test_report_lists_elevenlabs_lines_waiting_and_a_stop(content, tmp_path):
+    report = Report(
+        made=["p/u1-b.n", "p/u1-b.s"],
+        fallback=["p/u1-a"],
+        why={"p/u1-a": "refused"},
+        failed=["d/u1-dlg/l01: ElevenLabs HTTP 401: quota"],
+        waiting=["d/u1-dlg/l01"],
+        redo_left=["p/u1-b"],
+        eleven_used=120,
+        eleven_left=8000,
+        stopped="Gemini: daily limit",
+    )
+    path = tmp_path / "docs" / "audio-report.md"
+    write_report(report, plan_clips(content), path)
+    text = path.read_text(encoding="utf-8")
+    assert "- `p/u1-a` (ElevenLabs, refused): إزيك؟" in text
+    assert "d/u1-dlg/l01: ElevenLabs HTTP 401: quota" in text
+    assert "- `d/u1-dlg/l01`: أهلا" in text
+    assert "p/u1-b" not in text  # the owner's flags stay in the git-ignored queue, out of the repo
+    assert "120" in text and "8000" in text
+    assert "Gemini: daily limit" in text and "run the same command again" in text.lower()
+    assert "إزيِّك" in text  # the vowel-mark warning
+
+
+def test_audition_gives_each_character_both_engines(content, tmp_path):
+    out = tmp_path / "audition"
+    gemini = FakeEngine({("p/u1-b", "n"): [Refused("PROHIBITED_CONTENT")]})
+    eleven = FakeEngine()
+    path = audition(content, out, gemini, eleven, log=quiet)
+    assert path == out / "audition.mp3" and path.stat().st_size > 0
+    assert sorted(p.name for p in out.iterdir()) == [
+        "audition.mp3", "me.elevenlabs.mp3", "me.gemini.mp3", "tata.elevenlabs.mp3"
+    ]
+    assert ("d/u1-dlg/l01", "n") not in gemini.calls  # tata's first line is her phrase
+    assert eleven.calls == [("p/u1-a", "n"), ("p/u1-a", "s"), ("p/u1-b", "n"), ("p/u1-b", "s")]
+    me, rate = sf.read(out / "me.gemini.mp3")
+    assert len(me) / rate == pytest.approx(0.7 + 0.6 + 1.45, abs=0.2)  # natural, gap, slow
+
+
+# ---------------------------------------------------------------- network trouble is a failed take, not a crash
+
+def test_network_errors_become_status_0(monkeypatch):
+    import urllib.error
+    import urllib.request
+
+    from make_audio import _post
+
+    def down(*_a, **_k):
+        raise urllib.error.URLError("network is down")
+
+    def slow(*_a, **_k):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(urllib.request, "urlopen", down)
+    status, _, body = _post("https://example.invalid", {}, b"{}")
+    assert status == 0 and b"network is down" in body
+    monkeypatch.setattr(urllib.request, "urlopen", slow)
+    assert _post("https://example.invalid", {}, b"{}")[0] == 0
+
+
+def test_network_error_is_an_engine_error_for_both_engines():
+    down = (0, {}, json.dumps({"error": {"message": "network: down"}, "detail": {"message": "network: down"}}).encode())
+    with pytest.raises(RuntimeError, match="Gemini HTTP 0: network: down"):
+        gemini(FakePost(down))(GREETING, "n")
+    with pytest.raises(RuntimeError, match="ElevenLabs HTTP 0: network: down"):
+        elevenlabs_voice(KEY, post=FakePost(down))(GREETING, "n")
+
+
+def test_daily_cap_message_names_the_limit_and_the_reset():
+    details = [
+        {"@type": "type.googleapis.com/google.rpc.QuotaFailure",
+         "violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier", "quotaValue": "10"}]},
+        {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "41760s"},
+    ]
+    capped = (429, {}, json.dumps({"error": {"code": 429, "message": "long text " * 50, "details": details}}).encode())
+    with pytest.raises(OutOfQuota) as e:
+        gemini(FakePost(capped))(GREETING, "n")
+    assert str(e.value) == "Gemini's limit of 10 requests a day (free tier) is used up; it resets in about 11.6 hours"
+
+
+def fake_main(monkeypatch, tmp_path, gemini, eleven, left=5000):
+    import make_audio
+
+    monkeypatch.setattr(make_audio, "load_keys", lambda names: {n: "k" for n in names})
+    monkeypatch.setattr(make_audio, "gemini_voice", lambda key: gemini)
+    monkeypatch.setattr(make_audio, "elevenlabs_voice", lambda key: eleven)
+    monkeypatch.setattr(make_audio, "eleven_chars_left", lambda key: left)
+    monkeypatch.setattr(make_audio, "ROOT", tmp_path)
+    return make_audio
+
+
+def test_audition_keeps_going_on_elevenlabs_when_gemini_is_capped(content, tmp_path, capsys, monkeypatch):
+    m = fake_main(monkeypatch, tmp_path, FakeEngine({("p/u1-a", "n"): [OutOfQuota("cap")]}), FakeEngine())
+    monkeypatch.setattr(sys, "argv", ["make_audio.py", "--audition"])
+    assert m.main() == 0
+    names = sorted(p.name for p in (tmp_path / ".superpowers" / "audition").iterdir())
+    assert names == ["audition.mp3", "me.elevenlabs.mp3", "tata.elevenlabs.mp3"]
+    assert "cap" in capsys.readouterr().out
+
+
+def test_main_keeps_the_redo_queue_between_runs(content, tmp_path, monkeypatch):
+    m = fake_main(monkeypatch, tmp_path, FakeEngine(), FakeEngine())
+    monkeypatch.setattr(sys, "argv", ["make_audio.py"])
+    assert m.main() == 0  # first run makes everything with Gemini
+    queue = tmp_path / ".superpowers" / "audio-redo.txt"
+
+    fake_main(monkeypatch, tmp_path, FakeEngine({("p/u1-a", "n"): [OutOfQuota("cap")]}), FakeEngine())
+    monkeypatch.setattr(sys, "argv", ["make_audio.py", "--redo", "Flagged: u1-a sounds off"])
+    assert m.main() == 0
+    assert queue.read_text(encoding="utf-8").split() == ["p/u1-a"]
+
+    gemini = FakeEngine()
+    fake_main(monkeypatch, tmp_path, gemini, FakeEngine())
+    monkeypatch.setattr(sys, "argv", ["make_audio.py"])
+    assert m.main() == 0
+    assert gemini.calls[:2] == [("p/u1-a", "n"), ("p/u1-a", "s")] and not queue.exists()
+
+
+# ---------------------------------------------------------------- the daily budget
+
+from make_audio import RESERVE, eleven_chars_left, eleven_cost, redo_ids  # noqa: E402
+
+
+def test_eleven_cost_counts_cues_and_both_clips():
+    clip = Clip("p/x", "أهلا", "Achernar", "el")
+    assert eleven_cost(clip) == len("[Egyptian accent] أهلا") + len("[Egyptian accent] [slowly] أهلا") == 53
+
+
+def test_eleven_chars_left_reads_the_subscription():
+    calls = []
+
+    def get(url, headers):
+        calls.append((url, headers))
+        return 200, {}, json.dumps({"character_count": 362, "character_limit": 10000}).encode()
+
+    assert eleven_chars_left(KEY, get=get) == 9638
+    assert calls == [("https://api.elevenlabs.io/v1/user/subscription", {"xi-api-key": KEY})]
+    with pytest.raises(RuntimeError) as e:
+        eleven_chars_left(KEY, get=lambda url, headers: (401, {}, b'{"detail": {"message": "bad key"}}'))
+    assert "bad key" in str(e.value) and KEY not in str(e.value)
+
+
+def test_redo_ids_come_from_ids_or_pasted_notes(content):
+    clips = plan_clips(content)
+    notes = "Flagged:\nu1-dlg/l01 wrong accent\np/u1-a, and u1-b too. u1-ab is not a line."
+    assert redo_ids(notes, clips) == ["p/u1-a", "p/u1-b", "d/u1-dlg/l01"]
+    assert redo_ids("u1-ab", clips) == []
