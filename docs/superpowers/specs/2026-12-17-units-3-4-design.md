@@ -68,7 +68,7 @@ Friday. About 12 lines, her replies picked from three as in Units 1–2.
 | On the table | 3eish عيش, ful فول, ta3meya طعمية, molokheyya ملوخية, rozz رز, ferakh فراخ, la7ma لحمة, salata سلطة |
 | Kolli! | kolli! كلي! (to a woman), kol! (to a man), kolo! (to a group), kolli kaman كلي كمان, la2 shokran لأ شكرًا, shbe3t شبعت, wallahi shbe3t والله شبعت |
 | Pass it, please | eddini el-3eish law sama7ti اديني العيش لو سمحتي (to a woman), law sama7t (to a man), momken shwayet rozz? ممكن شوية رز؟ |
-| Praising the cook | teslam edak تسلم إيدَك (to a man), teslam edek تسلم إيدِك (to a woman, the koshari's own line), el-akl 7elw awi الأكل حلو أوي, bel-hana wel-shefa بالهنا والشفا, allah yehanneeki الله يهنيكي (the reply) |
+| Praising the cook | teslam edak تسلم إيدَك (to a man), teslam edek تسلم إيدِك (to a woman), el-akl 7elw awi الأكل حلو أوي, bel-hana wel-shefa بالهنا والشفا, allah yehanneeki الله يهنيكي (the reply) |
 | Tea after | te7ebbi teshrabi shai? تحبي تشربي شاي؟, sokkar kam ma3la2a? سكر كام معلقة؟, ma3la2tein معلقتين, bel-ne3na3 بالنعناع, mazbout مظبوط |
 
 Unit 2's chat already uses teslami. Unit 4 teaches the full teslam edek / teslam edak as their own
