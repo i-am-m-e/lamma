@@ -76,7 +76,7 @@ export const POSTCARDS: Prize[] = Object.values(POSTCARD_FOR);
 
 /** Drinks for the other achievements (kept from design 6.10; the note has none), with her partner's lines. */
 const DRINKS: Record<string, Prize> = {
-  month: prize('drink', 'ahwa', 'Ahwa', 'قهوة', ['قهوة مظبوط!', '2ahwa mazboot!', 'Coffee, just right!']),
+  month: prize('drink', 'ahwa', 'Ahwa', 'قهوة', ['قهوة مظبوط؟', '2ahwa mazboot?', 'Coffee, just right? (medium sugar)']),
   'strong-50': prize('drink', 'karkadeh', 'Karkadeh', 'كركديه', ['كركديه ساقع يرد الروح!', 'karkadeh sa2e3 yerodd er-roo7!', 'Cold hibiscus, so refreshing!']),
   'strong-150': prize('drink', 'asab', "'Asab", 'عصير قصب', ['عصير قصب ساقع!', '3aseer 2asab sa2e3!', 'Cold sugarcane juice!']),
   'strong-300': prize('drink', 'sahlab', 'Sahlab', 'سحلب', ['سحلب سخن في البرد!', 'sa7lab sokhn fel-bard!', 'Hot sahlab for the cold!']),

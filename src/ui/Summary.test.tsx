@@ -40,6 +40,6 @@ test('a new achievement comes as its drink or postcard, with its Masri line', ()
   const fresh = screen.getByRole('region', { name: 'New achievements' });
   expect(within(fresh).getByText('A month of tea')).toBeTruthy();
   expect(within(fresh).getByRole('img', { name: 'Ahwa' }).getAttribute('src')).toMatch(/art\/drink-ahwa\.webp$/);
-  expect(within(fresh).getByText('2ahwa mazboot!')).toBeTruthy();
+  expect(within(fresh).getByText('2ahwa mazboot?')).toBeTruthy();
   expect(within(fresh).getByRole('img', { name: 'Alexandria' })).toBeTruthy();
 });

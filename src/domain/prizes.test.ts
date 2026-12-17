@@ -68,7 +68,7 @@ test("each dish, drink and the full glass has the Masri line her partner chose",
   ]);
   const drinks = ['month', 'strong-50', 'strong-150', 'strong-300', 'perfect-round', 'welcome-back'];
   expect(drinks.map((id) => badgePrize(id)?.line.tr)).toEqual([
-    '2ahwa mazboot!',
+    '2ahwa mazboot?',
     'karkadeh sa2e3 yerodd er-roo7!',
     '3aseer 2asab sa2e3!',
     'sa7lab sokhn fel-bard!',

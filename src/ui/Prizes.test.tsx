@@ -56,7 +56,7 @@ test('a postcard arrives, turns over on a tap to its greeting from Tata to her, 
   fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
   expect(screen.getByRole('heading', { name: 'A month of tea' })).toBeTruthy();
   expect(screen.getByRole('img', { name: 'Ahwa' })).toBeTruthy();
-  expect(screen.getByText('2ahwa mazboot!')).toBeTruthy();
+  expect(screen.getByText('2ahwa mazboot?')).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Keep it' }).getAttribute('href')).toBe('#/lesson/u1l2');
 });
 
