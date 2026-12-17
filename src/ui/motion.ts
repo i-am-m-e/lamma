@@ -7,10 +7,16 @@ import { useEffect, useState } from 'preact/hooks';
  */
 export const isCalm = (): boolean => typeof document !== 'undefined' && document.documentElement.classList.contains('calm');
 
-/** Keeps the page root's `calm` class in step with the setting and the phone. */
+const phoneQuery = () => (typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null);
+
+/**
+ * Keeps the page root's `calm` class in step with the setting and the phone. It is set while App
+ * renders, not after: the screens below read it as they first render, before App's effects run.
+ */
 export function useCalmClass(on: boolean): void {
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('calm', on || !!phoneQuery()?.matches);
   useEffect(() => {
-    const phone = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    const phone = phoneQuery();
     const apply = () => document.documentElement.classList.toggle('calm', on || !!phone?.matches);
     apply();
     phone?.addEventListener?.('change', apply);

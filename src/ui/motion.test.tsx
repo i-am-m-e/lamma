@@ -24,3 +24,17 @@ test("the phone's reduce-motion setting puts the page in calm mode too", () => {
   render(<Root on={false} />);
   expect(isCalm()).toBe(true);
 });
+
+test('a screen shown on first load already knows it is calm, so nothing on it moves', () => {
+  let seen: boolean | null = null;
+  function Child() {
+    seen ??= isCalm();
+    return null;
+  }
+  function App() {
+    useCalmClass(true);
+    return <Child />;
+  }
+  render(<App />);
+  expect(seen).toBe(true);
+});
