@@ -9,6 +9,7 @@ import { AppCtx } from './ui/ctx';
 import { DialogueScreen } from './ui/Dialogue';
 import { Home } from './ui/Home';
 import { LessonScreen } from './ui/Lesson';
+import { PhrasesScreen } from './ui/Phrases';
 import { ReviewScreen } from './ui/Review';
 import { Settings } from './ui/Settings';
 import { TabBar } from './ui/TabBar';
@@ -19,6 +20,7 @@ export type Route =
   | { name: 'lesson'; id: string }
   | { name: 'review' }
   | { name: 'dialogue'; unit: number }
+  | { name: 'phrases'; unit: number }
   | { name: 'settings' }
   | { name: 'account'; screen: AccountScreenName }
   | { name: 'check' };
@@ -33,6 +35,10 @@ export function parseRoute(hash: string): Route {
     case 'dialogue': {
       const unit = Number(parts[1]);
       return Number.isInteger(unit) && unit > 0 ? { name: 'dialogue', unit } : { name: 'home' };
+    }
+    case 'phrases': {
+      const unit = Number(parts[1]);
+      return Number.isInteger(unit) && unit > 0 ? { name: 'phrases', unit } : { name: 'home' };
     }
     case 'settings':
       return { name: 'settings' };
@@ -95,6 +101,8 @@ function Screen({ route }: { route: Route }) {
       return <ReviewScreen />;
     case 'dialogue':
       return <DialogueScreen unit={route.unit} />;
+    case 'phrases':
+      return <PhrasesScreen unit={route.unit} />;
     case 'check':
       return <ContentCheck />;
   }

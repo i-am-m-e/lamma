@@ -2424,3 +2424,76 @@ input[type='password'] {
   stroke: var(--ok);
   stroke-dasharray: none;
 }
+
+/* My phrases: a unit's phrases with their strength */
+.phrases-sum {
+  margin: 4px 0 20px;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.phrase-group {
+  margin-bottom: 20px;
+}
+
+.phrase-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phrase-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.phrase-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.phrase-text .ar {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.phrase-text small {
+  color: var(--muted);
+}
+
+.tricky-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.pip {
+  width: 8px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.pip.on {
+  background: var(--primary);
+}
+
+.pips.dim .pip.on {
+  opacity: 0.4;
+}
