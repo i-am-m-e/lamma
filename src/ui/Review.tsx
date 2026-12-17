@@ -104,7 +104,8 @@ export function ReviewScreen({ seed }: { seed?: number }) {
     const day = now();
     const before = progress.cards;
     const graded: Record<string, Card> = {};
-    for (const id of round.ids) if (before[id]) graded[id] = grade(before[id], r.firstTry[id] ?? true, day);
+    const easy = new Set(r.easy);
+    for (const id of round.ids) if (before[id]) graded[id] = grade(before[id], r.firstTry[id] ?? true, day, easy.has(id));
     const changed = Object.keys(graded);
     const stronger = changed.filter((id) => memoryOf(graded[id]).s > memoryOf(before[id]).s).length;
     const nowStrong = changed.filter((id) => stageOf(before[id]) < 3 && stageOf(graded[id]) >= 3).length;
@@ -120,7 +121,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
     const prizes = summaryPrizes(content, progress, finished, day, badges);
     update((p) => {
       const cards = { ...p.cards };
-      for (const id of ids) if (p.cards[id]) cards[id] = grade(p.cards[id], r.firstTry[id] ?? true, day);
+      for (const id of ids) if (p.cards[id]) cards[id] = grade(p.cards[id], r.firstTry[id] ?? true, day, easy.has(id));
       return awardPlates(content, awardBadges(content, addXp(countReviews({ ...p, cards }, day, ids.length), gained, day), day, events).p, day);
     });
     setLast({ answered: ids.length, right: ids.filter((id) => r.firstTry[id] ?? true).length, xp: xp.total, stronger, nowStrong, badges, prizes, xpToday: finished.xpByDay[day] ?? 0, streak: streak(finished.xpByDay, day).count });
@@ -296,6 +297,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
         onFinish={finishRound}
         onQuit={() => setAsking(true)}
         stageOf={(id) => stageOf(progress.cards[id])}
+        rate
       />
       {sheet}
     </main>

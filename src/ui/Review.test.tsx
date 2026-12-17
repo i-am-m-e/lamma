@@ -61,6 +61,29 @@ function nextRound() {
   for (let b; (b = screen.queryByRole('button', { name: /^(See what you earned|Keep it|Keep going)$/ })); ) fireEvent.click(b);
 }
 
+test('after a right answer she can say she knew it easily, and that phrase comes back later than the rest', () => {
+  const progress = dueProgress(20);
+  const app = renderWithApp(<ReviewScreen seed={5} />, { content: c, progress });
+  const round = roundQuestions(ids.slice(0, 20), 0, c, progress, 5);
+  const [first, second, ...rest] = round.questions as Extract<Q, { kind: 'listen' | 'read' }>[];
+  // A miss offers no "Knew it easily".
+  fireEvent.click(within(screen.getByRole('group', { name: 'Choices' })).getAllByRole('button')[(first.answer + 1) % first.options.length]);
+  fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+  expect(screen.queryByRole('button', { name: 'Knew it easily' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  // A right answer does.
+  fireEvent.click(within(screen.getByRole('group', { name: 'Choices' })).getAllByRole('button')[second.answer]);
+  fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Knew it easily' }));
+  for (const q of rest) answer(q, true);
+  answer(first, true); // its comeback
+  for (const q of round.encore) answer(q, true);
+  const p = app.progress();
+  const later = (id: string) => p.cards[id].due;
+  expect(later(second.phraseId) > later(rest[0].phraseId)).toBe(true);
+  expect(p.cards[first.phraseId].wrong).toBe(1);
+});
+
 test('a round that makes a whole lesson Strong saves its breakfast plate, so a later lapse keeps it', () => {
   const cards: Record<string, Card> = {};
   ids.forEach((id, i) => {

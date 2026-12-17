@@ -5,6 +5,22 @@ import { Session } from './session';
 const read = (phraseId: string): Q => ({ kind: 'read', phraseId, options: ['a', 'b'], answer: 0 });
 const match: Q = { kind: 'match', phraseIds: ['m1', 'm2', 'm3', 'm4'] };
 
+test('Knew it easily: kept for a phrase right first time, ignored after a miss or on a match, kept in a saved place', () => {
+  const a = read('a');
+  const b = read('b');
+  const s = new Session([a, b, match]);
+  s.answer(true);
+  s.markEasy(a);
+  s.answer(false);
+  s.markEasy(b);
+  s.answer(true);
+  s.markEasy(match);
+  expect(s.easy()).toEqual(['a']);
+  const back = Session.restore(JSON.parse(JSON.stringify(s.snapshot())));
+  expect(back.easy()).toEqual(['a']);
+  expect(Session.restore({ ...s.snapshot(), easy: undefined }).easy()).toEqual([]);
+});
+
 test('run, best run and mistakes: right, right, wrong, right', () => {
   const s = new Session([read('a'), read('b'), read('c'), read('d')]);
   s.answer(true);

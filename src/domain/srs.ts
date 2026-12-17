@@ -64,11 +64,14 @@ export function introduce(today: Day, correct = true): Card {
   return { seen: 1, wrong: correct ? 0 : 1, ...scheduled(m.s, m.d, today) };
 }
 
-/** Her first answer of the day on a phrase she already has; later answers that day change nothing. */
-export function grade(card: Card, correct: boolean, today: Day): Card {
+/**
+ * Her first answer of the day on a phrase she already has; later answers that day change nothing.
+ * `easy`: she said she knew it easily (FSRS Easy instead of Good); it counts only on a right answer.
+ */
+export function grade(card: Card, correct: boolean, today: Day, easy = false): Card {
   const mem = memoryOf(card);
   if (mem.r >= today) return card;
-  const next = nextMemory(mem, daysBetween(mem.r, today), correct ? 3 : 1);
+  const next = nextMemory(mem, daysBetween(mem.r, today), correct ? (easy ? 4 : 3) : 1);
   return { seen: card.seen + 1, wrong: card.wrong + (correct ? 0 : 1), ...scheduled(next.s, next.d, today) };
 }
 

@@ -97,6 +97,7 @@ test('a perfect first lesson: marked done, a card per phrase due in 2 days, and 
     pick(q, true);
     // Right answers take turns, so it isn't Tamam every time.
     expect(screen.getByText(i % 2 === 0 ? "Tamam! That's it." : "Kwayes! That's right.")).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Knew it easily' })).toBeNull(); // rating is for reviews
     next();
   });
   expect(screen.getByText('Lesson complete')).toBeTruthy();

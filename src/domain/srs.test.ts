@@ -47,6 +47,15 @@ test('only the first answer of a day counts', () => {
   expect(grade(introduce('2026-12-16'), false, '2026-12-16')).toEqual(introduce('2026-12-16'));
 });
 
+test('Knew it easily: a right answer she rates easy comes back much later; on a miss it means nothing', () => {
+  const start = introduce('2026-12-14');
+  const good = grade(start, true, '2026-12-16');
+  const easy = grade(start, true, '2026-12-16', true);
+  expect(easy.s!).toBeGreaterThan(good.s! * 1.3);
+  expect(easy.due > good.due).toBe(true);
+  expect(grade(start, false, '2026-12-16', true)).toEqual(grade(start, false, '2026-12-16'));
+});
+
 test('dueIds lists due phrases, the one most likely forgotten first', () => {
   const cards: Record<string, Card> = {
     strong: { box: 5, due: '2026-12-14', seen: 6, wrong: 0, s: 30, d: 3, r: '2026-11-14' },
