@@ -101,7 +101,7 @@ function useFor(prize: Prize): string | undefined {
   return badge && `For ${lowerFirst(badge.how)}.`;
 }
 
-/** A postcard rises in; a tap turns it over to its greeting from Tata. */
+/** A postcard rises in; a tap turns it over to its greeting from whoever in the family sent it. */
 function NewPostcard({ prize, next }: { prize: Prize; next: Action }) {
   const { progress } = useApp();
   const [back, setBack] = useState(false);
@@ -124,7 +124,7 @@ function NewPostcard({ prize, next }: { prize: Prize; next: Action }) {
               </span>
               <b>{prize.line.tr}</b>
               <small>{prize.line.en}</small>
-              <span class="pc-sign">ba7ebbek, Tata</span>
+              {prize.from && <span class="pc-sign">{prize.from}</span>}
             </span>
             <span class="pc-to">
               <img class="stamp" src={artUrl('dish-koshari')} alt="" width={46} height={46} />
@@ -282,6 +282,7 @@ export function PrizeCard({ prize, title, note }: { prize: Prize; title: string;
       </span>
       <span class="prize-back" aria-hidden={!back}>
         <MasriLine line={prize.line} />
+        {prize.from && <span class="pc-sign">{prize.from}</span>}
       </span>
     </button>
   );

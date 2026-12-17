@@ -22,6 +22,8 @@ export interface Prize {
   line: PrizeLine;
   /** One line about it in English, for the new-dish screen. */
   about?: string;
+  /** A postcard's sign-off: who in the family sent it. */
+  from?: string;
 }
 
 type Line = [ar: string, tr: string, en: string];
@@ -63,12 +65,14 @@ export const DISHES: Prize[] = [
   prize('dish', 'om-ali', 'Om ali', 'أم علي', ['تاتا بتسلم عليكي!', 'Tata betsallem 3aleeki!', 'Tata sends her love!'], 'Baked pastry in hot milk with nuts and raisins.'),
 ];
 
-/** Postcards from four cities, each for one achievement (design note). */
+const from = (p: Prize, sign: string): Prize => ({ ...p, from: sign });
+
+/** Postcards from four cities, each for one achievement (design note), each from someone in the family. */
 const POSTCARD_FOR: Record<string, Prize> = {
-  'learned-50': prize('postcard', 'cairo', 'Cairo', 'القاهرة', ['مصر أم الدنيا!', 'masr omm ed-donya!', 'Egypt, mother of the world!']),
-  week: prize('postcard', 'alexandria', 'Alexandria', 'إسكندرية', ['البحر حلو أوي النهارده!', 'el-ba7r 7elw awi en-naharda!', 'The sea is so lovely today!']),
-  'unit-strong': prize('postcard', 'luxor', 'Luxor', 'الأقصر', ['المعابد تحفة! نفسي تشوفيها.', 'el-ma3abed to7fa! nefsi teshufeeha.', 'The temples are amazing! I wish you could see them.']),
-  'chat-2': prize('postcard', 'aswan', 'Aswan', 'أسوان', ['النيل هنا يجنن! تعالي.', 'en-neel hena yegannen! ta3aali.', 'The Nile here is stunning! Come visit. (to a woman)']),
+  'learned-50': from(prize('postcard', 'cairo', 'Cairo', 'القاهرة', ['مصر أم الدنيا!', 'masr omm ed-donya!', 'Egypt, mother of the world!']), 'ba7ebbek, Tata'),
+  week: from(prize('postcard', 'alexandria', 'Alexandria', 'إسكندرية', ['البحر حلو أوي النهارده!', 'el-ba7r 7elw awi en-naharda!', 'The sea is so lovely today!']), 'bosat, Dina'),
+  'unit-strong': from(prize('postcard', 'luxor', 'Luxor', 'الأقصر', ['المعابد تحفة! نفسي تشوفيها.', 'el-ma3abed to7fa! nefsi teshufeeha.', 'The temples are amazing! I wish you could see them.']), 'salamaat, Karim'),
+  'chat-2': from(prize('postcard', 'aswan', 'Aswan', 'أسوان', ['النيل هنا يجنن! تعالي.', 'en-neel hena yegannen! ta3aali.', 'The Nile here is stunning! Come visit. (to a woman)']), 'ba7ebbek, Khalto Samia'),
 };
 
 export const POSTCARDS: Prize[] = Object.values(POSTCARD_FOR);

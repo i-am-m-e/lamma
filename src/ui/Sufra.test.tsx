@@ -56,6 +56,7 @@ test('postcards: earned ones turn over to their greeting, the rest say how to ea
   fireEvent.click(alex);
   expect(alex.getAttribute('aria-pressed')).toBe('true');
   expect(within(alex).getByText('el-ba7r 7elw awi en-naharda!')).toBeTruthy();
+  expect(within(alex).getByText('bosat, Dina')).toBeTruthy();
   const locked = within(cards).getByText('50 phrases').closest('li') as HTMLElement;
   expect(locked.classList.contains('locked')).toBe(true);
   expect(locked.textContent).toMatch(/Your first 50 phrases learned/);

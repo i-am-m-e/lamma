@@ -86,6 +86,7 @@ test('each postcard has its own line from Tata about that city', () => {
     ['Luxor', 'el-ma3abed to7fa! nefsi teshufeeha.'],
     ['Aswan', 'en-neel hena yegannen! ta3aali.'],
   ]);
+  expect(cards.map((id) => badgePrize(id)?.from)).toEqual(['ba7ebbek, Tata', 'bosat, Dina', 'salamaat, Karim', 'ba7ebbek, Khalto Samia']);
 });
 
 test('a unit is finished when every lesson and its chat are done', () => {

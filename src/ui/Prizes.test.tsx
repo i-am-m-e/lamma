@@ -38,7 +38,7 @@ test('a full glass: See what you earned, then the cube drops in with sokkar zeya
   expect(screen.getByRole('link', { name: 'Next lesson' }).getAttribute('href')).toBe('#/lesson/u1l2');
 });
 
-test('a postcard arrives, turns over on a tap to its greeting from Tata to her, and Keep it goes on', () => {
+test('a postcard arrives, turns over on a tap to its greeting from its sender to her, and Keep it goes on', () => {
   flow({ ...none, postcards: [badgePrize('week')!], drinks: [badgePrize('month')!] });
   fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
   expect(screen.getByRole('heading', { name: 'A postcard from Alexandria' })).toBeTruthy();
@@ -49,7 +49,7 @@ test('a postcard arrives, turns over on a tap to its greeting from Tata to her, 
   expect(card.getAttribute('aria-pressed')).toBe('true');
   const back = card.querySelector('.pc-back') as HTMLElement;
   expect(within(back).getByText('el-ba7r 7elw awi en-naharda!')).toBeTruthy();
-  expect(within(back).getByText('ba7ebbek, Tata')).toBeTruthy();
+  expect(within(back).getByText('bosat, Dina')).toBeTruthy();
   expect(within(back).getByText('To: Sam')).toBeTruthy();
   const collection = screen.getByRole('list', { name: 'Your postcards' });
   expect(within(collection).getAllByRole('listitem')).toHaveLength(4);
