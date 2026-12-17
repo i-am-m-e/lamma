@@ -108,6 +108,10 @@ export function Practice({ questions, encore, onFinish, onQuit, before = 0, plac
   );
 }
 
+/** Right-answer heads, taking turns so it isn't Tamam every time (her partner's ask). */
+const PRAISE = ["Tamam! That's it.", "Kwayes! That's right."];
+export const praise = (n: number): string => PRAISE[(Math.max(1, n) - 1) % PRAISE.length];
+
 const CHIP = ['Learning', 'Learning', 'Getting stronger', 'Strong · harder question', 'Mastered · harder question'];
 
 /** How strong the phrase is (design note): five bars, and whether its question is a harder one. */
@@ -177,7 +181,7 @@ export function Feedback({ a, onContinue }: { a: Answered; onContinue: () => voi
 
   return (
     <div class={a.correct ? 'bottom-bar feedback ok' : 'bottom-bar feedback bad'} role="status">
-      <p class="fb-head">{a.correct ? "Tamam! That's it." : 'Not quite.'}</p>
+      <p class="fb-head">{a.correct ? praise(a.run) : 'Not quite.'}</p>
       {a.correct && a.run > 0 && a.run % 5 === 0 && <p class="run">{a.run} in a row!</p>}
       {main && (!a.correct || a.q.kind === 'listen') && (
         <div class="fb-answer">

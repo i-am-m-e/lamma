@@ -10,6 +10,7 @@ import { mulberry32, shuffle } from '../practice/rng';
 import { Arabic } from './Arabic';
 import { useApp } from './ctx';
 import { AnswerOption, LeaveSheet, LessonHeader, MainButton, PlayButton } from './kit';
+import { praise } from './Practice';
 import { chime } from './sfx';
 import { Summary } from './Summary';
 
@@ -335,7 +336,7 @@ function Questions({
       </div>
       {checked ? (
         <div class={ok ? 'bottom-bar feedback ok' : 'bottom-bar feedback bad'} role="status">
-          <p class="fb-head">{ok ? "Tamam! That's it." : 'Not quite.'}</p>
+          <p class="fb-head">{ok ? praise(i + 1) : 'Not quite.'}</p>
           {!ok && (
             <p class="fb-en">
               <span class="fb-label">Correct answer:</span> {q.options[q.answer]}

@@ -93,11 +93,12 @@ test('a perfect first lesson: marked done, a card per phrase due in 2 days, and 
   const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
   const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
   learn();
-  for (const q of qs) {
+  qs.forEach((q, i) => {
     pick(q, true);
-    expect(screen.getByText("Tamam! That's it.")).toBeTruthy();
+    // Right answers take turns, so it isn't Tamam every time.
+    expect(screen.getByText(i % 2 === 0 ? "Tamam! That's it." : "Kwayes! That's right.")).toBeTruthy();
     next();
-  }
+  });
   expect(screen.getByText('Lesson complete')).toBeTruthy();
   const p = app.progress();
   expect(p.lessonsDone.u1l1).toBe(TODAY);
