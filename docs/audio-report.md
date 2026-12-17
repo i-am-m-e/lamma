@@ -38,8 +38,6 @@ to these lines in Settings → Content check.
 - `p/u1-wa7ashtni` (ElevenLabs, for now: Gemini's takes failed the checks): وحشتني
 - `p/u1-yewsal` (ElevenLabs, for now: Gemini's takes failed the checks): يوصل
 - `p/u2-3ammo` (ElevenLabs, for now: Gemini's takes failed the checks): عمو
-- `p/u2-3andak-ekhwat` (ElevenLabs, for now: Gemini's daily cap): عندَك إخوات؟
-- `p/u2-3andek-ekhwat` (ElevenLabs, for now: Gemini's daily cap): عندِك إخوات؟
 - `p/u2-7elw` (ElevenLabs, for now: Gemini's daily cap): حلو
 - `p/u2-7elwa` (ElevenLabs, for now: Gemini's daily cap): حلوة
 - `p/u2-akhooki` (ElevenLabs, for now: Gemini's takes failed the checks): أخوكي
@@ -57,7 +55,7 @@ to these lines in Settings → Content check.
 - `p/u2-kbira` (ElevenLabs, for now: Gemini's daily cap): كبيرة
 - `p/u2-khalto` (ElevenLabs, for now: Gemini's takes failed the checks): خالتو
 - `p/u2-mama` (ElevenLabs, for now: Gemini's takes failed the checks): ماما
-- `p/u2-meen-da` (ElevenLabs, for now: Gemini's daily cap): مين ده؟
+- `p/u2-meen-da` (ElevenLabs, for now: Gemini's takes failed the checks): مين ده؟
 - `p/u2-meen-di` (ElevenLabs, for now: Gemini's daily cap): مين دي؟
 - `p/u2-meen-dol` (ElevenLabs, for now: Gemini's daily cap): مين دول؟
 - `p/u2-mrat-akhuya` (ElevenLabs, for now: Gemini's takes failed the checks): مرات أخويا
@@ -72,7 +70,7 @@ to these lines in Settings → Content check.
 
 ## Gemini stopped early
 
-Gemini's limit of 100 requests a day is used up; it resets in about 23.8 hours. Run the same command again later: it carries on.
+Gemini's limit of 100 requests a day is used up; it resets in about 15.1 hours. Run the same command again later: it carries on.
 
 ## ElevenLabs characters
 

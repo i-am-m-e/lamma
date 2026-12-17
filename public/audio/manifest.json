@@ -384,16 +384,14 @@
   "why": "failed takes"
  },
  "p/u2-3andak-ekhwat": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "3de82b99b57577a0c9253695b8fcfaf38b195f4f",
-  "s": "3de82b99b57577a0c9253695b8fcfaf38b195f4f",
-  "why": "quota"
+  "s": "3de82b99b57577a0c9253695b8fcfaf38b195f4f"
  },
  "p/u2-3andek-ekhwat": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "0644047160e56079fa95afe07af397fda3316165",
-  "s": "0644047160e56079fa95afe07af397fda3316165",
-  "why": "quota"
+  "s": "0644047160e56079fa95afe07af397fda3316165"
  },
  "p/u2-7elw": {
   "engine": "elevenlabs",
@@ -521,7 +519,7 @@
   "engine": "elevenlabs",
   "n": "a3cc4783a02f84dd0ec38c219ea1ad33c12fcfbc",
   "s": "a3cc4783a02f84dd0ec38c219ea1ad33c12fcfbc",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-meen-di": {
   "engine": "elevenlabs",
