@@ -33,11 +33,15 @@ export interface QuestionOptions {
   typing?: boolean;
 }
 
+export interface ReviewOptions extends QuestionOptions {
+  /** A phrase's stage, 1 Learning to 4 Mastered (srs.stageOf); without it every phrase is Learning. */
+  stageOf?: (id: string) => number;
+}
+
 const MIN_QUESTIONS = 8;
 const MAX_QUESTIONS = 12;
 const MAX_REPLIES = 2;
 const MAX_WHO_TO = 2;
-const MAX_REVIEW = 15;
 const INTERLEAVED = 2;
 const PAIRS: [CharacterId, CharacterId][] = [['farida', 'youssef'], ['hany', 'mai']];
 const ADDRESSABLE = new Set(['f', 'm', 'pl']);
@@ -283,24 +287,35 @@ export function buildLessonQuestions(lesson: Lesson, c: Content, knownIds: strin
   return shuffle(capped, rand);
 }
 
-/** Up to 15 questions, one per due phrase, rotating kinds. Only the given phrases are tested. */
-export function buildReviewQuestions(ids: string[], c: Content, rand: Rand, { typing = true }: QuestionOptions = {}): Q[] {
+type ReviewKind = 'listen' | 'read' | 'toArabic' | 'build' | 'whoTo' | 'type' | 'reply';
+
+/** The question kinds for each stage, easiest stage first; a stage falls back to the easier ones. */
+function stageKinds(typing: boolean): ReviewKind[][] {
+  return [
+    ['listen', 'read'],
+    ['toArabic', 'build', 'whoTo'],
+    typing ? ['type', 'reply', 'build'] : ['reply', 'build', 'toArabic'],
+  ];
+}
+
+/**
+ * One question per phrase, harder as the phrase gets stronger (design 6.2): Learning phrases are
+ * recognised, Growing ones produced from choices, Strong and Mastered ones typed or answered as a reply.
+ * The kind rotates within the stage and falls back to easier ones when a phrase can't be asked that way.
+ */
+export function buildReviewQuestions(ids: string[], c: Content, rand: Rand, { typing = true, stageOf }: ReviewOptions = {}): Q[] {
+  const stages = stageKinds(typing);
+  const start = Math.floor(rand() * 6); // where the rotation starts, so each review mixes differently
   const qs: Q[] = [];
-  ids.slice(0, MAX_REVIEW).forEach((id, i) => {
+  ids.forEach((id, i) => {
     const p = c.phrases[id];
     if (!p) return;
-    const pools = [unitIds(c, p.unit), Object.keys(c.phrases)];
-    const kinds = typing ? (['listen', 'read', 'type', 'toArabic', 'build', 'whoTo'] as const) : ([...ROTATION, 'whoTo'] as const);
-    for (let k = 0; k < kinds.length; k++) {
-      const kind = kinds[(i + k) % kinds.length];
-      const q =
-        kind === 'whoTo'
-          ? p.forms?.length && ADDRESSABLE.has(p.to)
-            ? whoTo([p.id, ...p.forms], p.id, c, rand)
-            : null
-          : kind === 'type'
-            ? typeIt(p, false)
-            : make(kind, p, c, pools, rand, ids);
+    const level = Math.min(Math.max(stageOf?.(id) ?? 1, 1), 4);
+    const own = stages[Math.min(level, 3) - 1];
+    const easier = stages.slice(0, Math.min(level, 3) - 1).reverse().flat();
+    const order = [...own.map((_, k) => own[(start + i + k) % own.length]), ...easier];
+    for (const kind of order) {
+      const q = reviewQuestion(kind, p, c, rand, ids);
       if (q) {
         qs.push(q);
         break;
@@ -308,6 +323,23 @@ export function buildReviewQuestions(ids: string[], c: Content, rand: Rand, { ty
     }
   });
   return shuffle(qs, rand);
+}
+
+function reviewQuestion(kind: ReviewKind, p: Phrase, c: Content, rand: Rand, ids: string[]): Q | null {
+  const pools = [unitIds(c, p.unit), Object.keys(c.phrases)];
+  switch (kind) {
+    case 'whoTo':
+      return p.forms?.length && ADDRESSABLE.has(p.to) ? whoTo([p.id, ...p.forms], p.id, c, rand) : null;
+    case 'type':
+      return typeIt(p, false);
+    case 'reply': {
+      // The phrase is the right reply to a prompt: asking for it grades this phrase.
+      const prompt = Object.values(c.phrases).find((x) => x.replies?.[0] === p.id);
+      return prompt ? reply(prompt, c, pools, rand) : null;
+    }
+    default:
+      return make(kind, p, c, pools, rand, ids);
+  }
 }
 
 /** One step of a lesson before the practice round: a new card, or a quick question. */

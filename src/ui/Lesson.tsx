@@ -3,7 +3,7 @@ import { teachingItems } from '../content/load';
 import type { Content, Lesson } from '../content/types';
 import { lessonXp } from '../domain/game';
 import { addXp, type Progress } from '../domain/progress';
-import { dueIds, grade, introduce, type Card } from '../domain/srs';
+import { dueIds, grade, introduce, stageOf, type Card } from '../domain/srs';
 import { REVIEW_XP } from '../domain/streak';
 import { addDays, type Day } from '../domain/dates';
 import { buildLessonQuestions, buildReviewQuestions, dueIn, lessonSteps, type Q, type Step } from '../practice/questions';
@@ -205,10 +205,10 @@ export function ReviewScreen({ seed }: { seed?: number }) {
   const { content, progress, update, today, now } = useApp();
   const [questions] = useState(() =>
     buildReviewQuestions(
-      dueIn(content, progress.cards, today),
+      dueIn(content, progress.cards, today).slice(0, 15),
       content,
       mulberry32(seed ?? Date.now()),
-      { typing: progress.settings.typing },
+      { typing: progress.settings.typing, stageOf: (id) => stageOf(progress.cards[id]) },
     ),
   );
   const [done, setDone] = useState<Done | null>(null);

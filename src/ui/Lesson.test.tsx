@@ -5,7 +5,7 @@ import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
 import { lessonXp } from '../domain/game';
 import { defaultProgress, type Progress } from '../domain/progress';
-import { dueIds, introduce } from '../domain/srs';
+import { dueIds, introduce, stageOf } from '../domain/srs';
 import { teachingItems } from '../content/load';
 import { buildLessonQuestions, buildReviewQuestions, lessonSteps, subjectIds, type Q } from '../practice/questions';
 import { loadPlace } from '../practice/place';
@@ -198,7 +198,7 @@ test('a review grades only the due cards and adds 10 XP', () => {
       'u1-ezzayek': { box: 1, due: '2026-12-20', seen: 0, wrong: 0 },
     },
   };
-  const qs = buildReviewQuestions(dueIds(progress.cards, TODAY), c, mulberry32(3));
+  const qs = buildReviewQuestions(dueIds(progress.cards, TODAY), c, mulberry32(3), { stageOf: (id) => stageOf(progress.cards[id]) });
   const app = renderWithApp(<ReviewScreen seed={3} />, { content: c, progress });
   for (const q of qs) {
     pick(q, true);
