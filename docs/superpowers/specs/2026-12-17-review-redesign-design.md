@@ -240,26 +240,44 @@ line on Home:
 
 Unlocks are saved with their day, so they sync and never disappear.
 
-### 6.10 Food prizes (proposed in the other chat; not built until her partner confirms)
+### 6.10 Food prizes (confirmed: build them, with pictures and motion)
 
-The other chat suggested food prizes that build on the tea glass, and passed on a "Yes! Amazing!"
-from her partner. It arrived without a link to what it answered, so these are written down here but
-**not built** until he confirms:
+Her partner asked, in his own words, for the prizes to be built in, "ideally with visuals and animations
+where appropriate. Don't want purely static". Everything here is derived from progress she already
+has, so nothing is ever lost and nothing new is synced. Calls marked *(Claude's call)* are his to
+overrule.
 
-- **A sufra to fill:** each finished unit adds a dish to a table (ful, ta'meya, koshari, molokhia,
-  mahshi, feteer, with basbousa or konafa for the last unit).
-- **Sugar cubes for the streak:** a cube beside the glass for each day; a week earns a sprig of mint
-  (shai bel na'na').
-- **A full breakfast plate** when every phrase in a lesson is Strong (ful, eggs, cheese, bread).
-- **Postcards for achievements:** a Cairo street corner, the Corniche in Alexandria, a felucca on the
-  Nile.
-- **A short Masri line with each prize** (for example "bel hana wel shefa"), so the prize also
-  teaches something.
-- Nothing is ever lost for missed days.
-
-Built on top of 6.5–6.8 once confirmed: the sufra replaces the unit stars' celebration, the sugar
-cubes sit beside the tea glass, the plates go on My phrases, and the postcards are the achievement
-pictures.
+- **The sufra (a dish per finished unit).** A unit is finished when every lesson and its chat are
+  done. Dishes by unit: 1 ful medames, 2 ta'meya, 3 koshari, 4 molokhia, 5 mahshi, 6 feteer
+  meshaltet, 7 fatta, 8 hawawshi, 9 om ali, 10 konafa *(Claude's call: the order)*. The finish that
+  completes a unit shows the dish sliding onto a small round table, its name and a Masri line. A
+  **Sufra** screen (`#/sufra`) shows the table with every earned dish and an empty place for each
+  unit not finished yet; tapping a dish shows its name and line.
+- **Sugar cubes and mint (the streak).** Beside the tea glass on Home: one cube for each of the last
+  7 days on which she met the 20 XP goal *(Claude's call: a sliding week, so a missed day leaves a
+  gap but never takes a cube she earned that week)*. The finish that first makes today's goal drops a
+  cube into the glass. The 'First week' achievement puts a sprig of mint in the glass for good.
+- **The tea glass moves.** It fills smoothly; on a finish it pours from before to after; steam rises
+  once the streak is safe.
+- **A breakfast plate per lesson** on My phrases: ful, then an egg, cheese and bread appear as a
+  quarter, half, three quarters and all of the lesson's phrases reach Strong; all four is "Full
+  breakfast". Drawn in the app's own shapes so each part can appear on its own.
+- **Drinks and postcards for achievements.** Drinks: First week shai bel na'na' (mint tea), A month
+  of tea ahwa mazbout, 50 strong karkadeh, 150 strong 'asab, 300 strong sahlab, Perfect round
+  lamoon bel na'na', Welcome back mango juice. Each unit's "all strong" achievement is a postcard of
+  a place in Egypt: 1 a Cairo street corner, 2 the Corniche in Alexandria, 3 a felucca on the Nile,
+  then Khan el-Khalili, the Giza pyramids, Aswan, Luxor, Siwa, Port Said, Dahab *(Claude's call)*.
+  They live on the Sufra screen under the table, replacing the Achievements sheet; tapping an earned
+  one flips it to show its Masri line. New ones flip in on the summary.
+- **A short Masri line with each prize** (Arabic, transliteration, English), for example "bel hana wel
+  shefa" بالهنا والشفا with a dish. The lines go to her partner to check.
+- **Pictures:** dishes, drinks and postcards are illustrations made with the paid Gemini image model
+  in one flat style on the app's cream background, stored as small webp files in `public/art/`.
+  The table, glass, cubes, mint and breakfast plate are drawn in SVG so they can move.
+- **Motion is light** (under a second, nothing loops except steam) and all of it is off under
+  reduced motion, as everywhere in the app.
+- **Home** gets one row, "Your sufra", with the earned dishes, linking to the Sufra screen; the level
+  line also opens it.
 
 ### 6.9 Saving and sync
 
@@ -292,6 +310,7 @@ pictures.
 - XP: 1 per 2 review questions, +10 All clear; the glass at 40 XP; the streak rule unchanged at 20.
 - Third star at 7 days' stability; tricky at 3 misses.
 - The achievement list.
+- The food-prize details marked as Claude's calls in 6.10.
 - No timers, leaderboards or lives.
 
 ## 10. Left to the builder
