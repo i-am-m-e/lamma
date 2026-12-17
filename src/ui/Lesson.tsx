@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { teachingItems } from '../content/load';
 import type { Content, Lesson } from '../content/types';
 import { awardBadges, earnedBadges } from '../domain/badges';
-import { summaryPrizes, type SummaryPrizes } from '../domain/prizes';
+import { awardPlates, summaryPrizes, type SummaryPrizes } from '../domain/prizes';
 import { streak } from '../domain/streak';
 import { lessonXp } from '../domain/game';
 import { addXp, type Progress } from '../domain/progress';
@@ -104,7 +104,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
       );
     const finished = saved(progress);
     const badges = earnedBadges(content, finished, day);
-    update((p: Progress) => awardBadges(content, saved(p), day).p);
+    update((p: Progress) => awardPlates(content, awardBadges(content, saved(p), day).p, day));
     const after = nextLesson(content, { ...progress, lessonsDone: { ...progress.lessonsDone, [lesson!.id]: day } });
     // One chip per card, as Home counts them: a woman/man/group set is one.
     const chips = teachingItems(lesson!, content).map((ids) => {

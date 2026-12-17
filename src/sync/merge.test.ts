@@ -27,6 +27,11 @@ describe('mergeProgress: two copies of the same learner', () => {
     expect(Object.keys(both.cards).sort()).toEqual(['a', 'b']);
   });
 
+  test('breakfast plates from both copies are kept, each with its earlier day', () => {
+    const m = mergeProgress(make({ plates: { u1l1: '2026-12-14' } }), make({ plates: { u1l1: '2026-12-10', u1l2: '2026-12-12' } }));
+    expect(m.plates).toEqual({ u1l1: '2026-12-10', u1l2: '2026-12-12' });
+  });
+
   test('review counts keep the larger figure; badges keep the earlier day', () => {
     const local = make({ reviewsByDay: { '2026-12-14': 20 }, badges: { week: '2026-12-14' } });
     const remote = make({ reviewsByDay: { '2026-12-14': 40, '2026-12-13': 5 }, badges: { week: '2026-12-12', month: '2026-12-13' } });

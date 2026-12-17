@@ -75,3 +75,8 @@ test('the counts: breakfast plates and sugar cubes, which are never taken away',
   expect(screen.getByLabelText('2 sugar cubes')).toBeTruthy();
   expect(screen.getByLabelText('0 breakfast plates')).toBeTruthy();
 });
+
+test('a breakfast plate she has earned stays on the count after a phrase in it lapses', () => {
+  renderWithApp(<SufraScreen />, { content: c, progress: make({ plates: { u1l1: '2026-12-10' } }) });
+  expect(screen.getByLabelText('1 breakfast plate')).toBeTruthy();
+});

@@ -6,6 +6,7 @@ import { buildContent } from '../content/load';
 import { badgeList } from './badges';
 import { addDays } from './dates';
 import {
+  awardPlates,
   badgePrize,
   DISHES,
   dishFor,
@@ -13,6 +14,7 @@ import {
   glassLevel,
   momentsOf,
   PLATE_LINE,
+  platesOf,
   prizeBadge,
   POSTCARDS,
   strongLessons,
@@ -91,6 +93,25 @@ test('a breakfast plate for each lesson whose every phrase is Strong', () => {
   expect(strongLessons(c, make({ cards: { ...all, [ids[0]]: weak } }))).toEqual([]);
   expect(strongLessons(c, make())).toEqual([]);
   expect(PLATE_LINE).toEqual({ ar: 'فطار ملوك', tr: 'fetar molook', en: 'A breakfast for kings' });
+});
+
+test('a breakfast plate is saved with its day and kept when a phrase in its lesson lapses', () => {
+  const ids = c.units[0].lessons[0].phraseIds;
+  const all = Object.fromEntries(ids.map((id) => [id, strong]));
+  const won = awardPlates(c, make({ cards: all }), TODAY);
+  expect(won.plates).toEqual({ u1l1: TODAY });
+  expect(awardPlates(c, won, '2026-12-20').plates).toEqual({ u1l1: TODAY });
+  const lapsed = { ...won, cards: { ...all, [ids[0]]: weak } };
+  expect(strongLessons(c, lapsed)).toEqual([]);
+  expect(platesOf(c, lapsed)).toEqual(['u1l1']);
+  expect(platesOf(c, make({ cards: all }))).toEqual(['u1l1']);
+});
+
+test('a lesson strong again after a lapse does not bring its plate round a second time', () => {
+  const ids = c.units[0].lessons[0].phraseIds;
+  const all = Object.fromEntries(ids.map((id) => [id, strong]));
+  const before = make({ cards: { ...all, [ids[0]]: weak }, plates: { u1l1: '2026-12-01' } });
+  expect(summaryPrizes(c, before, { ...before, cards: all }, TODAY, []).plates).toEqual([]);
 });
 
 test('summary prizes: the pour, the glass filling now, the cubes, the dish, the new postcards, drinks and plates', () => {

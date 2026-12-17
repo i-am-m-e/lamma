@@ -3,7 +3,7 @@ import { lineClip } from '../audio/clips';
 import { playToEnd, stopAudio } from '../audio/player';
 import { CHARACTER_IDS, type CharacterId, type Dialogue, type DialogueLine } from '../content/types';
 import { awardBadges, earnedBadges } from '../domain/badges';
-import { summaryPrizes, type SummaryPrizes } from '../domain/prizes';
+import { awardPlates, summaryPrizes, type SummaryPrizes } from '../domain/prizes';
 import { addXp, type Progress } from '../domain/progress';
 import { DIALOGUE_XP, streak } from '../domain/streak';
 import { mulberry32, shuffle } from '../practice/rng';
@@ -56,7 +56,7 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
     const fresh = earnedBadges(content, after, day);
     setBadges(fresh);
     setPrizes({ p: summaryPrizes(content, progress, after, day, fresh), streak: streak(after.xpByDay, day).count });
-    update((p: Progress) => awardBadges(content, saved(p), day).p);
+    update((p: Progress) => awardPlates(content, awardBadges(content, saved(p), day).p, day));
     setXpToday((progress.xpByDay[day] ?? 0) + DIALOGUE_XP);
     setPhase('done');
   }

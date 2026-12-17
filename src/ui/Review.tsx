@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { Content } from '../content/types';
 import { addDays, type Day } from '../domain/dates';
 import { awardBadges, earnedBadges } from '../domain/badges';
-import { badgePrize, summaryPrizes, TEA_LINE, type SummaryPrizes } from '../domain/prizes';
+import { awardPlates, badgePrize, summaryPrizes, TEA_LINE, type SummaryPrizes } from '../domain/prizes';
 import { GLASS_XP, streak } from '../domain/streak';
 import { ActionButton, MasriLine, PlateToast, PrizeFlow, StatTiles } from './Prizes';
 import { glassLine } from './Summary';
@@ -121,7 +121,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
     update((p) => {
       const cards = { ...p.cards };
       for (const id of ids) if (p.cards[id]) cards[id] = grade(p.cards[id], r.firstTry[id] ?? true, day);
-      return awardBadges(content, addXp(countReviews({ ...p, cards }, day, ids.length), gained, day), day, events).p;
+      return awardPlates(content, awardBadges(content, addXp(countReviews({ ...p, cards }, day, ids.length), gained, day), day, events).p, day);
     });
     setLast({ answered: ids.length, right: ids.filter((id) => r.firstTry[id] ?? true).length, xp: xp.total, stronger, nowStrong, badges, prizes, xpToday: finished.xpByDay[day] ?? 0, streak: streak(finished.xpByDay, day).count });
     setWon((w) => [...w, ...badges]);

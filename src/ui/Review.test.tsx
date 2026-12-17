@@ -61,6 +61,20 @@ function nextRound() {
   for (let b; (b = screen.queryByRole('button', { name: /^(See what you earned|Keep it|Keep going)$/ })); ) fireEvent.click(b);
 }
 
+test('a round that makes a whole lesson Strong saves its breakfast plate, so a later lapse keeps it', () => {
+  const cards: Record<string, Card> = {};
+  ids.forEach((id, i) => {
+    cards[id] = i < 10
+      ? { box: 5, due: '2027-02-01', seen: 6, wrong: 0, s: 60, d: 3, r: '2026-12-10' }
+      : { box: 1, due: '2026-12-13', seen: 2, wrong: 0, s: 2.9, d: 3, r: '2026-10-01' };
+  });
+  const progress = { ...defaultProgress(), cards };
+  const app = renderWithApp(<ReviewScreen seed={5} />, { content: c, progress });
+  const round = roundQuestions(ids.slice(10), 0, c, progress, 5);
+  playRound(round);
+  expect(app.progress().plates).toEqual({ [c.units[1].lessons[0].id]: TODAY });
+});
+
 test('30 due: a round of 20, graded and counted when it ends, then a break', () => {
   const progress = dueProgress();
   const app = renderWithApp(<ReviewScreen seed={5} />, { content: c, progress });

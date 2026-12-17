@@ -190,6 +190,7 @@ describe('review redesign fields', () => {
       cards: { a: fsrsCard },
       reviewsByDay: { '2026-12-16': 40 },
       badges: { week: '2026-12-16' },
+      plates: { u1l1: '2026-12-16' },
     };
     const storage = fakeStorage(null);
     saveProgress(storage, p);
@@ -202,6 +203,7 @@ describe('review redesign fields', () => {
       cards: { a: { ...fsrsCard, s: -1, d: 40, r: 'soon' }, b: { ...fsrsCard, s: 'x' } },
       reviewsByDay: { '2026-12-16': -3, bad: 4, '2026-12-15': 12 },
       badges: { week: 'not a day', month: '2026-12-16' },
+      plates: { u1l1: 'later', u1l2: '2026-12-15' },
     };
     const p = importProgress(JSON.stringify(raw));
     if ('error' in p) throw new Error(p.error);
@@ -209,6 +211,7 @@ describe('review redesign fields', () => {
     expect(p.cards.b).toEqual({ box: 3, due: '2026-12-27', seen: 2, wrong: 0, d: 2.11, r: '2026-12-16' });
     expect(p.reviewsByDay).toEqual({ '2026-12-15': 12 });
     expect(p.badges).toEqual({ month: '2026-12-16' });
+    expect(p.plates).toEqual({ u1l2: '2026-12-15' });
   });
 
   test('a release-1 save without the new fields loads with empty records', () => {
@@ -217,6 +220,7 @@ describe('review redesign fields', () => {
     expect(p.cards.a).toEqual({ box: 2, due: '2026-12-20', seen: 1, wrong: 0 });
     expect(p.reviewsByDay).toEqual({});
     expect(p.badges).toEqual({});
+    expect(p.plates).toEqual({});
   });
 
   test('a year of ten units stays well under the sync server limit (64 KB)', () => {

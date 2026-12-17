@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { badgeList, type Badge } from '../domain/badges';
-import { badgePrize, DISHES, dishFor, finishedUnits, strongLessons, sugarCubeCount, type Prize } from '../domain/prizes';
+import { badgePrize, DISHES, dishFor, finishedUnits, platesOf, sugarCubeCount, type Prize } from '../domain/prizes';
 import { useApp } from './ctx';
 import { artUrl, MasriLine, PrizeCard } from './Prizes';
 import { SugarCubes } from './TeaGlass';
@@ -36,7 +36,7 @@ export function SufraScreen({ arriving }: { arriving?: string }) {
   const places = Array.from({ length: count }, (_, i) => i + 1).map((n) => ({ n, dish: done.has(n) ? dishFor(n) : undefined }));
   const won = places.filter((p) => p.dish).map((p) => p.dish!);
   const [pick, setPick] = useState<Prize | undefined>(() => won.find((d) => d.id === arriving) ?? won[won.length - 1]);
-  const plates = strongLessons(content, progress).length;
+  const plates = platesOf(content, progress).length;
   const cubes = sugarCubeCount(progress.xpByDay);
   const prizes = badgeList(content).flatMap((b) => {
     const prize = badgePrize(b.id);

@@ -38,6 +38,8 @@ export interface Progress {
   reviewsByDay: Record<Day, number>;
   /** Badges she has earned, with the day. */
   badges: Record<string, Day>;
+  /** Breakfast plates she has earned (lessons once all Strong), with the day. A lapse never takes one back. */
+  plates: Record<string, Day>;
 }
 
 export const STORAGE_KEY = 'lamma.v1';
@@ -55,6 +57,7 @@ export function defaultProgress(): Progress {
     seen: {},
     reviewsByDay: {},
     badges: {},
+    plates: {},
   };
 }
 
@@ -153,6 +156,7 @@ function sanitize(raw: Record<string, unknown>): Progress {
       Object.entries(entries(raw.reviewsByDay, (v) => (isCount(v) ? v : undefined))).filter(([k]) => isDay(k)),
     ),
     badges: entries(raw.badges, day),
+    plates: entries(raw.plates, day),
   };
 }
 

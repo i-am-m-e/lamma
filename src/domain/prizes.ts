@@ -132,6 +132,21 @@ export function strongLessons(c: Content, p: Progress): string[] {
     .map((l) => l.id);
 }
 
+/** Every breakfast plate she has: the saved ones, and any lesson all Strong now, in lesson order. */
+export function platesOf(c: Content, p: Progress): string[] {
+  const strong = new Set(strongLessons(c, p));
+  return c.units
+    .flatMap((u) => u.lessons)
+    .map((l) => l.id)
+    .filter((id) => id in p.plates || strong.has(id));
+}
+
+/** Saves the plates of lessons now all Strong with today's day; ones she has keep their first day. */
+export function awardPlates(c: Content, p: Progress, today: Day): Progress {
+  const fresh = strongLessons(c, p).filter((id) => !(id in p.plates));
+  return fresh.length ? { ...p, plates: { ...p.plates, ...Object.fromEntries(fresh.map((id) => [id, today])) } } : p;
+}
+
 /** What a finish won, for the summary and the prize screens that follow it. */
 export interface SummaryPrizes {
   /** Today's XP before this finish, where the pour starts, and after it. */
@@ -156,7 +171,7 @@ export function summaryPrizes(c: Content, before: Progress, after: Progress, tod
   const dish = unit ? dishFor(unit) : undefined;
   const from = before.xpByDay[today] ?? 0;
   const to = after.xpByDay[today] ?? 0;
-  const plated = new Set(strongLessons(c, before));
+  const plated = new Set(platesOf(c, before));
   return {
     from,
     to,
