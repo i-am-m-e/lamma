@@ -225,8 +225,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
     return (
       <main class="screen lesson">
         <LessonHeader step={phase.at} total={total} onQuit={() => setAsking(true)} />
-        <p class="label tricky-label">Tricky one · a quick look first</p>
-        <PhraseCard key={id} item={[id]} autoPlay />
+        <PhraseCard key={id} item={[id]} autoPlay label="Tricky one · a quick look first" />
         <div class="bottom-bar">
           <MainButton
             label="Got it, next"
@@ -288,15 +287,14 @@ function NothingToReview({ content, progress, today }: { content: Content; progr
   );
 }
 
-/** When the next phrases come back, for the empty review screen. */
-export function comingBack(c: Content, cards: Record<string, Card>, today: Day): string {
+/** How many phrases come back next, and when ("tomorrow", "on Monday", "on 3 January"). */
+export function nextBack(c: Content, cards: Record<string, Card>, today: Day): { n: number; when: string } | null {
   const due = Object.entries(cards)
     .filter(([id, card]) => id in c.phrases && card.due > today)
     .map(([, card]) => card.due)
     .sort();
   const first = due[0];
-  if (!first) return "Finish a lesson and its phrases will come back here just before you'd forget them.";
-  const n = due.filter((d) => d === first).length;
+  if (!first) return null;
   const date = new Date(`${first}T12:00:00`);
   const when =
     first === addDays(today, 1)
@@ -304,5 +302,12 @@ export function comingBack(c: Content, cards: Record<string, Card>, today: Day):
       : first <= addDays(today, 6)
         ? `on ${date.toLocaleDateString('en-GB', { weekday: 'long' })}`
         : `on ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`;
-  return n === 1 ? `1 phrase comes back ${when}.` : `${n} phrases come back ${when}.`;
+  return { n: due.filter((d) => d === first).length, when };
+}
+
+/** When the next phrases come back, for the empty review screen. */
+export function comingBack(c: Content, cards: Record<string, Card>, today: Day): string {
+  const next = nextBack(c, cards, today);
+  if (!next) return "Finish a lesson and its phrases will come back here just before you'd forget them.";
+  return next.n === 1 ? `1 phrase comes back ${next.when}.` : `${next.n} phrases come back ${next.when}.`;
 }

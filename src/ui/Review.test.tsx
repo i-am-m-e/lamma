@@ -102,8 +102,8 @@ test('a tricky phrase shows its card before the round and is asked once more at 
   const app = renderWithApp(<ReviewScreen seed={7} />, { content: c, progress });
   const round = roundQuestions(ids.slice(0, 3), 0, c, progress, 7);
   expect(round.encore).toHaveLength(1);
-  expect(screen.getByText(/a quick look first/)).toBeTruthy();
-  expect(screen.getByRole('region', { name: 'New phrase' }).textContent).toContain('Word number 1');
+  expect(screen.getByRole('region', { name: 'Tricky one · a quick look first' }).textContent).toContain('Word number 1');
+  expect(screen.queryByText('New phrase')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
   for (const q of round.questions) answer(q, true);
   answer(round.encore[0], false); // the encore, wrong: changes nothing

@@ -2379,11 +2379,6 @@ input[type='password'] {
   font-weight: 700;
 }
 
-.tricky-label {
-  margin: 0 0 8px;
-  color: var(--accent-ink);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .today-bar span {
     transition: none;

@@ -162,7 +162,7 @@ test("today's review comes before the next lesson", () => {
 
 test('after clearing the review, its card says All clear and when phrases come back', () => {
   home(withProgress({ cards: { 'u1-ezzayek': due(1, '2026-12-15') }, reviewsByDay: { [TODAY]: 12 } }));
-  expect(screen.getByRole('link', { name: /Today's review/ }).textContent).toMatch(/All clear · 1 phrase comes back tomorrow\./);
+  expect(screen.getByRole('link', { name: /Today's review/ }).querySelector('small')?.textContent).toBe('All clear · 1 more tomorrow');
 });
 
 test('nothing due and no review today: the card just says so', () => {

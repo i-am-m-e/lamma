@@ -14,7 +14,7 @@ import { loadPlace } from '../practice/place';
 import { storage } from '../state';
 import { useState } from 'preact/hooks';
 import { BadgesSheet } from './Badges';
-import { comingBack } from './Review';
+import { nextBack } from './Review';
 
 /** The first lesson not done yet, in unit order. */
 export function nextLesson(c: Content, p: Progress): Lesson | null {
@@ -254,7 +254,10 @@ function UnitSection({ unit: u, content, progress, next, earned }: UnitProps) {
 function reviewLine(c: Content, p: Progress, today: Day, listed: number, waiting: number): string {
   if (listed) return `${plural(listed, 'phrase')} · about ${Math.max(1, Math.round(listed / 4))} min`;
   if (waiting) return `Done for today · ${waiting} wait for tomorrow`;
-  if (p.reviewsByDay[today]) return `All clear · ${comingBack(c, p.cards, today)}`;
+  if (p.reviewsByDay[today]) {
+    const next = nextBack(c, p.cards, today);
+    return next ? `All clear · ${next.n} more ${next.when}` : 'All clear';
+  }
   return 'Nothing due today';
 }
 
