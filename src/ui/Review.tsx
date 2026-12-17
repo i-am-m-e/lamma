@@ -4,7 +4,6 @@ import { addDays, type Day } from '../domain/dates';
 import { ALL_CLEAR_XP, reviewRoundXp } from '../domain/game';
 import { addXp, type Progress } from '../domain/progress';
 import { grade, isTricky, memoryOf, stageOf, type Card } from '../domain/srs';
-import { GOAL_XP } from '../domain/streak';
 import { buildReviewQuestions, type Q } from '../practice/questions';
 import { mulberry32 } from '../practice/rng';
 import { countReviews, roundsOf, todaysList, waitingCount } from '../practice/today';
@@ -12,6 +11,7 @@ import { useApp } from './ctx';
 import { Check, LeaveSheet, LessonHeader, MainButton, RotateCcw } from './kit';
 import { PhraseCard } from './PhraseCard';
 import { Practice, type PracticeResult } from './Practice';
+import { glassLine } from './Summary';
 import { TabBar } from './TabBar';
 
 export interface Round {
@@ -187,7 +187,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
               All clear <b>+{ALL_CLEAR_XP}</b>
             </li>
           )}
-          <li class="goal">{xpToday >= GOAL_XP ? "Today's tea glass is full." : `Today: ${xpToday} of ${GOAL_XP} XP`}</li>
+          <li class="goal">{glassLine(xpToday)}</li>
         </ul>
         <RoundStats stronger={tally.stronger} nowStrong={tally.nowStrong} />
         {waiting > 0 && <p class="left-today">{waiting} more wait for tomorrow.</p>}

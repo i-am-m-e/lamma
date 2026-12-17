@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { RUN_BONUS, RUN_LENGTH } from '../domain/game';
-import { GOAL_XP } from '../domain/streak';
+import { GLASS_XP, GOAL_XP } from '../domain/streak';
 import { Check, MainButton, SecondButton } from './kit';
 
 export interface Chip {
@@ -47,7 +47,6 @@ export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xp
     return () => clearInterval(id);
   }, [xp.total]);
 
-  const goalMet = xpToday >= GOAL_XP;
   return (
     <main class="screen summary">
       <div class="done-mark" aria-hidden="true">
@@ -95,7 +94,7 @@ export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xp
             {runs} {runs === 1 ? 'run' : 'runs'} of {RUN_LENGTH} in a row <b>+{xp.runs}</b>
           </li>
         )}
-        <li class="goal">{goalMet ? "Today's tea glass is full." : `Today: ${xpToday} of ${GOAL_XP} XP`}</li>
+        <li class="goal">{glassLine(xpToday)}</li>
       </ul>
       {chips && chips.length > 0 && (
         <section class="learned">
@@ -125,4 +124,11 @@ export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xp
       </div>
     </main>
   );
+}
+
+/** Today's XP against the tea glass: full at 40, the streak safe at 20. */
+export function glassLine(xpToday: number): string {
+  if (xpToday >= GLASS_XP) return "Today's tea glass is full.";
+  if (xpToday >= GOAL_XP) return `Streak safe · ${xpToday} of ${GLASS_XP} XP today`;
+  return `Today: ${xpToday} of ${GLASS_XP} XP`;
 }

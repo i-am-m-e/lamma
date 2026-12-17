@@ -1,10 +1,10 @@
-import { screen, within } from '@testing-library/preact';
-import { afterAll, beforeAll, expect, test, vi } from 'vitest';
+import { cleanup, screen, within } from '@testing-library/preact';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
 import { defaultProgress, type Progress } from '../domain/progress';
-import { renderWithApp } from './testing';
+import { plainUnitYaml, renderWithApp } from './testing';
 import { Home, nextLesson } from './Home';
 import { savePlace } from '../practice/place';
 import { lessonSteps } from '../practice/questions';
@@ -30,7 +30,7 @@ test('fresh progress: one card starts the first lesson, and nothing is due', () 
   expect(within(card).getByText('Unit 1 · The greeting round')).toBeTruthy();
   expect(within(card).getByRole('heading', { name: 'Arriving' })).toBeTruthy();
   expect(within(card).getByRole('link', { name: /Start lesson/ }).getAttribute('href')).toBe('#/lesson/u1l1');
-  expect(screen.getByRole('link', { name: /Review/ }).textContent).toMatch(/Nothing due/);
+  expect(screen.getByRole('link', { name: /Today's review/ }).textContent).toMatch(/Nothing due/);
 });
 
 test('the next-lesson card shows how far through the unit she is', () => {
@@ -88,7 +88,7 @@ test('after a lesson: the level from total XP and the stars for each unit', () =
 
 test("the tea glass shows today's share of the goal, and the streak chip the days", () => {
   home(withProgress({ xpByDay: { '2026-12-13': 20, '2026-12-14': 10 } }));
-  expect(screen.getByLabelText('Today: 10 of 20 XP. Streak: 1 day')).toBeTruthy();
+  expect(screen.getByLabelText('Today: 10 of 40 XP; 10 more keeps the streak. Streak: 1 day')).toBeTruthy();
   expect(screen.getByText('1 day')).toBeTruthy();
 });
 
@@ -102,7 +102,7 @@ test('cards due today are counted on the review card', () => {
       },
     }),
   );
-  expect(screen.getByRole('link', { name: /Review/ }).textContent).toMatch(/2 due/);
+  expect(screen.getByRole('link', { name: /Today's review/ }).textContent).toMatch(/2 phrases · about 1 min/);
 });
 
 test('the review count leaves out cards for phrases that no longer exist', () => {
@@ -114,7 +114,7 @@ test('the review count leaves out cards for phrases that no longer exist', () =>
       },
     }),
   );
-  expect(screen.getByRole('link', { name: /Review/ }).textContent).toMatch(/1 due/);
+  expect(screen.getByRole('link', { name: /Today's review/ }).textContent).toMatch(/1 phrase · about 1 min/);
 });
 
 test('greets her by name when a name is set', () => {
@@ -148,4 +148,65 @@ test('a lesson left partway says Carry on instead of Start lesson', () => {
   expect(within(card).getByRole('link', { name: /Carry on/ }).getAttribute('href')).toBe('#/lesson/u1l1');
   expect(within(card).queryByText(/Start lesson/)).toBeNull();
   localStorage.clear();
+});
+
+const due = (n: number, at = TODAY) => ({ box: 2, due: at, seen: 2, wrong: 0 });
+const strong = { box: 5, due: '2027-01-30', seen: 5, wrong: 0, s: 40, d: 3, r: '2026-12-10' };
+
+test("today's review comes before the next lesson", () => {
+  home(withProgress({ cards: { 'u1-ezzayek': due(1) } }));
+  const review = screen.getByRole('link', { name: /Today's review/ });
+  const lesson = screen.getByRole('region', { name: 'Next lesson' });
+  expect(review.compareDocumentPosition(lesson) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+test('after clearing the review, its card says All clear and when phrases come back', () => {
+  home(withProgress({ cards: { 'u1-ezzayek': due(1, '2026-12-15') }, reviewsByDay: { [TODAY]: 12 } }));
+  expect(screen.getByRole('link', { name: /Today's review/ }).textContent).toMatch(/All clear · 1 phrase comes back tomorrow\./);
+});
+
+test('nothing due and no review today: the card just says so', () => {
+  home(withProgress({ cards: { 'u1-ezzayek': due(1, '2026-12-15') } }));
+  expect(screen.getByRole('link', { name: /Today's review/ }).textContent).toMatch(/Nothing due today/);
+});
+
+describe('with many phrases due', () => {
+  const big = buildContent(castYaml, [miniYaml, plainUnitYaml(2, 130)]);
+  const pile = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`w${i}`, due(i)]));
+  const bigHome = (p: Progress) => renderWithApp(<Home content={big} progress={p} today={TODAY} />, { content: big, progress: p });
+
+  test('more than 60 waiting: the lesson card suggests reviewing first, without blocking it', () => {
+    bigHome(withProgress({ cards: pile(61) }));
+    const card = screen.getByRole('region', { name: 'Next lesson' });
+    expect(within(card).getByRole('link', { name: 'Review first? 61 waiting' }).getAttribute('href')).toBe('#/review');
+    expect(within(card).getByRole('link', { name: /Start lesson/ })).toBeTruthy();
+  });
+
+  test('60 waiting: no suggestion', () => {
+    bigHome(withProgress({ cards: pile(60) }));
+    expect(screen.queryByText(/Review first/)).toBeNull();
+  });
+
+  test("today's card shows at most 100, and after 100 answers says the rest waits", () => {
+    bigHome(withProgress({ cards: pile(130) }));
+    expect(screen.getByRole('link', { name: /Today's review/ }).textContent).toMatch(/100 phrases · about 25 min/);
+    cleanup();
+    bigHome(withProgress({ cards: pile(130), reviewsByDay: { [TODAY]: 100 } }));
+    expect(screen.getByRole('link', { name: /Today's review/ }).textContent).toMatch(/Done for today · 130 wait for tomorrow/);
+  });
+});
+
+test('each unit shows how many of its phrases are strong, linking to them', () => {
+  home(withProgress({ cards: { 'u1-ezzayek': strong, 'u1-hamdulillah': strong, 'u1-nawwarti': due(1) }, xpByDay: { [TODAY]: 20 } }));
+  const link = screen.getByRole('link', { name: 'Unit 1 phrases: 2 of 6 strong' });
+  expect(link.textContent).toBe('2/6 strong');
+  expect(link.getAttribute('href')).toBe('#/phrases/1');
+});
+
+test('the tea glass marks the streak safe at 20 and fills at 40', () => {
+  home(withProgress({ xpByDay: { [TODAY]: 25 } }));
+  expect(screen.getByLabelText('Today: 25 of 40 XP; the streak is safe. Streak: 1 day')).toBeTruthy();
+  cleanup();
+  home(withProgress({ xpByDay: { [TODAY]: 55 } }));
+  expect(screen.getByLabelText('Today: 40 of 40 XP; the glass is full. Streak: 1 day')).toBeTruthy();
 });

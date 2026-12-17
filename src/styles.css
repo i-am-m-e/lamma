@@ -2389,3 +2389,38 @@ input[type='password'] {
     transition: none;
   }
 }
+
+/* "Review first? 80 waiting" on the lesson card: a quiet suggestion, never a block */
+.next-nudge {
+  display: block;
+  margin-top: 10px;
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* "12/36 strong" beside each unit's stars, opening its phrases */
+.unit-strong {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The halfway mark on the tea glass: the streak is safe above it */
+.tea-mark {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.tea-mark.safe {
+  stroke: var(--ok);
+  stroke-dasharray: none;
+}

@@ -5,12 +5,14 @@ import type { Day } from '../domain/dates';
 import { level, totalXp, unitStars } from '../domain/game';
 import type { Progress } from '../domain/progress';
 import { streak } from '../domain/streak';
-import { dueIn } from '../practice/questions';
+import { stageOf } from '../domain/srs';
+import { NUDGE_AT, todaysList, waitingCount } from '../practice/today';
 import { Check, ChevronRight, Flame, MessageCircle, PlayButton, RotateCcw } from './kit';
 import { Stars } from './Stars';
 import { TeaGlass } from './TeaGlass';
 import { loadPlace } from '../practice/place';
 import { storage } from '../state';
+import { comingBack } from './Review';
 
 /** The first lesson not done yet, in unit order. */
 export function nextLesson(c: Content, p: Progress): Lesson | null {
@@ -29,7 +31,8 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export function Home({ content, progress, today }: { content: Content; progress: Progress; today: Day }) {
   const next = nextLesson(content, progress);
   const nextUnit = next ? content.units.find((u) => u.n === next.unit) : undefined;
-  const due = dueIn(content, progress.cards, today).length;
+  const waiting = waitingCount(content, progress, today);
+  const listed = todaysList(content, progress, today).length;
   const s = streak(progress.xpByDay, today);
   const xp = totalXp(progress);
   const earned = xp > 0;
@@ -73,6 +76,17 @@ export function Home({ content, progress, today }: { content: Content; progress:
         </div>
       )}
 
+      <a class={listed ? 'review-card due' : 'review-card'} href="#/review">
+        <span class="review-icon">
+          <RotateCcw aria-hidden="true" />
+        </span>
+        <span class="row-text">
+          <strong>Today's review</strong>
+          <small>{reviewLine(content, progress, today, listed, waiting)}</small>
+        </span>
+        <ChevronRight class="row-go" aria-hidden="true" />
+      </a>
+
       {next && nextUnit ? (
         <NextCard
           lesson={next}
@@ -80,21 +94,11 @@ export function Home({ content, progress, today }: { content: Content; progress:
           content={content}
           progress={progress}
           resume={loadPlace(storage(), next.id, content) !== null}
+          waiting={waiting}
         />
       ) : (
         <p class="all-done">Every lesson is done. Mabrook!</p>
       )}
-
-      <a class={due ? 'review-card due' : 'review-card'} href="#/review">
-        <span class="review-icon">
-          <RotateCcw aria-hidden="true" />
-        </span>
-        <span class="row-text">
-          <strong>Review</strong>
-          <small>{due ? `${due} due · about ${Math.max(1, Math.round(due / 4))} min` : 'Nothing due today'}</small>
-        </span>
-        <ChevronRight class="row-go" aria-hidden="true" />
-      </a>
 
       {todays && <TodaysPhrase phrase={todays} helper={progress.settings.helper !== 'off'} />}
 
@@ -111,6 +115,7 @@ function NextCard({
   content,
   progress,
   resume,
+  waiting,
 }: {
   lesson: Lesson;
   unit: Unit;
@@ -118,6 +123,8 @@ function NextCard({
   progress: Progress;
   /** She left this lesson partway, so it carries on. */
   resume: boolean;
+  /** Phrases due for review; past NUDGE_AT the card suggests reviewing first. */
+  waiting: number;
 }) {
   const done = unit.lessons.filter((l) => l.id in progress.lessonsDone).length;
   const minutes = Math.round(teachingItems(lesson, content).length * 0.5 + 3);
@@ -144,6 +151,11 @@ function NextCard({
         {resume ? 'Carry on' : 'Start lesson'}
         <ChevronRight aria-hidden="true" />
       </a>
+      {waiting > NUDGE_AT && (
+        <a class="next-nudge" href="#/review">
+          Review first? {waiting} waiting
+        </a>
+      )}
     </section>
   );
 }
@@ -184,6 +196,7 @@ function UnitSection({ unit: u, content, progress, next, earned }: UnitProps) {
           {u.titleAr}
         </span>
         {earned && <Stars n={unitStars(u, progress)} />}
+        {earned && <StrongCount unit={u} content={content} progress={progress} />}
       </div>
       <ol class="rows" aria-label={`Unit ${u.n} lessons`}>
         {u.lessons.map((l) => {
@@ -230,5 +243,26 @@ function UnitSection({ unit: u, content, progress, next, earned }: UnitProps) {
         )}
       </ol>
     </section>
+  );
+}
+
+/** The review card's line: what's waiting today, or that it's done and when phrases come back. */
+function reviewLine(c: Content, p: Progress, today: Day, listed: number, waiting: number): string {
+  if (listed) return `${plural(listed, 'phrase')} · about ${Math.max(1, Math.round(listed / 4))} min`;
+  if (waiting) return `Done for today · ${waiting} wait for tomorrow`;
+  if (p.reviewsByDay[today]) return `All clear · ${comingBack(c, p.cards, today)}`;
+  return 'Nothing due today';
+}
+
+/** "12/36 strong": the unit's phrases at Strong or Mastered; ones not met yet count as not strong. */
+function StrongCount({ unit, content, progress }: { unit: Unit; content: Content; progress: Progress }) {
+  const ids = Object.values(content.phrases)
+    .filter((p) => p.unit === unit.n)
+    .map((p) => p.id);
+  const strong = ids.filter((id) => stageOf(progress.cards[id]) >= 3).length;
+  return (
+    <a class="unit-strong" href={`#/phrases/${unit.n}`} aria-label={`Unit ${unit.n} phrases: ${strong} of ${ids.length} strong`}>
+      {strong}/{ids.length} strong
+    </a>
   );
 }

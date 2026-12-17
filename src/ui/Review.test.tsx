@@ -8,23 +8,10 @@ import { defaultProgress, type Progress } from '../domain/progress';
 import type { Card } from '../domain/srs';
 import type { Q } from '../practice/questions';
 import { roundQuestions, ReviewScreen } from './Review';
-import { renderWithApp } from './testing';
+import { plainUnitYaml, renderWithApp } from './testing';
 
 const TODAY = '2026-12-14';
-const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-const arabicNumber = (n: number) => String(n).replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]);
-
-/** A unit of 30 plain phrases, enough for two rounds. */
-const bigYaml = [
-  'n: 2',
-  'title: Thirty words',
-  'titleAr: كلام',
-  'lessons:',
-  '  - title: Many',
-  '    phrases:',
-  ...Array.from({ length: 30 }, (_, i) => `      - { id: w${i}, ar: كلمة ${arabicNumber(i)}, tr: kelma ${i}, en: Word number ${i}, to: any }`),
-].join('\n');
-const c = buildContent(castYaml, [miniYaml, bigYaml]);
+const c = buildContent(castYaml, [miniYaml, plainUnitYaml(2, 30)]);
 const ids = Array.from({ length: 30 }, (_, i) => `w${i}`);
 
 /** Learning-stage cards (questions are hear-or-read), all due; lower numbers are more at risk. */
