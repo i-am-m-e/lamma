@@ -295,6 +295,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
         before={round.tricky.length}
         onFinish={finishRound}
         onQuit={() => setAsking(true)}
+        stageOf={(id) => stageOf(progress.cards[id])}
       />
       {sheet}
     </main>

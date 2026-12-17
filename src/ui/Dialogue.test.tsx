@@ -51,7 +51,7 @@ function answerQuestion(right: boolean) {
   const pick = right ? q.answer : (q.answer + 1) % q.options.length;
   fireEvent.click(within(options).getByRole('button', { name: q.options[pick] }));
   fireEvent.click(screen.getByRole('button', { name: 'Check' }));
-  expect(screen.getByText(right ? 'Right!' : 'Not quite')).toBeTruthy();
+  expect(screen.getByText(right ? "Tamam! That's it." : 'Not quite.')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 }
 

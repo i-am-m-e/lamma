@@ -80,6 +80,16 @@ test('30 due: a round of 20, graded and counted when it ends, then a break', () 
   expect(screen.getByRole('button', { name: 'See what you earned' })).toBeTruthy();
 });
 
+test('each review question says how strong its phrase is; strong ones get the harder questions', () => {
+  const { unmount } = renderWithApp(<ReviewScreen seed={5} />, { content: c, progress: dueProgress() });
+  const chip = screen.getByText('Learning').closest('.strength-chip') as HTMLElement;
+  expect(within(chip).getByRole('img', { name: 'Strength 2 of 5' })).toBeTruthy();
+  unmount();
+  renderWithApp(<ReviewScreen seed={5} />, { content: c, progress: dueProgress(30, { s: 40, due: '2026-12-13' }) });
+  expect(screen.getByText('Strong · harder question')).toBeTruthy();
+  expect(screen.getByRole('img', { name: 'Strength 4 of 5' })).toBeTruthy();
+});
+
 test('Done for now goes home and leaves the rest due', () => {
   const progress = dueProgress();
   const app = renderWithApp(<ReviewScreen seed={5} />, { content: c, progress });

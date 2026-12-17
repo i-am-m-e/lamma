@@ -335,7 +335,7 @@ function Questions({
       </div>
       {checked ? (
         <div class={ok ? 'bottom-bar feedback ok' : 'bottom-bar feedback bad'} role="status">
-          <p class="fb-head">{ok ? 'Right!' : 'Not quite'}</p>
+          <p class="fb-head">{ok ? "Tamam! That's it." : 'Not quite.'}</p>
           {!ok && (
             <p class="fb-en">
               <span class="fb-label">Correct answer:</span> {q.options[q.answer]}

@@ -644,8 +644,8 @@ h2 {
 /* A sugar cube: falls 700 ms in at 1700 ms, a splash ring 650 ms later, then it dissolves. */
 .cube-face {
   fill: var(--surface);
-  stroke: var(--line);
-  stroke-width: 3;
+  stroke: var(--table-rim);
+  stroke-width: 4;
 }
 
 .cube-fall {
@@ -711,18 +711,20 @@ h2 {
 
 .sugar-cubes .cube-top {
   fill: var(--surface);
-  stroke: var(--line);
-  stroke-width: 3;
+  stroke: var(--table-rim);
+  stroke-width: 5;
+  stroke-linejoin: round;
 }
 
 .sugar-cubes .cube-side {
-  fill: var(--sunken);
+  fill: var(--table-top);
 }
 
 .sugar-cubes .cube-edge {
   fill: none;
-  stroke: var(--line);
-  stroke-width: 3;
+  stroke: var(--table-rim);
+  stroke-width: 4;
+  stroke-linejoin: round;
 }
 
 /* Calm: steam stays at half, still; nothing falls. */
@@ -3134,6 +3136,86 @@ input[type='password'] {
   .prize-front,
   .prize-back {
     transition: none;
+  }
+}
+
+/* The review question (design note): strength chip, hidden Arabic, feedback sheet. */
+.strength-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 2px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.strength-chip.hard {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.strength-chip .strength,
+.phrases-card .strength {
+  display: flex;
+  gap: 3px;
+}
+
+.strength-chip .strength i {
+  width: 10px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.12);
+}
+
+.strength-chip .strength i.on {
+  background: currentColor;
+}
+
+.hidden-ar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hidden-ar svg {
+  width: 16px;
+  height: 16px;
+}
+
+.feedback {
+  animation: sheet-up 300ms var(--ease-out);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.option.wrong {
+  animation: shake-once 360ms var(--ease-out);
+}
+
+@keyframes shake-once {
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
   }
 }
 

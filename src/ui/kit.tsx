@@ -167,7 +167,7 @@ export function LeaveSheet({
 export function SpeedSwitch({ value, onChange }: { value: Speed; onChange: (s: Speed) => void }) {
   return (
     <div class="speed-switch" role="group" aria-label="Speed">
-      {(['n', 's'] as const).map((s) => (
+      {(['s', 'n'] as const).map((s) => (
         <button type="button" key={s} aria-pressed={value === s} onClick={() => onChange(s)}>
           {s === 's' && <Gauge aria-hidden="true" />}
           {SPEED_LABEL[s]}

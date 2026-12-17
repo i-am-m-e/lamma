@@ -41,10 +41,12 @@ interface Props {
   place?: PracticePlace;
   /** Hears where the round is after each answer, so it can be kept. */
   onPlace?: (place: PracticePlace) => void;
+  /** In a review: each phrase's stage (srs.stageOf), shown as a strength chip over its question. */
+  stageOf?: (id: string) => number;
 }
 
 /** Runs questions one at a time with feedback; a wrong one comes back once at the end. */
-export function Practice({ questions, encore, onFinish, onQuit, before = 0, place, onPlace }: Props) {
+export function Practice({ questions, encore, onFinish, onQuit, before = 0, place, onPlace, stageOf }: Props) {
   const { progress } = useApp();
   const [session] = useState(() => (place ? Session.restore(place) : new Session(questions, encore)));
   const [answered, setAnswered] = useState<Answered | null>(null);
@@ -99,9 +101,28 @@ export function Practice({ questions, encore, onFinish, onQuit, before = 0, plac
     <div class="practice">
       <LessonHeader step={before + count} total={before + total} onQuit={onQuit} />
       {retry && <span class="again">Again</span>}
+      {stageOf && q.kind !== 'match' && <StrengthChip stage={stageOf(subjectIds(q)[0])} />}
       <QuestionView key={step} q={q} answered={answered !== null} onAnswer={answer} />
       {answered && <Feedback a={answered} onContinue={next} />}
     </div>
+  );
+}
+
+const CHIP = ['Learning', 'Learning', 'Getting stronger', 'Strong · harder question', 'Mastered · harder question'];
+
+/** How strong the phrase is (design note): five bars, and whether its question is a harder one. */
+export function StrengthChip({ stage }: { stage: number }) {
+  const s = Math.max(1, Math.min(4, stage));
+  const bars = s + 1;
+  return (
+    <span class={`strength-chip${s >= 3 ? ' hard' : ''}`}>
+      <span class="strength" role="img" aria-label={`Strength ${bars} of 5`}>
+        {[1, 2, 3, 4, 5].map((i) => (
+          <i key={i} class={i <= bars ? 'on' : ''} />
+        ))}
+      </span>
+      {CHIP[s]}
+    </span>
   );
 }
 
@@ -156,7 +177,7 @@ export function Feedback({ a, onContinue }: { a: Answered; onContinue: () => voi
 
   return (
     <div class={a.correct ? 'bottom-bar feedback ok' : 'bottom-bar feedback bad'} role="status">
-      <p class="fb-head">{a.correct ? 'Right!' : 'Not quite'}</p>
+      <p class="fb-head">{a.correct ? "Tamam! That's it." : 'Not quite.'}</p>
       {a.correct && a.run > 0 && a.run % 5 === 0 && <p class="run">{a.run} in a row!</p>}
       {main && (!a.correct || a.q.kind === 'listen') && (
         <div class="fb-answer">

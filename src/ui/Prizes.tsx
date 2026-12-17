@@ -78,7 +78,7 @@ function GlassFull({ prizes, streak, next }: { prizes: SummaryPrizes; streak: nu
         <TeaGlass xp={GLASS_XP} from={Math.min(prizes.from, GLASS_XP)} delay={400} drop streak={streak} cubes={prizes.cubes} size={220} />
       </div>
       <p class="pill cube-pill" aria-label={plural(prizes.cubes, 'sugar cube')}>
-        <SugarCubes count={Math.min(3, prizes.cubes)} size={30} />
+        <SugarCubes count={Math.min(2, prizes.cubes)} size={36} />
         <b class={landed && !isCalm() ? 'count-pop' : ''} key={shown} aria-hidden="true">
           {shown}
         </b>
@@ -162,9 +162,9 @@ function NewDrink({ prize, next }: { prize: Prize; next: Action }) {
         <img class="drink-pop" src={artUrl(prize.id)} alt={prize.name} width={170} height={170} />
       </div>
       <p class="prize-name">
-        <b>{prize.name}</b>{' '}
+        <b>{prize.name}</b> ·{' '}
         <span class="ar" lang="ar" dir="rtl">
-          · {prize.ar}
+          {prize.ar}
         </span>
       </p>
       <MasriLine line={prize.line} />
@@ -190,9 +190,9 @@ function NewDish({ dish, unit }: { dish: Prize; unit: number }) {
         <img class="dish-drop" src={artUrl(dish.id)} alt={dish.name} width={190} height={190} />
       </div>
       <p class="prize-name">
-        <b>{dish.name}</b>{' '}
+        <b>{dish.name}</b> ·{' '}
         <span class="ar" lang="ar" dir="rtl">
-          · {dish.ar}
+          {dish.ar}
         </span>
       </p>
       {dish.about && <p class="sub">{dish.about}</p>}

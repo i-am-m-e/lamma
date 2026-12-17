@@ -95,7 +95,7 @@ test('a perfect first lesson: marked done, a card per phrase due in 2 days, and 
   learn();
   for (const q of qs) {
     pick(q, true);
-    expect(screen.getByText('Right!')).toBeTruthy();
+    expect(screen.getByText("Tamam! That's it.")).toBeTruthy();
     next();
   }
   expect(screen.getByText('Lesson complete')).toBeTruthy();
@@ -115,7 +115,7 @@ test('a wrong answer shows the right one, and the question comes back at the end
   learn();
 
   pick(qs[0], false);
-  expect(screen.getByText('Not quite')).toBeTruthy();
+  expect(screen.getByText('Not quite.')).toBeTruthy();
   expect(screen.getByText(/Correct answer/)).toBeTruthy();
   next();
   for (const q of qs.slice(1)) {
@@ -253,7 +253,7 @@ test('a wrong answer keeps her pick in view and plays the right answer slowly', 
   FakeAudio.played = [];
   fireEvent.click(screen.getByRole('button', { name: 'Check' }));
   await Promise.resolve();
-  expect(screen.getByText('Not quite')).toBeTruthy();
+  expect(screen.getByText('Not quite.')).toBeTruthy();
   expect(choices[wrong].className).toMatch(/\bwrong\b/);
   expect(choices[check.answer].className).toMatch(/\bright\b/);
   expect(FakeAudio.played.at(-1)).toMatch(new RegExp(`p/${check.phraseId}\\.s\\.mp3$`));
