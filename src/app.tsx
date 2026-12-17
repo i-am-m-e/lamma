@@ -10,6 +10,7 @@ import { DialogueScreen } from './ui/Dialogue';
 import { Home } from './ui/Home';
 import { LessonScreen } from './ui/Lesson';
 import { PhrasesScreen } from './ui/Phrases';
+import { SufraScreen } from './ui/Sufra';
 import { ReviewScreen } from './ui/Review';
 import { Settings } from './ui/Settings';
 import { TabBar } from './ui/TabBar';
@@ -21,6 +22,7 @@ export type Route =
   | { name: 'review' }
   | { name: 'dialogue'; unit: number }
   | { name: 'phrases'; unit: number }
+  | { name: 'sufra' }
   | { name: 'settings' }
   | { name: 'account'; screen: AccountScreenName }
   | { name: 'check' };
@@ -40,6 +42,8 @@ export function parseRoute(hash: string): Route {
       const unit = Number(parts[1]);
       return Number.isInteger(unit) && unit > 0 ? { name: 'phrases', unit } : { name: 'home' };
     }
+    case 'sufra':
+      return { name: 'sufra' };
     case 'settings':
       return { name: 'settings' };
     case 'account':
@@ -103,6 +107,8 @@ function Screen({ route }: { route: Route }) {
       return <DialogueScreen unit={route.unit} />;
     case 'phrases':
       return <PhrasesScreen unit={route.unit} />;
+    case 'sufra':
+      return <SufraScreen />;
     case 'check':
       return <ContentCheck />;
   }

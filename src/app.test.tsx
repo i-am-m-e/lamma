@@ -10,6 +10,7 @@ test('hash routes', () => {
   expect(parseRoute('#/settings')).toEqual({ name: 'settings' });
   expect(parseRoute('#/check')).toEqual({ name: 'check' });
   expect(parseRoute('#/phrases/2')).toEqual({ name: 'phrases', unit: 2 });
+  expect(parseRoute('#/sufra')).toEqual({ name: 'sufra' });
   expect(parseRoute('#/account/new')).toEqual({ name: 'account', screen: 'new' });
   expect(parseRoute('#/account/signin')).toEqual({ name: 'account', screen: 'signin' });
   expect(parseRoute('#/account/forgot')).toEqual({ name: 'account', screen: 'forgot' });

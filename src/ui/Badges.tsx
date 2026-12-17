@@ -2,7 +2,7 @@ import { badgeList } from '../domain/badges';
 import { badgePrize } from '../domain/prizes';
 import { artUrl, MasriLine } from './Prizes';
 import { useApp } from './ctx';
-import { Sparkles, X } from './kit';
+import { Sparkles } from './kit';
 
 /** The achievements she just earned, on a summary or between review rounds. */
 export function NewBadges({ ids }: { ids: string[] }) {
@@ -27,38 +27,5 @@ export function NewBadges({ ids }: { ids: string[] }) {
         })}
       </ul>
     </section>
-  );
-}
-
-const dayLabel = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
-
-/** Every achievement: earned ones with their day, the rest with how to earn them. */
-export function BadgesSheet({ onClose }: { onClose: () => void }) {
-  const { content, progress } = useApp();
-  return (
-    <div class="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div class="sheet badges-sheet" role="dialog" aria-modal="true" aria-labelledby="badges-title">
-        <div class="sheet-head">
-          <h2 id="badges-title">Achievements</h2>
-          <button type="button" class="icon-btn" aria-label="Close" onClick={onClose}>
-            <X aria-hidden="true" />
-          </button>
-        </div>
-        <ul class="badge-list">
-          {badgeList(content).map((b) => {
-            const day = progress.badges[b.id];
-            return (
-              <li key={b.id} class={day ? 'earned' : 'locked'}>
-                <Sparkles aria-hidden="true" />
-                <span>
-                  <strong>{b.title}</strong>
-                  <small>{day ? `Earned ${dayLabel(day)}` : b.how}</small>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </div>
   );
 }

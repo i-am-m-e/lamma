@@ -211,15 +211,19 @@ test('the tea glass marks the streak safe at 20 and fills at 40', () => {
   expect(screen.getByLabelText('Today: 40 of 40 XP; the glass is full. Streak: 1 day. 1 sugar cube this week')).toBeTruthy();
 });
 
-test('the level line opens the achievements, earned ones with their day', () => {
+test('the level line goes to the sufra', () => {
   home(withProgress({ xpByDay: { [TODAY]: 30 }, badges: { 'perfect-round': '2026-12-12' } }));
-  fireEvent.click(screen.getByRole('button', { name: /Level 1/ }));
-  const sheet = screen.getByRole('dialog', { name: 'Achievements' });
-  const earned = within(sheet).getByText('Perfect round').closest('li') as HTMLElement;
-  expect(earned.textContent).toMatch(/12 December/);
-  const locked = within(sheet).getByText('First week').closest('li') as HTMLElement;
-  expect(locked.classList.contains('locked')).toBe(true);
-  expect(locked.textContent).toMatch(/A 7-day streak/);
-  fireEvent.click(within(sheet).getByRole('button', { name: 'Close' }));
-  expect(screen.queryByRole('dialog', { name: 'Achievements' })).toBeNull();
+  expect(screen.getByRole('link', { name: /Level 1/ }).getAttribute('href')).toBe('#/sufra');
+});
+
+test('Your sufra: the dishes won so far, or how the first one comes, linking to the sufra', () => {
+  home(withProgress({ xpByDay: { [TODAY]: 30 } }));
+  const row = screen.getByRole('link', { name: /Your sufra/ });
+  expect(row.getAttribute('href')).toBe('#/sufra');
+  expect(row.textContent).toMatch(/Finish Unit 1 for its first dish/);
+  cleanup();
+  home(withProgress({ xpByDay: { [TODAY]: 30 }, lessonsDone: { u1l1: TODAY, u1l2: TODAY }, dialoguesDone: { 'u1-dlg': TODAY }, badges: { week: TODAY } }));
+  const won = screen.getByRole('link', { name: /Your sufra/ });
+  expect(won.textContent).toMatch(/1 dish · 1 prize/);
+  expect(within(won).getByRole('img', { name: 'Ful medames' })).toBeTruthy();
 });

@@ -590,12 +590,12 @@ h2 {
 }
 
 .cube {
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--line);
+  width: 8px;
+  height: 8px;
+  border: 1px solid rgb(107 114 128 / 0.55); /* muted, softened */
   border-radius: 2px;
   background: var(--surface);
-  box-shadow: 0 1px 0 var(--line);
+  box-shadow: 0 1px 0 rgb(107 114 128 / 0.3);
 }
 
 .cube-drop {
@@ -2597,84 +2597,408 @@ input[type='password'] {
   opacity: 0.4;
 }
 
-/* Achievements: new ones on a summary, and the full list from the level line */
+/* Achievements and food prizes (design 6.8, 6.10) */
 .level-btn {
-  padding: 0;
-  border: 0;
-  background: none;
   color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  text-decoration: none;
 }
 
-.new-badges ul,
-.badge-list {
+.new-badges ul {
   margin: 0 0 20px;
   padding: 0;
   list-style: none;
   text-align: left;
 }
 
-.new-badges li,
-.badge-list li {
+.new-badges li {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 12px 14px;
   margin-bottom: 8px;
   border-radius: var(--radius);
   background: var(--accent-soft);
+  animation: flip-in 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) both;
 }
 
-.new-badges li {
-  animation: pop 0.4s ease-out;
+.new-badges li:nth-child(2) {
+  animation-delay: 0.15s;
 }
 
-.new-badges svg,
-.badge-list svg {
+.new-badges li:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.new-badges li > svg {
   flex: none;
   color: var(--accent-ink);
 }
 
-.new-badges span,
-.badge-list span {
+.new-badges li > span {
   display: flex;
   flex-direction: column;
 }
 
-.new-badges small,
-.badge-list small {
+.new-badges small {
   color: var(--muted);
 }
 
-.badge-list li.locked {
-  background: var(--surface);
-  opacity: 0.6;
+.prize-new img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  object-fit: cover;
 }
 
-.badge-list li.locked svg {
+.prize-new.postcard img {
+  width: 96px;
+  height: 64px;
+  border: 3px solid var(--surface);
+  border-radius: 4px;
+  box-shadow: var(--shadow);
+  transform: rotate(-3deg);
+}
+
+@keyframes flip-in {
+  0% {
+    opacity: 0;
+    transform: perspective(600px) rotateY(80deg);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(600px) rotateY(0);
+  }
+}
+
+.masri-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0 0;
+}
+
+.masri-line .ar {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.masri-line .tr {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.masri-line .en {
   color: var(--muted);
+  font-size: 14px;
 }
 
-.badges-sheet {
-  max-height: 80vh;
-  overflow-y: auto;
-}
-
-.sheet-head {
+/* The summary's glass: pours, then takes today's cube */
+.summary-glass {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
+  gap: 16px;
+  margin: 0 0 20px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: left;
 }
 
-.sheet-head h2 {
+.summary-glass .tea svg {
+  width: 48px;
+  height: 64px;
+}
+
+.summary-glass .tea-streak {
+  display: none;
+}
+
+.summary-glass p {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cube-news {
+  color: var(--accent-ink);
+}
+
+/* A unit's dish slides onto a little sufra */
+.new-dish {
+  margin: 0 0 20px;
+  padding: 18px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.new-dish h2 {
+  margin: 10px 0 0;
+  font-size: 20px;
+}
+
+.new-dish .masri-line {
+  align-items: center;
+}
+
+.mini-sufra {
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+  margin: 8px auto 0;
+  border: 6px solid var(--accent);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  overflow: hidden;
+}
+
+.dish-in {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  animation: dish-in 0.8s 0.3s cubic-bezier(0.25, 0.9, 0.35, 1.1) both;
+}
+
+@keyframes dish-in {
+  0% {
+    opacity: 0;
+    transform: translateX(140px) rotate(40deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The sufra screen: a round table with a place for each unit */
+.sufra h1 .ar {
+  margin-left: 6px;
+  font-size: 22px;
+}
+
+.sufra-sum {
+  margin: 4px 0 16px;
+  color: var(--muted);
+}
+
+.sufra-table {
+  position: relative;
+  width: min(100%, 340px);
+  margin: 0 auto 20px;
+  aspect-ratio: 1;
+  border: 10px solid var(--accent);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  box-shadow: var(--shadow), inset 0 0 0 6px var(--surface);
+}
+
+.sufra-places {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sufra-places .place {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.sufra-places button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.sufra-places button[aria-pressed='true'] {
+  border-color: var(--primary);
+}
+
+.sufra-places img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  animation: pop 0.5s calc(var(--i, 0) * 90ms) ease-out both;
+}
+
+.empty-plate {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 2px dashed var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dish-detail {
+  margin: 0 0 24px;
+  text-align: center;
+}
+
+.dish-detail h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.dish-detail .masri-line {
+  align-items: center;
+}
+
+.prize-gallery ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 8px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.prize-gallery li.locked {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+.prize-gallery li.locked img {
+  width: 100%;
+  border-radius: 10px;
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.prize-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.prize-title small {
+  color: var(--muted);
+}
+
+.prize-note {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* A drink or postcard that flips to its Masri line */
+.prize-card {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  perspective: 800px;
+}
+
+.prize-front,
+.prize-back {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  backface-visibility: hidden;
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.prize-front img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.prize-card.postcard .prize-front img {
+  border: 3px solid var(--surface);
+  box-shadow: 0 1px 4px var(--line);
+}
+
+.prize-back {
+  justify-content: center;
+  background: var(--accent-soft);
+  transform: rotateY(180deg);
+}
+
+.prize-card.flipped .prize-front {
+  transform: rotateY(-180deg);
+}
+
+.prize-card.flipped .prize-back {
+  transform: rotateY(0);
+}
+
+/* Home: your sufra */
+.sufra-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: inherit;
+  text-decoration: none;
+}
+
+.sufra-thumbs {
+  display: flex;
+  flex: none;
+}
+
+.sufra-thumbs img {
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+}
+
+.sufra-thumbs img + img {
+  margin-left: -12px;
+}
+
+.sufra-empty {
+  width: 36px;
+  height: 36px;
+  border: 2px dashed var(--line);
+  border-radius: 50%;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .new-badges li {
+  .new-badges li,
+  .dish-in,
+  .sufra-places img {
     animation: none;
+  }
+
+  .prize-front,
+  .prize-back {
+    transition: none;
   }
 }

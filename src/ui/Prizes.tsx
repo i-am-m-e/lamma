@@ -55,12 +55,12 @@ export function NewDish({ dish }: { dish: Prize }) {
 }
 
 /** A drink or postcard that flips over to its Masri line when tapped. */
-export function PrizeCard({ prize, title, flipIn = false }: { prize: Prize; title: string; flipIn?: boolean }) {
+export function PrizeCard({ prize, title, note }: { prize: Prize; title: string; note?: string }) {
   const [back, setBack] = useState(false);
   return (
     <button
       type="button"
-      class={`prize-card ${prize.kind}${back ? ' flipped' : ''}${flipIn ? ' flip-in' : ''}`}
+      class={`prize-card ${prize.kind}${back ? ' flipped' : ''}`}
       aria-pressed={back}
       onClick={() => setBack(!back)}
     >
@@ -69,6 +69,7 @@ export function PrizeCard({ prize, title, flipIn = false }: { prize: Prize; titl
         <span class="prize-title">
           <strong>{title}</strong>
           <small>{prize.name}</small>
+          {note && <small class="prize-note">{note}</small>}
         </span>
       </span>
       <span class="prize-back" aria-hidden={!back}>

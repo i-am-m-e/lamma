@@ -9,12 +9,11 @@ import { stageOf } from '../domain/srs';
 import { NUDGE_AT, todaysList, waitingCount } from '../practice/today';
 import { Check, ChevronRight, Flame, MessageCircle, PlayButton, RotateCcw } from './kit';
 import { Stars } from './Stars';
-import { sugarCubes } from '../domain/prizes';
+import { badgePrize, dishFor, finishedUnits, sugarCubes } from '../domain/prizes';
+import { artUrl } from './Prizes';
 import { TeaGlass } from './TeaGlass';
 import { loadPlace } from '../practice/place';
 import { storage } from '../state';
-import { useState } from 'preact/hooks';
-import { BadgesSheet } from './Badges';
 import { nextBack } from './Review';
 
 /** The first lesson not done yet, in unit order. */
@@ -46,7 +45,6 @@ export function Home({ content, progress, today }: { content: Content; progress:
     .sort();
   const dayNumber = Math.floor(Date.parse(`${today}T00:00:00Z`) / 86_400_000);
   const todays = learned.length ? content.phrases[learned[dayNumber % learned.length]] : null;
-  const [badges, setBadges] = useState(false);
 
   return (
     <main class="screen home with-tabs">
@@ -71,15 +69,14 @@ export function Home({ content, progress, today }: { content: Content; progress:
       {earned && (
         <div class="level-line">
           <TeaGlass xpToday={progress.xpByDay[today] ?? 0} streak={s.count} cubes={sugarCubes(progress.xpByDay, today).length} mint={'week' in progress.badges} />
-          <button type="button" class="level-btn" onClick={() => setBadges(true)}>
+          <a class="level-btn" href="#/sufra">
             <span class="level-n">Level {lv.n}</span> · <span class="level-title">{lv.title}</span>{' '}
             <span class="ar" lang="ar" dir="rtl">
               {lv.titleAr}
             </span>
-          </button>
+          </a>
         </div>
       )}
-      {badges && <BadgesSheet onClose={() => setBadges(false)} />}
 
       <a class={listed ? 'review-card due' : 'review-card'} href="#/review">
         <span class="review-icon">
@@ -107,10 +104,38 @@ export function Home({ content, progress, today }: { content: Content; progress:
 
       {todays && <TodaysPhrase phrase={todays} helper={progress.settings.helper !== 'off'} />}
 
+      {earned && <SufraRow content={content} progress={progress} />}
+
       {content.units.map((u) => (
         <UnitSection key={u.n} unit={u} content={content} progress={progress} next={next} earned={earned} />
       ))}
     </main>
+  );
+}
+
+/** Your sufra on Home: the dishes won so far (design 6.10), linking to the table. */
+function SufraRow({ content, progress }: { content: Content; progress: Progress }) {
+  const units = finishedUnits(content, progress);
+  const dishes = units.map(dishFor).filter((d) => d !== undefined);
+  const prizes = Object.keys(progress.badges).filter((id) => badgePrize(id)).length;
+  const firstOpen = content.units.find((u) => !units.includes(u.n));
+  const line = dishes.length
+    ? `${dishes.length === 1 ? '1 dish' : `${dishes.length} dishes`} · ${plural(prizes, 'prize')}`
+    : `Finish Unit ${firstOpen?.n ?? 1} for its first dish`;
+  return (
+    <a class="sufra-row" href="#/sufra">
+      <span class="sufra-thumbs">
+        {dishes.slice(-4).map((d) => (
+          <img key={d.id} src={artUrl(d.id)} alt={d.name} width={36} height={36} />
+        ))}
+        {!dishes.length && <span class="sufra-empty" aria-hidden="true" />}
+      </span>
+      <span class="row-text">
+        <strong>Your sufra</strong>
+        <small>{line}</small>
+      </span>
+      <ChevronRight class="row-go" aria-hidden="true" />
+    </a>
   );
 }
 
