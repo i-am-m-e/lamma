@@ -88,7 +88,7 @@ test('after a lesson: the level from total XP and the stars for each unit', () =
 
 test("the tea glass shows today's share of the goal, and the streak chip the days", () => {
   home(withProgress({ xpByDay: { '2026-12-13': 20, '2026-12-14': 10 } }));
-  expect(screen.getByLabelText('Today: 10 of 40 XP; 10 more keeps the streak. Streak: 1 day')).toBeTruthy();
+  expect(screen.getByLabelText('Today: 10 of 40 XP; 10 more keeps the streak. Streak: 1 day. 1 sugar cube this week')).toBeTruthy();
   expect(screen.getByText('1 day')).toBeTruthy();
 });
 
@@ -205,10 +205,10 @@ test('each unit shows how many of its phrases are strong, linking to them', () =
 
 test('the tea glass marks the streak safe at 20 and fills at 40', () => {
   home(withProgress({ xpByDay: { [TODAY]: 25 } }));
-  expect(screen.getByLabelText('Today: 25 of 40 XP; the streak is safe. Streak: 1 day')).toBeTruthy();
+  expect(screen.getByLabelText('Today: 25 of 40 XP; the streak is safe. Streak: 1 day. 1 sugar cube this week')).toBeTruthy();
   cleanup();
   home(withProgress({ xpByDay: { [TODAY]: 55 } }));
-  expect(screen.getByLabelText('Today: 40 of 40 XP; the glass is full. Streak: 1 day')).toBeTruthy();
+  expect(screen.getByLabelText('Today: 40 of 40 XP; the glass is full. Streak: 1 day. 1 sugar cube this week')).toBeTruthy();
 });
 
 test('the level line opens the achievements, earned ones with their day', () => {

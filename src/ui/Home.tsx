@@ -9,6 +9,7 @@ import { stageOf } from '../domain/srs';
 import { NUDGE_AT, todaysList, waitingCount } from '../practice/today';
 import { Check, ChevronRight, Flame, MessageCircle, PlayButton, RotateCcw } from './kit';
 import { Stars } from './Stars';
+import { sugarCubes } from '../domain/prizes';
 import { TeaGlass } from './TeaGlass';
 import { loadPlace } from '../practice/place';
 import { storage } from '../state';
@@ -69,7 +70,7 @@ export function Home({ content, progress, today }: { content: Content; progress:
 
       {earned && (
         <div class="level-line">
-          <TeaGlass xpToday={progress.xpByDay[today] ?? 0} streak={s.count} />
+          <TeaGlass xpToday={progress.xpByDay[today] ?? 0} streak={s.count} cubes={sugarCubes(progress.xpByDay, today).length} mint={'week' in progress.badges} />
           <button type="button" class="level-btn" onClick={() => setBadges(true)}>
             <span class="level-n">Level {lv.n}</span> · <span class="level-title">{lv.title}</span>{' '}
             <span class="ar" lang="ar" dir="rtl">
