@@ -86,3 +86,12 @@ test('newerCard: the later review wins, then the stronger', () => {
   // A box-only card (last review = due − gap = 2026-12-13) is newer than a card last reviewed on the 12th.
   expect(newerCard(late, boxCard(3, '2026-12-20'))).toEqual(boxCard(3, '2026-12-20'));
 });
+
+test('newerCard: a phrase only just met on another phone never replaces one she has reviewed', () => {
+  const reviewed: Card = { box: 5, due: '2027-01-10', seen: 6, wrong: 0, s: 30, d: 3, r: '2026-12-10' };
+  const metAgain = introduce('2026-12-15');
+  expect(newerCard(reviewed, metAgain)).toBe(reviewed);
+  expect(newerCard(metAgain, reviewed)).toBe(reviewed);
+  // Release 1 introduced cards with seen 0.
+  expect(newerCard(reviewed, { box: 1, due: '2026-12-16', seen: 0, wrong: 0 })).toBe(reviewed);
+});

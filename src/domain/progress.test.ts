@@ -100,7 +100,7 @@ test('damaged entries inside an otherwise good backup are dropped, so no screen 
 });
 
 describe('migrate', () => {
-  test('renamed phrases keep their review card and flags; the card further along wins a clash', () => {
+  test('renamed phrases keep their review card and flags; a reviewed card beats one only just met', () => {
     const p = defaultProgress();
     p.cards = {
       'u1-old': { box: 3, due: '2026-12-20', seen: 4, wrong: 1 },

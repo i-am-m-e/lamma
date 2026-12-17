@@ -99,8 +99,14 @@ export function dueIds(cards: Record<string, Card>, today: Day): string[] {
     .map(([id]) => id);
 }
 
-/** Of two copies of one card, the one reviewed more recently; on the same day, the stronger. */
+/**
+ * Of two copies of one card (two phones, or a renamed phrase), the one reviewed more recently; on the
+ * same day, the stronger. A card she has only just met (a phone that didn't have it yet met it again)
+ * never replaces one she has reviewed.
+ */
 export function newerCard(a: Card, b: Card): Card {
+  const justMet = (c: Card) => c.seen <= 1;
+  if (justMet(a) !== justMet(b)) return justMet(a) ? b : a;
   const ma = memoryOf(a);
   const mb = memoryOf(b);
   if (ma.r !== mb.r) return mb.r > ma.r ? b : a;

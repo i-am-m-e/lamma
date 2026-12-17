@@ -1,5 +1,5 @@
 import type { Day } from './dates';
-import { INTERVALS, type Card } from './srs';
+import { INTERVALS, newerCard, type Card } from './srs';
 
 export interface Settings {
   name: string;
@@ -162,9 +162,7 @@ export function migrate(p: Progress, renamed: Record<string, string>): Progress 
   const cards: Record<string, Card> = {};
   for (const [id, card] of Object.entries(p.cards)) {
     const to = renamed[id] ?? id;
-    const other = cards[to];
-    const ahead = !other || card.box > other.box || (card.box === other.box && card.due > other.due);
-    if (ahead) cards[to] = card;
+    cards[to] = cards[to] ? newerCard(cards[to], card) : card;
   }
   const flags: Record<string, Flag> = {};
   for (const [clip, flag] of Object.entries(p.flags)) {
