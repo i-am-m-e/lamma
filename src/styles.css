@@ -18,8 +18,17 @@
   --ok-soft: #e4f3ea;
   --bad: #b3261e;
   --bad-soft: #fbe4e2;
-  --gold: var(--accent);
-  --tea: var(--accent);
+  /* Prize colours (design note, December 2026): tea, the sufra table, the arrival gold. */
+  --tea-1: #c8552c;
+  --tea-2: #e07a45;
+  --table-rim: #c9a15a;
+  --table-top: #e9d3a8;
+  --gold: #e2a23b;
+  --tea: var(--tea-1);
+  /* Motion (design note): out, spring, in. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --to-f: #b4532c;
   --to-f-soft: #fbe9e0;
   --to-m: #2b5f8a;
@@ -1755,7 +1764,7 @@ input[type='password'] {
 .run {
   margin: 4px 0;
   font-weight: 800;
-  color: var(--gold);
+  color: var(--accent-ink);
 }
 
 .fb-answer {
@@ -3001,4 +3010,16 @@ input[type='password'] {
   .prize-back {
     transition: none;
   }
+}
+
+/* Reduce motion (design note): the phone's setting or Settings → Reduce motion puts `calm` on the
+   page root. Every animation and transition ends at once, so levels are set and items shown still. */
+.calm *,
+.calm *::before,
+.calm *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0ms !important;
 }

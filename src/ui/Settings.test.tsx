@@ -91,6 +91,14 @@ test('typing questions can be turned off and on', () => {
   expect(now().settings.typing).toBe(false);
 });
 
+test('reduce motion can be turned on, to keep the glass, dishes and cards still', () => {
+  const { now } = setup();
+  const box = screen.getByLabelText(/Reduce motion/) as HTMLInputElement;
+  expect(box.checked).toBe(false);
+  fireEvent.click(box);
+  expect(now().settings.calm).toBe(true);
+});
+
 // ---------------------------------------------------------------- progress code
 
 function fakeSync(over: Partial<SyncState> = {}, result: UseCodeResult = 'loaded') {

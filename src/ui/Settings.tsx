@@ -131,6 +131,13 @@ export function Settings({ progress, update, today, sync = phoneSync, signOut = 
         <span>Sound effects</span>
       </label>
       <label class="choice switch">
+        <input type="checkbox" checked={s.calm} onChange={(e) => set('calm', (e.currentTarget as HTMLInputElement).checked)} />
+        <span>
+          Reduce motion
+          <small>Keep the tea glass, dishes and cards still.</small>
+        </span>
+      </label>
+      <label class="choice switch">
         <input type="checkbox" checked={s.typing} onChange={(e) => set('typing', (e.currentTarget as HTMLInputElement).checked)} />
         <span>
           Typing questions

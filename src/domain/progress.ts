@@ -12,6 +12,8 @@ export interface Settings {
   checking: boolean;
   /** She has seen the welcome screen. */
   welcomed: boolean;
+  /** Reduce motion: the glass, dishes and cards stay still (as the phone's own setting does). */
+  calm: boolean;
 }
 
 export interface Flag {
@@ -48,7 +50,7 @@ export function defaultProgress(): Progress {
     dialoguesDone: {},
     cards: {},
     xpByDay: {},
-    settings: { name: '', helper: 'always', speed: 's', sfx: true, typing: true, checking: false, welcomed: false },
+    settings: { name: '', helper: 'always', speed: 's', sfx: true, typing: true, checking: false, welcomed: false, calm: false },
     flags: {},
     seen: {},
     reviewsByDay: {},
@@ -144,6 +146,7 @@ function sanitize(raw: Record<string, unknown>): Progress {
       typing: pick(s.typing, bool, d.settings.typing),
       checking: pick(s.checking, bool, d.settings.checking),
       welcomed: pick(s.welcomed, bool, Object.keys(lessonsDone).length > 0),
+      calm: pick(s.calm, bool, d.settings.calm),
     },
     seen: entries(raw.seen, (v) => (v === true ? (true as const) : undefined)),
     reviewsByDay: Object.fromEntries(

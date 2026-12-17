@@ -15,6 +15,7 @@ import { ReviewScreen } from './ui/Review';
 import { Settings } from './ui/Settings';
 import { TabBar } from './ui/TabBar';
 import { Welcome } from './ui/Welcome';
+import { useCalmClass } from './ui/motion';
 
 export type Route =
   | { name: 'home' }
@@ -118,6 +119,7 @@ export function App() {
   const route = useRoute();
   const [progress, update] = useProgress();
   const today = localDay();
+  useCalmClass(progress.settings.calm);
   return (
     <AppCtx.Provider value={{ content, progress, update, today, now: localDay }}>
       <Screen key={location.hash} route={route} />
