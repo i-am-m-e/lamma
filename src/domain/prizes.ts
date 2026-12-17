@@ -53,7 +53,7 @@ export const PLATE_LINE: PrizeLine = { ar: 'فطار ملوك', tr: 'fetar moloo
 export const DISHES: Prize[] = [
   prize('dish', 'koshari', 'Koshari', 'كشري', ['أهلاً بيكي على السفرة!', 'ahlan beeki 3ala es-sofra!', 'Welcome to the table!'], "Rice, lentils and pasta under tomato sauce and crispy onions: Cairo's favourite street food."),
   prize('dish', 'ful', 'Ful', 'فول', ['صباح الفل!', 'saba7 el-foll!', 'A morning of jasmine (a cheerful good morning)'], 'Fava beans with oil and cumin, the breakfast every Egyptian grew up on.'),
-  prize('dish', 'taameya', "Ta'meya", 'طعمية', ['اتنين طعمية سخنة، لو سمحت!', 'etnein ta3meyya sokhna, law sama7t!', 'Two hot ta\'meya, please!'], "Egyptian falafel, made with fava beans, so it's green inside."),
+  prize('dish', 'taameya', "Ta'meya", 'طعمية', ['اتنين طعمية سخنين، لو سمحت!', 'etnein ta3meyya sokhneen, law sama7t!', 'Two hot ta\'meya, please!'], "Egyptian falafel, made with fava beans, so it's green inside."),
   prize('dish', 'molokhia', 'Molokhia', 'ملوخية', ['ملوخية تاتا مفيش زيها!', 'molokheyyet Tata mafeesh zayyaha!', "Nothing beats Tata's molokhia!"], 'A silky green soup of jute leaves and garlic, eaten with rice or bread.'),
   prize('dish', 'feteer', 'Feteer', 'فطير', ['فطير بالعسل للولاد!', 'feteer bel-3asal lel-wlad!', 'Feteer with honey for the kids!'], 'Flaky layered pastry, with honey or with cheese.'),
   prize('dish', 'basbousa', 'Basbousa', 'بسبوسة', ['حلوة زيك!', '7elwa zayyek!', 'Sweet, like you (to a woman)'], 'Semolina cake soaked in syrup, with an almond on every piece.'),

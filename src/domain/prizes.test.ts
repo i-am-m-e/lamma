@@ -57,7 +57,7 @@ test("each dish, drink and the full glass has the Masri line her partner chose",
   expect(DISHES.map((d) => d.line.tr)).toEqual([
     'ahlan beeki 3ala es-sofra!',
     'saba7 el-foll!',
-    'etnein ta3meyya sokhna, law sama7t!',
+    'etnein ta3meyya sokhneen, law sama7t!',
     'molokheyyet Tata mafeesh zayyaha!',
     'feteer bel-3asal lel-wlad!',
     '7elwa zayyek!',
