@@ -141,10 +141,17 @@ test('"The missing word" shows the phrase with a gap, and only that word is chec
   expect(wrong).toHaveBeenCalledWith(false);
 });
 
+test('the first typing question says how to add the Arabic keyboard on an iPhone, once', () => {
+  const app = renderWithApp(<QuestionView q={COPY} answered={false} onAnswer={() => {}} />, { content: c });
+  expect(screen.getByText(/Settings → General → Keyboard → Keyboards/)).toBeTruthy();
+  expect(screen.getByText(/globe key/)).toBeTruthy();
+  expect(app.progress().seen['hint:type']).toBe(true);
+});
+
 test('Latin letters: the keyboard hint shows and Check waits', () => {
   renderWithApp(<QuestionView q={COPY} answered={false} onAnswer={() => {}} />, { content: c });
   typeAnswer('el7amdulillah');
-  expect(screen.getByText(/globe key/)).toBeTruthy();
+  expect(screen.getByText(/That's the English keyboard/)).toBeTruthy();
   expect((screen.getByRole('button', { name: 'Check' }) as HTMLButtonElement).disabled).toBe(true);
 });
 

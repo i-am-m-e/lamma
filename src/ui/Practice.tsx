@@ -150,7 +150,7 @@ const HINTS: Record<Q['kind'], string> = {
   reply: 'Tip: pick what you would say back.',
   build: 'Tip: tap the words in order. Tap one again to take it back.',
   match: 'Tip: tap an Arabic phrase, then what it means.',
-  type: 'Tip: use your Arabic keyboard. You never need the vowel marks.',
+  type: 'Tip: answers go in Arabic letters, no vowel marks needed. No Arabic keyboard yet? Add it once in Settings → General → Keyboard → Keyboards → Add New Keyboard, then switch with the globe key.',
 };
 
 /** One question, with a one-line tip the first time she meets its kind. */
