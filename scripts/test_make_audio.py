@@ -537,7 +537,7 @@ def test_gemini_spaces_requests():
     engine = gemini(FakePost(gemini_ok(wav_bytes()), gemini_ok(wav_bytes())), clock)
     engine(GREETING, "n")
     engine(GREETING, "s")
-    assert clock.sleeps == [pytest.approx(20.5)]
+    assert clock.sleeps == [pytest.approx(6.5)]
 
 
 def test_gemini_error_never_contains_the_key():

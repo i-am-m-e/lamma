@@ -14,8 +14,8 @@ when the line has no usable audio yet. A line that already has audio keeps it an
 public/audio/manifest.json remembers what each file was made from, by which engine and why, and is saved
 after every clip, so re-running only makes what is missing or changed.
 
-Built to stay on free tiers, run once a day. Gemini's free tier allows 3 requests a minute and 10 a day
-(about 4 lines). Gemini takes, in order: lines queued with --redo (kept in the git-ignored
+Run once a day. Gemini is on its paid tier, capped at about 100 requests a day (about 40 lines; it was
+10 on the free tier). Gemini takes, in order: lines queued with --redo (kept in the git-ignored
 .superpowers/audio-redo.txt, so flags never enter the repo), new or changed lines, then lines ElevenLabs
 made because Gemini had hit its cap, then lines whose Gemini takes failed on an earlier day (a refused
 line is not asked again). Once the cap is hit, ElevenLabs makes the remaining new or
@@ -201,7 +201,7 @@ class OutOfQuota(Exception):
 Post = Callable[[str, "dict[str, str]", bytes], "tuple[int, dict[str, str], bytes]"]
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-GEMINI_GAP = 20.5  # seconds between requests: the free tier allows 3 a minute
+GEMINI_GAP = 6.5  # seconds between requests, for the paid tier; a per-minute limit just means a short wait
 LONGEST_WAIT = 120  # seconds; a longer wait means the daily cap
 VOWEL_MARKS = re.compile("[\u064b-\u0652]")  # they trip Gemini's content filter
 
