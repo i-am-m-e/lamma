@@ -13,6 +13,16 @@ export function lessonXp(r: { mistakes: number; bestRun: number }) {
   return { total: base + perfect + runs, base, perfect, runs };
 }
 
+/** Clearing today's review, once a day. */
+export const ALL_CLEAR_XP = 10;
+
+/** One review round: 1 XP per 2 questions, plus the run bonus lessons get. */
+export function reviewRoundXp(questions: number, bestRun: number) {
+  const base = Math.ceil(questions / 2);
+  const runs = RUN_BONUS * Math.floor(bestRun / RUN_LENGTH);
+  return { total: base + runs, base, perfect: 0, runs };
+}
+
 export const LEVELS: { xp: number; title: string; titleAr: string }[] = [
   { xp: 0, title: 'Guest', titleAr: 'ضيفة' },
   { xp: 60, title: 'Dear guest', titleAr: 'ضيفة عزيزة' },

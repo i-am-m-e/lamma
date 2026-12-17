@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
-import { level, lessonXp, totalXp, unitStars } from './game';
+import { ALL_CLEAR_XP, level, lessonXp, reviewRoundXp, totalXp, unitStars } from './game';
 import { defaultProgress } from './progress';
 
 test('lessonXp: perfect lesson with a 12-run earns 20 + 5 + 4', () => {
@@ -47,4 +47,11 @@ test('unitStars: 0 → lessons 1 → dialogue 2 → every phrase box ≥ 3 → 3
 
   p.cards['u1-ezzayak'].box = 2;
   expect(unitStars(unit, p)).toBe(2);
+});
+
+test('reviewRoundXp: 1 XP per 2 questions, +2 per 5 in a row', () => {
+  expect(reviewRoundXp(20, 7)).toEqual({ total: 12, base: 10, perfect: 0, runs: 2 });
+  expect(reviewRoundXp(5, 3)).toEqual({ total: 3, base: 3, perfect: 0, runs: 0 });
+  expect(reviewRoundXp(20, 20)).toEqual({ total: 18, base: 10, perfect: 0, runs: 8 });
+  expect(ALL_CLEAR_XP).toBe(10);
 });

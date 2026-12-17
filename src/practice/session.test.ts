@@ -93,3 +93,14 @@ test('a saved session, restored after a JSON round trip, carries on exactly wher
   expect(restored.mistakes()).toBe(3);
   expect(restored.firstTry()).toEqual({ a: true, b: false, m1: true, m2: false, m3: true, m4: true, c: true });
 });
+
+test('an encore is asked once at the end and never changes the first try', () => {
+  const s = new Session([read('a'), read('b')], [read('a')]);
+  expect(s.remaining()).toBe(3);
+  s.answer(true); // a
+  s.answer(true); // b
+  expect(s.isRetry()).toBe(true);
+  s.answer(false); // a again, wrong: not counted, not asked again
+  expect(s.done()).toBe(true);
+  expect(s.firstTry()).toEqual({ a: true, b: true });
+});

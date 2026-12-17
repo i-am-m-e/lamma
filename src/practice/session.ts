@@ -20,8 +20,10 @@ export class Session {
   private best = 0;
   private wrong = 0;
 
-  constructor(qs: Q[]) {
-    this.queue = [...qs];
+  /** `encore`: asked once more at the end, like a comeback: never graded, never asked again. */
+  constructor(qs: Q[], encore: Q[] = []) {
+    this.queue = [...qs, ...encore];
+    for (const q of encore) this.retries.add(q);
   }
 
   /** Carry on from a saved place. */

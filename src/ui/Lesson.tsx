@@ -3,22 +3,20 @@ import { teachingItems } from '../content/load';
 import type { Content, Lesson } from '../content/types';
 import { lessonXp } from '../domain/game';
 import { addXp, type Progress } from '../domain/progress';
-import { dueIds, grade, introduce, stageOf, type Card } from '../domain/srs';
-import { REVIEW_XP } from '../domain/streak';
-import { addDays, type Day } from '../domain/dates';
-import { buildLessonQuestions, buildReviewQuestions, dueIn, lessonSteps, type Q, type Step } from '../practice/questions';
+import { dueIds, grade, introduce, type Card } from '../domain/srs';
+import type { Day } from '../domain/dates';
+import { buildLessonQuestions, buildReviewQuestions, lessonSteps, type Q, type Step } from '../practice/questions';
 import { clearPlace, loadPlace, savePlace, type PracticePlace } from '../practice/place';
 import { mulberry32 } from '../practice/rng';
 import { storage } from '../state';
 import { withoutAudience } from './audience';
 import { useApp } from './ctx';
 import { nextLesson } from './Home';
-import { LeaveSheet, LessonHeader, MainButton, RotateCcw } from './kit';
+import { LeaveSheet, LessonHeader, MainButton } from './kit';
 import { PhraseCard } from './PhraseCard';
 import { Feedback, Practice, QuestionView, type Answered, type PracticeResult } from './Practice';
 import { chime } from './sfx';
 import { Summary, type Chip } from './Summary';
-import { TabBar } from './TabBar';
 
 function findLesson(c: Content, id: string): Lesson | undefined {
   for (const u of c.units) for (const l of u.lessons) if (l.id === id) return l;
@@ -199,83 +197,4 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
       {sheet}
     </main>
   );
-}
-
-export function ReviewScreen({ seed }: { seed?: number }) {
-  const { content, progress, update, today, now } = useApp();
-  const [questions] = useState(() =>
-    buildReviewQuestions(
-      dueIn(content, progress.cards, today).slice(0, 15),
-      content,
-      mulberry32(seed ?? Date.now()),
-      { typing: progress.settings.typing, stageOf: (id) => stageOf(progress.cards[id]) },
-    ),
-  );
-  const [done, setDone] = useState<Done | null>(null);
-  const [asking, setAsking] = useState(false);
-
-  if (done) return <Summary title="Review complete" baseLabel="Review" {...done} />;
-
-  if (questions.length === 0) {
-    return (
-      <main class="screen with-tabs">
-        <h1>Review</h1>
-        <section class="card empty-card">
-          <div class="empty-icon" aria-hidden="true">
-            <RotateCcw />
-          </div>
-          <h2>Nothing due today</h2>
-          <p>{comingBack(content, progress.cards, today)}</p>
-        </section>
-        <TabBar current="review" />
-      </main>
-    );
-  }
-
-  function finish(r: PracticeResult) {
-    const day = now();
-    update((p: Progress) =>
-      addXp({ ...p, cards: gradeCards(p.cards, Object.keys(r.firstTry), r.firstTry, day) }, REVIEW_XP, day),
-    );
-    setDone({
-      xp: { total: REVIEW_XP, base: REVIEW_XP, perfect: 0, runs: 0 },
-      accuracy: r.accuracy,
-      bestRun: r.bestRun,
-      xpToday: (progress.xpByDay[day] ?? 0) + REVIEW_XP,
-    });
-  }
-
-  return (
-    <main class="screen lesson">
-      <Practice questions={questions} onFinish={finish} onQuit={() => setAsking(true)} />
-      {asking && (
-        <LeaveSheet
-          what="review"
-          onStay={() => setAsking(false)}
-          onLeave={() => {
-            location.hash = '#/';
-          }}
-        />
-      )}
-    </main>
-  );
-}
-
-/** When the next phrases come back, for the empty review screen. */
-function comingBack(c: Content, cards: Record<string, Card>, today: Day): string {
-  const due = Object.entries(cards)
-    .filter(([id, card]) => id in c.phrases && card.due > today)
-    .map(([, card]) => card.due)
-    .sort();
-  const first = due[0];
-  if (!first) return "Finish a lesson and its phrases will come back here just before you'd forget them.";
-  const n = due.filter((d) => d === first).length;
-  const date = new Date(`${first}T12:00:00`);
-  const when =
-    first === addDays(today, 1)
-      ? 'tomorrow'
-      : first <= addDays(today, 6)
-        ? `on ${date.toLocaleDateString('en-GB', { weekday: 'long' })}`
-        : `on ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`;
-  return n === 1 ? `1 phrase comes back ${when}.` : `${n} phrases come back ${when}.`;
 }

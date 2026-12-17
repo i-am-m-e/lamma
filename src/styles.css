@@ -2332,3 +2332,60 @@ input[type='password'] {
   border-radius: 8px;
   shape-rendering: crispEdges;
 }
+
+/* Review rounds: the break between rounds */
+.round-break .round-xp {
+  margin: 4px 0 20px;
+  color: var(--primary);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.today-bar {
+  height: 12px;
+  margin: 0 0 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.today-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 0.4s ease-out;
+}
+
+.left-today {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.round-stats {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.round-stats li {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.tricky-label {
+  margin: 0 0 8px;
+  color: var(--accent-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .today-bar span {
+    transition: none;
+  }
+}

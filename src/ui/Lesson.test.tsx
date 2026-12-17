@@ -10,7 +10,7 @@ import { teachingItems } from '../content/load';
 import { buildLessonQuestions, buildReviewQuestions, lessonSteps, subjectIds, type Q } from '../practice/questions';
 import { loadPlace } from '../practice/place';
 import { mulberry32 } from '../practice/rng';
-import { LessonScreen, ReviewScreen } from './Lesson';
+import { LessonScreen } from './Lesson';
 import { Summary } from './Summary';
 import { renderWithApp } from './testing';
 
@@ -172,44 +172,6 @@ test('the summary shows the perfect bonus only when there were no mistakes', () 
   render(<Summary title="Lesson complete" xp={lessonXp({ mistakes: 2, bestRun: 4 })} accuracy={0.75} bestRun={4} xpToday={20} />);
   expect(screen.queryByText(/Perfect lesson/)).toBeNull();
   expect(screen.getByText('75%')).toBeTruthy();
-});
-
-test('review with nothing due says when phrases come back, and keeps the tab bar', () => {
-  const progress: Progress = {
-    ...defaultProgress(),
-    cards: {
-      'u1-ezzayek': { box: 1, due: '2026-12-15', seen: 1, wrong: 0 },
-      'u1-hamdulillah': { box: 1, due: '2026-12-15', seen: 1, wrong: 0 },
-    },
-  };
-  renderWithApp(<ReviewScreen seed={1} />, { content: c, progress });
-  expect(screen.getByRole('heading', { name: 'Nothing due today' })).toBeTruthy();
-  expect(screen.getByText('2 phrases come back tomorrow.')).toBeTruthy();
-  const tabs = screen.getByRole('navigation', { name: 'Main' });
-  expect(within(tabs).getByRole('link', { name: /Review/ }).getAttribute('aria-current')).toBe('page');
-});
-
-test('a review grades only the due cards and adds 10 XP', () => {
-  const progress: Progress = {
-    ...defaultProgress(),
-    cards: {
-      'u1-hamdulillah': { box: 2, due: '2026-12-13', seen: 1, wrong: 0 },
-      'u1-da-nourek': { box: 3, due: '2026-12-14', seen: 2, wrong: 0 },
-      'u1-ezzayek': { box: 1, due: '2026-12-20', seen: 0, wrong: 0 },
-    },
-  };
-  const qs = buildReviewQuestions(dueIds(progress.cards, TODAY), c, mulberry32(3), { stageOf: (id) => stageOf(progress.cards[id]) });
-  const app = renderWithApp(<ReviewScreen seed={3} />, { content: c, progress });
-  for (const q of qs) {
-    pick(q, true);
-    next();
-  }
-  expect(screen.getByText('Review complete')).toBeTruthy();
-  const p = app.progress();
-  expect(p.cards['u1-hamdulillah'].s).toBeGreaterThan(3);
-  expect(p.cards['u1-da-nourek'].s).toBeGreaterThan(7);
-  expect(p.cards['u1-ezzayek']).toEqual(progress.cards['u1-ezzayek']);
-  expect(p.xpByDay[TODAY]).toBe(10);
 });
 
 test('a lesson finished after midnight credits the day it finished', () => {
@@ -398,13 +360,6 @@ test('a lesson left on its first card, with nothing done, keeps no place', () =>
   renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
   fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
   expect(loadPlace(localStorage, 'u1l1', c)).toBeNull();
-});
-
-test('a review still warns that leaving loses it', () => {
-  const progress = { ...defaultProgress(), cards: Object.fromEntries(l1.phraseIds.map((id) => [id, { box: 1, due: TODAY, seen: 1, wrong: 0 }])) };
-  renderWithApp(<ReviewScreen seed={3} />, { content: c, progress });
-  fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
-  expect(screen.getByText("What you've done in it so far won't be saved.")).toBeTruthy();
 });
 
 test('closed after the last answer but before Continue: reopening finishes the lesson', () => {

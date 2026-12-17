@@ -31,6 +31,8 @@ export interface Answered {
 
 interface Props {
   questions: Q[];
+  /** Asked once more at the end (tricky phrases); they never change the grading. */
+  encore?: Q[];
   onFinish: (r: PracticeResult) => void;
   onQuit: () => void;
   /** Steps already done before this round, so the progress bar runs on from them. */
@@ -42,9 +44,9 @@ interface Props {
 }
 
 /** Runs questions one at a time with feedback; a wrong one comes back once at the end. */
-export function Practice({ questions, onFinish, onQuit, before = 0, place, onPlace }: Props) {
+export function Practice({ questions, encore, onFinish, onQuit, before = 0, place, onPlace }: Props) {
   const { progress } = useApp();
-  const [session] = useState(() => (place ? Session.restore(place) : new Session(questions)));
+  const [session] = useState(() => (place ? Session.restore(place) : new Session(questions, encore)));
   const [answered, setAnswered] = useState<Answered | null>(null);
   const [step, setStep] = useState(0);
   const [count, setCount] = useState(place?.count ?? 0);

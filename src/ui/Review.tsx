@@ -1,0 +1,298 @@
+import { useState } from 'preact/hooks';
+import type { Content } from '../content/types';
+import { addDays, type Day } from '../domain/dates';
+import { ALL_CLEAR_XP, reviewRoundXp } from '../domain/game';
+import { addXp, type Progress } from '../domain/progress';
+import { grade, isTricky, memoryOf, stageOf, type Card } from '../domain/srs';
+import { GOAL_XP } from '../domain/streak';
+import { buildReviewQuestions, type Q } from '../practice/questions';
+import { mulberry32 } from '../practice/rng';
+import { countReviews, roundsOf, todaysList, waitingCount } from '../practice/today';
+import { useApp } from './ctx';
+import { Check, LeaveSheet, LessonHeader, MainButton, RotateCcw } from './kit';
+import { PhraseCard } from './PhraseCard';
+import { Practice, type PracticeResult } from './Practice';
+import { TabBar } from './TabBar';
+
+export interface Round {
+  ids: string[];
+  questions: Q[];
+  /** Tricky phrases, asked once more at the end of the round; never graded. */
+  encore: Q[];
+  /** Tricky phrases, whose cards show before the round. */
+  tricky: string[];
+}
+
+/** Round `n` of today's review: one question per phrase, harder as it gets stronger. */
+export function roundQuestions(ids: string[], n: number, c: Content, p: Progress, seed: number): Round {
+  const rand = mulberry32(seed + n);
+  const opts = { typing: p.settings.typing, stageOf: (id: string) => stageOf(p.cards[id]) };
+  const questions = buildReviewQuestions(ids, c, rand, opts);
+  const tricky = ids.filter((id) => isTricky(p.cards[id]));
+  const encore = tricky.length ? buildReviewQuestions(tricky, c, rand, opts) : [];
+  return { ids, questions, encore, tricky };
+}
+
+type Phase = { kind: 'teach'; at: number } | { kind: 'ask' } | { kind: 'break' } | { kind: 'end' };
+
+interface RoundResult {
+  xp: number;
+  stronger: number;
+  nowStrong: number;
+}
+
+interface Tally {
+  answered: number;
+  right: number;
+  base: number;
+  runs: number;
+  stronger: number;
+  nowStrong: number;
+  cleared: boolean;
+}
+
+const EMPTY: Tally = { answered: 0, right: 0, base: 0, runs: 0, stronger: 0, nowStrong: 0, cleared: false };
+const startOf = (r: Round): Phase => (r.tricky.length ? { kind: 'teach', at: 0 } : { kind: 'ask' });
+
+/**
+ * Today's review (design 6.3): the phrases most likely forgotten, up to 100 a day, in rounds of 20.
+ * Each round is graded and saved when it ends; leaving mid-round loses only that round.
+ */
+export function ReviewScreen({ seed }: { seed?: number }) {
+  const { content, progress, update, today, now } = useApp();
+  const [base] = useState(() => seed ?? Date.now());
+  const [plan] = useState(() => roundsOf(todaysList(content, progress, today)));
+  const [n, setN] = useState(0);
+  const [round, setRound] = useState<Round | null>(() => (plan.length ? roundQuestions(plan[0], 0, content, progress, base) : null));
+  const [phase, setPhase] = useState<Phase>(() => (round ? startOf(round) : { kind: 'ask' }));
+  const [last, setLast] = useState<RoundResult>({ xp: 0, stronger: 0, nowStrong: 0 });
+  const [tally, setTally] = useState<Tally>(EMPTY);
+  const [asking, setAsking] = useState(false);
+
+  if (!round) return <NothingToReview content={content} progress={progress} today={today} />;
+
+  const left = plan.slice(n + 1).flat().length;
+
+  function finishRound(r: PracticeResult) {
+    if (!round) return;
+    const day = now();
+    const before = progress.cards;
+    const graded: Record<string, Card> = {};
+    for (const id of round.ids) if (before[id]) graded[id] = grade(before[id], r.firstTry[id] ?? true, day);
+    const changed = Object.keys(graded);
+    const stronger = changed.filter((id) => memoryOf(graded[id]).s > memoryOf(before[id]).s).length;
+    const nowStrong = changed.filter((id) => stageOf(before[id]) < 3 && stageOf(graded[id]) >= 3).length;
+    const xp = reviewRoundXp(round.ids.length, r.bestRun);
+    const after = countReviews({ ...progress, cards: { ...before, ...graded } }, day, round.ids.length);
+    const isLast = n === plan.length - 1;
+    const cleared = isLast && todaysList(content, after, day).length === 0;
+    const gained = xp.total + (cleared ? ALL_CLEAR_XP : 0);
+    const ids = round.ids;
+    update((p) => {
+      const cards = { ...p.cards };
+      for (const id of ids) if (p.cards[id]) cards[id] = grade(p.cards[id], r.firstTry[id] ?? true, day);
+      return addXp(countReviews({ ...p, cards }, day, ids.length), gained, day);
+    });
+    setLast({ xp: xp.total, stronger, nowStrong });
+    setTally((t) => ({
+      answered: t.answered + ids.length,
+      right: t.right + ids.filter((id) => r.firstTry[id] ?? true).length,
+      base: t.base + xp.base,
+      runs: t.runs + xp.runs,
+      stronger: t.stronger + stronger,
+      nowStrong: t.nowStrong + nowStrong,
+      cleared,
+    }));
+    setPhase(isLast ? { kind: 'end' } : { kind: 'break' });
+  }
+
+  function keepGoing() {
+    const next = n + 1;
+    const r = roundQuestions(plan[next], next, content, progress, base);
+    window.scrollTo(0, 0);
+    setN(next);
+    setRound(r);
+    setPhase(startOf(r));
+  }
+
+  if (phase.kind === 'break') {
+    const done = tally.answered;
+    return (
+      <main class="screen summary round-break">
+        <h1>Round {n + 1} done</h1>
+        <p class="round-xp">+{last.xp} XP</p>
+        <div
+          class="today-bar"
+          role="progressbar"
+          aria-label="Today's review"
+          aria-valuemin={0}
+          aria-valuemax={done + left}
+          aria-valuenow={done}
+        >
+          <span style={{ width: `${(100 * done) / (done + left)}%` }} />
+        </div>
+        <p class="left-today">{left} left today</p>
+        <RoundStats stronger={last.stronger} nowStrong={last.nowStrong} />
+        <div class="summary-actions">
+          <MainButton label="Keep going" onClick={keepGoing} />
+          <a class="text-link" href="#/">
+            Done for now
+          </a>
+        </div>
+      </main>
+    );
+  }
+
+  if (phase.kind === 'end') {
+    const waiting = waitingCount(content, progress, now());
+    const xpToday = progress.xpByDay[now()] ?? 0;
+    const total = tally.base + tally.runs + (tally.cleared ? ALL_CLEAR_XP : 0);
+    return (
+      <main class="screen summary">
+        <div class="done-mark" aria-hidden="true">
+          <Check />
+        </div>
+        <h1>{tally.cleared ? 'All clear' : "That's today's review"}</h1>
+        <p class="mabrook">
+          <span class="ar" lang="ar" dir="rtl">
+            مبروك!
+          </span>{' '}
+          Mabrook!
+        </p>
+        <dl class="stats">
+          <div>
+            <dt>Phrases</dt>
+            <dd>{tally.answered}</dd>
+          </div>
+          <div>
+            <dt>Correct</dt>
+            <dd>{Math.round((100 * tally.right) / Math.max(tally.answered, 1))}%</dd>
+          </div>
+          <div>
+            <dt>XP</dt>
+            <dd>+{total}</dd>
+          </div>
+        </dl>
+        <ul class="xp-lines">
+          <li>
+            Review <b>+{tally.base}</b>
+          </li>
+          {tally.runs > 0 && (
+            <li>
+              Runs in a row <b>+{tally.runs}</b>
+            </li>
+          )}
+          {tally.cleared && (
+            <li>
+              All clear <b>+{ALL_CLEAR_XP}</b>
+            </li>
+          )}
+          <li class="goal">{xpToday >= GOAL_XP ? "Today's tea glass is full." : `Today: ${xpToday} of ${GOAL_XP} XP`}</li>
+        </ul>
+        <RoundStats stronger={tally.stronger} nowStrong={tally.nowStrong} />
+        {waiting > 0 && <p class="left-today">{waiting} more wait for tomorrow.</p>}
+        <div class="summary-actions">
+          <MainButton label="Home" href="#/" />
+        </div>
+      </main>
+    );
+  }
+
+  const sheet = asking && (
+    <LeaveSheet
+      what="review"
+      body={n === 0 ? undefined : "This round won't be saved. The rounds you finished are kept."}
+      onStay={() => setAsking(false)}
+      onLeave={() => {
+        location.hash = '#/';
+      }}
+    />
+  );
+
+  if (phase.kind === 'teach') {
+    const total = round.tricky.length + round.questions.length + round.encore.length;
+    const id = round.tricky[phase.at];
+    return (
+      <main class="screen lesson">
+        <LessonHeader step={phase.at} total={total} onQuit={() => setAsking(true)} />
+        <p class="label tricky-label">Tricky one · a quick look first</p>
+        <PhraseCard key={id} item={[id]} autoPlay />
+        <div class="bottom-bar">
+          <MainButton
+            label="Got it, next"
+            onClick={() => setPhase(phase.at + 1 < round.tricky.length ? { kind: 'teach', at: phase.at + 1 } : { kind: 'ask' })}
+          />
+        </div>
+        {sheet}
+      </main>
+    );
+  }
+
+  return (
+    <main class="screen lesson">
+      <Practice
+        key={n}
+        questions={round.questions}
+        encore={round.encore}
+        before={round.tricky.length}
+        onFinish={finishRound}
+        onQuit={() => setAsking(true)}
+      />
+      {sheet}
+    </main>
+  );
+}
+
+function RoundStats({ stronger, nowStrong }: { stronger: number; nowStrong: number }) {
+  return (
+    <ul class="round-stats">
+      <li>Got stronger: {stronger}</li>
+      {nowStrong > 0 && <li>Now strong: {nowStrong}</li>}
+    </ul>
+  );
+}
+
+function NothingToReview({ content, progress, today }: { content: Content; progress: Progress; today: Day }) {
+  const waiting = waitingCount(content, progress, today);
+  return (
+    <main class="screen with-tabs">
+      <h1>Review</h1>
+      <section class="card empty-card">
+        <div class="empty-icon" aria-hidden="true">
+          <RotateCcw />
+        </div>
+        {waiting > 0 ? (
+          <>
+            <h2>That's today's review</h2>
+            <p>{waiting} more wait for tomorrow.</p>
+          </>
+        ) : (
+          <>
+            <h2>Nothing due today</h2>
+            <p>{comingBack(content, progress.cards, today)}</p>
+          </>
+        )}
+      </section>
+      <TabBar current="review" />
+    </main>
+  );
+}
+
+/** When the next phrases come back, for the empty review screen. */
+export function comingBack(c: Content, cards: Record<string, Card>, today: Day): string {
+  const due = Object.entries(cards)
+    .filter(([id, card]) => id in c.phrases && card.due > today)
+    .map(([, card]) => card.due)
+    .sort();
+  const first = due[0];
+  if (!first) return "Finish a lesson and its phrases will come back here just before you'd forget them.";
+  const n = due.filter((d) => d === first).length;
+  const date = new Date(`${first}T12:00:00`);
+  const when =
+    first === addDays(today, 1)
+      ? 'tomorrow'
+      : first <= addDays(today, 6)
+        ? `on ${date.toLocaleDateString('en-GB', { weekday: 'long' })}`
+        : `on ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`;
+  return n === 1 ? `1 phrase comes back ${when}.` : `${n} phrases come back ${when}.`;
+}
