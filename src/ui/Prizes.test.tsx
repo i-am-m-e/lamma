@@ -49,14 +49,14 @@ test('a postcard arrives, turns over on a tap to its greeting from Tata to her, 
   expect(card.getAttribute('aria-pressed')).toBe('true');
   const back = card.querySelector('.pc-back') as HTMLElement;
   expect(within(back).getByText('salamat men eskendereyya!')).toBeTruthy();
-  expect(within(back).getByText(/Love, Tata/)).toBeTruthy();
+  expect(within(back).getByText('ba7ebbek, Tata')).toBeTruthy();
   expect(within(back).getByText('To: Sam')).toBeTruthy();
   const collection = screen.getByRole('list', { name: 'Your postcards' });
   expect(within(collection).getAllByRole('listitem')).toHaveLength(4);
   fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
   expect(screen.getByRole('heading', { name: 'A month of tea' })).toBeTruthy();
-  expect(screen.getByRole('img', { name: 'Ahwa mazbout' })).toBeTruthy();
-  expect(screen.getByText('ahwetek eh?')).toBeTruthy();
+  expect(screen.getByRole('img', { name: 'Ahwa' })).toBeTruthy();
+  expect(screen.getByText('2ahwa mazboot!')).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Keep it' }).getAttribute('href')).toBe('#/lesson/u1l2');
 });
 

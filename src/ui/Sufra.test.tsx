@@ -28,7 +28,7 @@ test('tapping a dish shows its name, what it is and its Masri line', () => {
   renderWithApp(<SufraScreen />, { content: c, progress: make(unit1Done) });
   fireEvent.click(screen.getByRole('button', { name: 'Koshari' }));
   const shown = screen.getByRole('region', { name: 'Koshari' });
-  expect(within(shown).getByText('teslam edek')).toBeTruthy();
+  expect(within(shown).getByText('ahlan beeki 3ala es-sofra!')).toBeTruthy();
   expect(within(shown).getByText('كشري')).toBeTruthy();
   expect(within(shown).getByText(/Cairo's favourite street food/)).toBeTruthy();
 });

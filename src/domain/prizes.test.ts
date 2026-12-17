@@ -13,6 +13,7 @@ import {
   finishedUnits,
   glassLevel,
   momentsOf,
+  GLASS_LINE,
   PLATE_LINE,
   platesOf,
   prizeBadge,
@@ -50,6 +51,31 @@ test('the sufra: koshari, ful, ta\'meya, molokhia, feteer, basbousa for Units 1 
     expect(d.kind).toBe('dish');
     expect(d.line.ar && d.line.tr && d.line.en && d.ar && d.about, d.id).toBeTruthy();
   }
+});
+
+test("each dish, drink and the full glass has the Masri line her partner chose", () => {
+  expect(DISHES.map((d) => d.line.tr)).toEqual([
+    'ahlan beeki 3ala es-sofra!',
+    'saba7 el-foll!',
+    'etnein ta3meyya sokhna, law sama7t!',
+    'molokheyyet Tata mafeesh zayyaha!',
+    'feteer bel-3asal lel-wlad!',
+    '7elwa zayyek!',
+    'ma7shi yom el-gom3a, inshallah!',
+    '3agabni awi!',
+    'kol sana w enti tayyeba!',
+    'Tata betsallem 3aleeki!',
+  ]);
+  const drinks = ['month', 'strong-50', 'strong-150', 'strong-300', 'perfect-round', 'welcome-back'];
+  expect(drinks.map((id) => badgePrize(id)?.line.tr)).toEqual([
+    '2ahwa mazboot!',
+    'karkadeh sa2e3 yerodd er-roo7!',
+    '3aseer 2asab sa2e3!',
+    'sa7lab sokhn fel-bard!',
+    'lamoon bel-ne3na3!',
+    'wa7ashteena! manga?',
+  ]);
+  expect(GLASS_LINE).toEqual({ ar: 'الشاي جاهز!', tr: 'esh-shai gahez!', en: "The tea's ready!" });
 });
 
 test('a unit is finished when every lesson and its chat are done', () => {

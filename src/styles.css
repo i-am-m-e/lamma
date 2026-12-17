@@ -3689,6 +3689,13 @@ input[type='password'] {
   font-size: 13px;
 }
 
+.pc-sign {
+  display: block;
+  margin-top: 6px;
+  font-style: italic;
+  font-size: 13px;
+}
+
 .pc-to {
   display: flex;
   flex-direction: column;

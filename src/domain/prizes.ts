@@ -39,26 +39,28 @@ const prize = (kind: PrizeKind, id: string, name: string, ar: string, line: Line
 export const DISH_LINE: PrizeLine = { ar: 'بالهنا والشفا', tr: 'bel-hana wel-shefa', en: 'Enjoy your meal!' };
 /** Said when the glass fills and a sugar cube drops in. */
 export const CUBE_LINE: PrizeLine = { ar: 'سكر زيادة!', tr: 'sokkar zeyada!', en: 'Extra sugar!' };
+/** On the round screen once the glass is full. */
+export const GLASS_LINE: PrizeLine = { ar: 'الشاي جاهز!', tr: 'esh-shai gahez!', en: "The tea's ready!" };
 /** On the round screen, while the glass fills. */
 export const TEA_LINE: PrizeLine = { ar: 'شاي بالنعناع؟', tr: 'shai bel-ne3na3?', en: 'Tea with mint?' };
 /** With a breakfast plate: every phrase in a lesson Strong. */
 export const PLATE_LINE: PrizeLine = { ar: 'فطار ملوك', tr: 'fetar molook', en: 'A breakfast for kings' };
 
 /**
- * The sufra: one dish per finished unit, in unit order. Units 1 to 6 are the design note's;
- * 7 to 10 are placeholders for the owner to choose.
+ * The sufra: one dish per finished unit, in unit order, each with the Masri line her partner chose
+ * (17 Dec). Units 1 to 6 are the design note's order; he settled 7 to 10 as they stand.
  */
 export const DISHES: Prize[] = [
-  prize('dish', 'koshari', 'Koshari', 'كشري', ['تسلم إيدك', 'teslam edek', 'Bless your hands (to the cook)'], "Rice, lentils and pasta under tomato sauce and crispy onions: Cairo's favourite street food."),
-  prize('dish', 'ful', 'Ful', 'فول', ['صباح الفل', 'saba7 el-foll', 'A morning of jasmine (a cheerful good morning)'], 'Fava beans with oil and cumin, the breakfast every Egyptian grew up on.'),
-  prize('dish', 'taameya', "Ta'meya", 'طعمية', ['سفرة دايمة', 'sofra dayma', 'May your table always be full (said after eating)'], "Egyptian falafel, made with fava beans, so it's green inside."),
-  prize('dish', 'molokhia', 'Molokhia', 'ملوخية', ['أنا شبعت', 'ana shebe3t', "I'm full"], 'A silky green soup of jute leaves and garlic, eaten with rice or bread.'),
-  prize('dish', 'feteer', 'Feteer', 'فطير', ['الأكل حلو أوي', 'el-akl 7elw awi', 'The food is really good'], 'Flaky layered pastry, with honey or with cheese.'),
-  prize('dish', 'basbousa', 'Basbousa', 'بسبوسة', ['حلوة زيك', '7elwa zayyek', 'Sweet, like you (to a woman)'], 'Semolina cake soaked in syrup, with an almond on every piece.'),
-  prize('dish', 'mahshi', 'Mahshi', 'محشي', ['كمان شوية؟', 'kaman shwayya?', 'A little more?'], 'Vine leaves and small vegetables stuffed with herby rice.'),
-  prize('dish', 'hawawshi', 'Hawawshi', 'حواوشي', ['ريحته تجنن', 'ri7to tegannen', 'It smells amazing'], 'Flatbread baked with spiced minced meat inside.'),
-  prize('dish', 'fatta', 'Fatta', 'فتة', ['كل سنة وانتو طيبين', 'kol sana w ento tayyebeen', 'Happy holidays, everyone'], 'Rice and crisp bread under a garlic tomato sauce: the feast-day dish.'),
-  prize('dish', 'om-ali', 'Om ali', 'أم علي', ['الحلو جاي', 'el-7elw gayy', "Dessert's coming"], 'Baked pastry in hot milk with nuts and raisins.'),
+  prize('dish', 'koshari', 'Koshari', 'كشري', ['أهلاً بيكي على السفرة!', 'ahlan beeki 3ala es-sofra!', 'Welcome to the table!'], "Rice, lentils and pasta under tomato sauce and crispy onions: Cairo's favourite street food."),
+  prize('dish', 'ful', 'Ful', 'فول', ['صباح الفل!', 'saba7 el-foll!', 'A morning of jasmine (a cheerful good morning)'], 'Fava beans with oil and cumin, the breakfast every Egyptian grew up on.'),
+  prize('dish', 'taameya', "Ta'meya", 'طعمية', ['اتنين طعمية سخنة، لو سمحت!', 'etnein ta3meyya sokhna, law sama7t!', 'Two hot ta\'meya, please!'], "Egyptian falafel, made with fava beans, so it's green inside."),
+  prize('dish', 'molokhia', 'Molokhia', 'ملوخية', ['ملوخية تاتا مفيش زيها!', 'molokheyyet Tata mafeesh zayyaha!', "Nothing beats Tata's molokhia!"], 'A silky green soup of jute leaves and garlic, eaten with rice or bread.'),
+  prize('dish', 'feteer', 'Feteer', 'فطير', ['فطير بالعسل للولاد!', 'feteer bel-3asal lel-wlad!', 'Feteer with honey for the kids!'], 'Flaky layered pastry, with honey or with cheese.'),
+  prize('dish', 'basbousa', 'Basbousa', 'بسبوسة', ['حلوة زيك!', '7elwa zayyek!', 'Sweet, like you (to a woman)'], 'Semolina cake soaked in syrup, with an almond on every piece.'),
+  prize('dish', 'mahshi', 'Mahshi', 'محشي', ['محشي يوم الجمعة، إن شاء الله!', 'ma7shi yom el-gom3a, inshallah!', 'Mahshi on Friday, God willing!'], 'Vine leaves and small vegetables stuffed with herby rice.'),
+  prize('dish', 'hawawshi', 'Hawawshi', 'حواوشي', ['عجبني أوي!', '3agabni awi!', 'I loved it!'], 'Flatbread baked with spiced minced meat inside.'),
+  prize('dish', 'fatta', 'Fatta', 'فتة', ['كل سنة وإنتي طيبة!', 'kol sana w enti tayyeba!', 'Happy holidays to you! (to a woman)'], 'Rice and crisp bread under a garlic tomato sauce: the feast-day dish.'),
+  prize('dish', 'om-ali', 'Om ali', 'أم علي', ['تاتا بتسلم عليكي!', 'Tata betsallem 3aleeki!', 'Tata sends her love!'], 'Baked pastry in hot milk with nuts and raisins.'),
 ];
 
 /** Postcards from four cities, each for one achievement (design note). */
@@ -72,14 +74,14 @@ const POSTCARD_FOR: Record<string, Prize> = {
 export const POSTCARDS: Prize[] = Object.values(POSTCARD_FOR);
 
 
-/** Drinks for the other achievements (kept from design 6.10; the note has none). */
+/** Drinks for the other achievements (kept from design 6.10; the note has none), with her partner's lines. */
 const DRINKS: Record<string, Prize> = {
-  month: prize('drink', 'ahwa', 'Ahwa mazbout', 'قهوة مظبوط', ['قهوتك إيه؟', 'ahwetek eh?', 'How do you take your coffee? (to a woman)']),
-  'strong-50': prize('drink', 'karkadeh', 'Karkadeh', 'كركديه', ['ساقع ولا سخن؟', 'sa2e3 walla sokhn?', 'Cold or hot?']),
-  'strong-150': prize('drink', 'asab', "'Asab", 'عصير قصب', ['خليها عليّا', 'khalleeha 3alayya', "It's on me"]),
-  'strong-300': prize('drink', 'sahlab', 'Sahlab', 'سحلب', ['الجو برد', 'el-gaw bard', "It's cold out"]),
-  'perfect-round': prize('drink', 'lamoon', "Lamoon bel na'na'", 'لمون بالنعناع', ['برافو عليكي', 'bravo 3aleki', 'Well done! (to a woman)']),
-  'welcome-back': prize('drink', 'mango', 'Mango juice', 'عصير مانجا', ['وحشتينا', 'wa7ashteena', 'We missed you (to a woman)']),
+  month: prize('drink', 'ahwa', 'Ahwa', 'قهوة', ['قهوة مظبوط!', '2ahwa mazboot!', 'Coffee, just right!']),
+  'strong-50': prize('drink', 'karkadeh', 'Karkadeh', 'كركديه', ['كركديه ساقع يرد الروح!', 'karkadeh sa2e3 yerodd er-roo7!', 'Cold hibiscus, so refreshing!']),
+  'strong-150': prize('drink', 'asab', "'Asab", 'عصير قصب', ['عصير قصب ساقع!', '3aseer 2asab sa2e3!', 'Cold sugarcane juice!']),
+  'strong-300': prize('drink', 'sahlab', 'Sahlab', 'سحلب', ['سحلب سخن في البرد!', 'sa7lab sokhn fel-bard!', 'Hot sahlab for the cold!']),
+  'perfect-round': prize('drink', 'lamoon', 'Lamoon', 'لمون', ['لمون بالنعناع!', 'lamoon bel-ne3na3!', 'Lemon with mint!']),
+  'welcome-back': prize('drink', 'mango', 'Mango juice', 'عصير مانجا', ['وحشتينا! مانجا؟', 'wa7ashteena! manga?', 'We missed you! Mango? (to a woman)']),
 };
 
 export const DRINK_BADGES = Object.keys(DRINKS);

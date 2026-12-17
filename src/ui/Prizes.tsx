@@ -123,7 +123,8 @@ function NewPostcard({ prize, next }: { prize: Prize; next: Action }) {
                 {prize.line.ar}
               </span>
               <b>{prize.line.tr}</b>
-              <small>{prize.line.en} Love, Tata</small>
+              <small>{prize.line.en}</small>
+              <span class="pc-sign">ba7ebbek, Tata</span>
             </span>
             <span class="pc-to">
               <img class="stamp" src={artUrl('dish-koshari')} alt="" width={46} height={46} />

@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { Content } from '../content/types';
 import { addDays, type Day } from '../domain/dates';
 import { awardBadges, earnedBadges } from '../domain/badges';
-import { awardPlates, badgePrize, summaryPrizes, TEA_LINE, type SummaryPrizes } from '../domain/prizes';
+import { awardPlates, badgePrize, GLASS_LINE, summaryPrizes, TEA_LINE, type SummaryPrizes } from '../domain/prizes';
 import { GLASS_XP, streak } from '../domain/streak';
 import { ActionButton, MasriLine, PlateToast, PrizeFlow, StatTiles } from './Prizes';
 import { glassLine } from './Summary';
@@ -185,7 +185,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
             <p class="left-today">
               {left} left today{last.nowStrong > 0 ? ` · ${last.nowStrong} now strong` : ''}
             </p>
-            <MasriLine line={TEA_LINE} />
+            <MasriLine line={last.xpToday >= GLASS_XP ? GLASS_LINE : TEA_LINE} />
             {plain.length > 0 && <NewBadges ids={plain} />}
             <div class="summary-actions">
               <ActionButton action={main} />
