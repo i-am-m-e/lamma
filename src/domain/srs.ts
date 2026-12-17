@@ -102,9 +102,15 @@ export function dueIds(cards: Record<string, Card>, today: Day): string[] {
 /**
  * Of two copies of one card (two phones, or a renamed phrase), the one reviewed more recently; on the
  * same day, the stronger. A card she has only just met (a phone that didn't have it yet met it again)
- * never replaces one she has reviewed.
+ * never replaces one she has reviewed, and a copy an old app saved without the memory fields never
+ * replaces the card it came from.
  */
 export function newerCard(a: Card, b: Card): Card {
+  // An old app copy saves cards without s/d/r; otherwise unchanged, that copy is the same card.
+  const stripped = (x: Card, y: Card) =>
+    !hasMemory(x) && hasMemory(y) && x.box === y.box && x.due === y.due && x.seen === y.seen && x.wrong === y.wrong;
+  if (stripped(a, b)) return b;
+  if (stripped(b, a)) return a;
   const justMet = (c: Card) => c.seen <= 1;
   if (justMet(a) !== justMet(b)) return justMet(a) ? b : a;
   const ma = memoryOf(a);

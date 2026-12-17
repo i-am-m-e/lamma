@@ -95,3 +95,14 @@ test('newerCard: a phrase only just met on another phone never replaces one she 
   // Release 1 introduced cards with seen 0.
   expect(newerCard(reviewed, { box: 1, due: '2026-12-16', seen: 0, wrong: 0 })).toBe(reviewed);
 });
+
+test('newerCard: a copy an old app saved without the memory fields keeps the memory', () => {
+  const full = grade(introduce('2026-12-14'), true, '2026-12-16'); // s 10.96, due 2026-12-27, box 3
+  const { s, d, r, ...stripped } = full;
+  expect([s, d, r]).toEqual([full.s, full.d, '2026-12-16']);
+  expect(newerCard(full, stripped)).toBe(full);
+  expect(newerCard(stripped, full)).toBe(full);
+  // Once the old app has actually reviewed it, its box or due day differ and the usual rule applies.
+  const reviewedThere = { ...stripped, box: 4, due: '2027-01-08', seen: stripped.seen + 1 };
+  expect(newerCard(full, reviewedThere)).toBe(reviewedThere);
+});
