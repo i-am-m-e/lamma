@@ -18,6 +18,9 @@ export interface BadgeEvents {
 }
 
 const STRONG_STEPS = [50, 150, 300];
+const LEARNED_STEP = 50;
+/** The unit whose chat brings the Aswan postcard (design note). */
+const CHAT_UNIT = 2;
 const WELCOME_BACK_ANSWERS = 50;
 const WELCOME_BACK_DAYS = 3;
 
@@ -26,11 +29,20 @@ export function badgeList(c: Content): Badge[] {
   return [
     { id: 'week', title: 'First week', how: 'A 7-day streak' },
     { id: 'month', title: 'A month of tea', how: 'A 30-day streak' },
+    { id: `learned-${LEARNED_STEP}`, title: `${LEARNED_STEP} phrases`, how: `Your first ${LEARNED_STEP} phrases learned` },
     ...STRONG_STEPS.map((n) => ({ id: `strong-${n}`, title: `${n} strong`, how: `${n} phrases at Strong or better` })),
+    { id: 'unit-strong', title: 'A whole unit', how: 'Every phrase in a unit at Strong' },
     ...c.units.map((u) => ({ id: `unit-${u.n}`, title: `${u.title}, all strong`, how: `Every phrase in Unit ${u.n} at Strong` })),
+    ...(chatOf(c)
+      ? [{ id: `chat-${CHAT_UNIT}`, title: chatOf(c)!.title, how: `The chat in Unit ${CHAT_UNIT} done` }]
+      : []),
     { id: 'perfect-round', title: 'Perfect round', how: 'A review round of 20 with no mistakes' },
     { id: 'welcome-back', title: 'Welcome back', how: `${WELCOME_BACK_ANSWERS} phrases reviewed in a day after ${WELCOME_BACK_DAYS}+ days away` },
   ];
+}
+
+function chatOf(c: Content) {
+  return c.units.find((u) => u.n === CHAT_UNIT)?.dialogue;
 }
 
 function unitStrong(c: Content, p: Progress, unit: number): boolean {
@@ -49,12 +61,18 @@ function cameBack(p: Progress, today: Day): boolean {
 /** Badges she has earned by now that she doesn't have yet. */
 export function earnedBadges(c: Content, p: Progress, today: Day, events: BadgeEvents = {}): string[] {
   const days = streak(p.xpByDay, today).count;
-  const strong = Object.keys(p.cards).filter((id) => id in c.phrases && stageOf(p.cards[id]) >= 3).length;
+  const learned = Object.keys(p.cards).filter((id) => id in c.phrases);
+  const strong = learned.filter((id) => stageOf(p.cards[id]) >= 3).length;
+  const units = Object.fromEntries(c.units.map((u) => [`unit-${u.n}`, unitStrong(c, p, u.n)]));
+  const chat = chatOf(c);
   const met: Record<string, boolean> = {
     week: days >= 7,
     month: days >= 30,
+    [`learned-${LEARNED_STEP}`]: learned.length >= LEARNED_STEP,
     ...Object.fromEntries(STRONG_STEPS.map((n) => [`strong-${n}`, strong >= n])),
-    ...Object.fromEntries(c.units.map((u) => [`unit-${u.n}`, unitStrong(c, p, u.n)])),
+    'unit-strong': Object.values(units).some(Boolean),
+    ...units,
+    [`chat-${CHAT_UNIT}`]: !!chat && chat.id in p.dialoguesDone,
     'perfect-round': !!events.perfectRound,
     'welcome-back': cameBack(p, today),
   };

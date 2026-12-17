@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { Prize, PrizeLine, SummaryPrizes } from '../domain/prizes';
 import { glassLine } from './Summary';
+import { GLASS_XP } from '../domain/streak';
 import { TeaGlass } from './TeaGlass';
 
 /** A prize picture's address (public/art). */
@@ -23,10 +24,10 @@ export function MasriLine({ line }: { line: PrizeLine }) {
 export function GlassMoment({ xpToday, streak, prizes }: { xpToday: number; streak: number; prizes: SummaryPrizes }) {
   return (
     <section class="summary-glass">
-      <TeaGlass xpToday={xpToday} streak={streak} from={prizes.from} cubes={prizes.cubes} mint={prizes.mint} drop={prizes.cube} />
+      <TeaGlass xpToday={xpToday} streak={streak} from={prizes.from} cubes={prizes.cubes} mint={prizes.to >= GLASS_XP} drop={prizes.full} />
       <p>
         {glassLine(xpToday)}
-        {prizes.cube && <strong class="cube-news">A sugar cube for today</strong>}
+        {prizes.full && <strong class="cube-news">A sugar cube for today</strong>}
       </p>
     </section>
   );

@@ -18,5 +18,5 @@ def test_the_budget_refuses_a_picture_that_would_pass_the_cap():
 
 def test_every_picture_has_a_unique_id_and_asks_for_no_text():
     ids = [a.id for a in ART]
-    assert len(ids) == len(set(ids)) == 27
+    assert len(ids) == len(set(ids)) == 21
     assert all("No text" in prompt_for(a) for a in ART)

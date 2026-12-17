@@ -80,7 +80,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
     stronger: 0,
     nowStrong: 0,
     badges: [],
-    prizes: { cube: false, from: 0, cubes: 0, mint: false },
+    prizes: { full: false, from: 0, to: 0, cubes: 0, postcards: [], drinks: [], plates: [] },
     xpToday: 0,
     streak: 0,
   });

@@ -61,8 +61,8 @@ ART = [
     Art("dish-fatta", "dish", "Fatta: a round dish of rice over crisp bread, covered in a garlic tomato sauce, with pieces of lamb on top"),
     Art("dish-hawawshi", "dish", "Hawawshi: two round crisp-baked flatbreads stuffed with spiced minced meat, cut in half to show the filling"),
     Art("dish-om-ali", "dish", "Om ali: an oval clay dish of baked pastry in milk with nuts and raisins, golden on top"),
-    Art("dish-konafa", "dish", "Konafa: a round tray of golden shredded-pastry dessert, one slice cut to show a cream filling, topped with chopped pistachios"),
-    Art("drink-shai", "drink", "Shai bel na'na': a small clear Egyptian tea glass of dark amber tea with fresh mint leaves in it, on a small saucer"),
+    Art("dish-basbousa", "dish", "Basbousa: a square tray of golden semolina cake cut into diamond pieces, each with a blanched almond on top, glistening with syrup"),
+    Art("dish-breakfast", "dish", "An Egyptian breakfast plate: a small bowl of ful with olive oil, a halved boiled egg, white cheese with tomato slices, a few olives and a round baladi bread"),
     Art("drink-ahwa", "drink", "Egyptian coffee in a small white demitasse cup with a light foam on top, beside a small brass coffee pot (kanaka)"),
     Art("drink-karkadeh", "drink", "Karkadeh: a tall glass of deep red hibiscus drink with ice, a few dried hibiscus flowers beside it"),
     Art("drink-asab", "drink", "'Asab: a tall glass of pale green-gold sugarcane juice with foam on top, a short piece of sugarcane beside it"),
@@ -71,14 +71,8 @@ ART = [
     Art("drink-mango", "drink", "A tall glass of thick orange mango juice, with a ripe mango beside it"),
     Art("postcard-cairo", "postcard", "A Cairo street corner: old apartment buildings with wooden balconies and shutters, a small kiosk, a minaret in the distance, warm afternoon light"),
     Art("postcard-alexandria", "postcard", "The Corniche in Alexandria: a curved seafront road along the blue Mediterranean, old cream buildings, small blue fishing boats"),
-    Art("postcard-felucca", "postcard", "A felucca with a white triangular sail on the Nile at sunset, palm trees on the far bank"),
-    Art("postcard-khan", "postcard", "Khan el-Khalili market in Cairo: a narrow lane with hanging brass lanterns, stone arches and stalls"),
-    Art("postcard-giza", "postcard", "The Giza pyramids at golden hour above warm desert sand"),
     Art("postcard-aswan", "postcard", "Aswan: the Nile with smooth granite rocks, colourful Nubian houses on the bank and a felucca"),
     Art("postcard-luxor", "postcard", "Luxor: tall columns of Karnak temple with carved hieroglyph-like patterns in warm light"),
-    Art("postcard-siwa", "postcard", "Siwa oasis: palm groves, a clear spring pool and the mud-brick ruins of Shali"),
-    Art("postcard-portsaid", "postcard", "Port Said: old buildings with wooden verandas by the Suez Canal, a ship passing"),
-    Art("postcard-dahab", "postcard", "Dahab: the Red Sea shore with turquoise water, the mountains of Sinai behind, low cushioned seaside cafés"),
 ]
 
 

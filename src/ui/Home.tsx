@@ -9,7 +9,8 @@ import { stageOf } from '../domain/srs';
 import { NUDGE_AT, todaysList, waitingCount } from '../practice/today';
 import { Check, ChevronRight, Flame, MessageCircle, PlayButton, RotateCcw } from './kit';
 import { Stars } from './Stars';
-import { badgePrize, dishFor, finishedUnits, sugarCubes } from '../domain/prizes';
+import { badgePrize, dishFor, finishedUnits, sugarCubeCount } from '../domain/prizes';
+import { GLASS_XP } from '../domain/streak';
 import { artUrl } from './Prizes';
 import { TeaGlass } from './TeaGlass';
 import { loadPlace } from '../practice/place';
@@ -68,7 +69,7 @@ export function Home({ content, progress, today }: { content: Content; progress:
 
       {earned && (
         <div class="level-line">
-          <TeaGlass xpToday={progress.xpByDay[today] ?? 0} streak={s.count} cubes={sugarCubes(progress.xpByDay, today).length} mint={'week' in progress.badges} />
+          <TeaGlass xpToday={progress.xpByDay[today] ?? 0} streak={s.count} cubes={sugarCubeCount(progress.xpByDay)} mint={(progress.xpByDay[today] ?? 0) >= GLASS_XP} />
           <a class="level-btn" href="#/sufra">
             <span class="level-n">Level {lv.n}</span> · <span class="level-title">{lv.title}</span>{' '}
             <span class="ar" lang="ar" dir="rtl">
