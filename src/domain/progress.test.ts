@@ -174,3 +174,61 @@ test('typing questions: on for saves from before the setting, and a choice to tu
   expect(loadProgress(fakeStorage(JSON.stringify({ version: 2, settings: { typing: false } }))).settings.typing).toBe(false);
   expect(loadProgress(fakeStorage(JSON.stringify({ version: 2, settings: { typing: 'no' } }))).settings.typing).toBe(true);
 });
+
+describe('review redesign fields', () => {
+  const fsrsCard = { box: 3, due: '2026-12-27', seen: 2, wrong: 0, s: 10.96, d: 2.11, r: '2026-12-16' };
+
+  test('FSRS memory on cards, review counts and badges survive a save and load', () => {
+    const p = {
+      ...defaultProgress(),
+      cards: { a: fsrsCard },
+      reviewsByDay: { '2026-12-16': 40 },
+      badges: { week: '2026-12-16' },
+    };
+    const storage = fakeStorage(null);
+    saveProgress(storage, p);
+    expect(loadProgress(storage)).toEqual(p);
+  });
+
+  test('damaged memory fields are dropped and the card falls back to its box', () => {
+    const raw = {
+      ...defaultProgress(),
+      cards: { a: { ...fsrsCard, s: -1, d: 40, r: 'soon' }, b: { ...fsrsCard, s: 'x' } },
+      reviewsByDay: { '2026-12-16': -3, bad: 4, '2026-12-15': 12 },
+      badges: { week: 'not a day', month: '2026-12-16' },
+    };
+    const p = importProgress(JSON.stringify(raw));
+    if ('error' in p) throw new Error(p.error);
+    expect(p.cards.a).toEqual({ box: 3, due: '2026-12-27', seen: 2, wrong: 0 });
+    expect(p.cards.b).toEqual({ box: 3, due: '2026-12-27', seen: 2, wrong: 0, d: 2.11, r: '2026-12-16' });
+    expect(p.reviewsByDay).toEqual({ '2026-12-15': 12 });
+    expect(p.badges).toEqual({ month: '2026-12-16' });
+  });
+
+  test('a release-1 save without the new fields loads with empty records', () => {
+    const p = importProgress(JSON.stringify({ version: 2, cards: { a: { box: 2, due: '2026-12-20', seen: 1, wrong: 0 } } }));
+    if ('error' in p) throw new Error(p.error);
+    expect(p.cards.a).toEqual({ box: 2, due: '2026-12-20', seen: 1, wrong: 0 });
+    expect(p.reviewsByDay).toEqual({});
+    expect(p.badges).toEqual({});
+  });
+
+  test('a year of ten units stays well under the sync server limit (64 KB)', () => {
+    const p = defaultProgress();
+    for (let u = 1; u <= 10; u++) {
+      for (let i = 0; i < 40; i++) p.cards[`u${u}-some-phrase-${i}`] = { ...fsrsCard, s: 123.45, d: 7.89 };
+      for (let l = 1; l <= 7; l++) p.lessonsDone[`u${u}l${l}`] = '2027-01-01';
+    }
+    for (let day = 0; day < 365; day++) p.xpByDay[addDaysFrom('2027-01-01', day)] = 85;
+    for (let i = 0; i < 20; i++) p.badges[`badge-${i}`] = '2027-01-01';
+    for (let day = 0; day < 7; day++) p.reviewsByDay[addDaysFrom('2027-12-25', day)] = 100;
+    const bytes = new TextEncoder().encode(JSON.stringify({ progress: p, savedAt: '2027-12-31T21:00:00.000Z' })).length;
+    expect(bytes).toBeLessThan(60_000);
+  });
+});
+
+function addDaysFrom(day: string, n: number): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}

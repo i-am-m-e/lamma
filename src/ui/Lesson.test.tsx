@@ -5,7 +5,7 @@ import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
 import { lessonXp } from '../domain/game';
 import { defaultProgress, type Progress } from '../domain/progress';
-import { dueIds } from '../domain/srs';
+import { dueIds, introduce } from '../domain/srs';
 import { teachingItems } from '../content/load';
 import { buildLessonQuestions, buildReviewQuestions, lessonSteps, subjectIds, type Q } from '../practice/questions';
 import { loadPlace } from '../practice/place';
@@ -89,7 +89,7 @@ function next() {
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 }
 
-test('a perfect first lesson: marked done, a card per phrase due tomorrow, and the full XP', () => {
+test('a perfect first lesson: marked done, a card per phrase due in 2 days, and the full XP', () => {
   const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
   const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
   learn();
@@ -101,7 +101,7 @@ test('a perfect first lesson: marked done, a card per phrase due tomorrow, and t
   expect(screen.getByText('Lesson complete')).toBeTruthy();
   const p = app.progress();
   expect(p.lessonsDone.u1l1).toBe(TODAY);
-  for (const id of l1.phraseIds) expect(p.cards[id]).toEqual({ box: 1, due: '2026-12-15', seen: 0, wrong: 0 });
+  for (const id of l1.phraseIds) expect(p.cards[id]).toEqual(introduce(TODAY));
   const xp = lessonXp({ mistakes: 0, bestRun: qs.length });
   expect(xp.total).toBeGreaterThanOrEqual(25);
   expect(p.xpByDay[TODAY]).toBe(xp.total);
@@ -150,8 +150,10 @@ test('a lesson mixes in phrases she knows (due ones first) and grades them too',
   }
   const p = app.progress();
   expect(p.xpByDay[TODAY]).toBe(lessonXp({ mistakes: 0, bestRun: qs.length }).total);
-  expect(p.cards['u1-ezzayak'].box).toBe(3);
-  expect(p.cards['u1-hamdulillah'].box).toBe(2);
+  // Both were right on the first try: each is stronger than its old box gap and was reviewed today.
+  expect(p.cards['u1-ezzayak'].s).toBeGreaterThan(3);
+  expect(p.cards['u1-hamdulillah'].s).toBeGreaterThan(1);
+  expect([p.cards['u1-ezzayak'].r, p.cards['u1-hamdulillah'].r]).toEqual([TODAY, TODAY]);
   expect(p.cards['u1-ezzayek']).toEqual(progress.cards['u1-ezzayek']);
 });
 
@@ -204,8 +206,8 @@ test('a review grades only the due cards and adds 10 XP', () => {
   }
   expect(screen.getByText('Review complete')).toBeTruthy();
   const p = app.progress();
-  expect(p.cards['u1-hamdulillah'].box).toBe(3);
-  expect(p.cards['u1-da-nourek'].box).toBe(4);
+  expect(p.cards['u1-hamdulillah'].s).toBeGreaterThan(3);
+  expect(p.cards['u1-da-nourek'].s).toBeGreaterThan(7);
   expect(p.cards['u1-ezzayek']).toEqual(progress.cards['u1-ezzayek']);
   expect(p.xpByDay[TODAY]).toBe(10);
 });
@@ -223,7 +225,7 @@ test('a lesson finished after midnight credits the day it finished', () => {
   const p = app.progress();
   expect(p.lessonsDone.u1l1).toBe('2026-12-15');
   expect(Object.keys(p.xpByDay)).toEqual(['2026-12-15']);
-  for (const id of l1.phraseIds) expect(p.cards[id].due).toBe('2026-12-16');
+  for (const id of l1.phraseIds) expect(p.cards[id].due).toBe('2026-12-17');
 });
 
 test('a lesson teaches two cards, then asks a quick question on them, with no skip button', () => {

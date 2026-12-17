@@ -32,6 +32,10 @@ export interface Progress {
   flags: Record<string, Flag>;
   /** One-time hints she has already been shown, e.g. 'hint:listen'. */
   seen: Record<string, true>;
+  /** Phrases answered in Review per day; only the last few days are kept. */
+  reviewsByDay: Record<Day, number>;
+  /** Badges she has earned, with the day. */
+  badges: Record<string, Day>;
 }
 
 export const STORAGE_KEY = 'lamma.v1';
@@ -47,6 +51,8 @@ export function defaultProgress(): Progress {
     settings: { name: '', helper: 'always', speed: 's', sfx: true, typing: true, checking: false, welcomed: false },
     flags: {},
     seen: {},
+    reviewsByDay: {},
+    badges: {},
   };
 }
 
@@ -71,9 +77,16 @@ function entries<T>(v: unknown, keep: (x: unknown) => T | undefined): Record<str
   return out;
 }
 
+const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
 function card(v: unknown): Card | undefined {
   if (!isObject(v) || !isDay(v.due) || !isCount(v.box) || v.box < 1 || v.box > INTERVALS.length) return undefined;
-  return { box: v.box, due: v.due, seen: isCount(v.seen) ? v.seen : 0, wrong: isCount(v.wrong) ? v.wrong : 0 };
+  const c: Card = { box: v.box, due: v.due, seen: isCount(v.seen) ? v.seen : 0, wrong: isCount(v.wrong) ? v.wrong : 0 };
+  // FSRS memory, kept field by field; a card missing any of them falls back to its box (srs.memoryOf).
+  if (isNumber(v.s) && v.s > 0) c.s = v.s;
+  if (isNumber(v.d) && v.d >= 1 && v.d <= 10) c.d = v.d;
+  if (isDay(v.r)) c.r = v.r;
+  return c;
 }
 
 function flag(v: unknown): Flag | undefined {
@@ -133,6 +146,10 @@ function sanitize(raw: Record<string, unknown>): Progress {
       welcomed: pick(s.welcomed, bool, Object.keys(lessonsDone).length > 0),
     },
     seen: entries(raw.seen, (v) => (v === true ? (true as const) : undefined)),
+    reviewsByDay: Object.fromEntries(
+      Object.entries(entries(raw.reviewsByDay, (v) => (isCount(v) ? v : undefined))).filter(([k]) => isDay(k)),
+    ),
+    badges: entries(raw.badges, day),
   };
 }
 

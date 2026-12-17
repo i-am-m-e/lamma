@@ -34,3 +34,13 @@ export function weekKey(day: Day): string {
   const week = 1 + Math.round((d.getTime() - firstThursday.getTime()) / (7 * 86_400_000));
   return `${year}-W${pad(week)}`;
 }
+
+/** Whole days from `from` to `to` (negative when `to` is earlier). */
+export function daysBetween(from: Day, to: Day): number {
+  return Math.round((Date.UTC(...ymd(to)) - Date.UTC(...ymd(from))) / 86_400_000);
+}
+
+function ymd(day: Day): [number, number, number] {
+  const [y, m, d] = day.split('-').map(Number);
+  return [y, m - 1, d];
+}

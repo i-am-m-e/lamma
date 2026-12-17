@@ -28,7 +28,7 @@ function findLesson(c: Content, id: string): Lesson | undefined {
 /** Introduce new phrases, grade the ones she already had. */
 function gradeCards(cards: Record<string, Card>, ids: Iterable<string>, firstTry: Record<string, boolean>, today: Day) {
   const next = { ...cards };
-  for (const id of ids) next[id] = next[id] ? grade(next[id], firstTry[id] ?? true, today) : introduce(today);
+  for (const id of ids) next[id] = next[id] ? grade(next[id], firstTry[id] ?? true, today) : introduce(today, firstTry[id] ?? true);
   return next;
 }
 
