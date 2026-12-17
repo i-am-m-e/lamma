@@ -97,6 +97,7 @@ test('each new lesson card opens at the top of the page', () => {
 
 const COPY: Q = { kind: 'type', phraseId: 'u1-hamdulillah', show: true };
 const RECALL: Q = { kind: 'type', phraseId: 'u1-hamdulillah', show: false };
+const ONE_WORD: Q = { kind: 'type', phraseId: 'u1-hamdulillah', show: false, blank: 1 };
 
 function typeAnswer(value: string) {
   fireEvent.input(screen.getByLabelText('Your answer in Arabic'), { target: { value } });
@@ -119,6 +120,25 @@ test('"From memory" shows the English, hides the Arabic and has a play button', 
   expect(screen.getByText("Thank God (I'm fine)")).toBeTruthy();
   expect(screen.queryByText('الحمد')).toBeNull();
   expect(screen.getAllByRole('button', { name: /Play/ }).length).toBeGreaterThan(0);
+});
+
+test('"The missing word" shows the phrase with a gap, and only that word is checked', () => {
+  const onAnswer = vi.fn();
+  const { unmount } = renderWithApp(<QuestionView q={ONE_WORD} answered={false} onAnswer={onAnswer} />, { content: c });
+  expect(screen.getByRole('heading', { name: 'Type the missing word' })).toBeTruthy();
+  expect(screen.getByText("Thank God (I'm fine)")).toBeTruthy();
+  const frame = screen.getByLabelText('The phrase, with a word missing');
+  expect(frame.textContent).toContain('الحمد');
+  expect(frame.textContent).not.toContain('لله');
+  typeAnswer('لله');
+  fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+  expect(onAnswer).toHaveBeenCalledWith(true);
+  unmount();
+  const wrong = vi.fn();
+  renderWithApp(<QuestionView q={ONE_WORD} answered={false} onAnswer={wrong} />, { content: c });
+  typeAnswer('الحمد');
+  fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+  expect(wrong).toHaveBeenCalledWith(false);
 });
 
 test('Latin letters: the keyboard hint shows and Check waits', () => {

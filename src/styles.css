@@ -3821,3 +3821,16 @@ input[type='password'] {
   transition-duration: 1ms !important;
   transition-delay: 0ms !important;
 }
+
+/* Type the missing word: the phrase with a gap where her word goes. */
+.gap-frame {
+  font-size: 26px;
+  line-height: 1.7;
+  margin: 4px 0 8px;
+}
+.gap-frame .gap {
+  display: inline-block;
+  min-width: 3.2em;
+  border-bottom: 2px solid var(--table-rim);
+  vertical-align: -0.15em;
+}

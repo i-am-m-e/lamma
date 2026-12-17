@@ -216,19 +216,37 @@ describe('typing questions', () => {
     }
   });
 
-  test('the first earlier phrase mixed into a lesson is typed from memory', () => {
+  test('the first earlier phrase mixed into a lesson asks for one missing word, not the whole phrase', () => {
+    const blanks = new Set<number>();
     for (const seed of SEEDS) {
       const qs = typing(buildLessonQuestions(l2, c, ['u1-hamdulillah', 'u1-ezzayek'], mulberry32(seed)));
       expect(qs.filter((q) => q.show)).toHaveLength(1);
-      expect(qs.filter((q) => !q.show)).toEqual([{ kind: 'type', phraseId: 'u1-hamdulillah', show: false }]);
+      const recall = qs.filter((q) => !q.show);
+      expect(recall).toHaveLength(1);
+      expect(recall[0]).toMatchObject({ kind: 'type', phraseId: 'u1-hamdulillah', show: false });
+      blanks.add(recall[0].blank!);
+    }
+    for (const b of blanks) expect([0, 1]).toContain(b); // الحمد or لله
+  });
+
+  test('a missing word is never asked of a one-word phrase, and is always a word of two letters or more', () => {
+    const qs = typing(SEEDS.flatMap((seed) => buildReviewQuestions(['u1-ezzayek', 'u1-hamdulillah', 'u1-nawwarti'], c, mulberry32(seed), { stageOf: () => 2 })));
+    expect(qs.length).toBeGreaterThan(0);
+    for (const q of qs) {
+      expect(q.phraseId).toBe('u1-hamdulillah');
+      expect(tokens(c.phrases[q.phraseId].ar)[q.blank!].length).toBeGreaterThan(1);
     }
   });
 
-  test('reviews mix in typing from memory', () => {
+  test('reviews mix in typing from memory: one missing word while Growing, the whole phrase once Strong', () => {
     const ids = ['u1-ezzayek', 'u1-hamdulillah', 'u1-da-nourek', 'u1-nawwarti'];
-    const qs = typing(SEEDS.flatMap((seed) => buildReviewQuestions(ids, c, mulberry32(seed), { stageOf: () => 3 })));
-    expect(qs.length).toBeGreaterThan(0);
-    for (const q of qs) expect(q.show).toBe(false);
+    const at = (stage: number) => typing(SEEDS.flatMap((seed) => buildReviewQuestions(ids, c, mulberry32(seed), { stageOf: () => stage })));
+    const growing = at(2);
+    expect(growing.length).toBeGreaterThan(0);
+    for (const q of growing) expect(q.blank).toBeDefined();
+    const strong = at(3);
+    expect(strong.some((q) => q.blank === undefined)).toBe(true);
+    for (const q of [...growing, ...strong]) expect(q.show).toBe(false);
   });
 
   test('with the setting off there are no typing questions', () => {
@@ -264,9 +282,10 @@ describe('buildReviewQuestions', () => {
     expect(new Set(unstaged)).toEqual(new Set(['listen', 'read']));
   });
 
-  test('Growing phrases: the Arabic for the English, building it, or who you would say it to', () => {
+  test('Growing phrases: the Arabic for the English, building it, who you would say it to, or one word typed', () => {
     const kinds = kindsFor(2);
-    for (const k of kinds) expect(['toArabic', 'build', 'whoTo']).toContain(k);
+    for (const k of kinds) expect(['toArabic', 'build', 'whoTo', 'type']).toContain(k);
+    expect(kindsFor(2, false).has('type')).toBe(false);
     expect(kinds.has('whoTo')).toBe(true);
     expect(kinds.has('build')).toBe(true);
   });

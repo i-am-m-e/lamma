@@ -24,8 +24,11 @@ export type Q =
   /** tileTr: each tile's word in Latin letters, or '' when the phrase's words don't line up. */
   | { kind: 'build'; phraseId: string; tiles: string[]; tileTr: string[]; answer: string[] }
   | { kind: 'reply'; promptId: string; options: string[]; answer: number }
-  /** Type the phrase on the Arabic keyboard: copying it (show) or from memory. */
-  | { kind: 'type'; phraseId: string; show: boolean };
+  /**
+   * Type the phrase on the Arabic keyboard: copying it (show) or from memory. With `blank`, only that word
+   * (its index in tokens(ar)) is typed, the rest of the phrase shown: the step before typing it whole.
+   */
+  | { kind: 'type'; phraseId: string; show: boolean; blank?: number };
 
 /** What a question set may include. */
 export interface QuestionOptions {
@@ -50,6 +53,15 @@ const RECALL_WORDS = 3;
 
 const typeIt = (p: Phrase | undefined, show: boolean): Q | null =>
   p && (show || tokens(p.ar).length <= RECALL_WORDS) ? { kind: 'type', phraseId: p.id, show } : null;
+
+/** One word of the phrase to type, the rest shown; only for phrases of two words or more. */
+function typeWord(p: Phrase | undefined, rand: Rand): Q | null {
+  if (!p) return null;
+  const words = tokens(p.ar);
+  const can = words.flatMap((w, i) => (normalizeArabic(w).length > 1 ? [i] : []));
+  if (words.length < 2 || can.length === 0) return null;
+  return { kind: 'type', phraseId: p.id, show: false, blank: can[Math.floor(rand() * can.length)] };
+}
 
 /** The phrases a question tests: these get graded after the session. */
 export function subjectIds(q: Q): string[] {
@@ -260,7 +272,8 @@ export function buildLessonQuestions(lesson: Lesson, c: Content, knownIds: strin
   if (typing) add(typeIt(c.phrases[pick(lesson.phraseIds, rand)!], true));
 
   const earlierKinds = ROTATION.slice(0, 3);
-  if (interleaved[0] && !(typing && add(typeIt(c.phrases[interleaved[0]], false)))) rotate(interleaved[0], 0, earlierKinds);
+  // The earlier phrase: one of its words typed (the whole phrase waits until it's Strong).
+  if (interleaved[0] && !(typing && add(typeWord(c.phrases[interleaved[0]], rand)))) rotate(interleaved[0], 0, earlierKinds);
 
   const notAsked = lesson.phraseIds.filter((id) => !asked.has(id));
   const alreadyAsked = lesson.phraseIds.filter((id) => asked.has(id));
@@ -287,20 +300,21 @@ export function buildLessonQuestions(lesson: Lesson, c: Content, knownIds: strin
   return shuffle(capped, rand);
 }
 
-type ReviewKind = 'listen' | 'read' | 'toArabic' | 'build' | 'whoTo' | 'type' | 'reply';
+type ReviewKind = 'listen' | 'read' | 'toArabic' | 'build' | 'whoTo' | 'typeWord' | 'type' | 'reply';
 
 /** The question kinds for each stage, easiest stage first; a stage falls back to the easier ones. */
 function stageKinds(typing: boolean): ReviewKind[][] {
   return [
     ['listen', 'read'],
-    ['toArabic', 'build', 'whoTo'],
+    typing ? ['toArabic', 'build', 'whoTo', 'typeWord'] : ['toArabic', 'build', 'whoTo'],
     typing ? ['type', 'reply', 'build'] : ['reply', 'build', 'toArabic'],
   ];
 }
 
 /**
  * One question per phrase, harder as the phrase gets stronger (design 6.2): Learning phrases are
- * recognised, Growing ones produced from choices, Strong and Mastered ones typed or answered as a reply.
+ * recognised, Growing ones produced from choices or one word typed, Strong and Mastered ones typed whole
+ * or answered as a reply.
  * The kind rotates within the stage and falls back to easier ones when a phrase can't be asked that way.
  */
 export function buildReviewQuestions(ids: string[], c: Content, rand: Rand, { typing = true, stageOf }: ReviewOptions = {}): Q[] {
@@ -330,6 +344,8 @@ function reviewQuestion(kind: ReviewKind, p: Phrase, c: Content, rand: Rand, ids
   switch (kind) {
     case 'whoTo':
       return p.forms?.length && ADDRESSABLE.has(p.to) ? whoTo([p.id, ...p.forms], p.id, c, rand) : null;
+    case 'typeWord':
+      return typeWord(p, rand);
     case 'type':
       return typeIt(p, false);
     case 'reply': {
