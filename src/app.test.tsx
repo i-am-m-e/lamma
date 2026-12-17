@@ -11,6 +11,8 @@ test('hash routes', () => {
   expect(parseRoute('#/check')).toEqual({ name: 'check' });
   expect(parseRoute('#/phrases/2')).toEqual({ name: 'phrases', unit: 2 });
   expect(parseRoute('#/sufra')).toEqual({ name: 'sufra' });
+  expect(parseRoute('#/lessons')).toEqual({ name: 'lessons' });
+  expect(parseRoute('#/sufra/dish-ful')).toEqual({ name: 'sufra', arriving: 'dish-ful' });
   expect(parseRoute('#/account/new')).toEqual({ name: 'account', screen: 'new' });
   expect(parseRoute('#/account/signin')).toEqual({ name: 'account', screen: 'signin' });
   expect(parseRoute('#/account/forgot')).toEqual({ name: 'account', screen: 'forgot' });

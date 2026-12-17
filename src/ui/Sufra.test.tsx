@@ -12,22 +12,33 @@ const TODAY = '2026-12-14';
 const make = (over: Partial<Progress> = {}): Progress => ({ ...defaultProgress(), ...over });
 const unit1Done = { lessonsDone: { u1l1: TODAY, u1l2: TODAY }, dialoguesDone: { 'u1-dlg': TODAY } };
 
-test('the table has a place per unit: the dish of each finished unit, an empty plate for the rest', () => {
+test('the table has ten places, one per unit: the dish of each finished unit, an empty plate for the rest', () => {
   renderWithApp(<SufraScreen />, { content: c, progress: make(unit1Done) });
+  expect(screen.getByRole('heading', { name: '1 of 10 dishes' })).toBeTruthy();
   const table = screen.getByRole('list', { name: 'The sufra' });
   const places = within(table).getAllByRole('listitem');
-  expect(places).toHaveLength(2);
-  expect(within(places[0]).getByRole('img', { name: 'Ful medames' })).toBeTruthy();
+  expect(places).toHaveLength(10);
+  expect(within(places[0]).getByRole('img', { name: 'Koshari' })).toBeTruthy();
   expect(places[1].textContent).toMatch(/Unit 2/);
   expect(within(places[1]).queryByRole('img')).toBeNull();
+  expect(places[9].textContent).toMatch(/Unit 10/);
 });
 
-test('tapping a dish shows its name and Masri line', () => {
+test('tapping a dish shows its name, what it is and its Masri line', () => {
   renderWithApp(<SufraScreen />, { content: c, progress: make(unit1Done) });
-  fireEvent.click(screen.getByRole('button', { name: 'Ful medames' }));
-  const shown = screen.getByRole('region', { name: 'Ful medames' });
-  expect(within(shown).getByText('bel-hana wel-shefa')).toBeTruthy();
-  expect(within(shown).getByText('فول مدمس')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Koshari' }));
+  const shown = screen.getByRole('region', { name: 'Koshari' });
+  expect(within(shown).getByText('teslam edek')).toBeTruthy();
+  expect(within(shown).getByText('كشري')).toBeTruthy();
+  expect(within(shown).getByText(/Cairo's favourite street food/)).toBeTruthy();
+});
+
+test('a dish that has just arrived lands on its place with a gold ring, and is the one shown', () => {
+  renderWithApp(<SufraScreen arriving="dish-koshari" />, { content: c, progress: make(unit1Done) });
+  const places = within(screen.getByRole('list', { name: 'The sufra' })).getAllByRole('listitem');
+  expect(places[0].classList.contains('arrive')).toBe(true);
+  expect(places[1].classList.contains('arrive')).toBe(false);
+  expect(screen.getByRole('region', { name: 'Koshari' })).toBeTruthy();
 });
 
 test('an empty table says how its first dish arrives', () => {
@@ -35,17 +46,32 @@ test('an empty table says how its first dish arrives', () => {
   expect(screen.getByText(/Finish a unit's lessons and chat/)).toBeTruthy();
 });
 
-test('drinks and postcards: earned ones flip to their Masri line, the rest say how to earn them', () => {
+test('postcards: earned ones turn over to their greeting, the rest say how to earn them', () => {
   renderWithApp(<SufraScreen />, { content: c, progress: make({ badges: { week: '2026-12-12' } }) });
-  const gallery = screen.getByRole('region', { name: 'Drinks and postcards' });
-  const tea = within(gallery).getByRole('button', { name: /First week/ });
-  expect(tea.textContent).toMatch(/Earned 12 December/);
-  expect(tea.getAttribute('aria-pressed')).toBe('false');
-  fireEvent.click(tea);
-  expect(tea.getAttribute('aria-pressed')).toBe('true');
-  expect(within(tea).getByText('teshrabi shai?')).toBeTruthy();
-  const locked = within(gallery).getByText('A month of tea').closest('li') as HTMLElement;
+  // Three here: the Aswan postcard is for Unit 2's chat, and this Unit 2 has none.
+  const cards = screen.getByRole('region', { name: 'Postcards 1 of 3' });
+  const alex = within(cards).getByRole('button', { name: /First week/ });
+  expect(alex.textContent).toMatch(/Earned 12 December/);
+  expect(alex.getAttribute('aria-pressed')).toBe('false');
+  fireEvent.click(alex);
+  expect(alex.getAttribute('aria-pressed')).toBe('true');
+  expect(within(alex).getByText('salamat men eskendereyya!')).toBeTruthy();
+  const locked = within(cards).getByText('50 phrases').closest('li') as HTMLElement;
+  expect(locked.classList.contains('locked')).toBe(true);
+  expect(locked.textContent).toMatch(/Your first 50 phrases learned/);
+  expect(within(locked).queryByRole('button')).toBeNull();
+});
+
+test('drinks: the rest say how to earn them', () => {
+  renderWithApp(<SufraScreen />, { content: c });
+  const drinks = screen.getByRole('region', { name: 'Drinks 0 of 6' });
+  const locked = within(drinks).getByText('A month of tea').closest('li') as HTMLElement;
   expect(locked.classList.contains('locked')).toBe(true);
   expect(locked.textContent).toMatch(/A 30-day streak/);
-  expect(within(locked).queryByRole('button')).toBeNull();
+});
+
+test('the counts: breakfast plates and sugar cubes, which are never taken away', () => {
+  renderWithApp(<SufraScreen />, { content: c, progress: make({ xpByDay: { '2026-12-01': 45, '2026-12-03': 40, '2026-12-14': 12 } }) });
+  expect(screen.getByLabelText('2 sugar cubes')).toBeTruthy();
+  expect(screen.getByLabelText('0 breakfast plates')).toBeTruthy();
 });

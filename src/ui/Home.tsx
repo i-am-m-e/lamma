@@ -1,21 +1,17 @@
 import { phraseClip } from '../audio/clips';
-import { teachingItems } from '../content/load';
-import type { Content, Lesson, Phrase, Unit } from '../content/types';
+import type { Content, Lesson, Phrase } from '../content/types';
 import type { Day } from '../domain/dates';
-import { level, totalXp, unitStars } from '../domain/game';
+import { DISHES, dishFor, finishedUnits, glassLevel, sugarCubeCount } from '../domain/prizes';
 import type { Progress } from '../domain/progress';
-import { streak } from '../domain/streak';
 import { stageOf } from '../domain/srs';
-import { NUDGE_AT, todaysList, waitingCount } from '../practice/today';
-import { Check, ChevronRight, Flame, MessageCircle, PlayButton, RotateCcw } from './kit';
-import { Stars } from './Stars';
-import { badgePrize, dishFor, finishedUnits, sugarCubeCount } from '../domain/prizes';
-import { GLASS_XP } from '../domain/streak';
-import { artUrl } from './Prizes';
-import { TeaGlass } from './TeaGlass';
+import { GLASS_XP, streak } from '../domain/streak';
 import { loadPlace } from '../practice/place';
+import { todaysList, waitingCount } from '../practice/today';
 import { storage } from '../state';
+import { PlayButton } from './kit';
+import { artUrl } from './Prizes';
 import { nextBack } from './Review';
+import { SugarCubes, TeaGlass } from './TeaGlass';
 
 /** The first lesson not done yet, in unit order. */
 export function nextLesson(c: Content, p: Progress): Lesson | null {
@@ -23,24 +19,26 @@ export function nextLesson(c: Content, p: Progress): Lesson | null {
   return null;
 }
 
-function greeting(hour = new Date().getHours()): string {
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
+/** The greeting for the time of day, in English and Masri. */
+export function greeting(hour = new Date().getHours()): { en: string; tr: string; ar: string } {
+  if (hour < 12) return { en: 'Good morning', tr: 'saba7 el-kheir!', ar: 'صباح الخير' };
+  if (hour < 18) return { en: 'Good afternoon', tr: 'masa2 el-kheir!', ar: 'مساء الخير' };
+  return { en: 'Good evening', tr: 'masa2 el-kheir!', ar: 'مساء الخير' };
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+/**
+ * Today (design note): the review first, inside today's tea card; then how strong her phrases
+ * are, today's phrase and the sufra. The lessons themselves live on the Lessons tab.
+ */
 export function Home({ content, progress, today }: { content: Content; progress: Progress; today: Day }) {
   const next = nextLesson(content, progress);
-  const nextUnit = next ? content.units.find((u) => u.n === next.unit) : undefined;
-  const waiting = waitingCount(content, progress, today);
   const listed = todaysList(content, progress, today).length;
+  const waiting = waitingCount(content, progress, today);
   const s = streak(progress.xpByDay, today);
-  const xp = totalXp(progress);
-  const earned = xp > 0;
-  const lv = level(xp);
   const name = progress.settings.name.trim();
+  const g = greeting();
   const learned = Object.keys(progress.cards)
     .filter((id) => id in content.phrases)
     .sort();
@@ -51,142 +49,138 @@ export function Home({ content, progress, today }: { content: Content; progress:
     <main class="screen home with-tabs">
       <header class="home-top">
         <div>
-          <p class="hello">{greeting()}</p>
-          <h1 class="ahlan">
-            {name ? `Ahlan, ${name}!` : 'Ahlan!'}
-            <span class="ar" lang="ar" dir="rtl">
-              أهلاً
-            </span>
+          <h1>
+            {g.en}
+            {name ? `, ${name}` : ''}
           </h1>
+          <p class="sub">
+            {g.tr}{' '}
+            <span class="ar" lang="ar" dir="rtl">
+              {g.ar}
+            </span>
+          </p>
         </div>
         {s.count > 0 && (
-          <span class="streak">
-            <Flame aria-hidden="true" />
-            {plural(s.count, 'day')}
+          <span class="pill streak-pill" role="img" aria-label={`${plural(s.count, 'day')} of tea in a row`}>
+            <SugarCubes count={2} size={26} />
+            {s.count}
           </span>
         )}
       </header>
 
-      {earned && (
-        <div class="level-line">
-          <TeaGlass xp={progress.xpByDay[today] ?? 0} streak={s.count} cubes={sugarCubeCount(progress.xpByDay)} size={44} />
-          <a class="level-btn" href="#/sufra">
-            <span class="level-n">Level {lv.n}</span> · <span class="level-title">{lv.title}</span>{' '}
-            <span class="ar" lang="ar" dir="rtl">
-              {lv.titleAr}
-            </span>
-          </a>
-        </div>
-      )}
+      <TeaCard
+        xp={progress.xpByDay[today] ?? 0}
+        streak={s.count}
+        cubes={sugarCubeCount(progress.xpByDay)}
+        listed={listed}
+        next={next}
+        resume={next ? loadPlace(storage(), next.id, content) !== null : false}
+        reviewLine={reviewLine(content, progress, today, waiting)}
+      />
 
-      <a class={listed ? 'review-card due' : 'review-card'} href="#/review">
-        <span class="review-icon">
-          <RotateCcw aria-hidden="true" />
-        </span>
-        <span class="row-text">
-          <strong>Today's review</strong>
-          <small>{reviewLine(content, progress, today, listed, waiting)}</small>
-        </span>
-        <ChevronRight class="row-go" aria-hidden="true" />
-      </a>
-
-      {next && nextUnit ? (
-        <NextCard
-          lesson={next}
-          unit={nextUnit}
-          content={content}
-          progress={progress}
-          resume={loadPlace(storage(), next.id, content) !== null}
-          waiting={waiting}
-        />
-      ) : (
-        <p class="all-done">Every lesson is done. Mabrook!</p>
-      )}
+      {learned.length > 0 && <PhrasesCard content={content} progress={progress} today={today} learned={learned.length} />}
 
       {todays && <TodaysPhrase phrase={todays} helper={progress.settings.helper !== 'off'} />}
 
-      {earned && <SufraRow content={content} progress={progress} />}
-
-      {content.units.map((u) => (
-        <UnitSection key={u.n} unit={u} content={content} progress={progress} next={next} earned={earned} />
-      ))}
+      <SufraCard content={content} progress={progress} />
     </main>
   );
 }
 
-/** Your sufra on Home: the dishes won so far (design 6.10), linking to the table. */
-function SufraRow({ content, progress }: { content: Content; progress: Progress }) {
-  const units = finishedUnits(content, progress);
-  const dishes = units.map(dishFor).filter((d) => d !== undefined);
-  const prizes = Object.keys(progress.badges).filter((id) => badgePrize(id)).length;
-  const firstOpen = content.units.find((u) => !units.includes(u.n));
-  const line = dishes.length
-    ? `${dishes.length === 1 ? '1 dish' : `${dishes.length} dishes`} · ${plural(prizes, 'prize')}`
-    : `Finish Unit ${firstOpen?.n ?? 1} for its first dish`;
+interface TeaProps {
+  xp: number;
+  streak: number;
+  cubes: number;
+  /** Phrases in today's review. */
+  listed: number;
+  next: Lesson | null;
+  resume: boolean;
+  /** When nothing is listed: where the review stands. */
+  reviewLine: string;
+}
+
+/** Today's glass: how full it is and the one step that fills it, the review first. */
+function TeaCard({ xp, streak, cubes, listed, next, resume, reviewLine }: TeaProps) {
+  const level = glassLevel(xp);
+  const full = xp >= GLASS_XP;
+  const state = full ? 'Full. Well done!' : level >= 0.6 ? 'Nearly full' : level >= 0.45 ? 'Half full' : xp > 0 ? 'Started' : 'Ready to fill';
+  const lessonHref = next ? `#/lesson/${next.id}` : undefined;
+  let line: string;
+  let action: { label: string; href: string } | undefined;
+  if (listed > 0) {
+    line = full ? "Today's review is still waiting." : `Review ${plural(listed, 'phrase')}, then one new lesson fills it.`;
+    action = { label: `Start review · ${listed}`, href: '#/review' };
+  } else if (next && lessonHref) {
+    line = full ? 'Anything more today is extra.' : 'One new lesson fills it.';
+    action = { label: resume ? 'Carry on' : full ? 'Next lesson' : 'Start a lesson', href: lessonHref };
+  } else {
+    line = 'Every lesson is done. Mabrook!';
+  }
   return (
-    <a class="sufra-row" href="#/sufra">
-      <span class="sufra-thumbs">
-        {dishes.slice(-4).map((d) => (
-          <img key={d.id} src={artUrl(d.id)} alt={d.name} width={36} height={36} />
-        ))}
-        {!dishes.length && <span class="sufra-empty" aria-hidden="true" />}
-      </span>
-      <span class="row-text">
-        <strong>Your sufra</strong>
-        <small>{line}</small>
-      </span>
-      <ChevronRight class="row-go" aria-hidden="true" />
-    </a>
+    <section class="tea-card" aria-label="Today's glass">
+      <TeaGlass xp={xp} streak={streak} cubes={cubes} size={104} />
+      <div class="tea-text">
+        <p class="label">Today's glass</p>
+        <p class="big">{state}</p>
+        <p>{line}</p>
+        {action && (
+          <a class="btn-white" href={action.href}>
+            {action.label}
+          </a>
+        )}
+        {listed > 0 && next && lessonHref ? (
+          <a class="tea-more" href={lessonHref}>
+            {resume ? 'Or carry on' : 'Or start'}: {next.title}
+          </a>
+        ) : (
+          listed === 0 && <p class="tea-more">Today's review: {reviewLine}</p>
+        )}
+      </div>
+    </section>
   );
 }
 
-function NextCard({
-  lesson,
-  unit,
-  content,
-  progress,
-  resume,
-  waiting,
-}: {
-  lesson: Lesson;
-  unit: Unit;
-  content: Content;
-  progress: Progress;
-  /** She left this lesson partway, so it carries on. */
-  resume: boolean;
-  /** Phrases due for review; past NUDGE_AT the card suggests reviewing first. */
-  waiting: number;
-}) {
-  const done = unit.lessons.filter((l) => l.id in progress.lessonsDone).length;
-  const minutes = Math.round(teachingItems(lesson, content).length * 0.5 + 3);
+const TAG = { strong: 'Strong', grow: 'Growing', due: 'Due today' } as const;
+
+/** How strong her phrases are, lesson by lesson: the last four lessons she has met. */
+function PhrasesCard({ content, progress, today, learned }: { content: Content; progress: Progress; today: Day; learned: number }) {
+  const due = new Set(todaysList(content, progress, today));
+  const rows = content.units
+    .flatMap((u) => u.lessons)
+    .flatMap((l) => {
+      const ids = l.phraseIds.filter((id) => progress.cards[id]);
+      if (!ids.length) return [];
+      const stages = ids.map((id) => stageOf(progress.cards[id]));
+      const bars = Math.max(1, Math.min(5, Math.round(stages.reduce<number>((a, b) => a + b, 0) / stages.length) + 1));
+      const tag: keyof typeof TAG = ids.some((id) => due.has(id)) ? 'due' : stages.every((st) => st >= 3) ? 'strong' : 'grow';
+      return [{ l, bars, tag }];
+    })
+    .slice(-4);
+  const unit = rows.length ? rows[rows.length - 1].l.unit : 1;
   return (
-    <section class="next-card" aria-label="Next lesson">
-      <p class="next-unit">
-        Unit {unit.n} · {unit.title}
-      </p>
-      <h2 class="next-title">{lesson.title}</h2>
-      <div
-        class="next-track"
-        role="progressbar"
-        aria-label="Unit progress"
-        aria-valuemin={0}
-        aria-valuemax={unit.lessons.length}
-        aria-valuenow={done}
-      >
-        <div class="next-fill" style={{ width: `${(done / unit.lessons.length) * 100}%` }} />
+    <section class="card phrases-card" aria-labelledby="phrases-title">
+      <div class="card-head">
+        <h2 id="phrases-title">Your phrases</h2>
+        <span class="sub">{learned} learned</span>
       </div>
-      <p class="next-meta">
-        Lesson {lesson.n} of {unit.lessons.length} · about {minutes} min
-      </p>
-      <a class="next-go" href={`#/lesson/${lesson.id}`}>
-        {resume ? 'Carry on' : 'Start lesson'}
-        <ChevronRight aria-hidden="true" />
+      <ul class="lesson-rows">
+        {rows.map(({ l, bars, tag }) => (
+          <li key={l.id} class="lesson-row">
+            <span>{l.title}</span>
+            <span class="row-end">
+              <span class={`strength${tag === 'due' ? ' due' : ''}`} role="img" aria-label={`Strength ${bars} of 5`}>
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <i key={i} class={i <= bars ? 'on' : ''} />
+                ))}
+              </span>
+              <span class={`tag ${tag}`}>{TAG[tag]}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <a class="text-link" href={`#/phrases/${unit}`}>
+        See every phrase
       </a>
-      {waiting > NUDGE_AT && (
-        <a class="next-nudge" href="#/review">
-          Review first? {waiting} waiting
-        </a>
-      )}
     </section>
   );
 }
@@ -207,96 +201,39 @@ function TodaysPhrase({ phrase, helper }: { phrase: Phrase; helper: boolean }) {
   );
 }
 
-interface UnitProps {
-  unit: Unit;
-  content: Content;
-  progress: Progress;
-  next: Lesson | null;
-  earned: boolean;
-}
-
-function UnitSection({ unit: u, content, progress, next, earned }: UnitProps) {
-  const chatDone = u.dialogue ? u.dialogue.id in progress.dialoguesDone : false;
+/** Your sufra: the dishes won so far, linking to the table. */
+function SufraCard({ content, progress }: { content: Content; progress: Progress }) {
+  const dishes = finishedUnits(content, progress)
+    .map(dishFor)
+    .filter((d) => d !== undefined);
+  const places = Math.max(DISHES.length, content.units.length);
   return (
-    <section class="unit" aria-labelledby={`unit-${u.n}`}>
-      <div class="unit-head">
-        <h2 id={`unit-${u.n}`}>
-          Unit {u.n} · {u.title}
-        </h2>
-        <span class="ar" lang="ar" dir="rtl">
-          {u.titleAr}
-        </span>
-        {earned && <Stars n={unitStars(u, progress)} />}
-        {earned && <StrongCount unit={u} content={content} progress={progress} />}
-      </div>
-      <ol class="rows" aria-label={`Unit ${u.n} lessons`}>
-        {u.lessons.map((l) => {
-          const done = l.id in progress.lessonsDone;
-          const isNext = next?.id === l.id;
-          const count = plural(teachingItems(l, content).length, 'phrase');
-          return (
-            <li key={l.id}>
-              <a
-                class={`row${done ? ' done' : ''}${isNext ? ' next' : ''}`}
-                href={`#/lesson/${l.id}`}
-                aria-label={`Lesson ${l.n}: ${l.title}${done ? ', done' : isNext ? ', up next' : ''}`}
-                aria-current={isNext ? 'step' : undefined}
-              >
-                <span class="row-mark" aria-hidden="true">
-                  {done ? <Check /> : l.n}
-                </span>
-                <span class="row-text">
-                  <strong>{l.title}</strong>
-                  <small>{done ? `Done · ${count}` : isNext ? `Up next · ${count}` : count}</small>
-                </span>
-                <ChevronRight class="row-go" aria-hidden="true" />
-              </a>
-            </li>
-          );
-        })}
-        {u.dialogue && (
-          <li>
-            <a
-              class={`row talk${chatDone ? ' done' : ''}`}
-              href={`#/dialogue/${u.n}`}
-              aria-label={`Chat: ${u.dialogue.title}${chatDone ? ', done' : ''}`}
-            >
-              <span class="row-mark" aria-hidden="true">
-                {chatDone ? <Check /> : <MessageCircle />}
-              </span>
-              <span class="row-text">
-                <strong>Chat: {u.dialogue.title}</strong>
-                <small>{chatDone ? 'Done · the whole conversation' : 'The whole conversation, line by line'}</small>
-              </span>
-              <ChevronRight class="row-go" aria-hidden="true" />
-            </a>
-          </li>
-        )}
-      </ol>
-    </section>
-  );
-}
-
-/** The review card's line: what's waiting today, or that it's done and when phrases come back. */
-function reviewLine(c: Content, p: Progress, today: Day, listed: number, waiting: number): string {
-  if (listed) return `${plural(listed, 'phrase')} · about ${Math.max(1, Math.round(listed / 4))} min`;
-  if (waiting) return `Done for today · ${waiting} wait for tomorrow`;
-  if (p.reviewsByDay[today]) {
-    const next = nextBack(c, p.cards, today);
-    return next ? `All clear · ${next.n} more ${next.when}` : 'All clear';
-  }
-  return 'Nothing due today';
-}
-
-/** "12/36 strong": the unit's phrases at Strong or Mastered; ones not met yet count as not strong. */
-function StrongCount({ unit, content, progress }: { unit: Unit; content: Content; progress: Progress }) {
-  const ids = Object.values(content.phrases)
-    .filter((p) => p.unit === unit.n)
-    .map((p) => p.id);
-  const strong = ids.filter((id) => stageOf(progress.cards[id]) >= 3).length;
-  return (
-    <a class="unit-strong" href={`#/phrases/${unit.n}`} aria-label={`Unit ${unit.n} phrases: ${strong} of ${ids.length} strong`}>
-      {strong}/{ids.length} strong
+    <a class="card sufra-card" href="#/sufra">
+      <span class="row-text">
+        <span class="label">Your sufra</span>
+        <strong>
+          {dishes.length} of {places} dishes
+        </strong>
+        <small>A new dish for every unit you finish.</small>
+      </span>
+      <span class="sufra-thumbs">
+        {dishes.slice(-3).map((d) => (
+          <img key={d.id} src={artUrl(d.id)} alt={d.name} width={44} height={44} />
+        ))}
+        {Array.from({ length: Math.max(0, 3 - dishes.length) }, (_, i) => (
+          <span key={i} class="sufra-empty" aria-hidden="true" />
+        ))}
+      </span>
     </a>
   );
+}
+
+/** Where today's review stands once nothing is listed: done, all clear, or nothing due. */
+function reviewLine(c: Content, p: Progress, today: Day, waiting: number): string {
+  if (waiting) return `done for today · ${waiting} wait for tomorrow`;
+  if (p.reviewsByDay[today]) {
+    const next = nextBack(c, p.cards, today);
+    return next ? `all clear · ${next.n} more ${next.when}` : 'all clear';
+  }
+  return 'nothing due today';
 }

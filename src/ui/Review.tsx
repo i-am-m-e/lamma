@@ -324,7 +324,7 @@ function NothingToReview({ content, progress, today }: { content: Content; progr
           </>
         )}
       </section>
-      <TabBar current="review" />
+      <TabBar current="today" />
     </main>
   );
 }

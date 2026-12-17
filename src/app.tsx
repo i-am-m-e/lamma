@@ -9,6 +9,7 @@ import { AppCtx } from './ui/ctx';
 import { DialogueScreen } from './ui/Dialogue';
 import { Home } from './ui/Home';
 import { LessonScreen } from './ui/Lesson';
+import { LessonsScreen } from './ui/Lessons';
 import { PhrasesScreen } from './ui/Phrases';
 import { SufraScreen } from './ui/Sufra';
 import { ReviewScreen } from './ui/Review';
@@ -19,11 +20,12 @@ import { useCalmClass } from './ui/motion';
 
 export type Route =
   | { name: 'home' }
+  | { name: 'lessons' }
   | { name: 'lesson'; id: string }
   | { name: 'review' }
   | { name: 'dialogue'; unit: number }
   | { name: 'phrases'; unit: number }
-  | { name: 'sufra' }
+  | { name: 'sufra'; arriving?: string }
   | { name: 'settings' }
   | { name: 'account'; screen: AccountScreenName }
   | { name: 'check' };
@@ -35,6 +37,8 @@ export function parseRoute(hash: string): Route {
       return parts[1] ? { name: 'lesson', id: decodeURIComponent(parts[1]) } : { name: 'home' };
     case 'review':
       return { name: 'review' };
+    case 'lessons':
+      return { name: 'lessons' };
     case 'dialogue': {
       const unit = Number(parts[1]);
       return Number.isInteger(unit) && unit > 0 ? { name: 'dialogue', unit } : { name: 'home' };
@@ -44,7 +48,7 @@ export function parseRoute(hash: string): Route {
       return Number.isInteger(unit) && unit > 0 ? { name: 'phrases', unit } : { name: 'home' };
     }
     case 'sufra':
-      return { name: 'sufra' };
+      return parts[1] ? { name: 'sufra', arriving: decodeURIComponent(parts[1]) } : { name: 'sufra' };
     case 'settings':
       return { name: 'settings' };
     case 'account':
@@ -83,7 +87,14 @@ function Screen({ route }: { route: Route }) {
       return (
         <>
           <Home content={content} progress={progress} today={today} />
-          <TabBar current="learn" />
+          <TabBar current="today" />
+        </>
+      );
+    case 'lessons':
+      return (
+        <>
+          <LessonsScreen />
+          <TabBar current="lessons" />
         </>
       );
     case 'settings':
@@ -109,7 +120,12 @@ function Screen({ route }: { route: Route }) {
     case 'phrases':
       return <PhrasesScreen unit={route.unit} />;
     case 'sufra':
-      return <SufraScreen />;
+      return (
+        <>
+          <SufraScreen arriving={route.arriving} />
+          <TabBar current="sufra" />
+        </>
+      );
     case 'check':
       return <ContentCheck />;
   }

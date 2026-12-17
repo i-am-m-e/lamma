@@ -148,7 +148,7 @@ test('nothing due says when phrases come back, and keeps the tab bar', () => {
   expect(screen.getByRole('heading', { name: 'Nothing due today' })).toBeTruthy();
   expect(screen.getByText('2 phrases come back tomorrow.')).toBeTruthy();
   const tabs = screen.getByRole('navigation', { name: 'Main' });
-  expect(within(tabs).getByRole('link', { name: /Review/ }).getAttribute('aria-current')).toBe('page');
+  expect(within(tabs).getByRole('link', { name: /Today/ }).getAttribute('aria-current')).toBe('page');
 });
 
 test('leaving warns that the round will be lost; after a finished round, that the rest is kept', () => {
