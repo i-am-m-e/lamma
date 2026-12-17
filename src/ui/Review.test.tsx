@@ -53,6 +53,14 @@ function playRound(round: { questions: Q[]; encore: Q[] }, wrong: string[] = [])
   for (const q of round.encore) answer(q, true);
 }
 
+/** From a break to the next round: through any prizes the round won (a perfect round wins a drink). */
+function nextRound() {
+  const see = screen.queryByRole('button', { name: 'See what you earned' });
+  if (!see) return fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
+  fireEvent.click(see);
+  for (let b; (b = screen.queryByRole('button', { name: /^(See what you earned|Keep it|Keep going)$/ })); ) fireEvent.click(b);
+}
+
 test('30 due: a round of 20, graded and counted when it ends, then a break', () => {
   const progress = dueProgress();
   const app = renderWithApp(<ReviewScreen seed={5} />, { content: c, progress });
@@ -64,10 +72,12 @@ test('30 due: a round of 20, graded and counted when it ends, then a break', () 
   for (const id of ids.slice(20)) expect(p.cards[id]).toEqual(progress.cards[id]);
   expect(p.reviewsByDay[TODAY]).toBe(20);
   expect(p.xpByDay[TODAY]).toBe(reviewRoundXp(20, 20).total);
-  expect(screen.getByRole('heading', { name: 'Round 1 done' })).toBeTruthy();
+  expect(screen.getByText('Round 1 done')).toBeTruthy();
   expect(screen.getByText('10 left today')).toBeTruthy();
-  expect(screen.getByText('Got stronger: 20')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Keep going' })).toBeTruthy();
+  expect(screen.getByLabelText('20 stronger')).toBeTruthy();
+  expect(screen.getByLabelText('100% right first try')).toBeTruthy();
+  // All right first time: a perfect round, whose drink comes before the next round.
+  expect(screen.getByRole('button', { name: 'See what you earned' })).toBeTruthy();
 });
 
 test('Done for now goes home and leaves the rest due', () => {
@@ -82,7 +92,7 @@ test('keep going to the last round: All clear, +10 XP once', () => {
   const progress = dueProgress();
   const app = renderWithApp(<ReviewScreen seed={5} />, { content: c, progress });
   playRound(roundQuestions(ids.slice(0, 20), 0, c, progress, 5));
-  fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
+  nextRound();
   const second = roundQuestions(ids.slice(20), 1, c, app.progress(), 5);
   playRound(second, ['w25']);
   const p = app.progress();
@@ -148,16 +158,18 @@ test('leaving warns that the round will be lost; after a finished round, that th
   expect(screen.getByText("What you've done in it so far won't be saved.")).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
   playRound(roundQuestions(ids.slice(0, 20), 0, c, progress, 5));
-  fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
+  nextRound();
   fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
   expect(screen.getByText("This round won't be saved. The rounds you finished are kept.")).toBeTruthy();
 });
 
-test('a perfect round of 20 earns Perfect round, shown on the break and saved with the day', () => {
+test('a perfect round of 20 earns Perfect round, shown after the break with its drink and saved with the day', () => {
   const progress = dueProgress();
   const app = renderWithApp(<ReviewScreen seed={5} />, { content: c, progress });
   playRound(roundQuestions(ids.slice(0, 20), 0, c, progress, 5));
-  expect(within(screen.getByRole('region', { name: 'New achievements' })).getByText('Perfect round')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  expect(screen.getByRole('heading', { name: 'Perfect round' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Keep it' })).toBeTruthy();
   expect(app.progress().badges['perfect-round']).toBe(TODAY);
 });
 
@@ -169,12 +181,18 @@ test('a round with a miss earns no Perfect round', () => {
   expect(app.progress().badges).toEqual({});
 });
 
-test("the round that makes today's goal drops a sugar cube on its break, and the glass pours", () => {
-  const progress = { ...dueProgress(), xpByDay: { [TODAY]: 5 } };
+test('the round that fills the glass pours it, then shows the full glass and its cube before the next round', () => {
+  const progress = { ...dueProgress(), xpByDay: { [TODAY]: 25 } };
   const { container } = renderWithApp(<ReviewScreen seed={5} />, { content: c, progress });
   playRound(roundQuestions(ids.slice(0, 20), 0, c, progress, 5));
-  expect(screen.getByRole('heading', { name: 'Round 1 done' })).toBeTruthy();
-  expect(screen.getByText('A sugar cube for today')).toBeTruthy();
-  expect(container.querySelector('.cube-drop')).toBeTruthy();
-  expect(screen.getByLabelText(/^Today: 23 of 40 XP; the streak is safe/)).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Your glass is full' })).toBeTruthy();
+  expect(screen.getByRole('img', { name: /^Today's glass: 40 of 40 XP, full/ })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  expect(screen.getByRole('heading', { name: "Today's glass is full" })).toBeTruthy();
+  expect(container.querySelector('.cube-fall')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  expect(screen.getByRole('heading', { name: 'Perfect round' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
+  expect(screen.queryByRole('heading', { name: 'Perfect round' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Leave' })).toBeTruthy();
 });

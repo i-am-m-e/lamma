@@ -11,7 +11,9 @@ import {
   dishFor,
   finishedUnits,
   glassLevel,
+  momentsOf,
   PLATE_LINE,
+  prizeBadge,
   POSTCARDS,
   strongLessons,
   sugarCubeCount,
@@ -113,4 +115,13 @@ test('summary prizes: the pour, the glass filling now, the cubes, the dish, the 
   const quiet = summaryPrizes(c, after, { ...after, xpByDay: { ...after.xpByDay, [TODAY]: 60 } }, TODAY, []);
   expect(quiet).toMatchObject({ from: 50, to: 60, full: false, cubes: 2, postcards: [], drinks: [], plates: [] });
   expect(quiet.dish).toBeUndefined();
+});
+
+test('the moments after a finish: the full glass, postcards, drinks, and the dish last', () => {
+  const p = { from: 30, to: 45, full: true, cubes: 3, unit: 2, dish: dishFor(2), postcards: [badgePrize('week')!], drinks: [badgePrize('month')!], plates: [] };
+  expect(momentsOf(p).map((m) => m.kind)).toEqual(['full', 'postcard', 'drink', 'dish']);
+  expect(momentsOf({ ...p, full: false, dish: undefined, unit: undefined, postcards: [], drinks: [] })).toEqual([]);
+  expect(momentsOf(undefined)).toEqual([]);
+  expect(prizeBadge('postcard-alexandria')).toBe('week');
+  expect(prizeBadge('drink-ahwa')).toBe('month');
 });

@@ -511,141 +511,228 @@ h2 {
   font-size: 15px;
 }
 
-.level-line .tea svg {
-  width: 22px;
-  height: 30px;
-}
-
-.level-line .tea-streak {
-  display: none;
-}
-
-.tea {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-}
-
-.tea-fill {
-  fill: var(--tea);
-}
-
+/* The tea glass (design note): tea from --tea-2 at the top to --tea-1, a teal rim, a sand saucer. */
 .tea-glass {
+  display: block;
+  flex: none;
+}
+
+.tea-glass .saucer {
+  fill: var(--table-top);
+}
+
+.tea-glass .saucer-in {
+  fill: var(--sunken);
+}
+
+.tea-glass .glass-body {
+  fill: var(--surface);
+  opacity: 0.85;
+}
+
+.tea-glass .tea-top {
+  stop-color: var(--tea-2);
+}
+
+.tea-glass .tea-bottom {
+  stop-color: var(--tea-1);
+}
+
+.tea-glass .tea-surface {
+  fill: var(--tea-2);
+}
+
+.tea-glass .glass-rim,
+.tea-glass .glass-lip {
   fill: none;
-  stroke: var(--ink);
-  stroke-width: 2.5;
+  stroke: var(--primary);
   stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
-.tea-band {
-  stroke: var(--ink);
-  stroke-width: 1.5;
-  opacity: 0.35;
+.tea-glass .glass-rim {
+  stroke-width: 10;
 }
 
-/* Food prizes (design 6.10): the glass pours, steams, takes sugar cubes and mint. */
-.tea-fill {
-  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.4, 1);
+.tea-glass .glass-lip {
+  stroke-width: 12;
 }
 
-.tea-steam {
+.tea-glass .glass-shine {
+  stroke: var(--surface);
+  stroke-width: 9;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+/* Tea level: 1200 ms out; the surface wobbles while it moves. */
+.tea-level {
+  transition: transform 1200ms var(--ease-out);
+}
+
+.tea-level.poured .tea-surface {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wobble 1.6s ease-in-out;
+}
+
+@keyframes wobble {
+  50% {
+    transform: scaleX(0.96) translateY(2px);
+  }
+}
+
+/* Mint sways 4 degrees, steam rises in three staggered wisps: only once the glass is full. */
+.tea-mint {
+  transform-box: view-box;
+  transform-origin: 250px 120px;
+  animation: sway 3s ease-in-out infinite;
+}
+
+.tea-mint .mint-stem {
   fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.6;
+  stroke: var(--ok-ink);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.tea-mint .mint-leaf {
+  fill: var(--ok);
+}
+
+.tea-mint .mint-leaf.dark {
+  fill: var(--ok-ink);
+}
+
+@keyframes sway {
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.tea-steam path {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 7;
   stroke-linecap: round;
   opacity: 0;
-  animation: steam 3.2s ease-out infinite;
+  animation: steam 2.4s ease-in-out infinite;
 }
 
-.tea-steam:nth-child(2) {
-  animation-delay: 1s;
+.tea-steam path:nth-child(2) {
+  animation-delay: 0.6s;
 }
 
-.tea-steam:nth-child(3) {
-  animation-delay: 2.1s;
+.tea-steam path:nth-child(3) {
+  animation-delay: 1.2s;
 }
 
 @keyframes steam {
   0% {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(10px);
   }
-  30% {
-    opacity: 0.55;
+  40% {
+    opacity: 0.6;
   }
   100% {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-24px);
   }
 }
 
-.tea-mint ellipse {
-  fill: var(--ok);
-}
-
-.mint-stem {
-  fill: none;
-  stroke: var(--ok-ink);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
-
-.cubes {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  max-width: 34px;
-}
-
-.cube {
-  width: 8px;
-  height: 8px;
-  border: 1px solid rgb(107 114 128 / 0.55); /* muted, softened */
-  border-radius: 2px;
-  background: var(--surface);
-  box-shadow: 0 1px 0 rgb(107 114 128 / 0.3);
-}
-
-.cube-drop {
+/* A sugar cube: falls 700 ms in at 1700 ms, a splash ring 650 ms later, then it dissolves. */
+.cube-face {
   fill: var(--surface);
   stroke: var(--line);
-  stroke-width: 1;
-  transform-box: fill-box;
-  animation: cube-drop 0.9s 0.5s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+  stroke-width: 3;
 }
 
-@keyframes cube-drop {
+.cube-fall {
+  opacity: 0;
+  animation: fall 700ms var(--ease-in) 1700ms forwards;
+}
+
+@keyframes fall {
   0% {
+    transform: translateY(-40px);
     opacity: 0;
-    transform: translateY(0) rotate(0deg);
   }
   15% {
     opacity: 1;
   }
-  85% {
-    opacity: 1;
-    transform: translateY(var(--drop, 50px)) rotate(25deg);
-  }
   100% {
+    transform: translateY(var(--land));
     opacity: 0;
-    transform: translateY(var(--drop, 50px)) rotate(25deg);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tea-fill {
-    transition: none;
-  }
+.tea-glass .splash {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 4;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash 600ms var(--ease-out) 2350ms both;
+}
 
-  .tea-steam {
-    animation: none;
-    opacity: 0.45;
+@keyframes splash {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
   }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
 
-  .cube-drop {
-    display: none;
+.cube-dissolve {
+  fill: var(--surface);
+  opacity: 0;
+  animation: dissolve 1.6s ease-out 2400ms both;
+}
+
+@keyframes dissolve {
+  from {
+    opacity: 0.9;
   }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Sugar cubes for counts. */
+.sugar-cubes {
+  display: block;
+  flex: none;
+}
+
+.sugar-cubes .cube-top {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 3;
+}
+
+.sugar-cubes .cube-side {
+  fill: var(--sunken);
+}
+
+.sugar-cubes .cube-edge {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3;
+}
+
+/* Calm: steam stays at half, still; nothing falls. */
+.calm .tea-steam path {
+  animation: none !important;
+  opacity: 0.5;
+}
+
+.calm .cube-fall {
+  display: none;
 }
 
 .next-card {
@@ -2140,16 +2227,18 @@ input[type='password'] {
   font-weight: 700;
 }
 
-.stats {
+.stat-tiles {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
 }
 
-.stats div {
+.stat-tiles li {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   gap: 2px;
   padding: 14px 8px;
   border-radius: var(--radius);
@@ -2157,17 +2246,17 @@ input[type='password'] {
   box-shadow: var(--shadow);
 }
 
-.stats dt {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.stats dd {
-  margin: 0;
+.stat-tiles b {
   color: var(--ink);
   font-size: 24px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-tiles span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .xp-lines {
@@ -2702,89 +2791,6 @@ input[type='password'] {
   font-size: 14px;
 }
 
-/* The summary's glass: pours, then takes today's cube */
-.summary-glass {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 0 0 20px;
-  padding: 14px 18px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  text-align: left;
-}
-
-.summary-glass .tea svg {
-  width: 48px;
-  height: 64px;
-}
-
-.summary-glass .tea-streak {
-  display: none;
-}
-
-.summary-glass p {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.cube-news {
-  color: var(--accent-ink);
-}
-
-/* A unit's dish slides onto a little sufra */
-.new-dish {
-  margin: 0 0 20px;
-  padding: 18px;
-  border-radius: var(--r-card);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-.new-dish h2 {
-  margin: 10px 0 0;
-  font-size: 20px;
-}
-
-.new-dish .masri-line {
-  align-items: center;
-}
-
-.mini-sufra {
-  display: grid;
-  place-items: center;
-  width: 168px;
-  height: 168px;
-  margin: 8px auto 0;
-  border: 6px solid var(--accent);
-  border-radius: 50%;
-  background: var(--accent-soft);
-  overflow: hidden;
-}
-
-.dish-in {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  animation: dish-in 0.8s 0.3s cubic-bezier(0.25, 0.9, 0.35, 1.1) both;
-}
-
-@keyframes dish-in {
-  0% {
-    opacity: 0;
-    transform: translateX(140px) rotate(40deg);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* The sufra screen: a round table with a place for each unit */
 .sufra h1 .ar {
   margin-left: 6px;
@@ -3001,7 +3007,6 @@ input[type='password'] {
 
 @media (prefers-reduced-motion: reduce) {
   .new-badges li,
-  .dish-in,
   .sufra-places img {
     animation: none;
   }
@@ -3009,6 +3014,375 @@ input[type='password'] {
   .prize-front,
   .prize-back {
     transition: none;
+  }
+}
+
+/* Summaries and prize moments (design note): the glass pours, numbers count up, prizes arrive. */
+.sub {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.summary .label + h1 {
+  margin-top: 6px;
+}
+
+.glass-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 8px auto 14px;
+}
+
+.glow {
+  position: absolute;
+  inset: 8% 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(226 162 59 / 0.32), transparent 70%);
+  animation: glow 1.6s var(--ease-out) 300ms both;
+}
+
+@keyframes glow {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.moment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100dvh;
+  padding-top: calc(env(safe-area-inset-top) + 32px);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 24px);
+  text-align: center;
+  animation: rise 320ms var(--ease-out) both;
+}
+
+.moment h1 {
+  margin: 6px 0 0;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.moment .masri-line {
+  align-items: center;
+  margin-top: 14px;
+}
+
+.moment-foot {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 4px 0 0;
+  padding: 6px 16px 6px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-weight: 700;
+}
+
+.count-pop {
+  display: inline-block;
+  animation: count-pop 420ms var(--ease-spring) both;
+}
+
+@keyframes count-pop {
+  from {
+    transform: scale(0.5);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* A new dish drops in from above under slow rays; a drink pops up. */
+.prize-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 250px;
+  height: 250px;
+  margin: 10px auto 0;
+}
+
+.prize-hero img {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  object-fit: contain;
+}
+
+.rays {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(226 162 59 / 0.24) 0deg 9deg, transparent 9deg 30deg);
+  -webkit-mask-image: radial-gradient(circle, black 25%, transparent 70%);
+  mask-image: radial-gradient(circle, black 25%, transparent 70%);
+  animation: spin 18s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dish-drop {
+  animation: dish-drop 650ms var(--ease-spring) 200ms both;
+}
+
+@keyframes dish-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-70px) scale(1.25);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.drink-pop {
+  animation: drink-pop 650ms var(--ease-spring) 200ms both;
+}
+
+@keyframes drink-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.prize-name {
+  margin: 4px 0 0;
+  font-size: 22px;
+}
+
+.prize-name .ar {
+  color: var(--accent-ink);
+}
+
+/* A postcard rises in tilted, settles at -3 degrees and turns over on a tap. */
+.pc {
+  display: block;
+  width: min(300px, 84vw);
+  aspect-ratio: 3 / 2;
+  margin: 20px auto 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 1000px;
+  cursor: pointer;
+  animation: pc-in 700ms var(--ease-spring) both;
+}
+
+@keyframes pc-in {
+  from {
+    opacity: 0;
+    transform: translateY(80px) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg);
+  }
+}
+
+.pc-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 700ms cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+.pc.flipped .pc-card {
+  transform: rotateY(180deg);
+}
+
+.pc-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 6px solid var(--surface);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.pc-front img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pc-back {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  text-align: left;
+  transform: rotateY(180deg);
+}
+
+.pc-msg {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.pc-msg .ar {
+  font-family: var(--font-ar);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.pc-msg b {
+  color: var(--primary);
+}
+
+.pc-msg small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pc-to {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.pc-to span {
+  width: 100%;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.stamp {
+  width: 46px;
+  height: 46px;
+  padding: 3px;
+  border: 2px dashed var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  object-fit: cover;
+}
+
+.pc-collection {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-collection li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pc-collection img {
+  width: 64px;
+  height: 43px;
+  border-radius: 6px;
+  object-fit: cover;
+  box-shadow: var(--shadow);
+}
+
+.pc-collection .locked img {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+/* A breakfast plate slides up from the bottom for a few seconds. */
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom) + 16px);
+  left: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: left;
+  animation: toast-in 520ms var(--ease-spring) both;
+}
+
+.toast.out {
+  animation: toast-out 300ms var(--ease-in) both;
+}
+
+.toast img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+
+.toast b {
+  display: block;
+}
+
+.toast b + span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(40px);
   }
 }
 

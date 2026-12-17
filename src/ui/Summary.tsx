@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'preact/hooks';
 import { RUN_BONUS, RUN_LENGTH } from '../domain/game';
+import { badgePrize, type SummaryPrizes } from '../domain/prizes';
 import { GLASS_XP, GOAL_XP } from '../domain/streak';
-import type { SummaryPrizes } from '../domain/prizes';
 import { NewBadges } from './Badges';
-import { GlassMoment, NewDish } from './Prizes';
-import { Check, MainButton, SecondButton } from './kit';
+import { ActionButton, PlateToast, PrizeFlow, StatTiles, type Action } from './Prizes';
+import { Check, SecondButton } from './kit';
+import { TeaGlass } from './TeaGlass';
 
 export interface Chip {
   ar: string;
@@ -28,112 +28,94 @@ interface Props {
   onPractise?: () => void;
   /** Achievements earned just now. */
   badges?: string[];
-  /** The glass's pour, today's cube and a dish won (design 6.10). */
+  /** The glass's pour and what the finish won (design note): shown as moments after the summary. */
   prizes?: SummaryPrizes;
   streak?: number;
 }
 
-/** The end of a lesson, review or chat: what she did, the XP counting up, and what's next. */
+/** The end of a lesson, review or chat: the glass pours, the numbers count up, then what she won and what's next. */
 export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xpToday, phrases, chips, next, missed = 0, onPractise, badges = [], prizes, streak = 0 }: Props) {
-  const [shown, setShown] = useState(0);
   const runs = xp.runs / RUN_BONUS;
-
-  useEffect(() => {
-    if (matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      setShown(xp.total);
-      return;
-    }
-    const id = setInterval(() => {
-      setShown((n) => {
-        if (n >= xp.total) {
-          clearInterval(id);
-          return xp.total;
-        }
-        return n + 1;
-      });
-    }, 40);
-    return () => clearInterval(id);
-  }, [xp.total]);
+  const final: Action = next ? { label: 'Next lesson', href: next } : { label: 'Home', href: '#/' };
+  const plain = badges.filter((id) => !badgePrize(id));
 
   return (
-    <main class="screen summary">
-      <div class="done-mark" aria-hidden="true">
-        <Check />
-      </div>
-      <h1>{title}</h1>
-      <p class="mabrook">
-        <span class="ar" lang="ar" dir="rtl">
-          مبروك!
-        </span>{' '}
-        Mabrook!
-      </p>
-      <dl class="stats">
-        {phrases !== undefined ? (
-          <div>
-            <dt>Phrases</dt>
-            <dd>{phrases}</dd>
-          </div>
-        ) : (
-          <div>
-            <dt>Best run</dt>
-            <dd>{bestRun}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Correct</dt>
-          <dd>{Math.round(accuracy * 100)}%</dd>
-        </div>
-        <div>
-          <dt>XP</dt>
-          <dd aria-label={`${xp.total} XP`}>+{shown}</dd>
-        </div>
-      </dl>
-      <ul class="xp-lines">
-        <li>
-          {baseLabel} <b>+{xp.base}</b>
-        </li>
-        {xp.perfect > 0 && (
-          <li>
-            Perfect lesson <b>+{xp.perfect}</b>
-          </li>
-        )}
-        {xp.runs > 0 && (
-          <li>
-            {runs} {runs === 1 ? 'run' : 'runs'} of {RUN_LENGTH} in a row <b>+{xp.runs}</b>
-          </li>
-        )}
-        {!prizes && <li class="goal">{glassLine(xpToday)}</li>}
-      </ul>
-      {prizes && <GlassMoment xpToday={xpToday} streak={streak} prizes={prizes} />}
-      {prizes?.dish && <NewDish dish={prizes.dish} />}
-      {chips && chips.length > 0 && (
-        <section class="learned">
-          <h2 class="label" id="learned">
-            What you learned
-          </h2>
-          <ul class="chips" aria-labelledby="learned">
-            {chips.map((c) => (
-              <li key={c.ar} class="chip">
-                <span class="ar" lang="ar" dir="rtl">
-                  {c.ar}
-                </span>
-                <span>{c.en}</span>
+    <PrizeFlow
+      prizes={prizes}
+      streak={streak}
+      final={final}
+      summary={(main) => (
+        <main class="screen summary">
+          {prizes ? (
+            <div class="glass-stage">
+              <TeaGlass xp={xpToday} from={prizes.from} streak={streak} cubes={prizes.cubes} size={150} />
+            </div>
+          ) : (
+            <div class="done-mark" aria-hidden="true">
+              <Check />
+            </div>
+          )}
+          <h1>{title}</h1>
+          <p class="mabrook">
+            <span class="ar" lang="ar" dir="rtl">
+              مبروك!
+            </span>{' '}
+            Mabrook!
+          </p>
+          <StatTiles
+            tiles={[
+              phrases !== undefined ? { value: phrases, label: 'phrases' } : { value: bestRun, label: 'best run' },
+              { value: Math.round(accuracy * 100), unit: '%', label: 'correct' },
+              { value: xp.total, label: 'XP', plus: true },
+            ]}
+          />
+          <ul class="xp-lines">
+            <li>
+              {baseLabel} <b>+{xp.base}</b>
+            </li>
+            {xp.perfect > 0 && (
+              <li>
+                Perfect lesson <b>+{xp.perfect}</b>
               </li>
-            ))}
+            )}
+            {xp.runs > 0 && (
+              <li>
+                {runs} {runs === 1 ? 'run' : 'runs'} of {RUN_LENGTH} in a row <b>+{xp.runs}</b>
+              </li>
+            )}
+            <li class="goal">{glassLine(xpToday)}</li>
           </ul>
-        </section>
+          {chips && chips.length > 0 && (
+            <section class="learned">
+              <h2 class="label" id="learned">
+                What you learned
+              </h2>
+              <ul class="chips" aria-labelledby="learned">
+                {chips.map((c) => (
+                  <li key={c.ar} class="chip">
+                    <span class="ar" lang="ar" dir="rtl">
+                      {c.ar}
+                    </span>
+                    <span>{c.en}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {plain.length > 0 && <NewBadges ids={plain} />}
+          <div class="summary-actions">
+            <ActionButton action={main} />
+            {missed > 0 && onPractise && <SecondButton label={`Practise the ${missed} I missed`} onClick={onPractise} />}
+            {next && (
+              <a class="text-link" href="#/">
+                Home
+              </a>
+            )}
+          </div>
+          {prizes && prizes.plates.length > 0 && <PlateToast lessons={prizes.plates} />}
+        </main>
       )}
-      {badges.length > 0 && <NewBadges ids={badges} />}
-      <div class="summary-actions">
-        <MainButton label={next ? 'Next lesson' : 'Home'} href={next ?? '#/'} />
-        {missed > 0 && onPractise && <SecondButton label={`Practise the ${missed} I missed`} onClick={onPractise} />}
-        {next && (
-          <a class="text-link" href="#/">
-            Home
-          </a>
-        )}
-      </div>
-    </main>
+    />
   );
 }
 

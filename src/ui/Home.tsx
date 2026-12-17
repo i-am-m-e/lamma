@@ -69,7 +69,7 @@ export function Home({ content, progress, today }: { content: Content; progress:
 
       {earned && (
         <div class="level-line">
-          <TeaGlass xpToday={progress.xpByDay[today] ?? 0} streak={s.count} cubes={sugarCubeCount(progress.xpByDay)} mint={(progress.xpByDay[today] ?? 0) >= GLASS_XP} />
+          <TeaGlass xp={progress.xpByDay[today] ?? 0} streak={s.count} cubes={sugarCubeCount(progress.xpByDay)} size={44} />
           <a class="level-btn" href="#/sufra">
             <span class="level-n">Level {lv.n}</span> · <span class="level-title">{lv.title}</span>{' '}
             <span class="ar" lang="ar" dir="rtl">

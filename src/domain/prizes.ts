@@ -71,9 +71,6 @@ const POSTCARD_FOR: Record<string, Prize> = {
 
 export const POSTCARDS: Prize[] = Object.values(POSTCARD_FOR);
 
-/** The badge each postcard comes with. */
-export const postcardBadge = (postcardId: string): string | undefined =>
-  Object.entries(POSTCARD_FOR).find(([, p]) => p.id === postcardId)?.[0];
 
 /** Drinks for the other achievements (kept from design 6.10; the note has none). */
 const DRINKS: Record<string, Prize> = {
@@ -91,6 +88,27 @@ export const dishFor = (unit: number): Prize | undefined => DISHES[unit - 1];
 
 /** The postcard or drink an achievement brings, if any. */
 export const badgePrize = (badgeId: string): Prize | undefined => POSTCARD_FOR[badgeId] ?? DRINKS[badgeId];
+
+/** The achievement a postcard or drink comes with. */
+export const prizeBadge = (prizeId: string): string | undefined =>
+  Object.entries({ ...POSTCARD_FOR, ...DRINKS }).find(([, p]) => p.id === prizeId)?.[0];
+
+/** The full-screen moments a finish brings, in order: the full glass, postcards, drinks, then the dish (its button goes to the sufra). */
+export type Moment =
+  | { kind: 'full' }
+  | { kind: 'postcard'; prize: Prize }
+  | { kind: 'drink'; prize: Prize }
+  | { kind: 'dish'; prize: Prize; unit: number };
+
+export function momentsOf(p: SummaryPrizes | undefined): Moment[] {
+  if (!p) return [];
+  return [
+    ...(p.full ? [{ kind: 'full' as const }] : []),
+    ...p.postcards.map((prize) => ({ kind: 'postcard' as const, prize })),
+    ...p.drinks.map((prize) => ({ kind: 'drink' as const, prize })),
+    ...(p.dish && p.unit ? [{ kind: 'dish' as const, prize: p.dish, unit: p.unit }] : []),
+  ];
+}
 
 /** Units whose lessons and chat are all done, in order. */
 export function finishedUnits(c: Content, p: Progress): number[] {

@@ -2,9 +2,11 @@ import { useState } from 'preact/hooks';
 import type { Content } from '../content/types';
 import { addDays, type Day } from '../domain/dates';
 import { awardBadges, earnedBadges } from '../domain/badges';
-import { summaryPrizes, type SummaryPrizes } from '../domain/prizes';
-import { streak } from '../domain/streak';
-import { GlassMoment } from './Prizes';
+import { badgePrize, summaryPrizes, TEA_LINE, type SummaryPrizes } from '../domain/prizes';
+import { GLASS_XP, streak } from '../domain/streak';
+import { ActionButton, MasriLine, PlateToast, PrizeFlow, StatTiles } from './Prizes';
+import { glassLine } from './Summary';
+import { TeaGlass } from './TeaGlass';
 import { ALL_CLEAR_XP, reviewRoundXp } from '../domain/game';
 import { addXp, type Progress } from '../domain/progress';
 import { grade, isTricky, memoryOf, stageOf, type Card } from '../domain/srs';
@@ -13,7 +15,7 @@ import { mulberry32 } from '../practice/rng';
 import { countReviews, ROUND_SIZE, roundsOf, todaysList, waitingCount } from '../practice/today';
 import { NewBadges } from './Badges';
 import { useApp } from './ctx';
-import { Check, LeaveSheet, LessonHeader, MainButton, RotateCcw } from './kit';
+import { LeaveSheet, LessonHeader, MainButton, RotateCcw } from './kit';
 import { PhraseCard } from './PhraseCard';
 import { Practice, type PracticeResult } from './Practice';
 import { TabBar } from './TabBar';
@@ -40,12 +42,15 @@ export function roundQuestions(ids: string[], n: number, c: Content, p: Progress
 type Phase = { kind: 'teach'; at: number } | { kind: 'ask' } | { kind: 'break' } | { kind: 'end' };
 
 interface RoundResult {
+  answered: number;
+  /** Right on the first try. */
+  right: number;
   xp: number;
   stronger: number;
   nowStrong: number;
   /** Achievements earned with this round. */
   badges: string[];
-  /** The glass's pour and today's cube for this round (design 6.10). */
+  /** The glass's pour and what this round won (design note). */
   prizes: SummaryPrizes;
   xpToday: number;
   streak: number;
@@ -76,6 +81,8 @@ export function ReviewScreen({ seed }: { seed?: number }) {
   const [round, setRound] = useState<Round | null>(() => (plan.length ? roundQuestions(plan[0], 0, content, progress, base) : null));
   const [phase, setPhase] = useState<Phase>(() => (round ? startOf(round) : { kind: 'ask' }));
   const [last, setLast] = useState<RoundResult>({
+    answered: 0,
+    right: 0,
     xp: 0,
     stronger: 0,
     nowStrong: 0,
@@ -116,7 +123,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
       for (const id of ids) if (p.cards[id]) cards[id] = grade(p.cards[id], r.firstTry[id] ?? true, day);
       return awardBadges(content, addXp(countReviews({ ...p, cards }, day, ids.length), gained, day), day, events).p;
     });
-    setLast({ xp: xp.total, stronger, nowStrong, badges, prizes, xpToday: finished.xpByDay[day] ?? 0, streak: streak(finished.xpByDay, day).count });
+    setLast({ answered: ids.length, right: ids.filter((id) => r.firstTry[id] ?? true).length, xp: xp.total, stronger, nowStrong, badges, prizes, xpToday: finished.xpByDay[day] ?? 0, streak: streak(finished.xpByDay, day).count });
     setWon((w) => [...w, ...badges]);
     setTally((t) => ({
       answered: t.answered + ids.length,
@@ -141,87 +148,112 @@ export function ReviewScreen({ seed }: { seed?: number }) {
 
   if (phase.kind === 'break') {
     const done = tally.answered;
+    const plain = last.badges.filter((id) => !badgePrize(id));
     return (
-      <main class="screen summary round-break">
-        <h1>Round {n + 1} done</h1>
-        <p class="round-xp">+{last.xp} XP</p>
-        <div
-          class="today-bar"
-          role="progressbar"
-          aria-label="Today's review"
-          aria-valuemin={0}
-          aria-valuemax={done + left}
-          aria-valuenow={done}
-        >
-          <span style={{ width: `${(100 * done) / (done + left)}%` }} />
-        </div>
-        <p class="left-today">{left} left today</p>
-        <RoundStats stronger={last.stronger} nowStrong={last.nowStrong} />
-        <GlassMoment xpToday={last.xpToday} streak={last.streak} prizes={last.prizes} />
-        <NewBadges ids={last.badges} />
-        <div class="summary-actions">
-          <MainButton label="Keep going" onClick={keepGoing} />
-          <a class="text-link" href="#/">
-            Done for now
-          </a>
-        </div>
-      </main>
+      <PrizeFlow
+        prizes={last.prizes}
+        streak={last.streak}
+        final={{ label: 'Keep going', onClick: keepGoing }}
+        summary={(main) => (
+          <main class="screen summary round-break">
+            <p class="label">Round {n + 1} done</p>
+            <h1>{last.xpToday >= GLASS_XP ? 'Your glass is full' : 'Your glass is filling up'}</h1>
+            <p class="sub">
+              {last.answered} phrases reviewed. {last.stronger} got stronger.
+            </p>
+            <div class="glass-stage">
+              <TeaGlass xp={last.xpToday} from={last.prizes.from} streak={last.streak} cubes={last.prizes.cubes} size={180} />
+            </div>
+            <StatTiles
+              tiles={[
+                { value: last.answered, label: 'reviewed' },
+                { value: percent(last.right, last.answered), unit: '%', label: 'right first try' },
+                { value: last.stronger, label: 'stronger', plus: true },
+              ]}
+            />
+            <p class="round-xp">+{last.xp} XP</p>
+            <div
+              class="today-bar"
+              role="progressbar"
+              aria-label="Today's review"
+              aria-valuemin={0}
+              aria-valuemax={done + left}
+              aria-valuenow={done}
+            >
+              <span style={{ width: `${(100 * done) / (done + left)}%` }} />
+            </div>
+            <p class="left-today">
+              {left} left today{last.nowStrong > 0 ? ` · ${last.nowStrong} now strong` : ''}
+            </p>
+            <MasriLine line={TEA_LINE} />
+            {plain.length > 0 && <NewBadges ids={plain} />}
+            <div class="summary-actions">
+              <ActionButton action={main} />
+              <a class="text-link" href="#/">
+                Done for now
+              </a>
+            </div>
+            {last.prizes.plates.length > 0 && <PlateToast lessons={last.prizes.plates} />}
+          </main>
+        )}
+      />
     );
   }
 
   if (phase.kind === 'end') {
     const waiting = waitingCount(content, progress, now());
     const xpToday = progress.xpByDay[now()] ?? 0;
-    const total = tally.base + tally.runs + (tally.cleared ? ALL_CLEAR_XP : 0);
+    const plain = won.filter((id) => !badgePrize(id));
     return (
-      <main class="screen summary">
-        <div class="done-mark" aria-hidden="true">
-          <Check />
-        </div>
-        <h1>{tally.cleared ? 'All clear' : "That's today's review"}</h1>
-        <p class="mabrook">
-          <span class="ar" lang="ar" dir="rtl">
-            مبروك!
-          </span>{' '}
-          Mabrook!
-        </p>
-        <dl class="stats">
-          <div>
-            <dt>Phrases</dt>
-            <dd>{tally.answered}</dd>
-          </div>
-          <div>
-            <dt>Correct</dt>
-            <dd>{Math.round((100 * tally.right) / Math.max(tally.answered, 1))}%</dd>
-          </div>
-          <div>
-            <dt>XP</dt>
-            <dd>+{total}</dd>
-          </div>
-        </dl>
-        <ul class="xp-lines">
-          <li>
-            Review <b>+{tally.base}</b>
-          </li>
-          {tally.runs > 0 && (
-            <li>
-              Runs in a row <b>+{tally.runs}</b>
-            </li>
-          )}
-          {tally.cleared && (
-            <li>
-              All clear <b>+{ALL_CLEAR_XP}</b>
-            </li>
-          )}
-        </ul>
-        <GlassMoment xpToday={xpToday} streak={last.streak} prizes={last.prizes} />
-        <RoundStats stronger={tally.stronger} nowStrong={tally.nowStrong} />
-        {waiting > 0 && <p class="left-today">{waiting} more wait for tomorrow.</p>}
-        <NewBadges ids={won} />
-        <div class="summary-actions">
-          <MainButton label="Home" href="#/" />
-        </div>
-      </main>
+      <PrizeFlow
+        prizes={last.prizes}
+        streak={last.streak}
+        final={{ label: 'Home', href: '#/' }}
+        summary={(main) => (
+          <main class="screen summary">
+            <div class="glass-stage">
+              <TeaGlass xp={xpToday} from={last.prizes.from} streak={last.streak} cubes={last.prizes.cubes} size={150} />
+            </div>
+            <h1>{tally.cleared ? 'All clear' : "That's today's review"}</h1>
+            <p class="mabrook">
+              <span class="ar" lang="ar" dir="rtl">
+                مبروك!
+              </span>{' '}
+              Mabrook!
+            </p>
+            <StatTiles
+              tiles={[
+                { value: tally.answered, label: 'reviewed' },
+                { value: percent(tally.right, tally.answered), unit: '%', label: 'right first try' },
+                { value: tally.stronger, label: 'stronger', plus: true },
+              ]}
+            />
+            <ul class="xp-lines">
+              <li>
+                Review <b>+{tally.base}</b>
+              </li>
+              {tally.runs > 0 && (
+                <li>
+                  Runs in a row <b>+{tally.runs}</b>
+                </li>
+              )}
+              {tally.cleared && (
+                <li>
+                  All clear <b>+{ALL_CLEAR_XP}</b>
+                </li>
+              )}
+              <li class="goal">{glassLine(xpToday)}</li>
+            </ul>
+            {tally.nowStrong > 0 && <p class="left-today">Now strong: {tally.nowStrong}</p>}
+            {waiting > 0 && <p class="left-today">{waiting} more wait for tomorrow.</p>}
+            {plain.length > 0 && <NewBadges ids={plain} />}
+            <div class="summary-actions">
+              <ActionButton action={main} />
+            </div>
+            {last.prizes.plates.length > 0 && <PlateToast lessons={last.prizes.plates} />}
+          </main>
+        )}
+      />
     );
   }
 
@@ -269,14 +301,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
   );
 }
 
-function RoundStats({ stronger, nowStrong }: { stronger: number; nowStrong: number }) {
-  return (
-    <ul class="round-stats">
-      <li>Got stronger: {stronger}</li>
-      {nowStrong > 0 && <li>Now strong: {nowStrong}</li>}
-    </ul>
-  );
-}
+const percent = (part: number, whole: number) => Math.round((100 * part) / Math.max(whole, 1));
 
 function NothingToReview({ content, progress, today }: { content: Content; progress: Progress; today: Day }) {
   const waiting = waitingCount(content, progress, today);

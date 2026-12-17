@@ -143,7 +143,7 @@ test('questions follow the chat, then it is marked done with its XP', async () =
   expect(app.progress().dialoguesDone).toEqual({ 'u1-dlg': TODAY });
   expect(app.progress().xpByDay[TODAY]).toBe(DIALOGUE_XP);
   // 1 of 2 right: the reply was right first time, the question was missed.
-  expect(screen.getByText('50%')).toBeTruthy();
+  expect(screen.getByLabelText('50% correct')).toBeTruthy();
 });
 
 test('an unknown unit says so and offers the way home', () => {
@@ -152,15 +152,19 @@ test('an unknown unit says so and offers the way home', () => {
   expect(screen.getByRole('link', { name: /Home/ }).getAttribute('href')).toBe('#/');
 });
 
-test("the chat that finishes a unit puts its dish on the sufra, and making today's goal drops a cube", async () => {
-  const progress = { ...defaultProgress(), lessonsDone: { u1l1: TODAY, u1l2: TODAY }, xpByDay: { [TODAY]: 10 } };
+test('the chat that finishes a unit and fills the glass: the full glass, then the new dish, then the sufra', async () => {
+  const progress = { ...defaultProgress(), lessonsDone: { u1l1: TODAY, u1l2: TODAY }, xpByDay: { [TODAY]: 30 } };
   renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: c, progress });
   await wait();
   fireEvent.click(replyButton(/^ده نورك/));
   await wait();
   fireEvent.click(screen.getByRole('button', { name: 'Questions' }));
   answerQuestion(true);
-  expect(within(screen.getByRole('region', { name: 'A new dish for your sufra' })).getByText('Ful medames')).toBeTruthy();
-  expect(screen.getByText('A sugar cube for today')).toBeTruthy();
-  expect(screen.getByLabelText(/^Today: 25 of 40 XP; the streak is safe\. Streak: 1 day\. 1 sugar cube this week$/)).toBeTruthy();
+  expect(screen.getByRole('img', { name: "Today's glass: 40 of 40 XP, full, with mint. 1 day of tea in a row. 1 sugar cube" })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  expect(screen.getByRole('heading', { name: "Today's glass is full" })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  expect(screen.getByRole('heading', { name: 'A new dish for your sufra!' })).toBeTruthy();
+  expect(screen.getByRole('img', { name: 'Koshari' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Put it on the table' }).getAttribute('href')).toBe('#/sufra/dish-koshari');
 });

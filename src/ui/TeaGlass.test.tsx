@@ -1,45 +1,59 @@
 import { act, render, screen } from '@testing-library/preact';
-import { expect, test } from 'vitest';
-import { TeaGlass } from './TeaGlass';
+import { afterEach, expect, test, vi } from 'vitest';
+import { SugarCubes, TeaGlass } from './TeaGlass';
 
-const fillOf = (c: Element) => (c.querySelector('.tea-fill') as SVGElement).style.transform;
+const levelOf = (c: Element) => (c.querySelector('.tea-level') as SVGElement).style.transform;
 
-test('sugar cubes sit beside the glass, one for each day this week that met the goal', () => {
-  const { container } = render(<TeaGlass xpToday={25} streak={3} cubes={3} />);
-  expect(container.querySelectorAll('.cube')).toHaveLength(3);
-  expect(screen.getByLabelText('Today: 25 of 40 XP; the streak is safe. Streak: 3 days. 3 sugar cubes this week')).toBeTruthy();
+afterEach(() => {
+  vi.useRealTimers();
+  document.documentElement.classList.remove('calm');
 });
 
-test('no cubes and no mint say nothing extra', () => {
-  render(<TeaGlass xpToday={10} streak={1} />);
-  expect(screen.getByLabelText('Today: 10 of 40 XP; 10 more keeps the streak. Streak: 1 day')).toBeTruthy();
+test("the glass says today's XP toward the full 40, the days in a row and the sugar cubes", () => {
+  render(<TeaGlass xp={25} streak={3} cubes={4} />);
+  expect(screen.getByRole('img', { name: "Today's glass: 25 of 40 XP. 3 days of tea in a row. 4 sugar cubes" })).toBeTruthy();
+  render(<TeaGlass xp={0} />);
+  expect(screen.getByRole('img', { name: "Today's glass: 0 of 40 XP" })).toBeTruthy();
 });
 
-test('the first week puts mint in the glass for good', () => {
-  const { container } = render(<TeaGlass xpToday={0} streak={0} cubes={1} mint />);
-  expect(container.querySelector('.tea-mint')).toBeTruthy();
-  expect(screen.getByLabelText(/1 sugar cube this week\. Mint in the glass$/)).toBeTruthy();
-});
-
-test('steam rises once the streak is safe', () => {
-  const { container, rerender } = render(<TeaGlass xpToday={10} streak={1} />);
+test('mint and steam come once the glass is full, not before', () => {
+  const { container, rerender } = render(<TeaGlass xp={39} />);
+  expect(container.querySelector('.tea-mint')).toBeNull();
   expect(container.querySelector('.tea-steam')).toBeNull();
-  rerender(<TeaGlass xpToday={20} streak={1} />);
-  expect(container.querySelectorAll('.tea-steam').length).toBeGreaterThan(0);
+  rerender(<TeaGlass xp={40} />);
+  expect(container.querySelector('.tea-mint')).toBeTruthy();
+  expect(container.querySelectorAll('.tea-steam path')).toHaveLength(3);
+  expect(screen.getByRole('img', { name: "Today's glass: 40 of 40 XP, full, with mint" })).toBeTruthy();
 });
 
-test('it pours from the XP before a finish to the XP after', async () => {
-  const { container } = render(<TeaGlass xpToday={30} streak={1} from={10} />);
-  const before = fillOf(container);
-  await act(() => new Promise((r) => setTimeout(r, 80)));
-  const after = fillOf(container);
-  expect(before).toBe('translateY(36px)'); // 10 of 40: three quarters of 48 empty
-  expect(after).toBe('translateY(12px)'); // 30 of 40
+test('it pours from the XP before a finish to the XP after, once the delay has passed', () => {
+  vi.useFakeTimers();
+  const { container } = render(<TeaGlass xp={30} from={10} delay={450} />);
+  expect(levelOf(container)).toBe('translateY(275.75px)'); // a quarter full: 336 - 0.25 × 241
+  act(() => {
+    vi.advanceTimersByTime(450);
+  });
+  expect(levelOf(container)).toBe('translateY(155.25px)'); // three quarters
 });
 
-test("a sugar cube drops in when the finish made today's goal", () => {
-  const { container, rerender } = render(<TeaGlass xpToday={25} streak={1} />);
-  expect(container.querySelector('.cube-drop')).toBeNull();
-  rerender(<TeaGlass xpToday={25} streak={1} drop />);
-  expect(container.querySelector('.cube-drop')).toBeTruthy();
+test('calm: the level is set straight away and no cube falls', () => {
+  document.documentElement.classList.add('calm');
+  const { container } = render(<TeaGlass xp={40} from={20} drop />);
+  expect(levelOf(container)).toBe('translateY(95px)');
+  expect(container.querySelector('.cube-fall')).toBeNull();
+});
+
+test('a sugar cube falls in, splashes and dissolves when the glass fills', () => {
+  const { container, rerender } = render(<TeaGlass xp={40} />);
+  expect(container.querySelector('.cube-fall')).toBeNull();
+  rerender(<TeaGlass xp={40} drop />);
+  expect(container.querySelector('.cube-fall')).toBeTruthy();
+  expect(container.querySelector('.splash')).toBeTruthy();
+  expect(container.querySelector('.cube-dissolve')).toBeTruthy();
+});
+
+test('sugar cubes draw up to five, and say nothing to a screen reader', () => {
+  const { container } = render(<SugarCubes count={9} size={30} />);
+  expect(container.querySelectorAll('.sugar-cube')).toHaveLength(5);
+  expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
 });

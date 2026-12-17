@@ -171,7 +171,7 @@ test('the summary shows the perfect bonus only when there were no mistakes', () 
   unmount();
   render(<Summary title="Lesson complete" xp={lessonXp({ mistakes: 2, bestRun: 4 })} accuracy={0.75} bestRun={4} xpToday={20} />);
   expect(screen.queryByText(/Perfect lesson/)).toBeNull();
-  expect(screen.getByText('75%')).toBeTruthy();
+  expect(screen.getByLabelText('75% correct')).toBeTruthy();
 });
 
 test('a lesson finished after midnight credits the day it finished', () => {
@@ -289,8 +289,8 @@ test('lesson complete shows phrases, percent and chips', () => {
   const { qs } = lessonWithOneMiss();
   expect(screen.getByRole('heading', { name: 'Lesson complete' })).toBeTruthy();
   // Counted the way Home counts them: a woman/man/group set is one phrase.
-  expect(screen.getByText('Phrases').nextElementSibling?.textContent).toBe(String(teachingItems(l1, c).length));
-  expect(screen.getByText('Correct').nextElementSibling?.textContent).toBe(`${Math.round(((qs.length - 1) / qs.length) * 100)}%`);
+  expect(screen.getByLabelText(`${teachingItems(l1, c).length} phrases`)).toBeTruthy();
+  expect(screen.getByLabelText(`${Math.round(((qs.length - 1) / qs.length) * 100)}% correct`)).toBeTruthy();
   const chips = within(screen.getByRole('list', { name: 'What you learned' })).getAllByRole('listitem');
   expect(chips).toHaveLength(teachingItems(l1, c).length);
   expect(chips[0].textContent).toMatch(/How are you\?/);
@@ -386,6 +386,9 @@ test('a lesson that makes a 7-day streak shows the new achievement', () => {
     pick(q, true);
     next();
   }
-  expect(within(screen.getByRole('region', { name: 'New achievements' })).getByText('First week')).toBeTruthy();
+  // A 7-day streak brings the Alexandria postcard, after the summary.
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  expect(screen.getByRole('heading', { name: 'A postcard from Alexandria' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Keep it' }).getAttribute('href')).toBe('#/lesson/u1l2');
   expect(app.progress().badges.week).toBe(TODAY);
 });

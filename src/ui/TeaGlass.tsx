@@ -1,89 +1,113 @@
-import { useEffect, useState } from 'preact/hooks';
-import { GLASS_XP, GOAL_XP } from '../domain/streak';
+import { useId } from 'preact/hooks';
+import { glassLevel } from '../domain/prizes';
+import { GLASS_XP } from '../domain/streak';
+import { isCalm, useArrive } from './motion';
 
-const TOP = 8;
-const BOTTOM = 56;
-const GLASS = 'M6 6 L42 6 L37 58 Q36 60 34 60 L14 60 Q12 60 11 58 Z';
-
-/** How far the tea sits below the brim, in the glass's own units. */
-const emptyPart = (xp: number) => (BOTTOM - TOP) * (1 - Math.min(Math.max(xp, 0) / GLASS_XP, 1));
+/** The glass in its own 400 × 400 units (the design note's Figma layer tea/glass-*). */
+const GLASS = 'M110 70 L290 70 L262 322 Q260 336 246 336 L154 336 Q140 336 138 322 Z';
+const TOP = 95;
+const BOTTOM = 336;
+/** Where the tea's surface sits for a level from 0 to 1. */
+const surfaceY = (level: number) => BOTTOM - level * (BOTTOM - TOP);
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 interface Props {
-  xpToday: number;
-  streak: number;
-  /** Sugar cubes beside the glass: days this week that met the goal (design 6.10). */
-  cubes?: number;
-  /** A sprig of mint, for good, once she has a 7-day streak. */
-  mint?: boolean;
-  /** XP before a finish: the glass pours from here up to xpToday. */
+  /** Today's XP: the glass is full at GLASS_XP, the day's review and one lesson. */
+  xp: number;
+  /** XP before a finish: the glass pours from here up to `xp` after `delay` ms (design note: 1200 ms, out). */
   from?: number;
-  /** A sugar cube drops in: this finish first met today's goal. */
+  delay?: number;
+  /** A sugar cube falls in, splashes and dissolves (the glass just filled). */
   drop?: boolean;
+  /** For the label: days of tea in a row and sugar cubes. */
+  streak?: number;
+  cubes?: number;
+  size?: number;
 }
 
 /**
- * An Egyptian tea glass that fills toward 40 XP, marked halfway where the streak is safe, with the
- * streak, the week's sugar cubes and (after the first week) mint. Steam rises once the streak is safe.
- * The fill moves smoothly; all motion is off under reduced motion (styles.css).
+ * An Egyptian tea glass on a saucer that fills with the day's tea. Once full, mint and steam
+ * appear; a cube can fall in. Steam and mint move gently on summary and home screens only.
  */
-export function TeaGlass({ xpToday, streak, cubes = 0, mint = false, from, drop = false }: Props) {
-  const [shown, setShown] = useState(from ?? xpToday);
-  useEffect(() => {
-    if (shown === xpToday) return;
-    const id = setTimeout(() => setShown(xpToday), 50);
-    return () => clearTimeout(id);
-  }, [xpToday]);
-
-  const safe = xpToday >= GOAL_XP;
-  const state = xpToday >= GLASS_XP ? 'the glass is full' : safe ? 'the streak is safe' : `${GOAL_XP - xpToday} more keeps the streak`;
+export function TeaGlass({ xp, from, delay = 450, drop = false, streak = 0, cubes = 0, size = 104 }: Props) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const shown = useArrive(from ?? xp, xp, delay);
+  const full = xp >= GLASS_XP;
+  const y = surfaceY(glassLevel(shown));
   const label =
-    `Today: ${Math.min(xpToday, GLASS_XP)} of ${GLASS_XP} XP; ${state}. Streak: ${plural(streak, 'day')}` +
-    (cubes > 0 ? `. ${plural(cubes, 'sugar cube')} this week` : '') +
-    (mint ? '. Mint in the glass' : '');
-  const mark = BOTTOM - ((BOTTOM - TOP) * GOAL_XP) / GLASS_XP;
-  const level = TOP + emptyPart(xpToday);
+    `Today's glass: ${Math.min(xp, GLASS_XP)} of ${GLASS_XP} XP${full ? ', full, with mint' : ''}` +
+    (streak > 0 ? `. ${plural(streak, 'day')} of tea in a row` : '') +
+    (cubes > 0 ? `. ${plural(cubes, 'sugar cube')}` : '');
+  const falling = drop && !isCalm();
 
   return (
-    <div class="tea" role="img" aria-label={label}>
-      <svg viewBox="0 0 48 64" width="36" height="48" overflow="visible" aria-hidden="true">
-        <defs>
-          <clipPath id="glass">
-            <path d={GLASS} />
-          </clipPath>
-        </defs>
-        {safe && (
-          <g class="steam">
-            <path class="tea-steam" d="M17 2 q-3 -4 0 -8 q3 -4 0 -8" />
-            <path class="tea-steam" d="M24 0 q-3 -4 0 -8 q3 -4 0 -8" />
-            <path class="tea-steam" d="M31 2 q-3 -4 0 -8 q3 -4 0 -8" />
-          </g>
-        )}
-        <g clip-path="url(#glass)">
-          <rect x="0" y={TOP} width="48" height={64 - TOP} class="tea-fill" style={{ transform: `translateY(${emptyPart(shown)}px)` }} />
+    <svg class="tea-glass" viewBox="0 0 400 400" width={size} height={size} role="img" aria-label={label} overflow="visible">
+      <defs>
+        <clipPath id={`g${uid}`}>
+          <path d={GLASS} />
+        </clipPath>
+        <linearGradient id={`t${uid}`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" class="tea-top" />
+          <stop offset="1" class="tea-bottom" />
+        </linearGradient>
+      </defs>
+      <ellipse class="saucer" cx="200" cy="350" rx="120" ry="18" />
+      <ellipse class="saucer-in" cx="200" cy="346" rx="96" ry="11" />
+      <path class="glass-body" d={GLASS} />
+      <g clip-path={`url(#g${uid})`}>
+        <g class={`tea-level${from !== undefined && from !== xp ? ' poured' : ''}`} style={{ transform: `translateY(${y}px)` }}>
+          <rect x="60" y="0" width="280" height="400" fill={`url(#t${uid})`} />
+          <ellipse class="tea-surface" cx="200" cy="0" rx="150" ry="9" />
+          {falling && <ellipse class="splash" cx="200" cy="0" rx="34" ry="6" />}
         </g>
-        {mint && (
-          <g class="tea-mint">
-            <path class="mint-stem" d="M30 34 L35 -1" />
-            <ellipse cx="38" cy="-2" rx="5" ry="2.6" transform="rotate(-35 38 -2)" />
-            <ellipse cx="32" cy="2" rx="4.5" ry="2.4" transform="rotate(30 32 2)" />
-            <ellipse cx="38" cy="6" rx="4" ry="2.2" transform="rotate(-20 38 6)" />
-          </g>
-        )}
-        {drop && <rect class="cube-drop" x="20" y="-16" width="8" height="8" rx="1.5" style={{ '--drop': `${level + 12}px` }} />}
-        <path d={GLASS} class="tea-glass" />
-        <path d="M8 22 L40 22" class="tea-band" />
-        <path d={`M10 ${mark} L38 ${mark}`} class={safe ? 'tea-mark safe' : 'tea-mark'} />
-      </svg>
-      {cubes > 0 && (
-        <span class="cubes" aria-hidden="true">
-          {Array.from({ length: Math.min(cubes, 7) }, (_, i) => (
-            <i key={i} class="cube" />
-          ))}
-        </span>
+        {falling && <rect class="cube-dissolve" x="186" y="306" width="28" height="24" rx="5" />}
+      </g>
+      {falling && (
+        <g class="cube-fall" style={{ '--land': `${surfaceY(glassLevel(xp)) - 40}px` }}>
+          <rect x="180" y="0" width="40" height="36" rx="7" class="cube-face" />
+        </g>
       )}
-      <span class="tea-streak">{streak}</span>
-    </div>
+      <path class="glass-rim" d={GLASS} />
+      <path class="glass-shine" d="M132 92 L150 300" />
+      <path class="glass-lip" d="M104 70 L296 70" />
+      {full && (
+        <g class="tea-mint">
+          <path class="mint-stem" d="M250 150 Q262 90 286 40" />
+          <ellipse class="mint-leaf" cx="270" cy="62" rx="22" ry="11" transform="rotate(-40 270 62)" />
+          <ellipse class="mint-leaf dark" cx="296" cy="44" rx="20" ry="10" transform="rotate(30 296 44)" />
+          <ellipse class="mint-leaf" cx="262" cy="96" rx="18" ry="9" transform="rotate(-20 262 96)" />
+        </g>
+      )}
+      {full && (
+        <g class="tea-steam">
+          <path d="M170 52 Q158 36 170 20 Q182 4 170 -12" />
+          <path d="M200 52 Q188 34 200 16 Q212 0 200 -16" />
+          <path d="M230 52 Q218 36 230 20 Q242 4 230 -12" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+/** Sugar cubes for the cube count (Figma layer streak/sugar-cubes): up to five drawn. */
+export function SugarCubes({ count = 3, size = 28 }: { count?: number; size?: number }) {
+  const at = [
+    [60, 110],
+    [104, 110],
+    [82, 74],
+    [126, 74],
+    [148, 110],
+  ].slice(0, Math.max(1, Math.min(5, count)));
+  return (
+    <svg class="sugar-cubes" viewBox="0 0 200 180" width={size} height={Math.round(size * 0.9)} aria-hidden="true">
+      {at.map(([x, y], i) => (
+        <g key={i} class="sugar-cube">
+          <path class="cube-top" d={`M${x} ${y} l20 -10 l20 10 l0 30 l-20 10 l-20 -10 Z`} />
+          <path class="cube-side" d={`M${x + 20} ${y + 10} l20 -10 l0 30 l-20 10 Z`} />
+          <path class="cube-edge" d={`M${x} ${y} l20 10 l20 -10 M${x + 20} ${y + 10} l0 30`} />
+        </g>
+      ))}
+    </svg>
   );
 }

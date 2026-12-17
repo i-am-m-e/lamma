@@ -13,27 +13,26 @@ const xp = { total: 20, base: 20, perfect: 0, runs: 0 };
 const summary = (prizes?: Parameters<typeof Summary>[0]['prizes']) =>
   renderWithApp(<Summary title="Lesson complete" xp={xp} accuracy={1} bestRun={4} xpToday={30} prizes={prizes} />, { content });
 
-test('the summary pours the glass from before to after, with the glass line beside it', () => {
-  const { container } = summary({ full: false, from: 10, to: 30, cubes: 1, postcards: [], drinks: [], plates: [] });
-  expect(screen.getByLabelText(/^Today: 30 of 40 XP; the streak is safe/)).toBeTruthy();
-  expect(container.querySelector('.summary-glass')?.textContent).toContain('Streak safe · 30 of 40 XP today');
-  expect(screen.queryByText('A sugar cube for today')).toBeNull();
+const none = { from: 10, to: 30, full: false, cubes: 0, postcards: [], drinks: [], plates: [] };
+
+test('the summary pours the glass from before to after, with the glass line under the numbers', () => {
+  summary(none);
+  expect(screen.getByRole('img', { name: /^Today's glass: 30 of 40 XP/ })).toBeTruthy();
+  expect(screen.getByText('Streak safe · 30 of 40 XP today')).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('#/');
 });
 
-test("making today's goal drops a sugar cube into the glass", () => {
-  const { container } = summary({ full: true, from: 10, to: 40, cubes: 1, postcards: [], drinks: [], plates: [] });
-  expect(screen.getByText('A sugar cube for today')).toBeTruthy();
-  expect(container.querySelector('.cube-drop')).toBeTruthy();
+test('the numbers come as tiles that say their final values', () => {
+  summary(none);
+  expect(screen.getByLabelText('4 best run')).toBeTruthy();
+  expect(screen.getByLabelText('100% correct')).toBeTruthy();
+  expect(screen.getByLabelText('20 XP')).toBeTruthy();
 });
 
-test('finishing a unit slides its dish onto the sufra, with its Masri line', () => {
-  summary({ unit: 1, dish: dishFor(1), full: false, from: 10, to: 30, cubes: 0, postcards: [], drinks: [], plates: [] });
-  const dish = screen.getByRole('region', { name: 'A new dish for your sufra' });
-  expect(within(dish).getByText('Koshari')).toBeTruthy();
-  expect(within(dish).getByText('teslam edek')).toBeTruthy();
-  expect(within(dish).getByText('Bless your hands (to the cook)')).toBeTruthy();
-  expect(within(dish).getByRole('img', { name: 'Koshari' }).getAttribute('src')).toMatch(/art\/dish-koshari\.webp$/);
-  expect(within(dish).getByRole('link', { name: 'See your sufra' }).getAttribute('href')).toBe('#/sufra');
+test('a finish that won something offers See what you earned in place of its next step', () => {
+  summary({ ...none, to: 40, full: true, cubes: 1, unit: 1, dish: dishFor(1) });
+  expect(screen.queryByRole('link', { name: 'Home' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'See what you earned' })).toBeTruthy();
 });
 
 test('a new achievement comes as its drink or postcard, with its Masri line', () => {
