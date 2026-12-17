@@ -78,6 +78,16 @@ test("each dish, drink and the full glass has the Masri line her partner chose",
   expect(GLASS_LINE).toEqual({ ar: 'الشاي جاهز!', tr: 'esh-shai gahez!', en: "The tea's ready!" });
 });
 
+test('each postcard has its own line from Tata about that city', () => {
+  const cards = ['learned-50', 'week', 'unit-strong', 'chat-2'];
+  expect(cards.map((id) => [badgePrize(id)?.name, badgePrize(id)?.line.tr])).toEqual([
+    ['Cairo', 'masr omm ed-donya!'],
+    ['Alexandria', 'el-ba7r 7elw awi en-naharda!'],
+    ['Luxor', 'el-ma3abed to7fa! nefsi teshufeeha.'],
+    ['Aswan', 'en-neel hena yegannen! ta3aali.'],
+  ]);
+});
+
 test('a unit is finished when every lesson and its chat are done', () => {
   expect(finishedUnits(c, make())).toEqual([]);
   expect(finishedUnits(c, make({ lessonsDone: allDone.lessonsDone }))).toEqual([]);
@@ -85,13 +95,13 @@ test('a unit is finished when every lesson and its chat are done', () => {
   expect(finishedUnits(c, make(allDone))).toEqual([1]);
 });
 
-test('four postcards: Cairo, Alexandria, Luxor, Aswan, each greeting from its city', () => {
+test('four postcards: Cairo, Alexandria, Luxor, Aswan, each for its own achievement', () => {
   expect(POSTCARDS.map((p) => p.id)).toEqual(['postcard-cairo', 'postcard-alexandria', 'postcard-luxor', 'postcard-aswan']);
   expect(badgePrize('learned-50')?.id).toBe('postcard-cairo');
   expect(badgePrize('week')?.id).toBe('postcard-alexandria');
   expect(badgePrize('unit-strong')?.id).toBe('postcard-luxor');
   expect(badgePrize('chat-2')?.id).toBe('postcard-aswan');
-  expect(badgePrize('week')?.line).toEqual({ ar: 'سلامات من إسكندرية', tr: 'salamat men eskendereyya!', en: 'Greetings from Alexandria!' });
+  expect(badgePrize('week')?.line).toEqual({ ar: 'البحر حلو أوي النهارده!', tr: 'el-ba7r 7elw awi en-naharda!', en: 'The sea is so lovely today!' });
 });
 
 test('the other achievements bring drinks; a unit at Strong brings nothing of its own', () => {

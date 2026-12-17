@@ -65,10 +65,10 @@ export const DISHES: Prize[] = [
 
 /** Postcards from four cities, each for one achievement (design note). */
 const POSTCARD_FOR: Record<string, Prize> = {
-  'learned-50': prize('postcard', 'cairo', 'Cairo', 'القاهرة', ['سلامات من مصر', 'salamat men masr!', 'Greetings from Cairo!']),
-  week: prize('postcard', 'alexandria', 'Alexandria', 'إسكندرية', ['سلامات من إسكندرية', 'salamat men eskendereyya!', 'Greetings from Alexandria!']),
-  'unit-strong': prize('postcard', 'luxor', 'Luxor', 'الأقصر', ['سلامات من الأقصر', 'salamat men el-o2sor!', 'Greetings from Luxor!']),
-  'chat-2': prize('postcard', 'aswan', 'Aswan', 'أسوان', ['سلامات من أسوان', 'salamat men aswan!', 'Greetings from Aswan!']),
+  'learned-50': prize('postcard', 'cairo', 'Cairo', 'القاهرة', ['مصر أم الدنيا!', 'masr omm ed-donya!', 'Egypt, mother of the world!']),
+  week: prize('postcard', 'alexandria', 'Alexandria', 'إسكندرية', ['البحر حلو أوي النهارده!', 'el-ba7r 7elw awi en-naharda!', 'The sea is so lovely today!']),
+  'unit-strong': prize('postcard', 'luxor', 'Luxor', 'الأقصر', ['المعابد تحفة! نفسي تشوفيها.', 'el-ma3abed to7fa! nefsi teshufeeha.', 'The temples are amazing! I wish you could see them.']),
+  'chat-2': prize('postcard', 'aswan', 'Aswan', 'أسوان', ['النيل هنا يجنن! تعالي.', 'en-neel hena yegannen! ta3aali.', 'The Nile here is stunning! Come visit. (to a woman)']),
 };
 
 export const POSTCARDS: Prize[] = Object.values(POSTCARD_FOR);

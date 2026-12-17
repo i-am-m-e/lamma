@@ -48,7 +48,7 @@ test('a postcard arrives, turns over on a tap to its greeting from Tata to her, 
   fireEvent.click(card);
   expect(card.getAttribute('aria-pressed')).toBe('true');
   const back = card.querySelector('.pc-back') as HTMLElement;
-  expect(within(back).getByText('salamat men eskendereyya!')).toBeTruthy();
+  expect(within(back).getByText('el-ba7r 7elw awi en-naharda!')).toBeTruthy();
   expect(within(back).getByText('ba7ebbek, Tata')).toBeTruthy();
   expect(within(back).getByText('To: Sam')).toBeTruthy();
   const collection = screen.getByRole('list', { name: 'Your postcards' });
