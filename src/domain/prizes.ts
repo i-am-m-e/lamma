@@ -106,3 +106,25 @@ export function prizeNews(c: Content, before: Progress, after: Progress, today: 
   const cube = (before.xpByDay[today] ?? 0) < GOAL_XP && (after.xpByDay[today] ?? 0) >= GOAL_XP;
   return { dish: unit ? dishFor(unit) : undefined, cube };
 }
+
+/** What a summary shows of the prizes: the dish won, the pour, the week's cubes and the mint. */
+export interface SummaryPrizes {
+  dish?: Prize;
+  /** This finish first met today's goal: a cube drops in. */
+  cube: boolean;
+  /** Today's XP before this finish, where the pour starts. */
+  from: number;
+  cubes: number;
+  mint: boolean;
+}
+
+export function summaryPrizes(c: Content, before: Progress, after: Progress, today: Day, fresh: string[]): SummaryPrizes {
+  const { dish, cube } = prizeNews(c, before, after, today);
+  return {
+    dish,
+    cube,
+    from: before.xpByDay[today] ?? 0,
+    cubes: sugarCubes(after.xpByDay, today).length,
+    mint: 'week' in before.badges || fresh.includes('week'),
+  };
+}

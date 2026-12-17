@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/preact';
 import { expect, test } from 'vitest';
 import { TeaGlass } from './TeaGlass';
 
-const fillOf = (c: HTMLElement) => (c.querySelector('.tea-fill') as SVGElement).style.transform;
+const fillOf = (c: Element) => (c.querySelector('.tea-fill') as SVGElement).style.transform;
 
 test('sugar cubes sit beside the glass, one for each day this week that met the goal', () => {
   const { container } = render(<TeaGlass xpToday={25} streak={3} cubes={3} />);

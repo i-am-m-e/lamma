@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import { RUN_BONUS, RUN_LENGTH } from '../domain/game';
 import { GLASS_XP, GOAL_XP } from '../domain/streak';
+import type { SummaryPrizes } from '../domain/prizes';
 import { NewBadges } from './Badges';
+import { GlassMoment, NewDish } from './Prizes';
 import { Check, MainButton, SecondButton } from './kit';
 
 export interface Chip {
@@ -26,10 +28,13 @@ interface Props {
   onPractise?: () => void;
   /** Achievements earned just now. */
   badges?: string[];
+  /** The glass's pour, today's cube and a dish won (design 6.10). */
+  prizes?: SummaryPrizes;
+  streak?: number;
 }
 
 /** The end of a lesson, review or chat: what she did, the XP counting up, and what's next. */
-export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xpToday, phrases, chips, next, missed = 0, onPractise, badges = [] }: Props) {
+export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xpToday, phrases, chips, next, missed = 0, onPractise, badges = [], prizes, streak = 0 }: Props) {
   const [shown, setShown] = useState(0);
   const runs = xp.runs / RUN_BONUS;
 
@@ -97,8 +102,10 @@ export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xp
             {runs} {runs === 1 ? 'run' : 'runs'} of {RUN_LENGTH} in a row <b>+{xp.runs}</b>
           </li>
         )}
-        <li class="goal">{glassLine(xpToday)}</li>
+        {!prizes && <li class="goal">{glassLine(xpToday)}</li>}
       </ul>
+      {prizes && <GlassMoment xpToday={xpToday} streak={streak} prizes={prizes} />}
+      {prizes?.dish && <NewDish dish={prizes.dish} />}
       {chips && chips.length > 0 && (
         <section class="learned">
           <h2 class="label" id="learned">

@@ -2,6 +2,9 @@ import { useState } from 'preact/hooks';
 import type { Content } from '../content/types';
 import { addDays, type Day } from '../domain/dates';
 import { awardBadges, earnedBadges } from '../domain/badges';
+import { summaryPrizes, type SummaryPrizes } from '../domain/prizes';
+import { streak } from '../domain/streak';
+import { GlassMoment } from './Prizes';
 import { ALL_CLEAR_XP, reviewRoundXp } from '../domain/game';
 import { addXp, type Progress } from '../domain/progress';
 import { grade, isTricky, memoryOf, stageOf, type Card } from '../domain/srs';
@@ -13,7 +16,6 @@ import { useApp } from './ctx';
 import { Check, LeaveSheet, LessonHeader, MainButton, RotateCcw } from './kit';
 import { PhraseCard } from './PhraseCard';
 import { Practice, type PracticeResult } from './Practice';
-import { glassLine } from './Summary';
 import { TabBar } from './TabBar';
 
 export interface Round {
@@ -43,6 +45,10 @@ interface RoundResult {
   nowStrong: number;
   /** Achievements earned with this round. */
   badges: string[];
+  /** The glass's pour and today's cube for this round (design 6.10). */
+  prizes: SummaryPrizes;
+  xpToday: number;
+  streak: number;
 }
 
 interface Tally {
@@ -69,7 +75,15 @@ export function ReviewScreen({ seed }: { seed?: number }) {
   const [n, setN] = useState(0);
   const [round, setRound] = useState<Round | null>(() => (plan.length ? roundQuestions(plan[0], 0, content, progress, base) : null));
   const [phase, setPhase] = useState<Phase>(() => (round ? startOf(round) : { kind: 'ask' }));
-  const [last, setLast] = useState<RoundResult>({ xp: 0, stronger: 0, nowStrong: 0, badges: [] });
+  const [last, setLast] = useState<RoundResult>({
+    xp: 0,
+    stronger: 0,
+    nowStrong: 0,
+    badges: [],
+    prizes: { cube: false, from: 0, cubes: 0, mint: false },
+    xpToday: 0,
+    streak: 0,
+  });
   const [won, setWon] = useState<string[]>([]);
   const [tally, setTally] = useState<Tally>(EMPTY);
   const [asking, setAsking] = useState(false);
@@ -94,13 +108,15 @@ export function ReviewScreen({ seed }: { seed?: number }) {
     const gained = xp.total + (cleared ? ALL_CLEAR_XP : 0);
     const ids = round.ids;
     const events = { perfectRound: ids.length >= ROUND_SIZE && ids.every((id) => r.firstTry[id] ?? true) };
-    const badges = earnedBadges(content, addXp(after, gained, day), day, events);
+    const finished = addXp(after, gained, day);
+    const badges = earnedBadges(content, finished, day, events);
+    const prizes = summaryPrizes(content, progress, finished, day, badges);
     update((p) => {
       const cards = { ...p.cards };
       for (const id of ids) if (p.cards[id]) cards[id] = grade(p.cards[id], r.firstTry[id] ?? true, day);
       return awardBadges(content, addXp(countReviews({ ...p, cards }, day, ids.length), gained, day), day, events).p;
     });
-    setLast({ xp: xp.total, stronger, nowStrong, badges });
+    setLast({ xp: xp.total, stronger, nowStrong, badges, prizes, xpToday: finished.xpByDay[day] ?? 0, streak: streak(finished.xpByDay, day).count });
     setWon((w) => [...w, ...badges]);
     setTally((t) => ({
       answered: t.answered + ids.length,
@@ -141,6 +157,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
         </div>
         <p class="left-today">{left} left today</p>
         <RoundStats stronger={last.stronger} nowStrong={last.nowStrong} />
+        <GlassMoment xpToday={last.xpToday} streak={last.streak} prizes={last.prizes} />
         <NewBadges ids={last.badges} />
         <div class="summary-actions">
           <MainButton label="Keep going" onClick={keepGoing} />
@@ -196,8 +213,8 @@ export function ReviewScreen({ seed }: { seed?: number }) {
               All clear <b>+{ALL_CLEAR_XP}</b>
             </li>
           )}
-          <li class="goal">{glassLine(xpToday)}</li>
         </ul>
+        <GlassMoment xpToday={xpToday} streak={last.streak} prizes={last.prizes} />
         <RoundStats stronger={tally.stronger} nowStrong={tally.nowStrong} />
         {waiting > 0 && <p class="left-today">{waiting} more wait for tomorrow.</p>}
         <NewBadges ids={won} />

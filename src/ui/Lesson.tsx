@@ -2,6 +2,8 @@ import { useState } from 'preact/hooks';
 import { teachingItems } from '../content/load';
 import type { Content, Lesson } from '../content/types';
 import { awardBadges, earnedBadges } from '../domain/badges';
+import { summaryPrizes, type SummaryPrizes } from '../domain/prizes';
+import { streak } from '../domain/streak';
 import { lessonXp } from '../domain/game';
 import { addXp, type Progress } from '../domain/progress';
 import { dueIds, grade, introduce, type Card } from '../domain/srs';
@@ -44,6 +46,8 @@ interface LessonDone extends Done {
   chips: Chip[];
   missed: string[];
   next?: string;
+  prizes: SummaryPrizes;
+  streak: number;
 }
 
 export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: number }) {
@@ -98,7 +102,8 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
         xp.total,
         day,
       );
-    const badges = earnedBadges(content, saved(progress), day);
+    const finished = saved(progress);
+    const badges = earnedBadges(content, finished, day);
     update((p: Progress) => awardBadges(content, saved(p), day).p);
     const after = nextLesson(content, { ...progress, lessonsDone: { ...progress.lessonsDone, [lesson!.id]: day } });
     // One chip per card, as Home counts them: a woman/man/group set is one.
@@ -116,6 +121,8 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
       missed: Object.keys(r.firstTry).filter((id) => r.firstTry[id] === false && id in content.phrases),
       next: after ? `#/lesson/${after.id}` : undefined,
       badges,
+      prizes: summaryPrizes(content, progress, finished, day, badges),
+      streak: streak(finished.xpByDay, day).count,
     });
   }
 

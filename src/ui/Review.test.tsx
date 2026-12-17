@@ -168,3 +168,13 @@ test('a round with a miss earns no Perfect round', () => {
   expect(screen.queryByRole('region', { name: 'New achievements' })).toBeNull();
   expect(app.progress().badges).toEqual({});
 });
+
+test("the round that makes today's goal drops a sugar cube on its break, and the glass pours", () => {
+  const progress = { ...dueProgress(), xpByDay: { [TODAY]: 5 } };
+  const { container } = renderWithApp(<ReviewScreen seed={5} />, { content: c, progress });
+  playRound(roundQuestions(ids.slice(0, 20), 0, c, progress, 5));
+  expect(screen.getByRole('heading', { name: 'Round 1 done' })).toBeTruthy();
+  expect(screen.getByText('A sugar cube for today')).toBeTruthy();
+  expect(container.querySelector('.cube-drop')).toBeTruthy();
+  expect(screen.getByLabelText(/^Today: 23 of 40 XP; the streak is safe/)).toBeTruthy();
+});

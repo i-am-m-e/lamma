@@ -4,7 +4,7 @@ import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
 import { badgeList } from './badges';
 import { addDays } from './dates';
-import { badgePrize, DISHES, dishFor, finishedUnits, plateFor, prizeNews, sugarCubes } from './prizes';
+import { badgePrize, DISHES, dishFor, finishedUnits, plateFor, prizeNews, sugarCubes, summaryPrizes } from './prizes';
 import { defaultProgress, type Progress } from './progress';
 import type { Card } from './srs';
 
@@ -62,4 +62,12 @@ test('prize news: the dish when this finish completes a unit, the cube when it f
   const after = make({ ...allDone, xpByDay: { [TODAY]: 25 } });
   expect(prizeNews(c, before, after, TODAY)).toEqual({ dish: dishFor(1), cube: true });
   expect(prizeNews(c, after, { ...after, xpByDay: { [TODAY]: 45 } }, TODAY)).toEqual({ dish: undefined, cube: false });
+});
+
+test('summary prizes: the pour starts at the XP before, cubes count after, mint once the first week is won', () => {
+  const before = make({ lessonsDone: { u1l1: TODAY, u1l2: TODAY }, xpByDay: { [TODAY]: 10, [addDays(TODAY, -1)]: 30 } });
+  const after = make({ ...allDone, xpByDay: { [TODAY]: 25, [addDays(TODAY, -1)]: 30 } });
+  expect(summaryPrizes(c, before, after, TODAY, [])).toEqual({ dish: dishFor(1), cube: true, from: 10, cubes: 2, mint: false });
+  expect(summaryPrizes(c, before, after, TODAY, ['week']).mint).toBe(true);
+  expect(summaryPrizes(c, make({ badges: { week: '2026-12-01' } }), after, TODAY, []).mint).toBe(true);
 });

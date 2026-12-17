@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vi
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
+import { defaultProgress } from '../domain/progress';
 import { DIALOGUE_XP } from '../domain/streak';
 import { DialogueScreen, TYPING_MS } from './Dialogue';
 import { renderWithApp } from './testing';
@@ -149,4 +150,17 @@ test('an unknown unit says so and offers the way home', () => {
   renderWithApp(<DialogueScreen unit={9} />, { content: c });
   expect(screen.getByText(/couldn't find that conversation/)).toBeTruthy();
   expect(screen.getByRole('link', { name: /Home/ }).getAttribute('href')).toBe('#/');
+});
+
+test("the chat that finishes a unit puts its dish on the sufra, and making today's goal drops a cube", async () => {
+  const progress = { ...defaultProgress(), lessonsDone: { u1l1: TODAY, u1l2: TODAY }, xpByDay: { [TODAY]: 10 } };
+  renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: c, progress });
+  await wait();
+  fireEvent.click(replyButton(/^ده نورك/));
+  await wait();
+  fireEvent.click(screen.getByRole('button', { name: 'Questions' }));
+  answerQuestion(true);
+  expect(within(screen.getByRole('region', { name: 'A new dish for your sufra' })).getByText('Ful medames')).toBeTruthy();
+  expect(screen.getByText('A sugar cube for today')).toBeTruthy();
+  expect(screen.getByLabelText(/^Today: 25 of 40 XP; the streak is safe\. Streak: 1 day\. 1 sugar cube this week$/)).toBeTruthy();
 });
