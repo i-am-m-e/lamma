@@ -1,6 +1,8 @@
 # Review redesign: remembering for months, and wanting to come back
 
-Date: 2026-12-17. Status: draft for her partner's review. Builds on the main design
+Date: 2026-12-17. Status: being built overnight on the branch `review-redesign` (local only), because
+her partner asked for the work to keep going while he sleeps; he reads this in the morning and can
+change any of it before anything is published. Builds on the main design
 (`2026-12-14-lamma-design.md`, sections 7.7 and 7.12), which this replaces where they differ.
 
 ## 1. Why
@@ -111,8 +113,11 @@ Picked: **B**, proposed by Claude; her partner asked for the write-up on that ba
   first rating, so a phrase she got wrong at first starts weaker. Phrases she already had that a
   lesson mixes in are rated as in review (first answer of the day only). The un-graded "practise what
   you missed" drill after a lesson stays un-graded.
-- Use the current FSRS version with its **published default parameters**; the builder ports the
-  formulas and checks them against the reference implementation's own published examples.
+- **FSRS-6 with its published default parameters** (the 21 values in the py-fsrs reference
+  implementation). FSRS-7 is newer, but its published description has no closed-form interval and no
+  reference examples, so FSRS-6 is the safer port. Stability is updated with the difficulty from
+  before the answer, then difficulty is updated. Same-day reviews never happen (only the first answer
+  of a day counts), so the same-day formula isn't needed.
 
 **Converting today's cards** (on load, for any card without the new fields, including cards written
 later by an old app copy):
@@ -235,6 +240,27 @@ line on Home:
 
 Unlocks are saved with their day, so they sync and never disappear.
 
+### 6.10 Food prizes (proposed in the other chat; not built until her partner confirms)
+
+The other chat suggested food prizes that build on the tea glass, and passed on a "Yes! Amazing!"
+from her partner. It arrived without a link to what it answered, so these are written down here but
+**not built** until he confirms:
+
+- **A sufra to fill:** each finished unit adds a dish to a table (ful, ta'meya, koshari, molokhia,
+  mahshi, feteer, with basbousa or konafa for the last unit).
+- **Sugar cubes for the streak:** a cube beside the glass for each day; a week earns a sprig of mint
+  (shai bel na'na').
+- **A full breakfast plate** when every phrase in a lesson is Strong (ful, eggs, cheese, bread).
+- **Postcards for achievements:** a Cairo street corner, the Corniche in Alexandria, a felucca on the
+  Nile.
+- **A short Masri line with each prize** (for example "bel hana wel shefa"), so the prize also
+  teaches something.
+- Nothing is ever lost for missed days.
+
+Built on top of 6.5–6.8 once confirmed: the sufra replaces the unit stars' celebration, the sugar
+cubes sit beside the tea glass, the plates go on My phrases, and the postcards are the achievement
+pictures.
+
 ### 6.9 Saving and sync
 
 - Each card gains three compact fields: stability and difficulty (one decimal) and last review day,
@@ -259,7 +285,8 @@ Unlocks are saved with their day, so they sync and never disappear.
 
 ## 9. Claude's calls (her partner can overrule)
 
-- FSRS over tuned boxes; 90% target; 365-day longest gap; only Again and Good ratings.
+- FSRS over tuned boxes, and FSRS-6 over FSRS-7; 90% target; 365-day longest gap; only Again and
+  Good ratings.
 - The stage thresholds (3, 21, 90 days) and which questions each stage gets.
 - 100 a day, rounds of 20, more than 60 waiting before the "Review first?" line.
 - XP: 1 per 2 review questions, +10 All clear; the glass at 40 XP; the streak rule unchanged at 20.
