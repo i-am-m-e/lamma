@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { RUN_BONUS, RUN_LENGTH } from '../domain/game';
 import { GLASS_XP, GOAL_XP } from '../domain/streak';
+import { NewBadges } from './Badges';
 import { Check, MainButton, SecondButton } from './kit';
 
 export interface Chip {
@@ -23,10 +24,12 @@ interface Props {
   next?: string;
   missed?: number;
   onPractise?: () => void;
+  /** Achievements earned just now. */
+  badges?: string[];
 }
 
 /** The end of a lesson, review or chat: what she did, the XP counting up, and what's next. */
-export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xpToday, phrases, chips, next, missed = 0, onPractise }: Props) {
+export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xpToday, phrases, chips, next, missed = 0, onPractise, badges = [] }: Props) {
   const [shown, setShown] = useState(0);
   const runs = xp.runs / RUN_BONUS;
 
@@ -113,6 +116,7 @@ export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xp
           </ul>
         </section>
       )}
+      {badges.length > 0 && <NewBadges ids={badges} />}
       <div class="summary-actions">
         <MainButton label={next ? 'Next lesson' : 'Home'} href={next ?? '#/'} />
         {missed > 0 && onPractise && <SecondButton label={`Practise the ${missed} I missed`} onClick={onPractise} />}

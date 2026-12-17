@@ -1,12 +1,14 @@
 import { useState } from 'preact/hooks';
 import type { Content } from '../content/types';
 import { addDays, type Day } from '../domain/dates';
+import { awardBadges, earnedBadges } from '../domain/badges';
 import { ALL_CLEAR_XP, reviewRoundXp } from '../domain/game';
 import { addXp, type Progress } from '../domain/progress';
 import { grade, isTricky, memoryOf, stageOf, type Card } from '../domain/srs';
 import { buildReviewQuestions, type Q } from '../practice/questions';
 import { mulberry32 } from '../practice/rng';
-import { countReviews, roundsOf, todaysList, waitingCount } from '../practice/today';
+import { countReviews, ROUND_SIZE, roundsOf, todaysList, waitingCount } from '../practice/today';
+import { NewBadges } from './Badges';
 import { useApp } from './ctx';
 import { Check, LeaveSheet, LessonHeader, MainButton, RotateCcw } from './kit';
 import { PhraseCard } from './PhraseCard';
@@ -39,6 +41,8 @@ interface RoundResult {
   xp: number;
   stronger: number;
   nowStrong: number;
+  /** Achievements earned with this round. */
+  badges: string[];
 }
 
 interface Tally {
@@ -65,7 +69,8 @@ export function ReviewScreen({ seed }: { seed?: number }) {
   const [n, setN] = useState(0);
   const [round, setRound] = useState<Round | null>(() => (plan.length ? roundQuestions(plan[0], 0, content, progress, base) : null));
   const [phase, setPhase] = useState<Phase>(() => (round ? startOf(round) : { kind: 'ask' }));
-  const [last, setLast] = useState<RoundResult>({ xp: 0, stronger: 0, nowStrong: 0 });
+  const [last, setLast] = useState<RoundResult>({ xp: 0, stronger: 0, nowStrong: 0, badges: [] });
+  const [won, setWon] = useState<string[]>([]);
   const [tally, setTally] = useState<Tally>(EMPTY);
   const [asking, setAsking] = useState(false);
 
@@ -88,12 +93,15 @@ export function ReviewScreen({ seed }: { seed?: number }) {
     const cleared = isLast && todaysList(content, after, day).length === 0;
     const gained = xp.total + (cleared ? ALL_CLEAR_XP : 0);
     const ids = round.ids;
+    const events = { perfectRound: ids.length >= ROUND_SIZE && ids.every((id) => r.firstTry[id] ?? true) };
+    const badges = earnedBadges(content, addXp(after, gained, day), day, events);
     update((p) => {
       const cards = { ...p.cards };
       for (const id of ids) if (p.cards[id]) cards[id] = grade(p.cards[id], r.firstTry[id] ?? true, day);
-      return addXp(countReviews({ ...p, cards }, day, ids.length), gained, day);
+      return awardBadges(content, addXp(countReviews({ ...p, cards }, day, ids.length), gained, day), day, events).p;
     });
-    setLast({ xp: xp.total, stronger, nowStrong });
+    setLast({ xp: xp.total, stronger, nowStrong, badges });
+    setWon((w) => [...w, ...badges]);
     setTally((t) => ({
       answered: t.answered + ids.length,
       right: t.right + ids.filter((id) => r.firstTry[id] ?? true).length,
@@ -133,6 +141,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
         </div>
         <p class="left-today">{left} left today</p>
         <RoundStats stronger={last.stronger} nowStrong={last.nowStrong} />
+        <NewBadges ids={last.badges} />
         <div class="summary-actions">
           <MainButton label="Keep going" onClick={keepGoing} />
           <a class="text-link" href="#/">
@@ -191,6 +200,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
         </ul>
         <RoundStats stronger={tally.stronger} nowStrong={tally.nowStrong} />
         {waiting > 0 && <p class="left-today">{waiting} more wait for tomorrow.</p>}
+        <NewBadges ids={won} />
         <div class="summary-actions">
           <MainButton label="Home" href="#/" />
         </div>

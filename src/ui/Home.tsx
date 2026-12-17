@@ -12,6 +12,8 @@ import { Stars } from './Stars';
 import { TeaGlass } from './TeaGlass';
 import { loadPlace } from '../practice/place';
 import { storage } from '../state';
+import { useState } from 'preact/hooks';
+import { BadgesSheet } from './Badges';
 import { comingBack } from './Review';
 
 /** The first lesson not done yet, in unit order. */
@@ -43,6 +45,7 @@ export function Home({ content, progress, today }: { content: Content; progress:
     .sort();
   const dayNumber = Math.floor(Date.parse(`${today}T00:00:00Z`) / 86_400_000);
   const todays = learned.length ? content.phrases[learned[dayNumber % learned.length]] : null;
+  const [badges, setBadges] = useState(false);
 
   return (
     <main class="screen home with-tabs">
@@ -67,14 +70,15 @@ export function Home({ content, progress, today }: { content: Content; progress:
       {earned && (
         <div class="level-line">
           <TeaGlass xpToday={progress.xpByDay[today] ?? 0} streak={s.count} />
-          <span>
+          <button type="button" class="level-btn" onClick={() => setBadges(true)}>
             <span class="level-n">Level {lv.n}</span> · <span class="level-title">{lv.title}</span>{' '}
             <span class="ar" lang="ar" dir="rtl">
               {lv.titleAr}
             </span>
-          </span>
+          </button>
         </div>
       )}
+      {badges && <BadgesSheet onClose={() => setBadges(false)} />}
 
       <a class={listed ? 'review-card due' : 'review-card'} href="#/review">
         <span class="review-icon">

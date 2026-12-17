@@ -376,3 +376,16 @@ test('closed after the last answer but before Continue: reopening finishes the l
   expect(app.progress().lessonsDone.u1l1).toBe(TODAY);
   expect(loadPlace(localStorage, 'u1l1', c)).toBeNull();
 });
+
+test('a lesson that makes a 7-day streak shows the new achievement', () => {
+  const week = Object.fromEntries(['2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'].map((d) => [d, 25]));
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c, progress: { ...defaultProgress(), xpByDay: week } });
+  learn();
+  for (const q of qs) {
+    pick(q, true);
+    next();
+  }
+  expect(within(screen.getByRole('region', { name: 'New achievements' })).getByText('First week')).toBeTruthy();
+  expect(app.progress().badges.week).toBe(TODAY);
+});

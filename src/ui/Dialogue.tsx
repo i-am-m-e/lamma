@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { lineClip } from '../audio/clips';
 import { playToEnd, stopAudio } from '../audio/player';
 import { CHARACTER_IDS, type CharacterId, type Dialogue, type DialogueLine } from '../content/types';
+import { awardBadges, earnedBadges } from '../domain/badges';
 import { addXp, type Progress } from '../domain/progress';
 import { DIALOGUE_XP } from '../domain/streak';
 import { mulberry32, shuffle } from '../practice/rng';
@@ -28,6 +29,7 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
   const [step, setStep] = useState(0);
   const [asking, setAsking] = useState(false);
   const [xpToday, setXpToday] = useState(0);
+  const [badges, setBadges] = useState<string[]>([]);
 
   useEffect(() => stopAudio, []);
 
@@ -47,7 +49,9 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
   function finish() {
     stopAudio();
     const day = now();
-    update((p: Progress) => addXp({ ...p, dialoguesDone: { ...p.dialoguesDone, [dlg!.id]: day } }, DIALOGUE_XP, day));
+    const saved = (p: Progress) => addXp({ ...p, dialoguesDone: { ...p.dialoguesDone, [dlg!.id]: day } }, DIALOGUE_XP, day);
+    setBadges(earnedBadges(content, saved(progress), day));
+    update((p: Progress) => awardBadges(content, saved(p), day).p);
     setXpToday((progress.xpByDay[day] ?? 0) + DIALOGUE_XP);
     setPhase('done');
   }
@@ -65,6 +69,7 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
         accuracy={results.length ? right / results.length : 1}
         bestRun={bestRun}
         xpToday={xpToday}
+        badges={badges}
       />
     );
   }

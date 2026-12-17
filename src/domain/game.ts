@@ -34,6 +34,14 @@ export const LEVELS: { xp: number; title: string; titleAr: string }[] = [
   { xp: 1700, title: 'Sitt el-kol', titleAr: 'ست الكل' },
   { xp: 2300, title: 'Ostaza', titleAr: 'أستاذة' },
   { xp: 3000, title: 'True Egyptian', titleAr: 'مصرية أصيلة' },
+  // Past Unit 2, about a level a fortnight at her pace. Titles to be checked by her partner.
+  { xp: 3700, title: 'Nour el-beit', titleAr: 'نور البيت' },
+  { xp: 4500, title: 'Sweet talker', titleAr: 'لسانها حلو' },
+  { xp: 5400, title: "The family's pride", titleAr: 'فخر العيلة' },
+  { xp: 6400, title: 'Bint Masr', titleAr: 'بنت مصر' },
+  { xp: 7500, title: 'Heart of the family', titleAr: 'قلب العيلة' },
+  { xp: 8700, title: 'Zay el-3asal', titleAr: 'زي العسل' },
+  { xp: 10_000, title: 'Kebeeret el-3eila', titleAr: 'كبيرة العيلة' },
 ];
 
 export function level(totalXp: number) {
@@ -54,7 +62,7 @@ export function totalXp(p: Progress): number {
   return Object.values(p.xpByDay).reduce((sum, xp) => sum + xp, 0);
 }
 
-/** 1 = all lessons done; 2 = and the dialogue; 3 = and every phrase remembered (review box ≥ 3). */
+/** 1 = all lessons done; 2 = and the dialogue; 3 = and every phrase remembered (box ≥ 3, a stability of 7+ days). */
 export function unitStars(unit: Unit, p: Progress): 0 | 1 | 2 | 3 {
   if (!unit.lessons.every((l) => l.id in p.lessonsDone)) return 0;
   if (unit.dialogue && !(unit.dialogue.id in p.dialoguesDone)) return 1;

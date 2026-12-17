@@ -17,6 +17,7 @@ export {
   Gauge,
   MessageCircle,
   RotateCcw,
+  Sparkles,
   SlidersHorizontal,
   User,
   Users,

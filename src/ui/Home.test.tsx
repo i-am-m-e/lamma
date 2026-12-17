@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/preact';
+import { cleanup, fireEvent, screen, within } from '@testing-library/preact';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
@@ -209,4 +209,17 @@ test('the tea glass marks the streak safe at 20 and fills at 40', () => {
   cleanup();
   home(withProgress({ xpByDay: { [TODAY]: 55 } }));
   expect(screen.getByLabelText('Today: 40 of 40 XP; the glass is full. Streak: 1 day')).toBeTruthy();
+});
+
+test('the level line opens the achievements, earned ones with their day', () => {
+  home(withProgress({ xpByDay: { [TODAY]: 30 }, badges: { 'perfect-round': '2026-12-12' } }));
+  fireEvent.click(screen.getByRole('button', { name: /Level 1/ }));
+  const sheet = screen.getByRole('dialog', { name: 'Achievements' });
+  const earned = within(sheet).getByText('Perfect round').closest('li') as HTMLElement;
+  expect(earned.textContent).toMatch(/12 December/);
+  const locked = within(sheet).getByText('First week').closest('li') as HTMLElement;
+  expect(locked.classList.contains('locked')).toBe(true);
+  expect(locked.textContent).toMatch(/A 7-day streak/);
+  fireEvent.click(within(sheet).getByRole('button', { name: 'Close' }));
+  expect(screen.queryByRole('dialog', { name: 'Achievements' })).toBeNull();
 });

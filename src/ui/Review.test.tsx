@@ -152,3 +152,19 @@ test('leaving warns that the round will be lost; after a finished round, that th
   fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
   expect(screen.getByText("This round won't be saved. The rounds you finished are kept.")).toBeTruthy();
 });
+
+test('a perfect round of 20 earns Perfect round, shown on the break and saved with the day', () => {
+  const progress = dueProgress();
+  const app = renderWithApp(<ReviewScreen seed={5} />, { content: c, progress });
+  playRound(roundQuestions(ids.slice(0, 20), 0, c, progress, 5));
+  expect(within(screen.getByRole('region', { name: 'New achievements' })).getByText('Perfect round')).toBeTruthy();
+  expect(app.progress().badges['perfect-round']).toBe(TODAY);
+});
+
+test('a round with a miss earns no Perfect round', () => {
+  const progress = dueProgress();
+  const app = renderWithApp(<ReviewScreen seed={5} />, { content: c, progress });
+  playRound(roundQuestions(ids.slice(0, 20), 0, c, progress, 5), ['w3']);
+  expect(screen.queryByRole('region', { name: 'New achievements' })).toBeNull();
+  expect(app.progress().badges).toEqual({});
+});

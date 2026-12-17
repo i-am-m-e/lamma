@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { teachingItems } from '../content/load';
 import type { Content, Lesson } from '../content/types';
+import { awardBadges, earnedBadges } from '../domain/badges';
 import { lessonXp } from '../domain/game';
 import { addXp, type Progress } from '../domain/progress';
 import { dueIds, grade, introduce, type Card } from '../domain/srs';
@@ -35,6 +36,7 @@ interface Done {
   accuracy: number;
   bestRun: number;
   xpToday: number;
+  badges?: string[];
 }
 
 interface LessonDone extends Done {
@@ -90,13 +92,14 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
     const xp = lessonXp({ mistakes: r.mistakes, bestRun: r.bestRun });
     const ids = new Set([...lesson!.phraseIds, ...Object.keys(r.firstTry)]);
     const day = now();
-    update((p: Progress) =>
+    const saved = (p: Progress) =>
       addXp(
         { ...p, cards: gradeCards(p.cards, ids, r.firstTry, day), lessonsDone: { ...p.lessonsDone, [lesson!.id]: day } },
         xp.total,
         day,
-      ),
-    );
+      );
+    const badges = earnedBadges(content, saved(progress), day);
+    update((p: Progress) => awardBadges(content, saved(p), day).p);
     const after = nextLesson(content, { ...progress, lessonsDone: { ...progress.lessonsDone, [lesson!.id]: day } });
     // One chip per card, as Home counts them: a woman/man/group set is one.
     const chips = teachingItems(lesson!, content).map((ids) => {
@@ -112,6 +115,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
       chips,
       missed: Object.keys(r.firstTry).filter((id) => r.firstTry[id] === false && id in content.phrases),
       next: after ? `#/lesson/${after.id}` : undefined,
+      badges,
     });
   }
 

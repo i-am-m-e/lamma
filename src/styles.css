@@ -2497,3 +2497,85 @@ input[type='password'] {
 .pips.dim .pip.on {
   opacity: 0.4;
 }
+
+/* Achievements: new ones on a summary, and the full list from the level line */
+.level-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.new-badges ul,
+.badge-list {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.new-badges li,
+.badge-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.new-badges li {
+  animation: pop 0.4s ease-out;
+}
+
+.new-badges svg,
+.badge-list svg {
+  flex: none;
+  color: var(--accent-ink);
+}
+
+.new-badges span,
+.badge-list span {
+  display: flex;
+  flex-direction: column;
+}
+
+.new-badges small,
+.badge-list small {
+  color: var(--muted);
+}
+
+.badge-list li.locked {
+  background: var(--surface);
+  opacity: 0.6;
+}
+
+.badge-list li.locked svg {
+  color: var(--muted);
+}
+
+.badges-sheet {
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.sheet-head h2 {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-badges li {
+    animation: none;
+  }
+}

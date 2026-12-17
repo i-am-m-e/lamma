@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
-import { ALL_CLEAR_XP, level, lessonXp, reviewRoundXp, totalXp, unitStars } from './game';
+import { ALL_CLEAR_XP, LEVELS, level, lessonXp, reviewRoundXp, totalXp, unitStars } from './game';
 import { defaultProgress } from './progress';
 
 test('lessonXp: perfect lesson with a 12-run earns 20 + 5 + 4', () => {
@@ -18,7 +18,7 @@ test('level thresholds', () => {
   expect(level(0)).toMatchObject({ n: 1, title: 'Guest', into: 0, span: 60 });
   expect(level(59)).toMatchObject({ n: 1, into: 59, span: 60 });
   expect(level(60)).toMatchObject({ n: 2, into: 0, span: 90 });
-  expect(level(3500)).toMatchObject({ n: 10, into: 500, span: 0 });
+  expect(level(3500)).toMatchObject({ n: 10, into: 500, span: 700 });
 });
 
 test('totalXp sums every day', () => {
@@ -54,4 +54,13 @@ test('reviewRoundXp: 1 XP per 2 questions, +2 per 5 in a row', () => {
   expect(reviewRoundXp(5, 3)).toEqual({ total: 3, base: 3, perfect: 0, runs: 0 });
   expect(reviewRoundXp(20, 20)).toEqual({ total: 18, base: 10, perfect: 0, runs: 8 });
   expect(ALL_CLEAR_XP).toBe(10);
+});
+
+test('levels run on to 10,000 XP; the first ten are as they were, so no level drops', () => {
+  expect(LEVELS).toHaveLength(17);
+  expect(LEVELS.slice(0, 10).map((l) => l.xp)).toEqual([0, 60, 150, 300, 500, 800, 1200, 1700, 2300, 3000]);
+  expect(LEVELS[16].xp).toBe(10_000);
+  for (let i = 1; i < LEVELS.length; i++) expect(LEVELS[i].xp).toBeGreaterThan(LEVELS[i - 1].xp);
+  expect(level(3000).span).toBe(700);
+  expect(level(12_000)).toMatchObject({ n: 17, span: 0 });
 });
