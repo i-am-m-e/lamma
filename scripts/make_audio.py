@@ -9,14 +9,16 @@
 Each phrase and dialogue line gets two MP3s, natural (.n) and slow (.s), under
 public/audio/<clip id>.<speed>.mp3. Gemini (gemini-3.8-flash-tts) records both, its pace set by the
 prompt. If it refuses a line, or two takes of a clip fail the checks (too long, too short, a stray sound,
-or a slow take not clearly slower), ElevenLabs records both clips of that line instead, at 0.7x.
+or a slow take not clearly slower), ElevenLabs records both clips of that line instead, at 0.7x, but only
+when the line has no usable audio yet. A line that already has audio keeps it and waits for Gemini.
 public/audio/manifest.json remembers what each file was made from, by which engine and why, and is saved
 after every clip, so re-running only makes what is missing or changed.
 
 Built to stay on free tiers, run once a day. Gemini's free tier allows 3 requests a minute and 10 a day
 (about 4 lines). Gemini takes, in order: lines queued with --redo (kept in the git-ignored
 .superpowers/audio-redo.txt, so flags never enter the repo), new or changed lines, then lines ElevenLabs
-made only because Gemini had hit its cap. Once the cap is hit, ElevenLabs makes the remaining new or
+made because Gemini had hit its cap, then lines whose Gemini takes failed on an earlier day (a refused
+line is not asked again). Once the cap is hit, ElevenLabs makes the remaining new or
 changed lines, keeping RESERVE characters of its monthly allowance for lines Gemini refuses; whatever is
 left keeps its current audio until the next run.
 Keys: GEMINI_API_KEY and ELEVENLABS_API_KEY, from the environment, .env, or ~/.config/lamma-voices.env.
@@ -498,25 +500,28 @@ def run(
     redo_ids_ = [cid for cid in dict.fromkeys(redo) if cid in by_id]
     queue = [(by_id[cid], "redo") for cid in redo_ids_]
     queue += [(c, "new") for c in clips if c.clip_id not in redo_ids_ and c.clip_id not in fresh]
-    queue += [
-        (c, "upgrade")
-        for c in clips
-        if c.clip_id not in redo_ids_ and c.clip_id in fresh and manifest[c.clip_id].get("why") == "quota"
-    ]
+    for why in ("quota", "failed takes"):  # lines Gemini missed on a busy or unlucky day; never a refusal
+        queue += [
+            (c, "upgrade")
+            for c in clips
+            if c.clip_id not in redo_ids_ and c.clip_id in fresh and manifest[c.clip_id].get("why") == why
+        ]
     remade: set[str] = set()
 
     for i, (clip, kind) in enumerate(queue, 1):
         cid, fp, cost, tag = clip.clip_id, _fingerprint(clip), eleven_cost(clip), f"[{i}/{len(queue)}]"
         made = None
         if not report.stopped:
-            eleven_ok = kind != "upgrade" and (left is None or left >= cost)  # a refusal may use the reserve
+            # ElevenLabs only for a line with no usable audio: a flagged line that still has some waits for
+            # Gemini. A refusal may use the reserve.
+            eleven_ok = (kind == "new" or (kind == "redo" and cid not in fresh)) and (left is None or left >= cost)
             try:
                 made = make_clip(clip, gemini, eleven, takes, log, eleven_ok=eleven_ok)
             except OutOfQuota as e:
                 report.stopped = str(e)
                 log(f"{tag} Gemini stopped: {e}")
             except GeminiFailed as e:
-                if kind == "upgrade":  # keep the ElevenLabs clips, and don't ask Gemini again
+                if kind == "upgrade":  # keep the ElevenLabs clips; Gemini tries again another day unless it refused
                     manifest[cid]["why"] = e.why
                     save()
                 elif kind == "new":
@@ -652,14 +657,14 @@ def write_report(report: Report, clips: list[Clip], path: Path) -> None:
         f"Made by `scripts/make_audio.py` ({PIPELINE}).",
         "",
         "Gemini records every line twice, natural and slow. A line goes to ElevenLabs when Gemini refuses it,",
-        "when two takes fail the checks, or when Gemini's daily cap is reached (Gemini remakes those later);",
+        "when two takes fail the checks, or when Gemini's daily cap is reached (Gemini tries those two again later);",
         "ElevenLabs then records both clips, the slow one at 0.7x, with an Egyptian-accent cue. Please listen",
         "to these lines in Settings → Content check.",
         "",
         "## Lines made by ElevenLabs",
         "",
     ]
-    reasons = {"quota": "for now: Gemini's daily cap"}
+    reasons = {"quota": "for now: Gemini's daily cap", "failed takes": "for now: Gemini's takes failed the checks"}
     lines += [
         f"- `{cid}` (ElevenLabs, {reasons.get(report.why.get(cid, ''), report.why.get(cid) or 'reason not recorded')}): "
         f"{texts.get(cid, '')}"

@@ -252,6 +252,18 @@ def test_refused_upgrade_keeps_elevenlabs_and_is_not_retried(content, tmp_path):
     assert gemini.calls == []  # nothing left to do: the refused line is not tried again
 
 
+def test_failed_takes_are_tried_again_after_the_cap_lines(content, tmp_path):
+    out = tmp_path / "audio"
+    run(content, out, FakeEngine({("p/u1-a", "n"): [OutOfQuota("cap")]}), FakeEngine(), log=quiet)
+    unlucky = FakeEngine({("p/u1-a", "s"): ["same", "same"], ("p/u1-b", "n"): [OutOfQuota("cap")]})
+    run(content, out, unlucky, FakeEngine(), log=quiet)
+    assert manifest_of(out)["p/u1-a"]["why"] == "failed takes"
+    eleven = FakeEngine()
+    third = run(content, out, FakeEngine(), eleven, log=quiet)
+    assert third.upgraded == ["p/u1-b", "d/u1-dlg/l01", "p/u1-a"] and eleven.calls == []
+    assert {e["engine"] for e in manifest_of(out).values()} == {"gemini"}
+
+
 def test_redo_goes_first_and_survives_a_cap(content, tmp_path):
     out = tmp_path / "audio"
     made_once(content, out)
@@ -264,6 +276,26 @@ def test_redo_goes_first_and_survives_a_cap(content, tmp_path):
     eleven = FakeEngine()
     report = run(content, out, FakeEngine({("p/u1-a", "n"): [OutOfQuota("cap")]}), eleven, log=quiet, redo=["p/u1-a"])
     assert report.redo_left == ["p/u1-a"] and eleven.calls == []  # a flagged line waits for Gemini
+
+
+def test_flagged_line_keeps_its_audio_and_waits_when_gemini_fails(content, tmp_path):
+    out = tmp_path / "audio"
+    made_once(content, out)
+    kept = (out / "p" / "u1-a.s.mp3").read_bytes()
+    eleven = FakeEngine()
+    report = run(content, out, FakeEngine({("p/u1-a", "s"): ["same", "same"]}), eleven, log=quiet, redo=["p/u1-a"])
+    assert eleven.calls == [] and report.redo_left == ["p/u1-a"]  # tried again on a later day
+    assert (out / "p" / "u1-a.s.mp3").read_bytes() == kept
+    assert manifest_of(out)["p/u1-a"]["engine"] == "gemini"
+
+
+def test_flagged_line_whose_text_changed_may_still_use_elevenlabs(content, tmp_path):
+    out = tmp_path / "audio"
+    made_once(content, out)
+    edit_unit(content, "ar: إزيك؟", "ar: إزيك يا حبيبتي؟")
+    eleven = FakeEngine()
+    report = run(content, out, FakeEngine({("p/u1-a", "s"): ["same", "same"]}), eleven, log=quiet, redo=["p/u1-a"])
+    assert eleven.calls == [("p/u1-a", "n"), ("p/u1-a", "s")] and report.redo_left == []
 
 
 def test_crash_midway_keeps_finished_clips(content, tmp_path):
