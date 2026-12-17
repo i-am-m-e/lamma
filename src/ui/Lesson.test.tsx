@@ -109,6 +109,24 @@ test('a perfect first lesson: marked done, a card per phrase due in 2 days, and 
   expect(p.xpByDay[TODAY]).toBe(xp.total);
 });
 
+test('"I know this one" on a new card starts that phrase with a long gap; the others start as usual, and a lesson left partway keeps it', () => {
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const first = teachingItems(l1, c)[0].filter((id) => l1.phraseIds.includes(id));
+  const one = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  fireEvent.click(screen.getByRole('button', { name: 'I know this one' }));
+  expect(loadPlace(localStorage, 'u1l1', c)?.known).toEqual(teachingItems(l1, c)[0]);
+  one.unmount();
+  const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  learn();
+  for (const q of qs) {
+    pick(q, true);
+    next();
+  }
+  const p = app.progress();
+  for (const id of first) expect(p.cards[id]).toEqual(introduce(TODAY, true, true));
+  for (const id of l1.phraseIds.filter((id) => !first.includes(id))) expect(p.cards[id]).toEqual(introduce(TODAY));
+});
+
 test('a wrong answer shows the right one, and the question comes back at the end marked "Again"', () => {
   let seed = 1;
   while (!CHOICE_KINDS.includes(buildLessonQuestions(l1, c, [], mulberry32(seed))[0].kind)) seed++;

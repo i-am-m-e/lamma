@@ -47,6 +47,14 @@ test('only the first answer of a day counts', () => {
   expect(grade(introduce('2026-12-16'), false, '2026-12-16')).toEqual(introduce('2026-12-16'));
 });
 
+test('a new phrase she says she already knows starts with a long gap; missed in practice, it starts weak anyway', () => {
+  const usual = introduce('2026-12-14');
+  const known = introduce('2026-12-14', true, true);
+  expect(known.s!).toBeGreaterThan(usual.s! * 2);
+  expect(known.due > usual.due).toBe(true);
+  expect(introduce('2026-12-14', false, true)).toEqual(introduce('2026-12-14', false));
+});
+
 test('Knew it easily: a right answer she rates easy comes back much later; on a miss it means nothing', () => {
   const start = introduce('2026-12-14');
   const good = grade(start, true, '2026-12-16');

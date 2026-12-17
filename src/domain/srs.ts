@@ -58,9 +58,12 @@ function scheduled(s: number, d: number, today: Day): Pick<Card, 'box' | 'due' |
   return { box: boxFor(stored), due: addDays(today, intervalFor(stored)), s: stored, d: round2(d), r: today };
 }
 
-/** A phrase met in a lesson: her first answer on it is its first rating. */
-export function introduce(today: Day, correct = true): Card {
-  const m = initialMemory(correct ? 3 : 1);
+/**
+ * A phrase met in a lesson: her first answer on it is its first rating. `known`: she said she already
+ * knows it ("I know this one"), so a right answer starts it as Easy, with a long first gap.
+ */
+export function introduce(today: Day, correct = true, known = false): Card {
+  const m = initialMemory(correct ? (known ? 4 : 3) : 1);
   return { seen: 1, wrong: correct ? 0 : 1, ...scheduled(m.s, m.d, today) };
 }
 

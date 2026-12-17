@@ -15,7 +15,7 @@ import { storage } from '../state';
 import { withoutAudience } from './audience';
 import { useApp } from './ctx';
 import { nextLesson } from './Home';
-import { LeaveSheet, LessonHeader, MainButton } from './kit';
+import { LeaveSheet, LessonHeader, MainButton, SecondButton } from './kit';
 import { PhraseCard } from './PhraseCard';
 import { Feedback, Practice, QuestionView, type Answered, type PracticeResult } from './Practice';
 import { chime } from './sfx';
@@ -26,10 +26,10 @@ function findLesson(c: Content, id: string): Lesson | undefined {
   return undefined;
 }
 
-/** Introduce new phrases, grade the ones she already had. */
-function gradeCards(cards: Record<string, Card>, ids: Iterable<string>, firstTry: Record<string, boolean>, today: Day) {
+/** Introduce new phrases (with a long first gap for those she already knows), grade the ones she already had. */
+function gradeCards(cards: Record<string, Card>, ids: Iterable<string>, firstTry: Record<string, boolean>, today: Day, known: string[] = []) {
   const next = { ...cards };
-  for (const id of ids) next[id] = next[id] ? grade(next[id], firstTry[id] ?? true, today) : introduce(today, firstTry[id] ?? true);
+  for (const id of ids) next[id] = next[id] ? grade(next[id], firstTry[id] ?? true, today) : introduce(today, firstTry[id] ?? true, known.includes(id));
   return next;
 }
 
@@ -65,6 +65,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
   });
   const [steps] = useState<Step[]>(() => saved?.steps ?? (lesson ? lessonSteps(lesson, content, mulberry32(base + 1)) : []));
   const [at, setAt] = useState(saved?.at ?? 0);
+  const [known, setKnown] = useState<string[]>(saved?.known ?? []);
   const [checked, setChecked] = useState<Answered | null>(null);
   const [asking, setAsking] = useState(false);
   const [done, setDone] = useState<LessonDone | null>(null);
@@ -88,8 +89,8 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
   const sheet = asking && (
     <LeaveSheet what="lesson" body="You can pick up where you left off." onStay={() => setAsking(false)} onLeave={leave} />
   );
-  const keep = (stepsDone: number, practice?: PracticePlace) =>
-    savePlace(storage(), lesson.id, { v: 1, steps, questions, at: stepsDone, practice });
+  const keep = (stepsDone: number, practice?: PracticePlace, knownIds = known) =>
+    savePlace(storage(), lesson.id, { v: 1, steps, questions, at: stepsDone, practice, known: knownIds });
 
   function finish(r: PracticeResult) {
     clearPlace(storage(), lesson!.id);
@@ -98,7 +99,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
     const day = now();
     const saved = (p: Progress) =>
       addXp(
-        { ...p, cards: gradeCards(p.cards, ids, r.firstTry, day), lessonsDone: { ...p.lessonsDone, [lesson!.id]: day } },
+        { ...p, cards: gradeCards(p.cards, ids, r.firstTry, day, known), lessonsDone: { ...p.lessonsDone, [lesson!.id]: day } },
         xp.total,
         day,
       );
@@ -154,11 +155,11 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
     );
   }
 
-  const next = () => {
+  const next = (knownIds = known) => {
     window.scrollTo(0, 0);
     setChecked(null);
     setAt(at + 1);
-    keep(at + 1);
+    keep(at + 1, undefined, knownIds);
   };
 
   const step = steps[at];
@@ -186,7 +187,15 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
         <>
           <PhraseCard key={at} item={step.ids} autoPlay />
           <div class="bottom-bar">
-            <MainButton label="Got it, next" onClick={next} />
+            <MainButton label="Got it, next" onClick={() => next()} />
+            <SecondButton
+              label="I know this one"
+              onClick={() => {
+                const more = [...known, ...step.ids.filter((id) => !known.includes(id))];
+                setKnown(more);
+                next(more);
+              }}
+            />
           </div>
         </>
       ) : (
