@@ -111,3 +111,21 @@ and gets bel-hana wel-shefa back, then the chat ends on tea with mint. About 14 
 - Units 3–4 keep the 1.0 outline's topics and the design note's dish order.
 - About 40 phrases a unit, like Units 1–2.
 - No new question kinds in this wave.
+
+## 9. Units 5–6 (built 2026-12-18, on the 1.0 outline)
+
+Her partner said to keep building while the audio runs, so Units 5–6 follow the 1.0 design's section
+7.3 with no separate draft. Every Masri line is a first draft for his check.
+
+- **Unit 5, Talking with the kids** (7 lessons): come here (ta3ali / ta3ala / ta3alo), well done
+  (shatra / shater / shatreen), what do you want, your turn, careful (khalli balek), where are you,
+  bedtime. Chat: "Playing with Farida and Youssef" (football; each scores and wins). Dish: feteer.
+- **Unit 6, What did you do?** (6 lessons): what did you do today, where did you go, what did you eat,
+  did you see her, how was it, yesterday. Past tense with the ma-…-sh negative. Chat: "An evening chat
+  with Salma". Dish: basbousa.
+
+Calls made while building:
+- The kids call the learner "tant" (Auntie). If the family uses another word, it is one line to change.
+- The football goal is gon (جون), as Egyptian commentators say it.
+- "Arabic" is allowed in the names check, like the day names.
+- Audio: Units 3–6 add 180 lines (about 360 Gemini requests), about four nights after the stand-ins.
