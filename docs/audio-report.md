@@ -14,7 +14,6 @@ to these lines in Settings → Content check.
 - `p/u1-ba3d-eznak` (ElevenLabs, for now: Gemini's takes failed the checks): بعد إذنَك
 - `p/u1-ba3d-eznek` (ElevenLabs, for now: Gemini's takes failed the checks): بعد إذنِك
 - `p/u1-ezzayak` (ElevenLabs, for now: Gemini's takes failed the checks): إزيَّك؟
-- `p/u1-ezzayek` (ElevenLabs, for now: Gemini's takes failed the checks): إزيِّك؟
 - `p/u1-ma3a-salama` (ElevenLabs, for now: Gemini's takes failed the checks): مع السلامة
 - `p/u1-w-enti-men-ahlo` (ElevenLabs, for now: Gemini's takes failed the checks): وإنتي من أهله
 - `p/u1-yewsal` (ElevenLabs, for now: Gemini's takes failed the checks): يوصل
@@ -45,7 +44,7 @@ to these lines in Settings → Content check.
 
 ## Gemini stopped early
 
-Gemini's limit of 100 requests a day is used up; it resets in about 23.7 hours. Run the same command again later: it carries on.
+Gemini's limit of 100 requests a day is used up; it resets in about 14.6 hours. Run the same command again later: it carries on.
 
 ## ElevenLabs characters
 
