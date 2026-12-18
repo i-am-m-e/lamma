@@ -9,6 +9,8 @@ export interface SessionPlace {
   run: number;
   best: number;
   wrong: number;
+  /** Phrases she said she knew easily (missing in places saved before this existed). */
+  easy?: string[];
 }
 
 /** Runs a list of questions: a wrong answer comes back once at the end. */
@@ -19,9 +21,12 @@ export class Session {
   private currentRun = 0;
   private best = 0;
   private wrong = 0;
+  private easyIds = new Set<string>();
 
-  constructor(qs: Q[]) {
-    this.queue = [...qs];
+  /** `encore`: asked once more at the end, like a comeback: never graded, never asked again. */
+  constructor(qs: Q[], encore: Q[] = []) {
+    this.queue = [...qs, ...encore];
+    for (const q of encore) this.retries.add(q);
   }
 
   /** Carry on from a saved place. */
@@ -34,6 +39,7 @@ export class Session {
     s.currentRun = place.run;
     s.best = place.best;
     s.wrong = place.wrong;
+    s.easyIds = new Set(place.easy ?? []);
     return s;
   }
 
@@ -45,7 +51,19 @@ export class Session {
       run: this.currentRun,
       best: this.best,
       wrong: this.wrong,
+      easy: [...this.easyIds],
     };
+  }
+
+  /** She knew the question just answered easily: counts for its one phrase if she got it right first time. */
+  markEasy(q: Q): void {
+    const ids = subjectIds(q);
+    if (ids.length === 1 && this.first.get(ids[0]) === true) this.easyIds.add(ids[0]);
+  }
+
+  /** Phrases she said she knew easily. */
+  easy(): string[] {
+    return [...this.easyIds];
   }
 
   current(): Q | null {

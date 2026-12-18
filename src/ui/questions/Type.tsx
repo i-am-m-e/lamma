@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { phraseClip } from '../../audio/clips';
 import { play } from '../../audio/player';
-import type { Q } from '../../practice/questions';
+import { tokens, type Q } from '../../practice/questions';
 import { checkTyping, joins, type Mark, type TypingResult } from '../../practice/typing';
 import { Arabic } from '../Arabic';
 import { useApp } from '../ctx';
@@ -24,6 +24,8 @@ export function TypeIt({ q, answered, onAnswer }: Props) {
   const [result, setResult] = useState<TypingResult | null>(null);
   const latin = LATIN.test(text);
   const empty = text.trim() === '';
+  const blank = q.blank;
+  const target = blank === undefined ? p.ar : (tokens(p.ar)[blank] ?? p.ar);
 
   useEffect(() => {
     if (!q.show) void play(phraseClip(p.id), speed);
@@ -31,7 +33,7 @@ export function TypeIt({ q, answered, onAnswer }: Props) {
 
   function check() {
     if (empty || latin || answered || result) return;
-    const r = checkTyping(text, p.ar);
+    const r = checkTyping(text, target);
     setResult(r);
     (document.activeElement as HTMLElement | null)?.blur?.(); // put the keyboard away for the answer sheet
     onAnswer(r.ok);
@@ -39,7 +41,7 @@ export function TypeIt({ q, answered, onAnswer }: Props) {
 
   return (
     <section class="q">
-      <h2 class="q-ask">{q.show ? 'Type this in Arabic' : 'Type it in Arabic'}</h2>
+      <h2 class="q-ask">{blank !== undefined ? 'Type the missing word' : q.show ? 'Type this in Arabic' : 'Type it in Arabic'}</h2>
       <div class="q-prompt">
         {q.show ? (
           <div class="card prompt-card">
@@ -48,6 +50,11 @@ export function TypeIt({ q, answered, onAnswer }: Props) {
         ) : (
           <div class="card prompt-card">
             <p class="en big">{p.en}</p>
+            {blank !== undefined && (
+              <p class="ar gap-frame" lang="ar" dir="rtl" aria-label="The phrase, with a word missing">
+                {gapped(p.ar, blank)}
+              </p>
+            )}
             <div class="listen-hero">
               <PlayButton clip={phraseClip(p.id)} speed={speed} size="big" />
               <SpeedSwitch value={speed} onChange={setSpeed} />
@@ -83,7 +90,7 @@ export function TypeIt({ q, answered, onAnswer }: Props) {
           iPhone's Settings → General → Keyboard.)
         </p>
       )}
-      {result && <RedPen result={result} target={p.ar} />}
+      {result && <RedPen result={result} target={target} />}
       {!answered && !result && (
         <div class="bottom-bar">
           <MainButton label="Check" disabled={empty || latin} onClick={check} />
@@ -91,6 +98,32 @@ export function TypeIt({ q, answered, onAnswer }: Props) {
       )}
     </section>
   );
+}
+
+/** The phrase with word `blank` (as counted by tokens) left as a gap, its punctuation kept. */
+function gapped(ar: string, blank: number) {
+  let k = -1;
+  return ar
+    .trim()
+    .split(/\s+/)
+    .map((raw, i) => {
+      const word = raw.replace(/[؟?،,.!]+$/u, '');
+      if (word) k++;
+      const gap = word !== '' && k === blank;
+      return (
+        <span key={i}>
+          {i > 0 && ' '}
+          {gap ? (
+            <>
+              <span class="gap" />
+              {raw.slice(word.length)}
+            </>
+          ) : (
+            raw
+          )}
+        </span>
+      );
+    });
 }
 
 const ZWJ = '‍';

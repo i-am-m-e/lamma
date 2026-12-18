@@ -18,6 +18,8 @@ export interface LessonPlace {
   /** Steps done; equal to steps.length once the practice round has begun. */
   at: number;
   practice?: PracticePlace;
+  /** New phrases she said she already knows ("I know this one"). */
+  known?: string[];
 }
 
 type Places = Record<string, unknown>;
@@ -62,8 +64,9 @@ function questionsOk(qs: unknown, c: Content): qs is Q[] {
 
 function isPlace(p: unknown, c: Content): p is LessonPlace {
   if (!p || typeof p !== 'object') return false;
-  const { v, steps, questions, at, practice } = p as LessonPlace;
+  const { v, steps, questions, at, practice, known } = p as LessonPlace;
   if (v !== 1 || !Array.isArray(steps) || !Number.isInteger(at) || at < 0 || at > steps.length) return false;
+  if (known !== undefined && !(Array.isArray(known) && known.every((id) => typeof id === 'string'))) return false;
   const stepsOk = steps.every((s) =>
     s?.kind === 'teach' ? Array.isArray(s.ids) && s.ids.every((id) => id in c.phrases) : s?.kind === 'check' && questionsOk([s.q], c),
   );

@@ -5,6 +5,22 @@ import { Session } from './session';
 const read = (phraseId: string): Q => ({ kind: 'read', phraseId, options: ['a', 'b'], answer: 0 });
 const match: Q = { kind: 'match', phraseIds: ['m1', 'm2', 'm3', 'm4'] };
 
+test('Knew it easily: kept for a phrase right first time, ignored after a miss or on a match, kept in a saved place', () => {
+  const a = read('a');
+  const b = read('b');
+  const s = new Session([a, b, match]);
+  s.answer(true);
+  s.markEasy(a);
+  s.answer(false);
+  s.markEasy(b);
+  s.answer(true);
+  s.markEasy(match);
+  expect(s.easy()).toEqual(['a']);
+  const back = Session.restore(JSON.parse(JSON.stringify(s.snapshot())));
+  expect(back.easy()).toEqual(['a']);
+  expect(Session.restore({ ...s.snapshot(), easy: undefined }).easy()).toEqual([]);
+});
+
 test('run, best run and mistakes: right, right, wrong, right', () => {
   const s = new Session([read('a'), read('b'), read('c'), read('d')]);
   s.answer(true);
@@ -92,4 +108,15 @@ test('a saved session, restored after a JSON round trip, carries on exactly wher
   expect(restored.done()).toBe(true);
   expect(restored.mistakes()).toBe(3);
   expect(restored.firstTry()).toEqual({ a: true, b: false, m1: true, m2: false, m3: true, m4: true, c: true });
+});
+
+test('an encore is asked once at the end and never changes the first try', () => {
+  const s = new Session([read('a'), read('b')], [read('a')]);
+  expect(s.remaining()).toBe(3);
+  s.answer(true); // a
+  s.answer(true); // b
+  expect(s.isRetry()).toBe(true);
+  s.answer(false); // a again, wrong: not counted, not asked again
+  expect(s.done()).toBe(true);
+  expect(s.firstTry()).toEqual({ a: true, b: true });
 });

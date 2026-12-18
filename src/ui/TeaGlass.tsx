@@ -1,27 +1,113 @@
-import { GOAL_XP } from '../domain/streak';
+import { useId } from 'preact/hooks';
+import { glassLevel } from '../domain/prizes';
+import { GLASS_XP } from '../domain/streak';
+import { isCalm, useArrive } from './motion';
 
-/** An Egyptian tea glass that fills toward today's goal, with the streak beside it. */
-export function TeaGlass({ xpToday, streak }: { xpToday: number; streak: number }) {
-  const fill = Math.min(xpToday / GOAL_XP, 1);
-  const top = 8;
-  const bottom = 56;
-  const level = bottom - (bottom - top) * fill;
-  const label = `Today: ${Math.min(xpToday, GOAL_XP)} of ${GOAL_XP} XP. Streak: ${streak} ${streak === 1 ? 'day' : 'days'}`;
+/** The glass in its own 400 × 400 units (the design note's Figma layer tea/glass-*). */
+const GLASS = 'M110 70 L290 70 L262 322 Q260 336 246 336 L154 336 Q140 336 138 322 Z';
+const TOP = 95;
+const BOTTOM = 336;
+/** Where the tea's surface sits for a level from 0 to 1. */
+const surfaceY = (level: number) => BOTTOM - level * (BOTTOM - TOP);
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+interface Props {
+  /** Today's XP: the glass is full at GLASS_XP, the day's review and one lesson. */
+  xp: number;
+  /** XP before a finish: the glass pours from here up to `xp` after `delay` ms (design note: 1200 ms, out). */
+  from?: number;
+  delay?: number;
+  /** A sugar cube falls in, splashes and dissolves (the glass just filled). */
+  drop?: boolean;
+  /** For the label: days of tea in a row and sugar cubes. */
+  streak?: number;
+  cubes?: number;
+  size?: number;
+}
+
+/**
+ * An Egyptian tea glass on a saucer that fills with the day's tea. Once full, mint and steam
+ * appear; a cube can fall in. Steam and mint move gently on summary and home screens only.
+ */
+export function TeaGlass({ xp, from, delay = 450, drop = false, streak = 0, cubes = 0, size = 104 }: Props) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const shown = useArrive(from ?? xp, xp, delay);
+  const full = xp >= GLASS_XP;
+  const y = surfaceY(glassLevel(shown));
+  const label =
+    `Today's glass: ${Math.min(xp, GLASS_XP)} of ${GLASS_XP} XP${full ? ', full, with mint' : ''}` +
+    (streak > 0 ? `. ${plural(streak, 'day')} of tea in a row` : '') +
+    (cubes > 0 ? `. ${plural(cubes, 'sugar cube')}` : '');
+  const falling = drop && !isCalm();
+
   return (
-    <div class="tea" role="img" aria-label={label}>
-      <svg viewBox="0 0 48 64" width="36" height="48" aria-hidden="true">
-        <defs>
-          <clipPath id="glass">
-            <path d="M6 6 L42 6 L37 58 Q36 60 34 60 L14 60 Q12 60 11 58 Z" />
-          </clipPath>
-        </defs>
-        <g clip-path="url(#glass)">
-          <rect x="0" y={level} width="48" height={64 - level} class="tea-fill" />
+    <svg class="tea-glass" viewBox="0 0 400 400" width={size} height={size} role="img" aria-label={label} overflow="visible">
+      <defs>
+        <clipPath id={`g${uid}`}>
+          <path d={GLASS} />
+        </clipPath>
+        <linearGradient id={`t${uid}`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" class="tea-top" />
+          <stop offset="1" class="tea-bottom" />
+        </linearGradient>
+      </defs>
+      <ellipse class="saucer" cx="200" cy="350" rx="120" ry="18" />
+      <ellipse class="saucer-in" cx="200" cy="346" rx="96" ry="11" />
+      <path class="glass-body" d={GLASS} />
+      <g clip-path={`url(#g${uid})`}>
+        <g class={`tea-level${from !== undefined && from !== xp ? ' poured' : ''}`} style={{ transform: `translateY(${y}px)` }}>
+          <rect x="60" y="0" width="280" height="400" fill={`url(#t${uid})`} />
+          <ellipse class="tea-surface" cx="200" cy="0" rx="150" ry="9" />
+          {falling && <ellipse class="splash" cx="200" cy="0" rx="34" ry="6" />}
         </g>
-        <path d="M6 6 L42 6 L37 58 Q36 60 34 60 L14 60 Q12 60 11 58 Z" class="tea-glass" />
-        <path d="M8 22 L40 22" class="tea-band" />
-      </svg>
-      <span class="tea-streak">{streak}</span>
-    </div>
+        {falling && <rect class="cube-dissolve" x="186" y="306" width="28" height="24" rx="5" />}
+      </g>
+      {falling && (
+        <g class="cube-fall" style={{ '--land': `${surfaceY(glassLevel(xp)) - 40}px` }}>
+          <rect x="180" y="0" width="40" height="36" rx="7" class="cube-face" />
+        </g>
+      )}
+      <path class="glass-rim" d={GLASS} />
+      <path class="glass-shine" d="M132 92 L150 300" />
+      <path class="glass-lip" d="M104 70 L296 70" />
+      {full && (
+        <g class="tea-mint">
+          <path class="mint-stem" d="M250 150 Q262 90 286 40" />
+          <ellipse class="mint-leaf" cx="270" cy="62" rx="22" ry="11" transform="rotate(-40 270 62)" />
+          <ellipse class="mint-leaf dark" cx="296" cy="44" rx="20" ry="10" transform="rotate(30 296 44)" />
+          <ellipse class="mint-leaf" cx="262" cy="96" rx="18" ry="9" transform="rotate(-20 262 96)" />
+        </g>
+      )}
+      {full && (
+        <g class="tea-steam">
+          <path d="M170 52 Q158 36 170 20 Q182 4 170 -12" />
+          <path d="M200 52 Q188 34 200 16 Q212 0 200 -16" />
+          <path d="M230 52 Q218 36 230 20 Q242 4 230 -12" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+/** Sugar cubes for the cube count (Figma layer streak/sugar-cubes): up to five drawn. */
+export function SugarCubes({ count = 3, size = 28 }: { count?: number; size?: number }) {
+  const at = [
+    [60, 110],
+    [104, 110],
+    [82, 74],
+    [126, 74],
+    [148, 110],
+  ].slice(0, Math.max(1, Math.min(5, count)));
+  return (
+    <svg class="sugar-cubes" viewBox="0 0 200 180" width={size} height={Math.round(size * 0.9)} aria-hidden="true">
+      {at.map(([x, y], i) => (
+        <g key={i} class="sugar-cube">
+          <path class="cube-top" d={`M${x} ${y} l20 -10 l20 10 l0 30 l-20 10 l-20 -10 Z`} />
+          <path class="cube-side" d={`M${x + 20} ${y + 10} l20 -10 l0 30 l-20 10 Z`} />
+          <path class="cube-edge" d={`M${x} ${y} l20 10 l20 -10 M${x + 20} ${y + 10} l0 30`} />
+        </g>
+      ))}
+    </svg>
   );
 }

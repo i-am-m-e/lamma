@@ -13,12 +13,11 @@ to these lines in Settings → Content check.
 - `d/u1-dlg/l02` (ElevenLabs, for now: Gemini's daily cap): ده نورِك يا تاتا.
 - `d/u1-dlg/l03` (ElevenLabs, for now: Gemini's daily cap): وحشتيني أوي! إزيِّك يا حبيبتي؟
 - `d/u1-dlg/l04` (ElevenLabs, for now: Gemini's daily cap): وإنتي كمان! الحمد لله، أنا كويسة.
-- `d/u1-dlg/l05` (ElevenLabs, for now: Gemini's daily cap): أهلا! عاملة إيه؟
 - `d/u1-dlg/l06` (ElevenLabs, for now: Gemini's daily cap): الحمد لله. وإنتَ عامل إيه يا هاني؟
-- `d/u1-dlg/l07` (ElevenLabs, for now: Gemini's daily cap): كله تمام، الحمد لله.
+- `d/u1-dlg/l07` (ElevenLabs, failed takes): كله تمام، الحمد لله.
 - `d/u1-dlg/l08` (ElevenLabs, for now: Gemini's daily cap): أهلا يا طنط!
 - `d/u1-dlg/l09` (ElevenLabs, for now: Gemini's daily cap): أهلا يا فريدة! إزيِّك يا حبيبتي؟
-- `d/u1-dlg/l10` (ElevenLabs, for now: Gemini's daily cap): كويسة!
+- `d/u1-dlg/l10` (ElevenLabs, failed takes): كويسة!
 - `d/u1-dlg/l11` (ElevenLabs, for now: Gemini's daily cap): يلا يا ولاد، الأكل جاهز!
 - `d/u1-dlg/l12` (ElevenLabs, for now: Gemini's daily cap): شكرا يا تاتا!
 - `d/u2-dlg/l01` (ElevenLabs, for now: Gemini's daily cap): تعالي يا حبيبتي، شوفي الصور دي.
@@ -118,11 +117,11 @@ to these lines in Settings → Content check.
 
 ## Gemini stopped early
 
-Gemini's limit of 10 requests a day (free tier) is used up; it resets in about 10.5 hours. Run the same command again later: it carries on.
+this run was limited to the lines queued for a redo. Run the same command again later: it carries on.
 
 ## ElevenLabs characters
 
-7246 used this run; 2119 left this month.
+142 used this run; 3418 left this month.
 
 ## Not checked
 

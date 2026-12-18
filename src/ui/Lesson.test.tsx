@@ -5,12 +5,12 @@ import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
 import { lessonXp } from '../domain/game';
 import { defaultProgress, type Progress } from '../domain/progress';
-import { dueIds } from '../domain/srs';
+import { dueIds, introduce, stageOf } from '../domain/srs';
 import { teachingItems } from '../content/load';
 import { buildLessonQuestions, buildReviewQuestions, lessonSteps, subjectIds, type Q } from '../practice/questions';
 import { loadPlace } from '../practice/place';
 import { mulberry32 } from '../practice/rng';
-import { LessonScreen, ReviewScreen } from './Lesson';
+import { LessonScreen } from './Lesson';
 import { Summary } from './Summary';
 import { renderWithApp } from './testing';
 
@@ -89,22 +89,42 @@ function next() {
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 }
 
-test('a perfect first lesson: marked done, a card per phrase due tomorrow, and the full XP', () => {
+test('a perfect first lesson: marked done, a card per phrase due in 2 days, and the full XP', () => {
   const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  learn();
+  qs.forEach((q, i) => {
+    pick(q, true);
+    // Right answers take turns, so it isn't Tamam every time.
+    expect(screen.getByText(i % 2 === 0 ? "Tamam! That's it." : "Kwayes! That's right.")).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Knew it easily' })).toBeNull(); // rating is for reviews
+    next();
+  });
+  expect(screen.getByText('Lesson complete')).toBeTruthy();
+  const p = app.progress();
+  expect(p.lessonsDone.u1l1).toBe(TODAY);
+  for (const id of l1.phraseIds) expect(p.cards[id]).toEqual(introduce(TODAY));
+  const xp = lessonXp({ mistakes: 0, bestRun: qs.length });
+  expect(xp.total).toBeGreaterThanOrEqual(25);
+  expect(p.xpByDay[TODAY]).toBe(xp.total);
+});
+
+test('"I know this one" on a new card starts that phrase with a long gap; the others start as usual, and a lesson left partway keeps it', () => {
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const first = teachingItems(l1, c)[0].filter((id) => l1.phraseIds.includes(id));
+  const one = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
+  fireEvent.click(screen.getByRole('button', { name: 'I know this one' }));
+  expect(loadPlace(localStorage, 'u1l1', c)?.known).toEqual(teachingItems(l1, c)[0]);
+  one.unmount();
   const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
   learn();
   for (const q of qs) {
     pick(q, true);
-    expect(screen.getByText('Right!')).toBeTruthy();
     next();
   }
-  expect(screen.getByText('Lesson complete')).toBeTruthy();
   const p = app.progress();
-  expect(p.lessonsDone.u1l1).toBe(TODAY);
-  for (const id of l1.phraseIds) expect(p.cards[id]).toEqual({ box: 1, due: '2026-12-15', seen: 0, wrong: 0 });
-  const xp = lessonXp({ mistakes: 0, bestRun: qs.length });
-  expect(xp.total).toBeGreaterThanOrEqual(25);
-  expect(p.xpByDay[TODAY]).toBe(xp.total);
+  for (const id of first) expect(p.cards[id]).toEqual(introduce(TODAY, true, true));
+  for (const id of l1.phraseIds.filter((id) => !first.includes(id))) expect(p.cards[id]).toEqual(introduce(TODAY));
 });
 
 test('a wrong answer shows the right one, and the question comes back at the end marked "Again"', () => {
@@ -115,7 +135,7 @@ test('a wrong answer shows the right one, and the question comes back at the end
   learn();
 
   pick(qs[0], false);
-  expect(screen.getByText('Not quite')).toBeTruthy();
+  expect(screen.getByText('Not quite.')).toBeTruthy();
   expect(screen.getByText(/Correct answer/)).toBeTruthy();
   next();
   for (const q of qs.slice(1)) {
@@ -150,8 +170,10 @@ test('a lesson mixes in phrases she knows (due ones first) and grades them too',
   }
   const p = app.progress();
   expect(p.xpByDay[TODAY]).toBe(lessonXp({ mistakes: 0, bestRun: qs.length }).total);
-  expect(p.cards['u1-ezzayak'].box).toBe(3);
-  expect(p.cards['u1-hamdulillah'].box).toBe(2);
+  // Both were right on the first try: each is stronger than its old box gap and was reviewed today.
+  expect(p.cards['u1-ezzayak'].s).toBeGreaterThan(3);
+  expect(p.cards['u1-hamdulillah'].s).toBeGreaterThan(1);
+  expect([p.cards['u1-ezzayak'].r, p.cards['u1-hamdulillah'].r]).toEqual([TODAY, TODAY]);
   expect(p.cards['u1-ezzayek']).toEqual(progress.cards['u1-ezzayek']);
 });
 
@@ -169,45 +191,7 @@ test('the summary shows the perfect bonus only when there were no mistakes', () 
   unmount();
   render(<Summary title="Lesson complete" xp={lessonXp({ mistakes: 2, bestRun: 4 })} accuracy={0.75} bestRun={4} xpToday={20} />);
   expect(screen.queryByText(/Perfect lesson/)).toBeNull();
-  expect(screen.getByText('75%')).toBeTruthy();
-});
-
-test('review with nothing due says when phrases come back, and keeps the tab bar', () => {
-  const progress: Progress = {
-    ...defaultProgress(),
-    cards: {
-      'u1-ezzayek': { box: 1, due: '2026-12-15', seen: 1, wrong: 0 },
-      'u1-hamdulillah': { box: 1, due: '2026-12-15', seen: 1, wrong: 0 },
-    },
-  };
-  renderWithApp(<ReviewScreen seed={1} />, { content: c, progress });
-  expect(screen.getByRole('heading', { name: 'Nothing due today' })).toBeTruthy();
-  expect(screen.getByText('2 phrases come back tomorrow.')).toBeTruthy();
-  const tabs = screen.getByRole('navigation', { name: 'Main' });
-  expect(within(tabs).getByRole('link', { name: /Review/ }).getAttribute('aria-current')).toBe('page');
-});
-
-test('a review grades only the due cards and adds 10 XP', () => {
-  const progress: Progress = {
-    ...defaultProgress(),
-    cards: {
-      'u1-hamdulillah': { box: 2, due: '2026-12-13', seen: 1, wrong: 0 },
-      'u1-da-nourek': { box: 3, due: '2026-12-14', seen: 2, wrong: 0 },
-      'u1-ezzayek': { box: 1, due: '2026-12-20', seen: 0, wrong: 0 },
-    },
-  };
-  const qs = buildReviewQuestions(dueIds(progress.cards, TODAY), c, mulberry32(3));
-  const app = renderWithApp(<ReviewScreen seed={3} />, { content: c, progress });
-  for (const q of qs) {
-    pick(q, true);
-    next();
-  }
-  expect(screen.getByText('Review complete')).toBeTruthy();
-  const p = app.progress();
-  expect(p.cards['u1-hamdulillah'].box).toBe(3);
-  expect(p.cards['u1-da-nourek'].box).toBe(4);
-  expect(p.cards['u1-ezzayek']).toEqual(progress.cards['u1-ezzayek']);
-  expect(p.xpByDay[TODAY]).toBe(10);
+  expect(screen.getByLabelText('75% correct')).toBeTruthy();
 });
 
 test('a lesson finished after midnight credits the day it finished', () => {
@@ -223,7 +207,7 @@ test('a lesson finished after midnight credits the day it finished', () => {
   const p = app.progress();
   expect(p.lessonsDone.u1l1).toBe('2026-12-15');
   expect(Object.keys(p.xpByDay)).toEqual(['2026-12-15']);
-  for (const id of l1.phraseIds) expect(p.cards[id].due).toBe('2026-12-16');
+  for (const id of l1.phraseIds) expect(p.cards[id].due).toBe('2026-12-17');
 });
 
 test('a lesson teaches two cards, then asks a quick question on them, with no skip button', () => {
@@ -289,7 +273,7 @@ test('a wrong answer keeps her pick in view and plays the right answer slowly', 
   FakeAudio.played = [];
   fireEvent.click(screen.getByRole('button', { name: 'Check' }));
   await Promise.resolve();
-  expect(screen.getByText('Not quite')).toBeTruthy();
+  expect(screen.getByText('Not quite.')).toBeTruthy();
   expect(choices[wrong].className).toMatch(/\bwrong\b/);
   expect(choices[check.answer].className).toMatch(/\bright\b/);
   expect(FakeAudio.played.at(-1)).toMatch(new RegExp(`p/${check.phraseId}\\.s\\.mp3$`));
@@ -325,8 +309,8 @@ test('lesson complete shows phrases, percent and chips', () => {
   const { qs } = lessonWithOneMiss();
   expect(screen.getByRole('heading', { name: 'Lesson complete' })).toBeTruthy();
   // Counted the way Home counts them: a woman/man/group set is one phrase.
-  expect(screen.getByText('Phrases').nextElementSibling?.textContent).toBe(String(teachingItems(l1, c).length));
-  expect(screen.getByText('Correct').nextElementSibling?.textContent).toBe(`${Math.round(((qs.length - 1) / qs.length) * 100)}%`);
+  expect(screen.getByLabelText(`${teachingItems(l1, c).length} phrases`)).toBeTruthy();
+  expect(screen.getByLabelText(`${Math.round(((qs.length - 1) / qs.length) * 100)}% correct`)).toBeTruthy();
   const chips = within(screen.getByRole('list', { name: 'What you learned' })).getAllByRole('listitem');
   expect(chips).toHaveLength(teachingItems(l1, c).length);
   expect(chips[0].textContent).toMatch(/How are you\?/);
@@ -398,13 +382,6 @@ test('a lesson left on its first card, with nothing done, keeps no place', () =>
   expect(loadPlace(localStorage, 'u1l1', c)).toBeNull();
 });
 
-test('a review still warns that leaving loses it', () => {
-  const progress = { ...defaultProgress(), cards: Object.fromEntries(l1.phraseIds.map((id) => [id, { box: 1, due: TODAY, seen: 1, wrong: 0 }])) };
-  renderWithApp(<ReviewScreen seed={3} />, { content: c, progress });
-  fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
-  expect(screen.getByText("What you've done in it so far won't be saved.")).toBeTruthy();
-});
-
 test('closed after the last answer but before Continue: reopening finishes the lesson', () => {
   const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
   const first = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
@@ -418,4 +395,20 @@ test('closed after the last answer but before Continue: reopening finishes the l
   expect(screen.getByText('Lesson complete')).toBeTruthy();
   expect(app.progress().lessonsDone.u1l1).toBe(TODAY);
   expect(loadPlace(localStorage, 'u1l1', c)).toBeNull();
+});
+
+test('a lesson that makes a 7-day streak shows the new achievement', () => {
+  const week = Object.fromEntries(['2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'].map((d) => [d, 25]));
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c, progress: { ...defaultProgress(), xpByDay: week } });
+  learn();
+  for (const q of qs) {
+    pick(q, true);
+    next();
+  }
+  // A 7-day streak brings the Alexandria postcard, after the summary.
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  expect(screen.getByRole('heading', { name: 'A postcard from Alexandria' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Keep it' }).getAttribute('href')).toBe('#/lesson/u1l2');
+  expect(app.progress().badges.week).toBe(TODAY);
 });

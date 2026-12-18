@@ -168,7 +168,7 @@ describe('build words she knows, in Latin letters too', () => {
     const ids = ['u1-ezzayek', 'u1-nawwarti', 'u1-ezzayoko', 'u1-da-nourek']; // the 4th is asked as a build
     let builds = 0;
     for (const seed of SEEDS) {
-      for (const q of buildReviewQuestions(ids, c, mulberry32(seed), { typing: false })) {
+      for (const q of buildReviewQuestions(ids, c, mulberry32(seed), { typing: false, stageOf: () => 2 })) {
         if (q.kind !== 'build') continue;
         builds++;
         for (const t of q.tiles) expect(taught(ids).has(t), `${t} is not being reviewed (seed ${seed})`).toBe(true);
@@ -216,19 +216,37 @@ describe('typing questions', () => {
     }
   });
 
-  test('the first earlier phrase mixed into a lesson is typed from memory', () => {
+  test('the first earlier phrase mixed into a lesson asks for one missing word, not the whole phrase', () => {
+    const blanks = new Set<number>();
     for (const seed of SEEDS) {
       const qs = typing(buildLessonQuestions(l2, c, ['u1-hamdulillah', 'u1-ezzayek'], mulberry32(seed)));
       expect(qs.filter((q) => q.show)).toHaveLength(1);
-      expect(qs.filter((q) => !q.show)).toEqual([{ kind: 'type', phraseId: 'u1-hamdulillah', show: false }]);
+      const recall = qs.filter((q) => !q.show);
+      expect(recall).toHaveLength(1);
+      expect(recall[0]).toMatchObject({ kind: 'type', phraseId: 'u1-hamdulillah', show: false });
+      blanks.add(recall[0].blank!);
+    }
+    for (const b of blanks) expect([0, 1]).toContain(b); // الحمد or لله
+  });
+
+  test('a missing word is never asked of a one-word phrase, and is always a word of two letters or more', () => {
+    const qs = typing(SEEDS.flatMap((seed) => buildReviewQuestions(['u1-ezzayek', 'u1-hamdulillah', 'u1-nawwarti'], c, mulberry32(seed), { stageOf: () => 2 })));
+    expect(qs.length).toBeGreaterThan(0);
+    for (const q of qs) {
+      expect(q.phraseId).toBe('u1-hamdulillah');
+      expect(tokens(c.phrases[q.phraseId].ar)[q.blank!].length).toBeGreaterThan(1);
     }
   });
 
-  test('reviews mix in typing from memory', () => {
+  test('reviews mix in typing from memory: one missing word while Growing, the whole phrase once Strong', () => {
     const ids = ['u1-ezzayek', 'u1-hamdulillah', 'u1-da-nourek', 'u1-nawwarti'];
-    const qs = typing(SEEDS.flatMap((seed) => buildReviewQuestions(ids, c, mulberry32(seed))));
-    expect(qs.length).toBeGreaterThan(0);
-    for (const q of qs) expect(q.show).toBe(false);
+    const at = (stage: number) => typing(SEEDS.flatMap((seed) => buildReviewQuestions(ids, c, mulberry32(seed), { stageOf: () => stage })));
+    const growing = at(2);
+    expect(growing.length).toBeGreaterThan(0);
+    for (const q of growing) expect(q.blank).toBeDefined();
+    const strong = at(3);
+    expect(strong.some((q) => q.blank === undefined)).toBe(true);
+    for (const q of [...growing, ...strong]) expect(q.show).toBe(false);
   });
 
   test('with the setting off there are no typing questions', () => {
@@ -240,10 +258,15 @@ describe('typing questions', () => {
 });
 
 describe('buildReviewQuestions', () => {
-  test('uses only the given ids and stops at 15', () => {
-    const ids = Array.from({ length: 20 }, (_, i) => Object.keys(c.phrases)[i % 6]);
+  const ALL = ['u1-ezzayek', 'u1-ezzayak', 'u1-ezzayoko', 'u1-hamdulillah', 'u1-nawwarti', 'u1-da-nourek'];
+  const at = (stage: number) => () => stage;
+  const kindsFor = (stage: number, typing = true) =>
+    new Set(SEEDS.flatMap((seed) => buildReviewQuestions(ALL, c, mulberry32(seed), { typing, stageOf: at(stage) })).map((q) => q.kind));
+
+  test('one question per given id, only those ids, however many', () => {
+    const ids = Array.from({ length: 20 }, (_, i) => ALL[i % 6]);
     const qs = buildReviewQuestions(ids, c, mulberry32(1));
-    expect(qs.length).toBe(15);
+    expect(qs.length).toBe(20);
     const given = new Set(ids);
     for (const q of qs) for (const id of subjectIds(q)) expect(given.has(id)).toBe(true);
   });
@@ -251,6 +274,55 @@ describe('buildReviewQuestions', () => {
   test('a short list gives one question per id', () => {
     const qs = buildReviewQuestions(['u1-da-nourek', 'u1-ezzayak'], c, mulberry32(1));
     expect(qs.flatMap(subjectIds).sort()).toEqual(['u1-da-nourek', 'u1-ezzayak']);
+  });
+
+  test('Learning phrases (and any with no stage given) are heard or read and recognised', () => {
+    expect(kindsFor(1)).toEqual(new Set(['listen', 'read']));
+    const unstaged = SEEDS.flatMap((seed) => buildReviewQuestions(ALL, c, mulberry32(seed))).map((q) => q.kind);
+    expect(new Set(unstaged)).toEqual(new Set(['listen', 'read']));
+  });
+
+  test('Growing phrases: the Arabic for the English, building it, who you would say it to, or one word typed', () => {
+    const kinds = kindsFor(2);
+    for (const k of kinds) expect(['toArabic', 'build', 'whoTo', 'type']).toContain(k);
+    expect(kindsFor(2, false).has('type')).toBe(false);
+    expect(kinds.has('whoTo')).toBe(true);
+    expect(kinds.has('build')).toBe(true);
+  });
+
+  test('Strong and Mastered phrases are typed from memory, answered as a reply, or built', () => {
+    for (const stage of [3, 4]) {
+      const kinds = kindsFor(stage);
+      for (const k of kinds) expect(['type', 'reply', 'build', 'toArabic']).toContain(k);
+      expect(kinds.has('type')).toBe(true);
+      expect(kinds.has('listen') || kinds.has('read')).toBe(false);
+    }
+  });
+
+  test('with typing off, Strong phrases are never typed', () => {
+    const kinds = kindsFor(3, false);
+    expect(kinds.has('type')).toBe(false);
+    expect(kinds.has('build') || kinds.has('toArabic')).toBe(true);
+  });
+
+  test('a Strong phrase that answers a prompt can be asked as "pick the right reply"', () => {
+    const replies = SEEDS.flatMap((seed) =>
+      [0, 1, 2].flatMap((pad) =>
+        buildReviewQuestions([...ALL.slice(0, pad), 'u1-da-nourek'], c, mulberry32(seed), { stageOf: at(3) }),
+      ),
+    ).filter((q) => q.kind === 'reply');
+    expect(replies.length).toBeGreaterThan(0);
+    for (const q of replies) {
+      if (q.kind !== 'reply') continue;
+      expect(q.promptId).toBe('u1-nawwarti');
+      expect(subjectIds(q)).toEqual(['u1-da-nourek']);
+    }
+  });
+
+  test('no phrase is dropped when its stage has no question that fits it', () => {
+    for (const stage of [1, 2, 3])
+      for (const seed of SEEDS)
+        expect(buildReviewQuestions(ALL, c, mulberry32(seed), { stageOf: at(stage) }).flatMap(subjectIds).sort()).toEqual([...ALL].sort());
   });
 });
 

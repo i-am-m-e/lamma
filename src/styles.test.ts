@@ -12,6 +12,7 @@ const PALETTE = [
   '#d9693f', '#fbe9e0', '#b4532c', // terracotta, soft, dark for small text
   '#2e8b57', '#1f6b42', '#e4f3ea', '#b3261e', '#fbe4e2', // right and wrong
   '#2b5f8a', '#e3edf6', '#6b4f8f', '#eee8f6', // to a man, to a group
+  '#c8552c', '#e07a45', '#c9a15a', '#e9d3a8', '#e2a23b', // prize colours: tea, sufra rim and top, gold (design note)
   '#fff', '#ffffff',
 ];
 

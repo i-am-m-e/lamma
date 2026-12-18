@@ -6,7 +6,7 @@ import { subjectIds, type Q } from '../practice/questions';
 import type { PracticePlace } from '../practice/place';
 import { Session } from '../practice/session';
 import { useApp } from './ctx';
-import { Hint, LessonHeader, MainButton, PlayButton } from './kit';
+import { Hint, LessonHeader, MainButton, PlayButton, SecondButton } from './kit';
 import { Build } from './questions/Build';
 import { Choice } from './questions/Choice';
 import { Match } from './questions/Match';
@@ -19,6 +19,8 @@ export interface PracticeResult {
   firstTry: Record<string, boolean>;
   /** Share of questions right on the first try, 0..1. */
   accuracy: number;
+  /** Phrases she said she knew easily (reviews only). */
+  easy: string[];
 }
 
 export interface Answered {
@@ -31,6 +33,8 @@ export interface Answered {
 
 interface Props {
   questions: Q[];
+  /** Asked once more at the end (tricky phrases); they never change the grading. */
+  encore?: Q[];
   onFinish: (r: PracticeResult) => void;
   onQuit: () => void;
   /** Steps already done before this round, so the progress bar runs on from them. */
@@ -39,12 +43,16 @@ interface Props {
   place?: PracticePlace;
   /** Hears where the round is after each answer, so it can be kept. */
   onPlace?: (place: PracticePlace) => void;
+  /** In a review: each phrase's stage (srs.stageOf), shown as a strength chip over its question. */
+  stageOf?: (id: string) => number;
+  /** In a review: a right answer offers "Knew it easily", so an easy phrase comes back much later. */
+  rate?: boolean;
 }
 
 /** Runs questions one at a time with feedback; a wrong one comes back once at the end. */
-export function Practice({ questions, onFinish, onQuit, before = 0, place, onPlace }: Props) {
+export function Practice({ questions, encore, onFinish, onQuit, before = 0, place, onPlace, stageOf, rate = false }: Props) {
   const { progress } = useApp();
-  const [session] = useState(() => (place ? Session.restore(place) : new Session(questions)));
+  const [session] = useState(() => (place ? Session.restore(place) : new Session(questions, encore)));
   const [answered, setAnswered] = useState<Answered | null>(null);
   const [step, setStep] = useState(0);
   const [count, setCount] = useState(place?.count ?? 0);
@@ -60,6 +68,7 @@ export function Practice({ questions, onFinish, onQuit, before = 0, place, onPla
       bestRun: session.bestRun(),
       firstTry: session.firstTry(),
       accuracy: asked ? (asked - firstWrong.current) / asked : 1,
+      easy: session.easy(),
     });
   }
 
@@ -83,6 +92,13 @@ export function Practice({ questions, onFinish, onQuit, before = 0, place, onPla
     setAnswered({ q: shown, correct, missed, run: session.run(), retry });
   }
 
+  function knewItEasily() {
+    if (!answered) return;
+    session.markEasy(answered.q);
+    onPlace?.({ ...session.snapshot(), count, firstWrong: firstWrong.current });
+    next();
+  }
+
   function next() {
     window.scrollTo(0, 0);
     setAnswered(null);
@@ -97,9 +113,32 @@ export function Practice({ questions, onFinish, onQuit, before = 0, place, onPla
     <div class="practice">
       <LessonHeader step={before + count} total={before + total} onQuit={onQuit} />
       {retry && <span class="again">Again</span>}
+      {stageOf && q.kind !== 'match' && <StrengthChip stage={stageOf(subjectIds(q)[0])} />}
       <QuestionView key={step} q={q} answered={answered !== null} onAnswer={answer} />
-      {answered && <Feedback a={answered} onContinue={next} />}
+      {answered && <Feedback a={answered} onContinue={next} onEasy={rate && answered.correct && !answered.retry && subjectIds(answered.q).length === 1 ? knewItEasily : undefined} />}
     </div>
+  );
+}
+
+/** Right-answer heads, taking turns so it isn't Tamam every time (her partner's ask). */
+const PRAISE = ["Tamam! That's it.", "Kwayes! That's right."];
+export const praise = (n: number): string => PRAISE[(Math.max(1, n) - 1) % PRAISE.length];
+
+const CHIP = ['Learning', 'Learning', 'Getting stronger', 'Strong · harder question', 'Mastered · harder question'];
+
+/** How strong the phrase is (design note): five bars, and whether its question is a harder one. */
+export function StrengthChip({ stage }: { stage: number }) {
+  const s = Math.max(1, Math.min(4, stage));
+  const bars = s + 1;
+  return (
+    <span class={`strength-chip${s >= 3 ? ' hard' : ''}`}>
+      <span class="strength" role="img" aria-label={`Strength ${bars} of 5`}>
+        {[1, 2, 3, 4, 5].map((i) => (
+          <i key={i} class={i <= bars ? 'on' : ''} />
+        ))}
+      </span>
+      {CHIP[s]}
+    </span>
   );
 }
 
@@ -111,7 +150,7 @@ const HINTS: Record<Q['kind'], string> = {
   reply: 'Tip: pick what you would say back.',
   build: 'Tip: tap the words in order. Tap one again to take it back.',
   match: 'Tip: tap an Arabic phrase, then what it means.',
-  type: 'Tip: use your Arabic keyboard. You never need the vowel marks.',
+  type: 'Tip: answers go in Arabic letters, no vowel marks needed. No Arabic keyboard yet? Add it once in Settings → General → Keyboard → Keyboards → Add New Keyboard, then switch with the globe key.',
 };
 
 /** One question, with a one-line tip the first time she meets its kind. */
@@ -139,7 +178,7 @@ export function QuestionView({ q, answered, onAnswer }: { q: Q; answered: boolea
 }
 
 /** Right or not, pinned to the bottom. A miss shows the answer and plays it slowly. */
-export function Feedback({ a, onContinue }: { a: Answered; onContinue: () => void }) {
+export function Feedback({ a, onContinue, onEasy }: { a: Answered; onContinue: () => void; onEasy?: () => void }) {
   const { content, progress } = useApp();
   const shown: Phrase[] = (a.q.kind === 'match' ? a.missed.filter((id, i, all) => all.indexOf(id) === i) : subjectIds(a.q))
     .map((id) => content.phrases[id])
@@ -154,7 +193,7 @@ export function Feedback({ a, onContinue }: { a: Answered; onContinue: () => voi
 
   return (
     <div class={a.correct ? 'bottom-bar feedback ok' : 'bottom-bar feedback bad'} role="status">
-      <p class="fb-head">{a.correct ? 'Right!' : 'Not quite'}</p>
+      <p class="fb-head">{a.correct ? praise(a.run) : 'Not quite.'}</p>
       {a.correct && a.run > 0 && a.run % 5 === 0 && <p class="run">{a.run} in a row!</p>}
       {main && (!a.correct || a.q.kind === 'listen') && (
         <div class="fb-answer">
@@ -190,6 +229,7 @@ export function Feedback({ a, onContinue }: { a: Answered; onContinue: () => voi
         </div>
       )}
       <MainButton label="Continue" onClick={onContinue} />
+      {onEasy && <SecondButton label="Knew it easily" onClick={onEasy} />}
     </div>
   );
 }

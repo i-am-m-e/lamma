@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addDays, localDay, weekKey } from './dates';
+import { addDays, daysBetween, localDay, weekKey } from './dates';
 
 test('tests run in Mountain Time (npm test sets TZ)', () => {
   expect(process.env.TZ).toBe('America/Edmonton');
@@ -21,4 +21,11 @@ test('weekKey gives the ISO week (weeks start Monday)', () => {
   expect(weekKey('2026-12-14')).toBe('2026-W51'); // Monday
   expect(weekKey('2026-12-13')).toBe('2026-W50'); // Sunday
   expect(weekKey('2027-01-01')).toBe('2026-W53'); // Friday in the last week of 2026
+});
+
+test('daysBetween counts calendar days, across months, years and DST', () => {
+  expect(daysBetween('2026-12-14', '2026-12-16')).toBe(2);
+  expect(daysBetween('2026-12-31', '2027-01-01')).toBe(1);
+  expect(daysBetween('2027-03-13', '2027-03-15')).toBe(2);
+  expect(daysBetween('2026-12-16', '2026-12-14')).toBe(-2);
 });

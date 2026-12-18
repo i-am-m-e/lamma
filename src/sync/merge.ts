@@ -1,6 +1,6 @@
 import type { Day } from '../domain/dates';
 import type { Flag, Progress } from '../domain/progress';
-import type { Card } from '../domain/srs';
+import { newerCard } from '../domain/srs';
 
 /** Each key from both sides; where both have it, `pick` chooses. */
 function both<T>(a: Record<string, T>, b: Record<string, T>, pick: (a: T, b: T) => T): Record<string, T> {
@@ -10,8 +10,6 @@ function both<T>(a: Record<string, T>, b: Record<string, T>, pick: (a: T, b: T) 
 }
 
 const earlier = (a: Day, b: Day) => (a <= b ? a : b);
-/** The card further along: higher box, then later due day (the rule `migrate` uses). */
-const ahead = (a: Card, b: Card) => (b.box > a.box || (b.box === a.box && b.due > a.due) ? b : a);
 
 /**
  * Two copies of the same learner's progress (this phone and the online copy) made into one, losing
@@ -22,8 +20,11 @@ export function mergeProgress(local: Progress, remote: Progress): Progress {
     ...local,
     lessonsDone: both(local.lessonsDone, remote.lessonsDone, earlier),
     dialoguesDone: both(local.dialoguesDone, remote.dialoguesDone, earlier),
-    cards: both(local.cards, remote.cards, ahead),
+    cards: both(local.cards, remote.cards, newerCard),
     xpByDay: both(local.xpByDay, remote.xpByDay, Math.max),
+    reviewsByDay: both(local.reviewsByDay, remote.reviewsByDay, Math.max),
+    badges: both(local.badges, remote.badges, earlier),
+    plates: both(local.plates, remote.plates, earlier),
     seen: { ...remote.seen, ...local.seen },
     flags: both<Flag>(local.flags, remote.flags, (l, r) => ({ ...r, ...l })),
   };

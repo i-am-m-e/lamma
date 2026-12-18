@@ -10,7 +10,7 @@ import { AudienceTag, Hint, PlayButton, SpeedSwitch, useSpeed } from './kit';
 const WHO: Record<Audience, string> = { f: 'Woman', m: 'Man', pl: 'Group', self: 'Yourself', any: 'Anyone' };
 
 /** A new phrase: big Arabic, helper spelling, meaning, who it's said to. A woman/man/group set is one card. */
-export function PhraseCard({ item, autoPlay = false }: { item: string[]; autoPlay?: boolean }) {
+export function PhraseCard({ item, autoPlay = false, label = 'New phrase' }: { item: string[]; autoPlay?: boolean; label?: string }) {
   const { content, progress, update } = useApp();
   const forms = item.map((id) => content.phrases[id]).filter(Boolean);
   const [i, setI] = useState(0);
@@ -34,8 +34,8 @@ export function PhraseCard({ item, autoPlay = false }: { item: string[]; autoPla
     update((p) => ({ ...p, flags: { ...p.flags, [clip]: { ...p.flags[clip], soundsOff: !flagged } } }));
 
   return (
-    <section class="teach" aria-label="New phrase">
-      <p class="label">{forms.length > 1 ? `New phrase · ${forms.length} ways to say it` : 'New phrase'}</p>
+    <section class="teach" aria-label={label}>
+      <p class="label">{forms.length > 1 ? `${label} · ${forms.length} ways to say it` : label}</p>
       <article class="card phrase-card">
         {speaker && <p class="who">{speaker} says this</p>}
         <Arabic key={phrase.id} text={phrase.ar} tr={phrase.tr} big />

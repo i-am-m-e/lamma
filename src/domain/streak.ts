@@ -2,7 +2,8 @@ import { addDays, weekKey, type Day } from './dates';
 
 export const GOAL_XP = 20;
 export const LESSON_XP = 20;
-export const REVIEW_XP = 10;
+/** The tea glass fills at this: today's review and a lesson. Half of it (GOAL_XP) keeps the streak. */
+export const GLASS_XP = 40;
 export const DIALOGUE_XP = 15;
 
 export interface Streak {

@@ -1,5 +1,5 @@
 import type { Day } from './dates';
-import { INTERVALS, type Card } from './srs';
+import { INTERVALS, newerCard, type Card } from './srs';
 
 export interface Settings {
   name: string;
@@ -12,6 +12,8 @@ export interface Settings {
   checking: boolean;
   /** She has seen the welcome screen. */
   welcomed: boolean;
+  /** Reduce motion: the glass, dishes and cards stay still (as the phone's own setting does). */
+  calm: boolean;
 }
 
 export interface Flag {
@@ -32,6 +34,12 @@ export interface Progress {
   flags: Record<string, Flag>;
   /** One-time hints she has already been shown, e.g. 'hint:listen'. */
   seen: Record<string, true>;
+  /** Phrases answered in Review per day; only the last few days are kept. */
+  reviewsByDay: Record<Day, number>;
+  /** Badges she has earned, with the day. */
+  badges: Record<string, Day>;
+  /** Breakfast plates she has earned (lessons once all Strong), with the day. A lapse never takes one back. */
+  plates: Record<string, Day>;
 }
 
 export const STORAGE_KEY = 'lamma.v1';
@@ -44,9 +52,12 @@ export function defaultProgress(): Progress {
     dialoguesDone: {},
     cards: {},
     xpByDay: {},
-    settings: { name: '', helper: 'always', speed: 's', sfx: true, typing: true, checking: false, welcomed: false },
+    settings: { name: '', helper: 'always', speed: 's', sfx: true, typing: true, checking: false, welcomed: false, calm: false },
     flags: {},
     seen: {},
+    reviewsByDay: {},
+    badges: {},
+    plates: {},
   };
 }
 
@@ -71,9 +82,16 @@ function entries<T>(v: unknown, keep: (x: unknown) => T | undefined): Record<str
   return out;
 }
 
+const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
 function card(v: unknown): Card | undefined {
   if (!isObject(v) || !isDay(v.due) || !isCount(v.box) || v.box < 1 || v.box > INTERVALS.length) return undefined;
-  return { box: v.box, due: v.due, seen: isCount(v.seen) ? v.seen : 0, wrong: isCount(v.wrong) ? v.wrong : 0 };
+  const c: Card = { box: v.box, due: v.due, seen: isCount(v.seen) ? v.seen : 0, wrong: isCount(v.wrong) ? v.wrong : 0 };
+  // FSRS memory, kept field by field; a card missing any of them falls back to its box (srs.memoryOf).
+  if (isNumber(v.s) && v.s > 0) c.s = v.s;
+  if (isNumber(v.d) && v.d >= 1 && v.d <= 10) c.d = v.d;
+  if (isDay(v.r)) c.r = v.r;
+  return c;
 }
 
 function flag(v: unknown): Flag | undefined {
@@ -131,8 +149,14 @@ function sanitize(raw: Record<string, unknown>): Progress {
       typing: pick(s.typing, bool, d.settings.typing),
       checking: pick(s.checking, bool, d.settings.checking),
       welcomed: pick(s.welcomed, bool, Object.keys(lessonsDone).length > 0),
+      calm: pick(s.calm, bool, d.settings.calm),
     },
     seen: entries(raw.seen, (v) => (v === true ? (true as const) : undefined)),
+    reviewsByDay: Object.fromEntries(
+      Object.entries(entries(raw.reviewsByDay, (v) => (isCount(v) ? v : undefined))).filter(([k]) => isDay(k)),
+    ),
+    badges: entries(raw.badges, day),
+    plates: entries(raw.plates, day),
   };
 }
 
@@ -145,9 +169,7 @@ export function migrate(p: Progress, renamed: Record<string, string>): Progress 
   const cards: Record<string, Card> = {};
   for (const [id, card] of Object.entries(p.cards)) {
     const to = renamed[id] ?? id;
-    const other = cards[to];
-    const ahead = !other || card.box > other.box || (card.box === other.box && card.due > other.due);
-    if (ahead) cards[to] = card;
+    cards[to] = cards[to] ? newerCard(cards[to], card) : card;
   }
   const flags: Record<string, Flag> = {};
   for (const [clip, flag] of Object.entries(p.flags)) {

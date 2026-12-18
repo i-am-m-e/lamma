@@ -18,8 +18,17 @@
   --ok-soft: #e4f3ea;
   --bad: #b3261e;
   --bad-soft: #fbe4e2;
-  --gold: var(--accent);
-  --tea: var(--accent);
+  /* Prize colours (design note, December 2026): tea, the sufra table, the arrival gold. */
+  --tea-1: #c8552c;
+  --tea-2: #e07a45;
+  --table-rim: #c9a15a;
+  --table-top: #e9d3a8;
+  --gold: #e2a23b;
+  --tea: var(--tea-1);
+  /* Motion (design note): out, spring, in. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --to-f: #b4532c;
   --to-f-soft: #fbe9e0;
   --to-m: #2b5f8a;
@@ -502,37 +511,230 @@ h2 {
   font-size: 15px;
 }
 
-.level-line .tea svg {
-  width: 22px;
-  height: 30px;
-}
-
-.level-line .tea-streak {
-  display: none;
-}
-
-.tea {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-}
-
-.tea-fill {
-  fill: var(--tea);
-}
-
+/* The tea glass (design note): tea from --tea-2 at the top to --tea-1, a teal rim, a sand saucer. */
 .tea-glass {
+  display: block;
+  flex: none;
+}
+
+.tea-glass .saucer {
+  fill: var(--table-top);
+}
+
+.tea-glass .saucer-in {
+  fill: var(--sunken);
+}
+
+.tea-glass .glass-body {
+  fill: var(--surface);
+  opacity: 0.85;
+}
+
+.tea-glass .tea-top {
+  stop-color: var(--tea-2);
+}
+
+.tea-glass .tea-bottom {
+  stop-color: var(--tea-1);
+}
+
+.tea-glass .tea-surface {
+  fill: var(--tea-2);
+}
+
+.tea-glass .glass-rim,
+.tea-glass .glass-lip {
   fill: none;
-  stroke: var(--ink);
-  stroke-width: 2.5;
+  stroke: var(--primary);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.tea-glass .glass-rim {
+  stroke-width: 10;
+}
+
+.tea-glass .glass-lip {
+  stroke-width: 12;
+}
+
+.tea-glass .glass-shine {
+  stroke: var(--surface);
+  stroke-width: 9;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+/* Tea level: 1200 ms out; the surface wobbles while it moves. */
+.tea-level {
+  transition: transform 1200ms var(--ease-out);
+}
+
+.tea-level.poured .tea-surface {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wobble 1.6s ease-in-out;
+}
+
+@keyframes wobble {
+  50% {
+    transform: scaleX(0.96) translateY(2px);
+  }
+}
+
+/* Mint sways 4 degrees, steam rises in three staggered wisps: only once the glass is full. */
+.tea-mint {
+  transform-box: view-box;
+  transform-origin: 250px 120px;
+  animation: sway 3s ease-in-out infinite;
+}
+
+.tea-mint .mint-stem {
+  fill: none;
+  stroke: var(--ok-ink);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.tea-mint .mint-leaf {
+  fill: var(--ok);
+}
+
+.tea-mint .mint-leaf.dark {
+  fill: var(--ok-ink);
+}
+
+@keyframes sway {
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.tea-steam path {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: steam 2.4s ease-in-out infinite;
+}
+
+.tea-steam path:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+.tea-steam path:nth-child(3) {
+  animation-delay: 1.2s;
+}
+
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  40% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+
+/* A sugar cube: falls 700 ms in at 1700 ms, a splash ring 650 ms later, then it dissolves. */
+.cube-face {
+  fill: var(--surface);
+  stroke: var(--table-rim);
+  stroke-width: 4;
+}
+
+.cube-fall {
+  opacity: 0;
+  animation: fall 700ms var(--ease-in) 1700ms forwards;
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--land));
+    opacity: 0;
+  }
+}
+
+.tea-glass .splash {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 4;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash 600ms var(--ease-out) 2350ms both;
+}
+
+@keyframes splash {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.cube-dissolve {
+  fill: var(--surface);
+  opacity: 0;
+  animation: dissolve 1.6s ease-out 2400ms both;
+}
+
+@keyframes dissolve {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Sugar cubes for counts. */
+.sugar-cubes {
+  display: block;
+  flex: none;
+}
+
+.sugar-cubes .cube-top {
+  fill: var(--surface);
+  stroke: var(--table-rim);
+  stroke-width: 5;
   stroke-linejoin: round;
 }
 
-.tea-band {
-  stroke: var(--ink);
-  stroke-width: 1.5;
-  opacity: 0.35;
+.sugar-cubes .cube-side {
+  fill: var(--table-top);
+}
+
+.sugar-cubes .cube-edge {
+  fill: none;
+  stroke: var(--table-rim);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+/* Calm: steam stays at half, still; nothing falls. */
+.calm .tea-steam path {
+  animation: none !important;
+  opacity: 0.5;
+}
+
+.calm .cube-fall {
+  display: none;
 }
 
 .next-card {
@@ -1651,7 +1853,7 @@ input[type='password'] {
 .run {
   margin: 4px 0;
   font-weight: 800;
-  color: var(--gold);
+  color: var(--accent-ink);
 }
 
 .fb-answer {
@@ -2027,16 +2229,18 @@ input[type='password'] {
   font-weight: 700;
 }
 
-.stats {
+.stat-tiles {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
 }
 
-.stats div {
+.stat-tiles li {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   gap: 2px;
   padding: 14px 8px;
   border-radius: var(--radius);
@@ -2044,17 +2248,17 @@ input[type='password'] {
   box-shadow: var(--shadow);
 }
 
-.stats dt {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.stats dd {
-  margin: 0;
+.stat-tiles b {
   color: var(--ink);
   font-size: 24px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-tiles span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .xp-lines {
@@ -2331,4 +2535,1302 @@ input[type='password'] {
   margin: 4px auto;
   border-radius: 8px;
   shape-rendering: crispEdges;
+}
+
+/* Review rounds: the break between rounds */
+.round-break .round-xp {
+  margin: 4px 0 20px;
+  color: var(--primary);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.today-bar {
+  height: 12px;
+  margin: 0 0 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.today-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 0.4s ease-out;
+}
+
+.left-today {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.round-stats {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.round-stats li {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .today-bar span {
+    transition: none;
+  }
+}
+
+/* "Review first? 80 waiting" on the lesson card: a quiet suggestion, never a block */
+.next-nudge {
+  display: block;
+  margin-top: 10px;
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* "12/36 strong" beside each unit's stars, opening its phrases */
+.unit-strong {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The halfway mark on the tea glass: the streak is safe above it */
+.tea-mark {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.tea-mark.safe {
+  stroke: var(--ok);
+  stroke-dasharray: none;
+}
+
+/* My phrases: a unit's phrases with their strength */
+.phrases-sum {
+  margin: 4px 0 20px;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.phrase-group {
+  margin-bottom: 20px;
+}
+
+.phrase-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phrase-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.phrase-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.phrase-text .ar {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.phrase-text small {
+  color: var(--muted);
+}
+
+.tricky-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.pip {
+  width: 8px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.pip.on {
+  background: var(--primary);
+}
+
+.pips.dim .pip.on {
+  opacity: 0.4;
+}
+
+/* Achievements and food prizes (design 6.8, 6.10) */
+.level-btn {
+  color: inherit;
+  text-decoration: none;
+}
+
+.new-badges ul {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.new-badges li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  animation: flip-in 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+.new-badges li:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.new-badges li:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.new-badges li > svg {
+  flex: none;
+  color: var(--accent-ink);
+}
+
+.new-badges li > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.new-badges small {
+  color: var(--muted);
+}
+
+.prize-new img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.prize-new.postcard img {
+  width: 96px;
+  height: 64px;
+  border: 3px solid var(--surface);
+  border-radius: 4px;
+  box-shadow: var(--shadow);
+  transform: rotate(-3deg);
+}
+
+@keyframes flip-in {
+  0% {
+    opacity: 0;
+    transform: perspective(600px) rotateY(80deg);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(600px) rotateY(0);
+  }
+}
+
+.masri-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0 0;
+}
+
+.masri-line .ar {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.masri-line .tr {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.masri-line .en {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* The sufra screen: a round table with a place for each unit */
+.sufra .label .ar {
+  margin-left: 4px;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.sufra h1 {
+  margin: 6px 0 0;
+}
+
+/* The table (design note): a gold rim, a sand top, a dashed ring and bread in the middle. */
+.sufra-table {
+  position: relative;
+  width: min(100%, 330px);
+  margin: 22px auto 20px;
+  aspect-ratio: 1;
+  border: 10px solid var(--table-rim);
+  border-radius: 50%;
+  background: var(--table-top);
+  box-shadow: var(--shadow);
+}
+
+.sufra-table::before {
+  content: '';
+  position: absolute;
+  inset: 27%;
+  border: 2px dashed var(--table-rim);
+  border-radius: 50%;
+}
+
+.bread {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26%;
+  transform: translate(-50%, -50%);
+}
+
+.bread-crust {
+  fill: var(--table-rim);
+}
+
+.bread-top {
+  fill: var(--gold);
+  opacity: 0.55;
+}
+
+.bread-mark {
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+.sufra-places {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sufra-places .place {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.sufra-places button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.sufra-places button[aria-pressed='true'] {
+  border-color: var(--primary);
+}
+
+.sufra-places img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+/* A dish that has just been won lands (700 ms spring, 250 ms in), then a gold ring pulses twice. */
+.place.arrive img {
+  animation: land 700ms var(--ease-spring) 250ms both;
+}
+
+.place.arrive::after {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: ring 900ms var(--ease-out) 900ms 2;
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-60px) scale(1.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ring {
+  from {
+    opacity: 1;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+.calm .place.arrive::after {
+  opacity: 1;
+  animation: none !important;
+}
+
+.empty-plate {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 2px dashed var(--table-rim);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.sufra-counts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.sufra-counts li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.sufra-counts li > :first-child {
+  grid-row: span 2;
+}
+
+.sufra-counts b {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.sufra-counts span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.gallery-count {
+  margin-left: 6px;
+  color: var(--muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.dish-detail {
+  margin: 0 0 24px;
+  text-align: center;
+}
+
+.dish-detail h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.dish-detail .masri-line {
+  align-items: center;
+}
+
+.prize-gallery ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 8px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.prize-gallery li.locked {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+.prize-gallery li.locked img {
+  width: 100%;
+  border-radius: 10px;
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.prize-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.prize-title small {
+  color: var(--muted);
+}
+
+.prize-note {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* A drink or postcard that flips to its Masri line */
+.prize-card {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  perspective: 800px;
+}
+
+.prize-front,
+.prize-back {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  backface-visibility: hidden;
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.prize-front img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.prize-card.postcard .prize-front img {
+  border: 3px solid var(--surface);
+  box-shadow: 0 1px 4px var(--line);
+}
+
+.prize-back {
+  justify-content: center;
+  background: var(--accent-soft);
+  transform: rotateY(180deg);
+}
+
+.prize-card.flipped .prize-front {
+  transform: rotateY(-180deg);
+}
+
+.prize-card.flipped .prize-back {
+  transform: rotateY(0);
+}
+
+/* Home: your sufra */
+.sufra-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: inherit;
+  text-decoration: none;
+}
+
+.sufra-thumbs {
+  display: flex;
+  flex: none;
+}
+
+.sufra-thumbs img {
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+}
+
+.sufra-thumbs img + img {
+  margin-left: -12px;
+}
+
+.sufra-empty {
+  width: 36px;
+  height: 36px;
+  border: 2px dashed var(--line);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-badges li {
+    animation: none;
+  }
+
+  .prize-front,
+  .prize-back {
+    transition: none;
+  }
+}
+
+/* The review question (design note): strength chip, hidden Arabic, feedback sheet. */
+.strength-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 2px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.strength-chip.hard {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.strength-chip .strength,
+.phrases-card .strength {
+  display: flex;
+  gap: 3px;
+}
+
+.strength-chip .strength i {
+  width: 10px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.12);
+}
+
+.strength-chip .strength i.on {
+  background: currentColor;
+}
+
+.hidden-ar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hidden-ar svg {
+  width: 16px;
+  height: 16px;
+}
+
+.feedback {
+  animation: sheet-up 300ms var(--ease-out);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.option.wrong {
+  animation: shake-once 360ms var(--ease-out);
+}
+
+@keyframes shake-once {
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+/* Today (design note): the tea card with the review first, phrase strength, the sufra. */
+.home-top h1 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.home-top .sub .ar {
+  margin-left: 4px;
+}
+
+.streak-pill {
+  flex: none;
+  gap: 6px;
+  color: var(--ink);
+}
+
+.tea-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 0 14px;
+  padding: 20px;
+  border-radius: var(--r-card);
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-play);
+}
+
+.tea-card .tea-glass .saucer-in {
+  fill: var(--primary-soft);
+}
+
+.tea-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.tea-card .label {
+  color: rgb(255 255 255 / 0.78);
+}
+
+.tea-card .big {
+  margin: 2px 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.tea-card p {
+  margin: 0 0 14px;
+  color: rgb(255 255 255 / 0.88);
+  font-size: 15px;
+}
+
+.btn-white {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--r-btn);
+  background: var(--surface);
+  color: var(--primary);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.tea-card .tea-more {
+  display: block;
+  margin: 10px 0 0;
+  color: rgb(255 255 255 / 0.88);
+  font-size: 14px;
+}
+
+.tea-card a.tea-more {
+  min-height: 44px;
+  padding-top: 12px;
+  margin-top: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.card-head h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.card-head .sub {
+  margin: 0;
+  font-size: 14px;
+}
+
+.lesson-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.lesson-row:first-child {
+  border-top: 0;
+}
+
+.row-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.phrases-card .strength {
+  display: flex;
+  gap: 4px;
+}
+
+.phrases-card .strength i {
+  width: 14px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.phrases-card .strength i.on {
+  background: var(--primary);
+}
+
+.phrases-card .strength.due i.on {
+  background: var(--accent);
+}
+
+.tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tag.strong {
+  background: var(--ok-soft);
+  color: var(--ok-ink);
+}
+
+.tag.grow {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.tag.due {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.phrases-card .text-link {
+  display: inline-block;
+  margin-top: 8px;
+}
+
+.sufra-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.sufra-card .row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sufra-card small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.sufra-card .sufra-thumbs {
+  gap: 4px;
+}
+
+.sufra-card .sufra-thumbs img {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+
+.sufra-card .sufra-empty {
+  width: 40px;
+  height: 40px;
+  border-color: var(--table-rim);
+  border-width: 2.5px;
+}
+
+.lessons h1 {
+  margin: 8px 0 0;
+}
+
+/* Summaries and prize moments (design note): the glass pours, numbers count up, prizes arrive. */
+.sub {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.summary .label + h1 {
+  margin-top: 6px;
+}
+
+.glass-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 8px auto 14px;
+}
+
+.glow {
+  position: absolute;
+  inset: 8% 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(226 162 59 / 0.32), transparent 70%);
+  animation: glow 1.6s var(--ease-out) 300ms both;
+}
+
+@keyframes glow {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.moment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100dvh;
+  padding-top: calc(env(safe-area-inset-top) + 32px);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 24px);
+  text-align: center;
+  animation: rise 320ms var(--ease-out) both;
+}
+
+.moment h1 {
+  margin: 6px 0 0;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.moment .masri-line {
+  align-items: center;
+  margin-top: 14px;
+}
+
+.moment-foot {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 4px 0 0;
+  padding: 6px 16px 6px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-weight: 700;
+}
+
+.count-pop {
+  display: inline-block;
+  animation: count-pop 420ms var(--ease-spring) both;
+}
+
+@keyframes count-pop {
+  from {
+    transform: scale(0.5);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* A new dish drops in from above under slow rays; a drink pops up. */
+.prize-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 250px;
+  height: 250px;
+  margin: 10px auto 0;
+}
+
+.prize-hero img {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  object-fit: contain;
+}
+
+.rays {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(226 162 59 / 0.24) 0deg 9deg, transparent 9deg 30deg);
+  -webkit-mask-image: radial-gradient(circle, black 25%, transparent 70%);
+  mask-image: radial-gradient(circle, black 25%, transparent 70%);
+  animation: spin 18s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dish-drop {
+  animation: dish-drop 650ms var(--ease-spring) 200ms both;
+}
+
+@keyframes dish-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-70px) scale(1.25);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.drink-pop {
+  animation: drink-pop 650ms var(--ease-spring) 200ms both;
+}
+
+@keyframes drink-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.prize-name {
+  margin: 4px 0 0;
+  font-size: 22px;
+}
+
+.prize-name .ar {
+  color: var(--accent-ink);
+}
+
+/* A postcard rises in tilted, settles at -3 degrees and turns over on a tap. */
+.pc {
+  display: block;
+  width: min(300px, 84vw);
+  aspect-ratio: 3 / 2;
+  margin: 20px auto 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 1000px;
+  cursor: pointer;
+  animation: pc-in 700ms var(--ease-spring) both;
+}
+
+@keyframes pc-in {
+  from {
+    opacity: 0;
+    transform: translateY(80px) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg);
+  }
+}
+
+.pc-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 700ms cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+.pc.flipped .pc-card {
+  transform: rotateY(180deg);
+}
+
+.pc-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 6px solid var(--surface);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.pc-front img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pc-back {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  text-align: left;
+  transform: rotateY(180deg);
+}
+
+.pc-msg {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.pc-msg .ar {
+  font-family: var(--font-ar);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.pc-msg b {
+  color: var(--primary);
+}
+
+.pc-msg small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pc-sign {
+  display: block;
+  margin-top: 6px;
+  font-style: italic;
+  font-size: 13px;
+}
+
+.pc-to {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.pc-to span {
+  width: 100%;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.stamp {
+  width: 46px;
+  height: 46px;
+  padding: 3px;
+  border: 2px dashed var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  object-fit: cover;
+}
+
+.pc-collection {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-collection li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pc-collection img {
+  width: 64px;
+  height: 43px;
+  border-radius: 6px;
+  object-fit: cover;
+  box-shadow: var(--shadow);
+}
+
+.pc-collection .locked img {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+/* A breakfast plate slides up from the bottom for a few seconds. */
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom) + 16px);
+  left: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: left;
+  animation: toast-in 520ms var(--ease-spring) both;
+}
+
+.toast.out {
+  animation: toast-out 300ms var(--ease-in) both;
+}
+
+.toast img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+
+.toast b {
+  display: block;
+}
+
+.toast b + span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+/* Reduce motion (design note): the phone's setting or Settings → Reduce motion puts `calm` on the
+   page root. Every animation and transition ends at once, so levels are set and items shown still. */
+.calm *,
+.calm *::before,
+.calm *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0ms !important;
+}
+
+/* Type the missing word: the phrase with a gap where her word goes. */
+.gap-frame {
+  font-size: 26px;
+  line-height: 1.7;
+  margin: 4px 0 8px;
+}
+.gap-frame .gap {
+  display: inline-block;
+  min-width: 3.2em;
+  border-bottom: 2px solid var(--table-rim);
+  vertical-align: -0.15em;
 }

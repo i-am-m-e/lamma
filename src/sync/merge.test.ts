@@ -15,15 +15,29 @@ describe('mergeProgress: two copies of the same learner', () => {
     expect(m.dialoguesDone).toEqual({ 'u1-dlg': '2026-12-12' });
   });
 
-  test('the review card further along wins, whichever side it is on', () => {
-    const ahead = card(3, '2026-12-18');
-    const behind = card(2, '2026-12-20');
-    expect(mergeProgress(make({ cards: { x: ahead } }), make({ cards: { x: behind } })).cards.x).toEqual(ahead);
-    expect(mergeProgress(make({ cards: { x: behind } }), make({ cards: { x: ahead } })).cards.x).toEqual(ahead);
-    const later = card(2, '2026-12-22');
-    expect(mergeProgress(make({ cards: { x: behind } }), make({ cards: { x: later } })).cards.x).toEqual(later);
-    const both = mergeProgress(make({ cards: { a: ahead } }), make({ cards: { b: behind } }));
+  test('the copy reviewed most recently wins, whichever side it is on', () => {
+    const early: Card = { box: 5, due: '2027-01-10', seen: 6, wrong: 0, s: 30, d: 3, r: '2026-12-10' };
+    const late: Card = { box: 2, due: '2026-12-17', seen: 7, wrong: 1, s: 5, d: 6, r: '2026-12-12' };
+    expect(mergeProgress(make({ cards: { x: early } }), make({ cards: { x: late } })).cards.x).toEqual(late);
+    expect(mergeProgress(make({ cards: { x: late } }), make({ cards: { x: early } })).cards.x).toEqual(late);
+    // An old app copy's box card counts as reviewed on its due day minus its gap.
+    const boxOnly = card(3, '2026-12-20'); // last review 2026-12-13
+    expect(mergeProgress(make({ cards: { x: late } }), make({ cards: { x: boxOnly } })).cards.x).toEqual(boxOnly);
+    const both = mergeProgress(make({ cards: { a: early } }), make({ cards: { b: late } }));
     expect(Object.keys(both.cards).sort()).toEqual(['a', 'b']);
+  });
+
+  test('breakfast plates from both copies are kept, each with its earlier day', () => {
+    const m = mergeProgress(make({ plates: { u1l1: '2026-12-14' } }), make({ plates: { u1l1: '2026-12-10', u1l2: '2026-12-12' } }));
+    expect(m.plates).toEqual({ u1l1: '2026-12-10', u1l2: '2026-12-12' });
+  });
+
+  test('review counts keep the larger figure; badges keep the earlier day', () => {
+    const local = make({ reviewsByDay: { '2026-12-14': 20 }, badges: { week: '2026-12-14' } });
+    const remote = make({ reviewsByDay: { '2026-12-14': 40, '2026-12-13': 5 }, badges: { week: '2026-12-12', month: '2026-12-13' } });
+    const m = mergeProgress(local, remote);
+    expect(m.reviewsByDay).toEqual({ '2026-12-13': 5, '2026-12-14': 40 });
+    expect(m.badges).toEqual({ week: '2026-12-12', month: '2026-12-13' });
   });
 
   test('XP keeps the larger figure for each day', () => {

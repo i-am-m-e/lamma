@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { lineClip } from '../audio/clips';
 import { playToEnd, stopAudio } from '../audio/player';
 import { CHARACTER_IDS, type CharacterId, type Dialogue, type DialogueLine } from '../content/types';
+import { awardBadges, earnedBadges } from '../domain/badges';
+import { awardPlates, summaryPrizes, type SummaryPrizes } from '../domain/prizes';
 import { addXp, type Progress } from '../domain/progress';
-import { DIALOGUE_XP } from '../domain/streak';
+import { DIALOGUE_XP, streak } from '../domain/streak';
 import { mulberry32, shuffle } from '../practice/rng';
 import { Arabic } from './Arabic';
 import { useApp } from './ctx';
 import { AnswerOption, LeaveSheet, LessonHeader, MainButton, PlayButton } from './kit';
+import { praise } from './Practice';
 import { chime } from './sfx';
 import { Summary } from './Summary';
 
@@ -28,6 +31,8 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
   const [step, setStep] = useState(0);
   const [asking, setAsking] = useState(false);
   const [xpToday, setXpToday] = useState(0);
+  const [badges, setBadges] = useState<string[]>([]);
+  const [prizes, setPrizes] = useState<{ p: SummaryPrizes; streak: number }>();
 
   useEffect(() => stopAudio, []);
 
@@ -47,7 +52,12 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
   function finish() {
     stopAudio();
     const day = now();
-    update((p: Progress) => addXp({ ...p, dialoguesDone: { ...p.dialoguesDone, [dlg!.id]: day } }, DIALOGUE_XP, day));
+    const saved = (p: Progress) => addXp({ ...p, dialoguesDone: { ...p.dialoguesDone, [dlg!.id]: day } }, DIALOGUE_XP, day);
+    const after = saved(progress);
+    const fresh = earnedBadges(content, after, day);
+    setBadges(fresh);
+    setPrizes({ p: summaryPrizes(content, progress, after, day, fresh), streak: streak(after.xpByDay, day).count });
+    update((p: Progress) => awardPlates(content, awardBadges(content, saved(p), day).p, day));
     setXpToday((progress.xpByDay[day] ?? 0) + DIALOGUE_XP);
     setPhase('done');
   }
@@ -65,6 +75,9 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
         accuracy={results.length ? right / results.length : 1}
         bestRun={bestRun}
         xpToday={xpToday}
+        badges={badges}
+        prizes={prizes?.p}
+        streak={prizes?.streak}
       />
     );
   }
@@ -323,7 +336,7 @@ function Questions({
       </div>
       {checked ? (
         <div class={ok ? 'bottom-bar feedback ok' : 'bottom-bar feedback bad'} role="status">
-          <p class="fb-head">{ok ? 'Right!' : 'Not quite'}</p>
+          <p class="fb-head">{ok ? praise(i + 1) : 'Not quite.'}</p>
           {!ok && (
             <p class="fb-en">
               <span class="fb-label">Correct answer:</span> {q.options[q.answer]}

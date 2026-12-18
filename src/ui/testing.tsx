@@ -29,3 +29,19 @@ export function renderWithApp(
   const result = render(<Wrapper />);
   return { ...result, progress: () => store.current };
 }
+
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const arabicNumber = (n: number) => String(n).replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]);
+
+/** A unit of `count` plain phrases (ids w0, w1, …), for screens that need many. */
+export function plainUnitYaml(n: number, count: number): string {
+  return [
+    `n: ${n}`,
+    'title: Many words',
+    'titleAr: كلام',
+    'lessons:',
+    '  - title: Many',
+    '    phrases:',
+    ...Array.from({ length: count }, (_, i) => `      - { id: w${i}, ar: كلمة ${arabicNumber(i)}, tr: kelma ${i}, en: Word number ${i}, to: any }`),
+  ].join('\n');
+}

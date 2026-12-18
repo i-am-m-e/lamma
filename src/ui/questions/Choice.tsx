@@ -6,7 +6,7 @@ import type { Q } from '../../practice/questions';
 import { Arabic } from '../Arabic';
 import { withoutAudience } from '../audience';
 import { useApp } from '../ctx';
-import { AnswerOption, MainButton, PlayButton, SpeedSwitch, useSpeed } from '../kit';
+import { AnswerOption, EyeOff, MainButton, PlayButton, SpeedSwitch, useSpeed } from '../kit';
 
 export type ChoiceQ = Extract<Q, { kind: 'listen' | 'read' | 'toArabic' | 'whoTo' | 'reply' }>;
 
@@ -40,6 +40,12 @@ export function Choice({ q, answered, onAnswer }: Props) {
     <div class="listen-hero">
       <PlayButton clip={phraseClip(audioId)} speed={speed} size={q.kind === 'listen' ? 'huge' : 'big'} />
       <SpeedSwitch value={speed} onChange={setSpeed} />
+      {q.kind === 'listen' && !answered && (
+        <p class="hidden-ar">
+          <EyeOff aria-hidden="true" />
+          Arabic shows after you answer
+        </p>
+      )}
     </div>
   );
 

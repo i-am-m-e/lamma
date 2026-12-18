@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vi
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
+import { defaultProgress } from '../domain/progress';
 import { DIALOGUE_XP } from '../domain/streak';
 import { DialogueScreen, TYPING_MS } from './Dialogue';
 import { renderWithApp } from './testing';
@@ -50,7 +51,7 @@ function answerQuestion(right: boolean) {
   const pick = right ? q.answer : (q.answer + 1) % q.options.length;
   fireEvent.click(within(options).getByRole('button', { name: q.options[pick] }));
   fireEvent.click(screen.getByRole('button', { name: 'Check' }));
-  expect(screen.getByText(right ? 'Right!' : 'Not quite')).toBeTruthy();
+  expect(screen.getByText(right ? "Tamam! That's it." : 'Not quite.')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 }
 
@@ -142,11 +143,28 @@ test('questions follow the chat, then it is marked done with its XP', async () =
   expect(app.progress().dialoguesDone).toEqual({ 'u1-dlg': TODAY });
   expect(app.progress().xpByDay[TODAY]).toBe(DIALOGUE_XP);
   // 1 of 2 right: the reply was right first time, the question was missed.
-  expect(screen.getByText('50%')).toBeTruthy();
+  expect(screen.getByLabelText('50% correct')).toBeTruthy();
 });
 
 test('an unknown unit says so and offers the way home', () => {
   renderWithApp(<DialogueScreen unit={9} />, { content: c });
   expect(screen.getByText(/couldn't find that conversation/)).toBeTruthy();
   expect(screen.getByRole('link', { name: /Home/ }).getAttribute('href')).toBe('#/');
+});
+
+test('the chat that finishes a unit and fills the glass: the full glass, then the new dish, then the sufra', async () => {
+  const progress = { ...defaultProgress(), lessonsDone: { u1l1: TODAY, u1l2: TODAY }, xpByDay: { [TODAY]: 30 } };
+  renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: c, progress });
+  await wait();
+  fireEvent.click(replyButton(/^ده نورك/));
+  await wait();
+  fireEvent.click(screen.getByRole('button', { name: 'Questions' }));
+  answerQuestion(true);
+  expect(screen.getByRole('img', { name: "Today's glass: 40 of 40 XP, full, with mint. 1 day of tea in a row. 1 sugar cube" })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  expect(screen.getByRole('heading', { name: "Today's glass is full" })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  expect(screen.getByRole('heading', { name: 'A new dish for your sufra!' })).toBeTruthy();
+  expect(screen.getByRole('img', { name: 'Koshari' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Put it on the table' }).getAttribute('href')).toBe('#/sufra/dish-koshari');
 });
