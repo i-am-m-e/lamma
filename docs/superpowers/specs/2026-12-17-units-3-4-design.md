@@ -129,3 +129,14 @@ Calls made while building:
 - The football goal is gon (جون), as Egyptian commentators say it.
 - "Arabic" is allowed in the names check, like the day names.
 - Audio: Units 3–6 add 180 lines (about 360 Gemini requests), about four nights after the stand-ins.
+
+## 10. Units 7–8 (built 2026-12-18, on the 1.0 outline)
+
+- **Unit 7, Plans** (6 lessons): what will you do tomorrow (ha- future, mesh ha- for "won't"),
+  inshallah, see you / I'll call you, want to come, when shall we meet, another time, Friday at
+  Tata's. Chat: "Plans with Khalto Samia". The dish line, "Mahshi on Friday, God willing!", is a
+  phrase.
+- **Unit 8, Feelings and opinions** (6 lessons): what's wrong (malek / malak / malko), hungry,
+  thirsty and bored, did you like it, what do you think, don't be upset, I love it. Chat: "Hawawshi
+  with Mai", ending in the bill fight. The dish line, "I loved it!", is a phrase.
+- Audio: Units 3–8 add 253 lines, about five nights of Gemini after the stand-ins.
