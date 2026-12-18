@@ -22,7 +22,7 @@ export type Route =
   | { name: 'home' }
   | { name: 'lessons' }
   | { name: 'lesson'; id: string }
-  | { name: 'review' }
+  | { name: 'review'; all?: boolean }
   | { name: 'dialogue'; unit: number }
   | { name: 'phrases'; unit: number }
   | { name: 'sufra'; arriving?: string }
@@ -36,7 +36,7 @@ export function parseRoute(hash: string): Route {
     case 'lesson':
       return parts[1] ? { name: 'lesson', id: decodeURIComponent(parts[1]) } : { name: 'home' };
     case 'review':
-      return { name: 'review' };
+      return parts[1] === 'all' ? { name: 'review', all: true } : { name: 'review' };
     case 'lessons':
       return { name: 'lessons' };
     case 'dialogue': {
@@ -114,7 +114,7 @@ function Screen({ route }: { route: Route }) {
     case 'lesson':
       return <LessonScreen key={route.id} lessonId={route.id} />;
     case 'review':
-      return <ReviewScreen />;
+      return <ReviewScreen key={route.all ? 'all' : 'due'} all={route.all} />;
     case 'dialogue':
       return <DialogueScreen unit={route.unit} />;
     case 'phrases':

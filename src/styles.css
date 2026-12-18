@@ -3388,6 +3388,10 @@ input[type='password'] {
   color: var(--accent-ink);
 }
 
+.phrases-card .review-all {
+  margin-top: 12px;
+}
+
 .phrases-card .text-link {
   display: inline-block;
   margin-top: 8px;
