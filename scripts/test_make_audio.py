@@ -80,9 +80,11 @@ class FakeEngine:
     def __init__(self, script=None):
         self.script = {k: list(v) for k, v in (script or {}).items()}
         self.calls: list[tuple[str, str]] = []
+        self.strict: list[bool] = []  # per call: was the strict prompt asked for?
 
-    def __call__(self, clip, pace):
+    def __call__(self, clip, pace, strict=False):
         self.calls.append((clip.clip_id, pace))
+        self.strict.append(strict)
         queue = self.script.get((clip.clip_id, pace)) or []
         outcome = queue.pop(0) if queue else "clean"
         if isinstance(outcome, BaseException):
@@ -807,3 +809,36 @@ def test_main_keeps_takes_in_superpowers(content, tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["make_audio.py"])
     m.main()
     assert list((tmp_path / ".superpowers" / "audio-takes").rglob("*.n.wav"))
+
+
+# ---------------------------------------------------------------- when Gemini reads the instructions aloud
+
+
+def test_a_too_long_take_is_retried_with_the_strict_prompt(content, tmp_path):
+    gemini = FakeEngine({("p/u1-a", "s"): ["ramble"]})
+    run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet)
+    asked = [strict for call, strict in zip(gemini.calls, gemini.strict) if call == ("p/u1-a", "s")]
+    assert asked == [False, True]
+
+
+def test_a_take_not_slower_is_retried_with_the_usual_prompt(content, tmp_path):
+    gemini = FakeEngine({("p/u1-b", "s"): ["same"]})
+    run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet)
+    assert [s for c, s in zip(gemini.calls, gemini.strict) if c == ("p/u1-b", "s")] == [False, False]
+
+
+def test_gemini_strict_prompt_asks_for_the_quoted_line_only():
+    from make_audio import STRICT_PROMPTS
+
+    post = FakePost(gemini_ok(wav_bytes()))
+    gemini(post)(Clip("p/x", "إزيِّك؟", "Leda", "el", "a seven-year-old girl"), "s", strict=True)
+    assert spoken(post.calls[0]) == STRICT_PROMPTS["s"].format(style=", like a seven-year-old girl") + ' "إزيك؟"'
+    assert "only" in STRICT_PROMPTS["s"] and "slowly" in STRICT_PROMPTS["s"]
+
+
+def test_prompt_wording_is_pinned_so_no_clip_is_remade_by_accident():
+    import make_audio
+
+    # Changing GEMINI_PROMPTS or ELEVEN_CUES changes every clip's fingerprint: the next run remakes all of
+    # them (over 200 lines, several days of Gemini's limit). Change this pin only on purpose.
+    assert make_audio.PIPELINE == "v3 gemini-3.8-flash-tts takes=2 wording=d3e10107"

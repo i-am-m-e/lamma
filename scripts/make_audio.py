@@ -58,6 +58,14 @@ ELEVEN_CUES = {  # ElevenLabs counts these as characters; the owner preferred th
     "n": "[Egyptian accent]",
     "s": "[Egyptian accent] [slowly]",
 }
+# A second take, after one that ran far too long: on a short line Gemini sometimes reads the instructions
+# aloud. Only for retries, and kept out of the fingerprint (_WORDING) on purpose: editing these never
+# remakes clips that are already good.
+STRICT_PROMPTS = {
+    "n": 'In an Egyptian Cairene accent{style}, say only the Arabic in quotes, clearly, and nothing else:',
+    "s": 'In an Egyptian Cairene accent{style}, say only the Arabic in quotes, very slowly, with a small pause '
+    "after each word, and nothing else:",
+}
 RESERVE = 1000  # ElevenLabs characters kept for lines Gemini refuses or garbles
 _WORDING = hashlib.sha1(json.dumps([GEMINI_PROMPTS, ELEVEN_CUES], sort_keys=True).encode("utf-8")).hexdigest()[:8]
 PIPELINE = f"v3 {GEMINI_MODEL} takes={TAKES} wording={_WORDING}"
@@ -74,7 +82,7 @@ class Clip:
 
 
 # a clip and a pace -> (waveform, sample rate)
-Engine = Callable[[Clip, Pace], "tuple[np.ndarray, int]"]
+Engine = Callable[..., "tuple[np.ndarray, int]"]  # (clip, pace, strict=False) -> (wav, rate)
 
 
 @dataclass
@@ -149,6 +157,11 @@ def letters(text: str) -> int:
 
 def span(segments: list[tuple[float, float]]) -> float:
     return segments[-1][1] - segments[0][0] if segments else 0.0
+
+
+def too_long(segments: list[tuple[float, float]], text: str, pace: Pace) -> bool:
+    base, per = NATURAL_LIMIT if pace == "n" else SLOW_LIMIT
+    return span(segments) > base + per * letters(text)
 
 
 def fits(segments: list[tuple[float, float]], text: str, pace: Pace) -> bool:
@@ -298,13 +311,19 @@ def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.mono
             raise RuntimeError(f"Gemini HTTP {status}: {message}")
         raise OutOfQuota("Gemini: still rate-limited after 5 tries")
 
-    def engine(clip: Clip, pace: Pace) -> tuple[np.ndarray, int]:
-        prompt = GEMINI_PROMPTS[pace]
-        if clip.style:
-            prompt = prompt.rstrip(":") + f". Sound like {clip.style}:"
+    def engine(clip: Clip, pace: Pace, strict: bool = False) -> tuple[np.ndarray, int]:
+        line = VOWEL_MARKS.sub("", clip.text)
+        if strict:
+            style = f", like {clip.style}" if clip.style else ""
+            text = f'{STRICT_PROMPTS[pace].format(style=style)} "{line}"'
+        else:
+            prompt = GEMINI_PROMPTS[pace]
+            if clip.style:
+                prompt = prompt.rstrip(":") + f". Sound like {clip.style}:"
+            text = f"{prompt} {line}"
         speech = {"languageCode": "ar-EG", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": clip.voice}}}
         body = {
-            "contents": [{"parts": [{"text": f"{prompt} {VOWEL_MARKS.sub('', clip.text)}"}]}],
+            "contents": [{"parts": [{"text": text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech},
         }
         data = ask(json.dumps(body, ensure_ascii=False).encode("utf-8"))
@@ -423,9 +442,10 @@ def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=Non
     """The first Gemini take that passes its checks, as (wav, rate, segments); else "refused" or "failed takes".
 
     With rejected, each take that fails its checks is saved there to listen to (it was paid for)."""
+    strict = False
     for take in range(1, takes + 1):
         try:
-            wav, rate = gemini(clip, pace)
+            wav, rate = gemini(clip, pace, strict=strict) if strict else gemini(clip, pace)
         except Refused as e:
             log(f"  {clip.clip_id}.{pace}: {e}")
             return "refused"
@@ -437,6 +457,7 @@ def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=Non
         if fits(segs, clip.text, pace) and (natural is None or slower(natural, segs)):
             return wav, rate, segs
         log(f"  {clip.clip_id}.{pace} take {take}: {span(segs):.2f}s of speech, rejected")
+        strict = too_long(segs, clip.text, pace)  # likely the instructions read aloud: ask plainly next time
         if rejected is not None:
             path = rejected / f"{clip.clip_id}.{pace}.take{take}.wav"
             path.parent.mkdir(parents=True, exist_ok=True)
