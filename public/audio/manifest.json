@@ -1,27 +1,23 @@
 {
  "d/u1-dlg/l01": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "f98dd3fb30c59ebff62d7648f15da3d10ea4fc8e",
-  "s": "f98dd3fb30c59ebff62d7648f15da3d10ea4fc8e",
-  "why": "quota"
+  "s": "f98dd3fb30c59ebff62d7648f15da3d10ea4fc8e"
  },
  "d/u1-dlg/l02": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "6d622aa7cdca5b58c84404c4f194858c37a4552e",
-  "s": "6d622aa7cdca5b58c84404c4f194858c37a4552e",
-  "why": "quota"
+  "s": "6d622aa7cdca5b58c84404c4f194858c37a4552e"
  },
  "d/u1-dlg/l03": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "4e1f085b3f6532f4c3dfddfd0c90157ddf7ab34c",
-  "s": "4e1f085b3f6532f4c3dfddfd0c90157ddf7ab34c",
-  "why": "quota"
+  "s": "4e1f085b3f6532f4c3dfddfd0c90157ddf7ab34c"
  },
  "d/u1-dlg/l04": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "cba593e310caf36b5e2d7a98ec298d6725e5b165",
-  "s": "cba593e310caf36b5e2d7a98ec298d6725e5b165",
-  "why": "quota"
+  "s": "cba593e310caf36b5e2d7a98ec298d6725e5b165"
  },
  "d/u1-dlg/l05": {
   "engine": "gemini",
@@ -29,232 +25,199 @@
   "s": "389c5125443197076c0f2148b36dc50c9ffd8c19"
  },
  "d/u1-dlg/l06": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "4850dc1a1b90b6492bdafd7baa34ec436bde87d0",
-  "s": "4850dc1a1b90b6492bdafd7baa34ec436bde87d0",
-  "why": "quota"
+  "s": "4850dc1a1b90b6492bdafd7baa34ec436bde87d0"
  },
  "d/u1-dlg/l07": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "4f0ffe57095fd5a0ce7874ab8e09d910cf6ac78b",
-  "s": "4f0ffe57095fd5a0ce7874ab8e09d910cf6ac78b",
-  "why": "failed takes"
+  "s": "4f0ffe57095fd5a0ce7874ab8e09d910cf6ac78b"
  },
  "d/u1-dlg/l08": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "bcc8d2afdfeee59db590c4a2b8f4ae79c0ee00f7",
-  "s": "bcc8d2afdfeee59db590c4a2b8f4ae79c0ee00f7",
-  "why": "quota"
+  "s": "bcc8d2afdfeee59db590c4a2b8f4ae79c0ee00f7"
  },
  "d/u1-dlg/l09": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "7d4fc5105bfdd881946191ab11443e2491e24343",
-  "s": "7d4fc5105bfdd881946191ab11443e2491e24343",
-  "why": "quota"
+  "s": "7d4fc5105bfdd881946191ab11443e2491e24343"
  },
  "d/u1-dlg/l10": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "613e22757ad61ca1987a3951cf305c82b3df05b1",
-  "s": "613e22757ad61ca1987a3951cf305c82b3df05b1",
-  "why": "failed takes"
+  "s": "613e22757ad61ca1987a3951cf305c82b3df05b1"
  },
  "d/u1-dlg/l11": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "f76371c409de49d0e5a9da6943b6cf31f806b33c",
-  "s": "f76371c409de49d0e5a9da6943b6cf31f806b33c",
-  "why": "quota"
+  "s": "f76371c409de49d0e5a9da6943b6cf31f806b33c"
  },
  "d/u1-dlg/l12": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "74596ba6270c552c5279cf4690df6ac869c49526",
-  "s": "74596ba6270c552c5279cf4690df6ac869c49526",
-  "why": "quota"
+  "s": "74596ba6270c552c5279cf4690df6ac869c49526"
  },
  "d/u2-dlg/l01": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "2c1a97511925b514031a55f1d2d9ee9f284b4373",
-  "s": "2c1a97511925b514031a55f1d2d9ee9f284b4373",
-  "why": "quota"
+  "s": "2c1a97511925b514031a55f1d2d9ee9f284b4373"
  },
  "d/u2-dlg/l02": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "78db132a29eae7dacec32cd3fe22b6d82ae00651",
-  "s": "78db132a29eae7dacec32cd3fe22b6d82ae00651",
-  "why": "quota"
+  "s": "78db132a29eae7dacec32cd3fe22b6d82ae00651"
  },
  "d/u2-dlg/l03": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "c6f4ea81083d59a1ee75433bc9666c2bb9cc744e",
-  "s": "c6f4ea81083d59a1ee75433bc9666c2bb9cc744e",
-  "why": "quota"
+  "s": "c6f4ea81083d59a1ee75433bc9666c2bb9cc744e"
  },
  "d/u2-dlg/l04": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "308ba2449e12ecfa2e419e62b82b44d002bd4b7f",
-  "s": "308ba2449e12ecfa2e419e62b82b44d002bd4b7f",
-  "why": "quota"
+  "s": "308ba2449e12ecfa2e419e62b82b44d002bd4b7f"
  },
  "d/u2-dlg/l05": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "f2065c1b5fa2ae96948f5251064c782258faded8",
-  "s": "f2065c1b5fa2ae96948f5251064c782258faded8",
-  "why": "quota"
+  "s": "f2065c1b5fa2ae96948f5251064c782258faded8"
  },
  "d/u2-dlg/l06": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "14bb35e30a7e3a044b9b2f0af4360a14b28f8f3e",
-  "s": "14bb35e30a7e3a044b9b2f0af4360a14b28f8f3e",
-  "why": "quota"
+  "s": "14bb35e30a7e3a044b9b2f0af4360a14b28f8f3e"
  },
  "d/u2-dlg/l07": {
   "engine": "elevenlabs",
   "n": "5d5a47df013389a7544268434d35846de5011b1a",
   "s": "5d5a47df013389a7544268434d35846de5011b1a",
-  "why": "quota"
+  "why": "failed takes"
  },
  "d/u2-dlg/l08": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "22db2f7aecf73da9f4e3cfca9895acff611a1966",
-  "s": "22db2f7aecf73da9f4e3cfca9895acff611a1966",
-  "why": "quota"
+  "s": "22db2f7aecf73da9f4e3cfca9895acff611a1966"
  },
  "d/u2-dlg/l09": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "340de7b18864fb271cc4e05af3b1a72115d9ac04",
-  "s": "340de7b18864fb271cc4e05af3b1a72115d9ac04",
-  "why": "quota"
+  "s": "340de7b18864fb271cc4e05af3b1a72115d9ac04"
  },
  "d/u2-dlg/l10": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "8de8429f74fb229d19b676575e00f3967e31f271",
-  "s": "8de8429f74fb229d19b676575e00f3967e31f271",
-  "why": "quota"
+  "s": "8de8429f74fb229d19b676575e00f3967e31f271"
  },
  "d/u2-dlg/l11": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "5920a767f5be179cd02264ec4bf94975e0ecf6b5",
-  "s": "5920a767f5be179cd02264ec4bf94975e0ecf6b5",
-  "why": "quota"
+  "s": "5920a767f5be179cd02264ec4bf94975e0ecf6b5"
  },
  "d/u2-dlg/l12": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "74782670a814195257e0f72203076fbdfc521d7d",
-  "s": "74782670a814195257e0f72203076fbdfc521d7d",
-  "why": "quota"
+  "s": "74782670a814195257e0f72203076fbdfc521d7d"
  },
  "d/u2-dlg/l13": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "a20267ba37151e270e645c1c72cb9dbbd2761e5b",
-  "s": "a20267ba37151e270e645c1c72cb9dbbd2761e5b",
-  "why": "quota"
+  "s": "a20267ba37151e270e645c1c72cb9dbbd2761e5b"
  },
  "p/u1-3amel-eh": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "7f8f4f8881ee0e29373ed7b4c98a163ce5375ed8",
-  "s": "7f8f4f8881ee0e29373ed7b4c98a163ce5375ed8",
-  "why": "quota"
+  "s": "7f8f4f8881ee0e29373ed7b4c98a163ce5375ed8"
  },
  "p/u1-3amla-eh": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "1792cd5859ab15eaa2dd9cc925e9b6f20f33295e",
-  "s": "1792cd5859ab15eaa2dd9cc925e9b6f20f33295e",
-  "why": "quota"
+  "s": "1792cd5859ab15eaa2dd9cc925e9b6f20f33295e"
  },
  "p/u1-3amleen-eh": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "78e4688422ab301692c2603aa8f1f795830c24bc",
-  "s": "78e4688422ab301692c2603aa8f1f795830c24bc",
-  "why": "quota"
+  "s": "78e4688422ab301692c2603aa8f1f795830c24bc"
  },
  "p/u1-ahlan": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "0bbea3d155fae4e2405a714c661662c625103e3a",
-  "s": "0bbea3d155fae4e2405a714c661662c625103e3a",
-  "why": "quota"
+  "s": "0bbea3d155fae4e2405a714c661662c625103e3a"
  },
  "p/u1-allah-ysallemak": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "36e6a66137987d370f21d5a62f10c9c871346df8",
-  "s": "36e6a66137987d370f21d5a62f10c9c871346df8",
-  "why": "quota"
+  "s": "36e6a66137987d370f21d5a62f10c9c871346df8"
  },
  "p/u1-allah-ysallemek": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "ec6b94cb87a838a2a6bd4785a0e660a1dd47043d",
-  "s": "ec6b94cb87a838a2a6bd4785a0e660a1dd47043d",
-  "why": "quota"
+  "s": "ec6b94cb87a838a2a6bd4785a0e660a1dd47043d"
  },
  "p/u1-allah-ysallemko": {
   "engine": "elevenlabs",
   "n": "b4bcab7915127b0dbdef38ad8e1e5866d281d23d",
   "s": "b4bcab7915127b0dbdef38ad8e1e5866d281d23d",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u1-ana-kwayesa": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "b741b55e2274b7e3391ba890cc4486e1e4cb82c5",
-  "s": "b741b55e2274b7e3391ba890cc4486e1e4cb82c5",
-  "why": "quota"
+  "s": "b741b55e2274b7e3391ba890cc4486e1e4cb82c5"
  },
  "p/u1-ashoufak": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "b5eb573fb7f92d11fa71201303e55be84fa86b33",
-  "s": "b5eb573fb7f92d11fa71201303e55be84fa86b33",
-  "why": "quota"
+  "s": "b5eb573fb7f92d11fa71201303e55be84fa86b33"
  },
  "p/u1-ashoufek": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "8d5f791260bf61a466f1a5c29546f04aead8a0b5",
-  "s": "8d5f791260bf61a466f1a5c29546f04aead8a0b5",
-  "why": "quota"
+  "s": "8d5f791260bf61a466f1a5c29546f04aead8a0b5"
  },
  "p/u1-ashoufko": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "aec51ab6f45122839de3865fee8b040198b44121",
-  "s": "aec51ab6f45122839de3865fee8b040198b44121",
-  "why": "quota"
+  "s": "aec51ab6f45122839de3865fee8b040198b44121"
  },
  "p/u1-ba3d-eznak": {
   "engine": "elevenlabs",
   "n": "697100eea2d4551ef44bd2e517e82d1cad464170",
   "s": "697100eea2d4551ef44bd2e517e82d1cad464170",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u1-ba3d-eznek": {
   "engine": "elevenlabs",
   "n": "da82ab736d44c9cbe596bdcf06fee58a64b89cd9",
   "s": "da82ab736d44c9cbe596bdcf06fee58a64b89cd9",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u1-ba3d-eznoko": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "c6ea7511887197ec80e13fd3db8771045ff2e9cc",
-  "s": "c6ea7511887197ec80e13fd3db8771045ff2e9cc",
-  "why": "quota"
+  "s": "c6ea7511887197ec80e13fd3db8771045ff2e9cc"
  },
  "p/u1-da-nourak": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "d5fc577b1909f6ae06b1c21c24dcf2d1fd792017",
-  "s": "d5fc577b1909f6ae06b1c21c24dcf2d1fd792017",
-  "why": "quota"
+  "s": "d5fc577b1909f6ae06b1c21c24dcf2d1fd792017"
  },
  "p/u1-da-nourek": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "5b6238676019a6bd2723a743c5215de7f963b800",
-  "s": "5b6238676019a6bd2723a743c5215de7f963b800",
-  "why": "quota"
+  "s": "5b6238676019a6bd2723a743c5215de7f963b800"
  },
  "p/u1-eh-el-akhbar": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "ca9e3c2f53523809ce6d8e620935ace861bcff7b",
-  "s": "ca9e3c2f53523809ce6d8e620935ace861bcff7b",
-  "why": "quota"
+  "s": "ca9e3c2f53523809ce6d8e620935ace861bcff7b"
  },
  "p/u1-ezzayak": {
   "engine": "elevenlabs",
   "n": "1c007618fae90de8ab4d4f3e4f12d76f75a64a1d",
   "s": "1c007618fae90de8ab4d4f3e4f12d76f75a64a1d",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u1-ezzayek": {
   "engine": "elevenlabs",
@@ -263,375 +226,340 @@
   "why": "failed takes"
  },
  "p/u1-ezzayoko": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "6d5fade8eb338fa04ecae2c44f39af829ecb05fe",
-  "s": "6d5fade8eb338fa04ecae2c44f39af829ecb05fe",
-  "why": "quota"
+  "s": "6d5fade8eb338fa04ecae2c44f39af829ecb05fe"
  },
  "p/u1-hamdulillah": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "8b70341607bf9bc634de71fa742238e8cea012be",
-  "s": "8b70341607bf9bc634de71fa742238e8cea012be",
-  "why": "quota"
+  "s": "8b70341607bf9bc634de71fa742238e8cea012be"
  },
  "p/u1-kollo-tamam": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "ddb295e0d8db2db2f62b8cc47ebc7d0925df18c6",
-  "s": "ddb295e0d8db2db2f62b8cc47ebc7d0925df18c6",
-  "why": "quota"
+  "s": "ddb295e0d8db2db2f62b8cc47ebc7d0925df18c6"
  },
  "p/u1-kollohom-kwayesin": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "fe69177d488a470d56e21aa750c92211848ad4e1",
-  "s": "fe69177d488a470d56e21aa750c92211848ad4e1",
-  "why": "quota"
+  "s": "fe69177d488a470d56e21aa750c92211848ad4e1"
  },
  "p/u1-lazem-amshi": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "024c3f82c9742376f9a2d98699499702e032770e",
-  "s": "024c3f82c9742376f9a2d98699499702e032770e",
-  "why": "quota"
+  "s": "024c3f82c9742376f9a2d98699499702e032770e"
  },
  "p/u1-ma3a-salama": {
   "engine": "elevenlabs",
   "n": "8f650f40d9dd5d73ddbfcd17ba633ff726ee6bff",
   "s": "8f650f40d9dd5d73ddbfcd17ba633ff726ee6bff",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u1-nawwarti": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "da5dda2513b88b9a834d7c11e1cf799ba9bca428",
-  "s": "da5dda2513b88b9a834d7c11e1cf799ba9bca428",
-  "why": "quota"
+  "s": "da5dda2513b88b9a834d7c11e1cf799ba9bca428"
  },
  "p/u1-sallem": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "1fb3bb62d305322dbe87d03cc4e18f647c8ecc44",
-  "s": "1fb3bb62d305322dbe87d03cc4e18f647c8ecc44",
-  "why": "quota"
+  "s": "1fb3bb62d305322dbe87d03cc4e18f647c8ecc44"
  },
  "p/u1-sallemi": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "0ffa48c82f5a5d270b1d0fd7074440744f712b32",
-  "s": "0ffa48c82f5a5d270b1d0fd7074440744f712b32",
-  "why": "quota"
+  "s": "0ffa48c82f5a5d270b1d0fd7074440744f712b32"
  },
  "p/u1-sallemo": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "ddafc2e06e03a70aac8199bc9295200024be25f8",
-  "s": "ddafc2e06e03a70aac8199bc9295200024be25f8",
-  "why": "quota"
+  "s": "ddafc2e06e03a70aac8199bc9295200024be25f8"
  },
  "p/u1-shokran": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "63874509e4c27be87d3a0fb862c509ce8c8dd3b4",
-  "s": "63874509e4c27be87d3a0fb862c509ce8c8dd3b4",
-  "why": "quota"
+  "s": "63874509e4c27be87d3a0fb862c509ce8c8dd3b4"
  },
  "p/u1-tesba7": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "2d374ccc8491c634f917d9f4c520d5572a8ca78d",
-  "s": "2d374ccc8491c634f917d9f4c520d5572a8ca78d",
-  "why": "quota"
+  "s": "2d374ccc8491c634f917d9f4c520d5572a8ca78d"
  },
  "p/u1-tesba7i": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "683b6a519b5be465b4262be0bb64b39999d6f942",
-  "s": "683b6a519b5be465b4262be0bb64b39999d6f942",
-  "why": "quota"
+  "s": "683b6a519b5be465b4262be0bb64b39999d6f942"
  },
  "p/u1-tesba7o": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "0b5248717ddc9ecbd950047dde69f81c2bb6f991",
-  "s": "0b5248717ddc9ecbd950047dde69f81c2bb6f991",
-  "why": "quota"
+  "s": "0b5248717ddc9ecbd950047dde69f81c2bb6f991"
  },
  "p/u1-w-enta-kaman": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "57fe83f5b163f1f543a5ecb918349a7376956c78",
-  "s": "57fe83f5b163f1f543a5ecb918349a7376956c78",
-  "why": "quota"
+  "s": "57fe83f5b163f1f543a5ecb918349a7376956c78"
  },
  "p/u1-w-enta-men-ahlo": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "edebb927947279308d89ea11c55eb05653cc0818",
-  "s": "edebb927947279308d89ea11c55eb05653cc0818",
-  "why": "quota"
+  "s": "edebb927947279308d89ea11c55eb05653cc0818"
  },
  "p/u1-w-enti-kaman": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "f248e94ae2c8893bc7baba53fa148bdf8a09e766",
-  "s": "f248e94ae2c8893bc7baba53fa148bdf8a09e766",
-  "why": "quota"
+  "s": "f248e94ae2c8893bc7baba53fa148bdf8a09e766"
  },
  "p/u1-w-enti-men-ahlo": {
   "engine": "elevenlabs",
   "n": "b18d67b899942232f833caf86ab3ae7d97a3f06a",
   "s": "b18d67b899942232f833caf86ab3ae7d97a3f06a",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u1-w-ento-kaman": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "3b143e7e6ede5266c17cad46fdc55c9405338041",
-  "s": "3b143e7e6ede5266c17cad46fdc55c9405338041",
-  "why": "quota"
+  "s": "3b143e7e6ede5266c17cad46fdc55c9405338041"
  },
  "p/u1-w-ento-men-ahlo": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "86d0d26c272a28be8e2686512bc4e00718dac89e",
-  "s": "86d0d26c272a28be8e2686512bc4e00718dac89e",
-  "why": "quota"
+  "s": "86d0d26c272a28be8e2686512bc4e00718dac89e"
  },
  "p/u1-w-tata": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "b0e85dd47e0c6aad1667d8439953a33f7b1b7008",
-  "s": "b0e85dd47e0c6aad1667d8439953a33f7b1b7008",
-  "why": "quota"
+  "s": "b0e85dd47e0c6aad1667d8439953a33f7b1b7008"
  },
  "p/u1-wa7ashtini": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "6c38a72ffd8a0dbccbbd7d28a33add3b9621456c",
-  "s": "6c38a72ffd8a0dbccbbd7d28a33add3b9621456c",
-  "why": "quota"
+  "s": "6c38a72ffd8a0dbccbbd7d28a33add3b9621456c"
  },
  "p/u1-wa7ashtni": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "0b4f93dabaff49c26d378e0f7777f1560871eaf3",
-  "s": "0b4f93dabaff49c26d378e0f7777f1560871eaf3",
-  "why": "quota"
+  "s": "0b4f93dabaff49c26d378e0f7777f1560871eaf3"
  },
  "p/u1-wa7ashtoni": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "4e50efd78f9ec70f32915d655a2af345d6db8d1f",
-  "s": "4e50efd78f9ec70f32915d655a2af345d6db8d1f",
-  "why": "quota"
+  "s": "4e50efd78f9ec70f32915d655a2af345d6db8d1f"
  },
  "p/u1-wel-welad": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "f36625f7a2a5eceb314f19b7ef025b5b0aa3c9b8",
-  "s": "f36625f7a2a5eceb314f19b7ef025b5b0aa3c9b8",
-  "why": "quota"
+  "s": "f36625f7a2a5eceb314f19b7ef025b5b0aa3c9b8"
  },
  "p/u1-yewsal": {
   "engine": "elevenlabs",
   "n": "241ef11c0be3067bb822c100502f3e1a7a945666",
   "s": "241ef11c0be3067bb822c100502f3e1a7a945666",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-3ammo": {
   "engine": "elevenlabs",
   "n": "915137a953009482c76577526b02bd8f435a26fd",
   "s": "915137a953009482c76577526b02bd8f435a26fd",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-3andak-ekhwat": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "3de82b99b57577a0c9253695b8fcfaf38b195f4f",
-  "s": "3de82b99b57577a0c9253695b8fcfaf38b195f4f",
-  "why": "quota"
+  "s": "3de82b99b57577a0c9253695b8fcfaf38b195f4f"
  },
  "p/u2-3andek-ekhwat": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "0644047160e56079fa95afe07af397fda3316165",
-  "s": "0644047160e56079fa95afe07af397fda3316165",
-  "why": "quota"
+  "s": "0644047160e56079fa95afe07af397fda3316165"
  },
  "p/u2-7elw": {
   "engine": "elevenlabs",
   "n": "cdc076ede2fb370b038841adcef974b3ebaaf12b",
   "s": "cdc076ede2fb370b038841adcef974b3ebaaf12b",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-7elwa": {
   "engine": "elevenlabs",
   "n": "89b06edaae5cdad922ab82dbd77d728db7100059",
   "s": "89b06edaae5cdad922ab82dbd77d728db7100059",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-akhooha": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "e933f7197be07194e06a7c375e23bca62c1c580d",
-  "s": "e933f7197be07194e06a7c375e23bca62c1c580d",
-  "why": "quota"
+  "s": "e933f7197be07194e06a7c375e23bca62c1c580d"
  },
  "p/u2-akhook": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "1beaca464bc0be28a8d0ed01d16446352d9970b0",
-  "s": "1beaca464bc0be28a8d0ed01d16446352d9970b0",
-  "why": "quota"
+  "s": "1beaca464bc0be28a8d0ed01d16446352d9970b0"
  },
  "p/u2-akhooki": {
   "engine": "elevenlabs",
   "n": "f5991c9b783987e6550cd5c3750fc7a9573824ea",
   "s": "f5991c9b783987e6550cd5c3750fc7a9573824ea",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-akhooko": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "20f3ca064495e4fbca1b48622f1780dbbd27fc42",
-  "s": "20f3ca064495e4fbca1b48622f1780dbbd27fc42",
-  "why": "quota"
+  "s": "20f3ca064495e4fbca1b48622f1780dbbd27fc42"
  },
  "p/u2-akhuya": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "88d83cea01da4a8d2d913881ff2e9951511f44d9",
-  "s": "88d83cea01da4a8d2d913881ff2e9951511f44d9",
-  "why": "quota"
+  "s": "88d83cea01da4a8d2d913881ff2e9951511f44d9"
  },
  "p/u2-baba": {
   "engine": "elevenlabs",
   "n": "08733859b10990ea8b41ad9cfdf24c25ccf8135e",
   "s": "08733859b10990ea8b41ad9cfdf24c25ccf8135e",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-beteshtaghal-eh": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "186b74d13be296c60534badcce9e204686bd7f1a",
-  "s": "186b74d13be296c60534badcce9e204686bd7f1a",
-  "why": "quota"
+  "s": "186b74d13be296c60534badcce9e204686bd7f1a"
  },
  "p/u2-beyeshtaghal-eh": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "b5b52c7f10a5468af74b06eacbccf559c5588efb",
-  "s": "b5b52c7f10a5468af74b06eacbccf559c5588efb",
-  "why": "quota"
+  "s": "b5b52c7f10a5468af74b06eacbccf559c5588efb"
  },
  "p/u2-bint-khalti": {
   "engine": "elevenlabs",
   "n": "30f638181dd32830ef14374de76f7fbd7a06f202",
   "s": "30f638181dd32830ef14374de76f7fbd7a06f202",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-da-hany-akhooh": {
   "engine": "elevenlabs",
   "n": "20b4e6903ce0d12eb559c9d23bc39d295e79fc19",
   "s": "20b4e6903ce0d12eb559c9d23bc39d295e79fc19",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-di-mai": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "2f71b50e4210f9b250804cb858d3ac1de7d7ca79",
-  "s": "2f71b50e4210f9b250804cb858d3ac1de7d7ca79",
-  "why": "quota"
+  "s": "2f71b50e4210f9b250804cb858d3ac1de7d7ca79"
  },
  "p/u2-gedo": {
   "engine": "elevenlabs",
   "n": "70c2f2268e8e0f8737e5d90594c4e083f61ccc83",
   "s": "70c2f2268e8e0f8737e5d90594c4e083f61ccc83",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-ibn-khalti": {
   "engine": "elevenlabs",
   "n": "4a45758f5d222b26e9f6a4166a791db2abced410",
   "s": "4a45758f5d222b26e9f6a4166a791db2abced410",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-ismaha-eh": {
   "engine": "elevenlabs",
   "n": "f3873638e8015e09b59ef0c9660d208152081c98",
   "s": "f3873638e8015e09b59ef0c9660d208152081c98",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-ismo-eh": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "d07e1c8029d0c6d06a9c5e36482d72a99b5f2f77",
-  "s": "d07e1c8029d0c6d06a9c5e36482d72a99b5f2f77",
-  "why": "quota"
+  "s": "d07e1c8029d0c6d06a9c5e36482d72a99b5f2f77"
  },
  "p/u2-kbir": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "3d18df0c15e95f2900f73a4fb0908e44b1a70bd2",
-  "s": "3d18df0c15e95f2900f73a4fb0908e44b1a70bd2",
-  "why": "quota"
+  "s": "3d18df0c15e95f2900f73a4fb0908e44b1a70bd2"
  },
  "p/u2-kbira": {
   "engine": "elevenlabs",
   "n": "1ea266af97ded67d90cf6f467e98a9c61693b052",
   "s": "1ea266af97ded67d90cf6f467e98a9c61693b052",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-khalto": {
   "engine": "elevenlabs",
   "n": "cd66c569e3f7d2b73abf8ce48aed1c6be23a797b",
   "s": "cd66c569e3f7d2b73abf8ce48aed1c6be23a797b",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-mama": {
   "engine": "elevenlabs",
   "n": "50d57b3e9a56249199581e7dfb904d0ac16a72a1",
   "s": "50d57b3e9a56249199581e7dfb904d0ac16a72a1",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-meen-da": {
   "engine": "elevenlabs",
   "n": "a3cc4783a02f84dd0ec38c219ea1ad33c12fcfbc",
   "s": "a3cc4783a02f84dd0ec38c219ea1ad33c12fcfbc",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-meen-di": {
   "engine": "elevenlabs",
   "n": "ac6973d1f0989efda35fc7371e222762cc2c2ac1",
   "s": "ac6973d1f0989efda35fc7371e222762cc2c2ac1",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-meen-dol": {
   "engine": "elevenlabs",
   "n": "01002cc35a4fe54561979bdf92bd0915e8d6a832",
   "s": "01002cc35a4fe54561979bdf92bd0915e8d6a832",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-mrat-akhuya": {
   "engine": "elevenlabs",
   "n": "bb58c847126b0baa688ca911275e2f03a6d2a7a6",
   "s": "bb58c847126b0baa688ca911275e2f03a6d2a7a6",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-ommak": {
   "engine": "elevenlabs",
   "n": "58cdf257f3c87436b44d6e1f936ad31189c23e41",
   "s": "58cdf257f3c87436b44d6e1f936ad31189c23e41",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-ommek": {
   "engine": "elevenlabs",
   "n": "5198385f194ca95197c958aebaa685c54333f876",
   "s": "5198385f194ca95197c958aebaa685c54333f876",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-ommi": {
   "engine": "elevenlabs",
   "n": "48f09b9c3b72dc4f19e2f9f67f3cc9f35eab09b9",
   "s": "48f09b9c3b72dc4f19e2f9f67f3cc9f35eab09b9",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-ommoko": {
   "engine": "elevenlabs",
   "n": "f33172fd17883cfab3107637225af6d114b99e65",
   "s": "f33172fd17883cfab3107637225af6d114b99e65",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-shabah-tata": {
   "engine": "elevenlabs",
   "n": "2be9d18c5367f82283505cd47d11a59657f54a3c",
   "s": "2be9d18c5367f82283505cd47d11a59657f54a3c",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-soghayar": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "5c4abd1f50d47274314d51314b5986d4f85bfa03",
-  "s": "5c4abd1f50d47274314d51314b5986d4f85bfa03",
-  "why": "quota"
+  "s": "5c4abd1f50d47274314d51314b5986d4f85bfa03"
  },
  "p/u2-soghayara": {
   "engine": "elevenlabs",
   "n": "bae48c6f9e2e9672c08b4dd1feca4c73cf711d37",
   "s": "bae48c6f9e2e9672c08b4dd1feca4c73cf711d37",
-  "why": "quota"
+  "why": "failed takes"
  },
  "p/u2-teta": {
   "engine": "elevenlabs",
   "n": "6487ed92b4535114482e36d45be4442819b029b6",
   "s": "6487ed92b4535114482e36d45be4442819b029b6",
-  "why": "quota"
+  "why": "failed takes"
  }
 }
