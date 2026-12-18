@@ -1,0 +1,429 @@
+# Unit 9: blessings and their replies. Every blessing is taught with its answer: always both halves.
+# Same rules as u1.yaml: block style, and a vowel mark (kasra for a woman, fatha for a man) wherever the
+# two forms are otherwise spelled alike.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 9
+title: Blessings and their replies
+titleAr: المباركات وردودها
+lessons:
+  - title: Congratulations!
+    phrases:
+      - id: u9-mabrook
+        ar: مبروك!
+        tr: mabrook!
+        en: Congratulations!
+        to: any
+        replies: [u9-allah-yebarek-feeki]
+        note: For a new job, a baby, an engagement, a new flat. Alf mabrook is "a thousand congratulations".
+      - id: u9-allah-yebarek-feeki
+        ar: الله يبارك فيكي
+        tr: allah yebarek feeki
+        en: God bless you too (the reply, to a woman)
+        to: f
+        forms: [u9-allah-yebarek-feek, u9-allah-yebarek-feekom]
+      - id: u9-allah-yebarek-feek
+        ar: الله يبارك فيك
+        tr: allah yebarek feek
+        en: God bless you too (the reply, to a man)
+        to: m
+        forms: [u9-allah-yebarek-feeki, u9-allah-yebarek-feekom]
+      - id: u9-allah-yebarek-feekom
+        ar: الله يبارك فيكم
+        tr: allah yebarek feekom
+        en: God bless you too (the reply, to a group)
+        to: pl
+        forms: [u9-allah-yebarek-feeki, u9-allah-yebarek-feek]
+  - title: Get well soon
+    phrases:
+      - id: u9-alf-salama
+        ar: ألف سلامة!
+        tr: alf salama!
+        en: Get well soon!
+        to: any
+        replies: [u9-allah-yesallemek]
+        note: Word for word, "a thousand safeties". For anyone ill or hurt, even a small cut.
+      - id: u9-allah-yesallemek
+        ar: الله يسلمِك
+        tr: allah yesallemek
+        en: Thank you (the reply, to a woman)
+        to: f
+        forms: [u9-allah-yesallemak]
+      - id: u9-allah-yesallemak
+        ar: الله يسلمَك
+        tr: allah yesallemak
+        en: Thank you (the reply, to a man)
+        to: m
+        forms: [u9-allah-yesallemek]
+      - id: u9-salamtek
+        ar: سلامتِك!
+        tr: salamtek!
+        en: Get well soon! (to a woman)
+        to: f
+        forms: [u9-salamtak]
+        replies: [u9-allah-yesallemek]
+      - id: u9-salamtak
+        ar: سلامتَك!
+        tr: salamtak!
+        en: Get well soon! (to a man)
+        to: m
+        forms: [u9-salamtek]
+        replies: [u9-allah-yesallemak]
+  - title: Happy holidays
+    phrases:
+      - id: u9-kol-sana-w-enti-tayyeba
+        ar: كل سنة وإنتي طيبة!
+        tr: kol sana w enti tayyeba!
+        en: Happy holidays! (to a woman)
+        to: f
+        forms: [u9-kol-sana-w-enta-tayyeb, u9-kol-sana-w-ento-tayyebeen]
+        note: For any feast or birthday. The reply is the end of it back, w enti tayyeba, "and you too".
+      - id: u9-kol-sana-w-enta-tayyeb
+        ar: كل سنة وإنتَ طيب!
+        tr: kol sana w enta tayyeb!
+        en: Happy holidays! (to a man)
+        to: m
+        forms: [u9-kol-sana-w-enti-tayyeba, u9-kol-sana-w-ento-tayyebeen]
+      - id: u9-kol-sana-w-ento-tayyebeen
+        ar: كل سنة وإنتو طيبين!
+        tr: kol sana w ento tayyebeen!
+        en: Happy holidays! (to a group)
+        to: pl
+        forms: [u9-kol-sana-w-enti-tayyeba, u9-kol-sana-w-enta-tayyeb]
+      - id: u9-w-enti-tayyeba
+        ar: وإنتي طيبة
+        tr: w enti tayyeba
+        en: And you too (the reply, to a woman)
+        to: f
+  - title: Ramadan and Eid
+    phrases:
+      - id: u9-ramadan-kareem
+        ar: رمضان كريم!
+        tr: ramadan kareem!
+        en: Have a generous Ramadan!
+        to: any
+        replies: [u9-allahu-akram]
+      - id: u9-allahu-akram
+        ar: الله أكرم
+        tr: allahu akram
+        en: God is more generous (the reply)
+        to: any
+      - id: u9-3eed-mobarak
+        ar: عيد مبارك!
+        tr: 3eed mobarak!
+        en: Blessed Eid!
+        to: any
+      - id: u9-fein-el-3eedeyya
+        ar: فين العيدية؟
+        tr: fein el-3eedeyya?
+        en: Where's my Eid money?
+        to: any
+        by: youssef
+        note: The 3eedeyya is the money grown-ups give the kids at Eid, in crisp new notes.
+      - id: u9-etfaddal
+        ar: اتفضل!
+        tr: etfaddal!
+        en: Here you go! (to a boy or a man)
+        to: m
+  - title: Little blessings
+    phrases:
+      - id: u9-na3eeman
+        ar: نعيماً!
+        tr: na3eeman!
+        en: Enjoy the freshness! (after a shower or a haircut)
+        to: any
+        replies: [u9-allah-yen3em-3aleeki]
+      - id: u9-allah-yen3em-3aleeki
+        ar: الله ينعم عليكي
+        tr: allah yen3em 3aleeki
+        en: You too (the reply, to a woman)
+        to: f
+      - id: u9-rabbena-ykhalleeki
+        ar: ربنا يخليكي
+        tr: rabbena ykhalleeki
+        en: God keep you (a warm thank-you, to a woman)
+        to: f
+        forms: [u9-rabbena-ykhalleek]
+      - id: u9-rabbena-ykhalleek
+        ar: ربنا يخليك
+        tr: rabbena ykhalleek
+        en: God keep you (a warm thank-you, to a man)
+        to: m
+        forms: [u9-rabbena-ykhalleeki]
+glossary:
+  - ar: الله
+    tr: allah
+    en: God
+  - ar: يبارك
+    tr: yebarek
+    en: bless
+  - ar: فيكي
+    tr: feeki
+    en: in you (a woman)
+  - ar: فيك
+    tr: feek
+    en: in you (a man)
+  - ar: فيكم
+    tr: feekom
+    en: in you (a group)
+  - ar: ألف
+    tr: alf
+    en: a thousand
+  - ar: سلامة
+    tr: salama
+    en: safety
+  - ar: يسلمك
+    tr: yesallemek / yesallemak
+    en: keep you safe (a woman / a man)
+  - ar: كل
+    tr: kol
+    en: every
+  - ar: سنة
+    tr: sana
+    en: year
+  - ar: وإنتي
+    tr: w enti
+    en: and you (a woman)
+  - ar: طيبة
+    tr: tayyeba
+    en: well, good (a woman)
+  - ar: وإنت
+    tr: w enta
+    en: and you (a man)
+  - ar: طيب
+    tr: tayyeb
+    en: well, good (a man)
+  - ar: وإنتو
+    tr: w ento
+    en: and you (a group)
+  - ar: طيبين
+    tr: tayyebeen
+    en: well, good (a group)
+  - ar: رمضان
+    tr: ramadan
+    en: Ramadan
+  - ar: كريم
+    tr: kareem
+    en: generous
+  - ar: أكرم
+    tr: akram
+    en: more generous
+  - ar: عيد
+    tr: 3eed
+    en: Eid, feast
+  - ar: مبارك
+    tr: mobarak
+    en: blessed
+  - ar: فين
+    tr: fein
+    en: where
+  - ar: العيدية
+    tr: el-3eedeyya
+    en: the Eid money
+  - ar: ينعم
+    tr: yen3em
+    en: bless with comfort
+  - ar: عليكي
+    tr: 3aleeki
+    en: on you (a woman)
+  - ar: ربنا
+    tr: rabbena
+    en: God
+  - ar: يخليكي
+    tr: ykhalleeki
+    en: keep you (a woman)
+  - ar: يخليك
+    tr: ykhalleek
+    en: keep you (a man)
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: حبيبتي
+    tr: 7abibti
+    en: my dear (to a woman)
+  - ar: تاتا
+    tr: Tata
+    en: Tata
+  - ar: طنط
+    tr: tant
+    en: Auntie (what kids call a grown-up woman)
+  - ar: اتفضل
+    tr: etfaddal
+    en: here you go (to a man or boy)
+  - ar: يوسف
+    tr: Youssef
+    en: Youssef
+  - ar: شكراً
+    tr: shokran
+    en: thank you
+  - ar: ويخليك
+    tr: w ykhalleek
+    en: and keep you (a man)
+  - ar: حبيبي
+    tr: 7abibi
+    en: my dear (to a man or boy)
+  - ar: سمعتي
+    tr: sme3ti
+    en: did you hear (to a woman)
+  - ar: دينا
+    tr: Dina
+    en: Dina
+  - ar: اتخطبت
+    tr: etkhatabet
+    en: she got engaged
+  - ar: بجد
+    tr: bgad
+    en: really
+  - ar: مبروك
+    tr: mabrook
+    en: congratulations
+  - ar: بس
+    tr: bas
+    en: but
+  - ar: هاني
+    tr: Hany
+    en: Hany
+  - ar: تعبان
+    tr: ta3ban
+    en: tired, unwell (a man)
+  - ar: شوية
+    tr: shwayya
+    en: a little
+  - ar: خبر
+    tr: khabar
+    en: "news (ya khabar: oh no!)"
+  - ar: عليه
+    tr: 3aleih
+    en: on him
+  - ar: يلا
+    tr: yalla
+    en: come on
+  - ar: الفتة
+    tr: el-fatta
+    en: the fatta
+  - ar: جاهزة
+    tr: gahza
+    en: ready (a feminine thing)
+  - ar: تسلم
+    tr: teslam
+    en: be blessed
+  - ar: إيدك
+    tr: eedek / eedak
+    en: your hand (a woman / a man)
+dialogue:
+  id: u9-dlg
+  title: Eid morning at Tata's
+  lines:
+    - id: l01
+      speaker: tata
+      ar: كل سنة وإنتي طيبة يا حبيبتي!
+      tr: kol sana w enti tayyeba ya 7abibti!
+      en: Happy Eid, my dear!
+    - id: l02
+      speaker: me
+      ar: وإنتي طيبة يا تاتا! عيد مبارك!
+      tr: w enti tayyeba ya Tata! 3eed mobarak!
+      en: And you too, Tata! Blessed Eid!
+      wrong:
+        - ar: وإنتَ طيب يا تاتا!
+          tr: w enta tayyeb ya Tata!
+        - ar: ألف سلامة يا تاتا!
+          tr: alf salama ya Tata!
+    - id: l03
+      speaker: youssef
+      ar: طنط! فين العيدية؟
+      tr: tant! fein el-3eedeyya?
+      en: Auntie! Where's my Eid money?
+    - id: l04
+      speaker: me
+      ar: اتفضل يا يوسف!
+      tr: etfaddal ya Youssef!
+      en: Here you go, Youssef!
+      wrong:
+        - ar: اتفضلي يا يوسف!
+          tr: etfaddali ya Youssef!
+        - ar: مبروك يا يوسف!
+          tr: mabrook ya Youssef!
+    - id: l05
+      speaker: youssef
+      ar: شكراً! ربنا يخليكي!
+      tr: shokran! rabbena ykhalleeki!
+      en: Thank you! God keep you!
+    - id: l06
+      speaker: me
+      ar: ويخليك يا حبيبي!
+      tr: w ykhalleek ya 7abibi!
+      en: And you, sweetheart!
+      wrong:
+        - ar: ويخليكي يا حبيبي!
+          tr: w ykhalleeki ya 7abibi!
+        - ar: رمضان كريم يا حبيبي!
+          tr: ramadan kareem ya 7abibi!
+    - id: l07
+      speaker: samia
+      ar: سمعتي؟ دينا اتخطبت!
+      tr: sme3ti? Dina etkhatabet!
+      en: Did you hear? Dina got engaged!
+    - id: l08
+      speaker: me
+      ar: بجد؟ ألف مبروك!
+      tr: bgad? alf mabrook!
+      en: Really? Congratulations!
+      wrong:
+        - ar: بجد؟ ألف سلامة!
+          tr: bgad? alf salama!
+        - ar: بجد؟ الله أكرم!
+          tr: bgad? allahu akram!
+    - id: l09
+      speaker: samia
+      ar: الله يبارك فيكي. بس هاني تعبان شوية.
+      tr: allah yebarek feeki. bas Hany ta3ban shwayya.
+      en: God bless you. But Hany is a bit unwell.
+    - id: l10
+      speaker: me
+      ar: يا خبر! ألف سلامة عليه.
+      tr: ya khabar! alf salama 3aleih.
+      en: Oh no! I hope he gets well soon.
+      wrong:
+        - ar: يا خبر! ألف مبروك عليه.
+          tr: ya khabar! alf mabrook 3aleih.
+        - ar: نعيماً!
+          tr: na3eeman!
+    - id: l11
+      speaker: samia
+      ar: الله يسلمِك يا حبيبتي.
+      tr: allah yesallemek ya 7abibti.
+      en: Thank you, dear.
+    - id: l12
+      speaker: tata
+      ar: يلا، الفتة جاهزة!
+      tr: yalla, el-fatta gahza!
+      en: Come on, the fatta's ready!
+    - id: l13
+      speaker: me
+      ar: الله! تسلم إيدِك يا تاتا!
+      tr: allah! teslam eedek ya Tata!
+      en: Lovely! Bless your hands, Tata!
+      wrong:
+        - ar: الله! تسلم إيدَك يا تاتا!
+          tr: allah! teslam eedak ya Tata!
+        - ar: عيد مبارك يا يوسف!
+          tr: 3eed mobarak ya Youssef!
+  questions:
+    - q: What does Youssef ask for?
+      options:
+        - Sweets
+        - His Eid money
+        - A football
+      answer: 1
+    - q: Who got engaged?
+      options:
+        - Dina
+        - Salma
+        - Mai
+      answer: 0
+    - q: Who isn't feeling well?
+      options:
+        - Tata
+        - Youssef
+        - Hany
+      answer: 2

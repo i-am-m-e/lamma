@@ -1,0 +1,465 @@
+# Unit 10: phone and video calls with Tata. Same rules as u1.yaml: block style, and a vowel mark (kasra
+# for a woman, fatha for a man) wherever the two forms are otherwise spelled alike.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 10
+title: Calls with Tata
+titleAr: مكالمة مع تاتا
+lessons:
+  - title: Can you hear me?
+    phrases:
+      - id: u10-alo
+        ar: ألو!
+        tr: alo!
+        en: Hello? (on the phone)
+        to: any
+      - id: u10-sam3ani
+        ar: سامعاني؟
+        tr: sam3ani?
+        en: Can you hear me? (to a woman)
+        to: f
+        forms: [u10-sam3eni]
+        replies: [u10-aywa-sam3aki]
+      - id: u10-sam3eni
+        ar: سامعني؟
+        tr: sam3eni?
+        en: Can you hear me? (to a man)
+        to: m
+        forms: [u10-sam3ani]
+      - id: u10-aywa-sam3aki
+        ar: أيوه، سامعاكي
+        tr: aywa, sam3aki
+        en: Yes, I can hear you (to a woman)
+        to: f
+        note: Said by a woman. Sam3a means "hearing" (a woman), and -ki is "you".
+      - id: u10-mesh-sam3a
+        ar: مش سامعة
+        tr: mesh sam3a
+        en: I can't hear
+        to: self
+        note: A man says mesh same3.
+  - title: A bad line
+    phrases:
+      - id: u10-es-sot-me2atta3
+        ar: الصوت مقطع
+        tr: es-sot me2atta3
+        en: The sound keeps cutting out
+        to: any
+      - id: u10-esh-shabaka-we7sha
+        ar: الشبكة وحشة
+        tr: esh-shabaka we7sha
+        en: The connection is bad
+        to: any
+      - id: u10-hakallemek-tani
+        ar: هكلمِك تاني
+        tr: hakallemek tani
+        en: I'll call you back (to a woman)
+        to: f
+        forms: [u10-hakallemak-tani]
+      - id: u10-hakallemak-tani
+        ar: هكلمَك تاني
+        tr: hakallemak tani
+        en: I'll call you back (to a man)
+        to: m
+        forms: [u10-hakallemek-tani]
+  - title: Can you see me?
+    phrases:
+      - id: u10-shayfani
+        ar: شايفاني؟
+        tr: shayfani?
+        en: Can you see me? (to a woman)
+        to: f
+        forms: [u10-shayfeni]
+      - id: u10-shayfeni
+        ar: شايفني؟
+        tr: shayfeni?
+        en: Can you see me? (to a man)
+        to: m
+        forms: [u10-shayfani]
+      - id: u10-eftahi-el-kamera
+        ar: افتحي الكاميرا
+        tr: eftahi el-kamera
+        en: Turn on the camera (to a woman)
+        to: f
+        forms: [u10-eftah-el-kamera]
+      - id: u10-eftah-el-kamera
+        ar: افتح الكاميرا
+        tr: eftah el-kamera
+        en: Turn on the camera (to a man)
+        to: m
+        forms: [u10-eftahi-el-kamera]
+      - id: u10-sanya
+        ar: ثانية!
+        tr: sanya!
+        en: One second!
+        to: any
+  - title: Sending love
+    phrases:
+      - id: u10-tata-betsallem-3aleeki
+        ar: تاتا بتسلم عليكي!
+        tr: Tata betsallem 3aleeki!
+        en: Tata sends her love! (to a woman)
+        to: f
+        replies: [u10-allah-yesallemha]
+      - id: u10-allah-yesallemha
+        ar: الله يسلمها
+        tr: allah yesallemha
+        en: Send her my love too (the reply, about a woman)
+        to: any
+        note: Word for word, "God keep her safe". For a man, allah yesallemo; for a group, allah yesallemhom.
+      - id: u10-sallemi-3ala-tata
+        ar: سلمي على تاتا
+        tr: sallemi 3ala Tata
+        en: Say hello to Tata for me (to a woman)
+        to: f
+        forms: [u10-sallem-3ala-tata]
+      - id: u10-sallem-3ala-tata
+        ar: سلم على تاتا
+        tr: sallem 3ala Tata
+        en: Say hello to Tata for me (to a man)
+        to: m
+        forms: [u10-sallemi-3ala-tata]
+  - title: I miss you
+    phrases:
+      - id: u10-we7ashteeni
+        ar: وحشتيني!
+        tr: we7ashteeni!
+        en: I missed you! (to a woman)
+        to: f
+        forms: [u10-we7ashtenni]
+        note: Word for word, "you made me lonely".
+      - id: u10-we7ashtenni
+        ar: وحشتني!
+        tr: we7ashtenni!
+        en: I missed you! (to a man)
+        to: m
+        forms: [u10-we7ashteeni]
+      - id: u10-nefsi-ashoofek
+        ar: نفسي أشوفِك
+        tr: nefsi ashoofek
+        en: I can't wait to see you (to a woman)
+        to: f
+        forms: [u10-nefsi-ashoofak]
+        replies: [u10-2orayyeb-inshallah]
+      - id: u10-nefsi-ashoofak
+        ar: نفسي أشوفَك
+        tr: nefsi ashoofak
+        en: I can't wait to see you (to a man)
+        to: m
+        forms: [u10-nefsi-ashoofek]
+      - id: u10-2orayyeb-inshallah
+        ar: قريب إن شاء الله
+        tr: 2orayyeb inshallah
+        en: Soon, God willing
+        to: any
+  - title: Take care
+    phrases:
+      - id: u10-khalli-balek-men-nafsek
+        ar: خلي بالِك من نفسِك
+        tr: khalli balek men nafsek
+        en: Take care of yourself (to a woman)
+        to: f
+        forms: [u10-khalli-balak-men-nafsak]
+      - id: u10-khalli-balak-men-nafsak
+        ar: خلي بالَك من نفسَك
+        tr: khalli balak men nafsak
+        en: Take care of yourself (to a man)
+        to: m
+        forms: [u10-khalli-balek-men-nafsek]
+      - id: u10-w-enti-kaman
+        ar: وإنتي كمان
+        tr: w enti kaman
+        en: You too (to a woman)
+        to: f
+      - id: u10-yalla-bye
+        ar: يلا، باي!
+        tr: yalla, bye!
+        en: OK, bye!
+        to: any
+glossary:
+  - ar: أيوه
+    tr: aywa
+    en: yes
+  - ar: سامعاكي
+    tr: sam3aki
+    en: I hear you (a woman, to a woman)
+  - ar: مش
+    tr: mesh
+    en: not
+  - ar: سامعة
+    tr: sam3a
+    en: hearing (a woman)
+  - ar: الصوت
+    tr: es-sot
+    en: the sound
+  - ar: مقطع
+    tr: me2atta3
+    en: broken up
+  - ar: الشبكة
+    tr: esh-shabaka
+    en: the network, the connection
+  - ar: وحشة
+    tr: we7sha
+    en: bad (a feminine thing)
+  - ar: هكلمك
+    tr: hakallemek / hakallemak
+    en: I will call you (a woman / a man)
+  - ar: تاني
+    tr: tani
+    en: again
+  - ar: افتحي
+    tr: eftahi
+    en: open, turn on (to a woman)
+  - ar: الكاميرا
+    tr: el-kamera
+    en: the camera
+  - ar: افتح
+    tr: eftah
+    en: open, turn on (to a man)
+  - ar: تاتا
+    tr: Tata
+    en: Tata
+  - ar: بتسلم
+    tr: betsallem
+    en: sends her greetings
+  - ar: عليكي
+    tr: 3aleeki
+    en: on you, to you (a woman)
+  - ar: الله
+    tr: allah
+    en: God
+  - ar: يسلمها
+    tr: yesallemha
+    en: keep her safe
+  - ar: سلمي
+    tr: sallemi
+    en: say hello (to a woman)
+  - ar: على
+    tr: 3ala
+    en: on, to
+  - ar: سلم
+    tr: sallem
+    en: say hello (to a man)
+  - ar: نفسي
+    tr: nefsi
+    en: I long to
+  - ar: أشوفك
+    tr: ashoofek / ashoofak
+    en: see you (a woman / a man)
+  - ar: قريب
+    tr: 2orayyeb
+    en: soon
+  - ar: إن
+    tr: in
+    en: if
+  - ar: شاء
+    tr: sha2
+    en: wills
+  - ar: خلي
+    tr: khalli
+    en: keep
+  - ar: بالك
+    tr: balek / balak
+    en: your mind (a woman / a man)
+  - ar: من
+    tr: men
+    en: of, from
+  - ar: نفسك
+    tr: nafsek / nafsak
+    en: yourself (a woman / a man)
+  - ar: وإنتي
+    tr: w enti
+    en: and you (a woman)
+  - ar: كمان
+    tr: kaman
+    en: too
+  - ar: يلا
+    tr: yalla
+    en: OK then, come on
+  - ar: باي
+    tr: bye
+    en: bye
+  - ar: ألو
+    tr: alo
+    en: hello (on the phone)
+  - ar: سامعاني
+    tr: sam3ani
+    en: can you hear me (to a woman)
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: حبيبتي
+    tr: 7abibti
+    en: my dear (to a woman)
+  - ar: وحشتيني
+    tr: we7ashteeni
+    en: I missed you (to a woman)
+  - ar: بس
+    tr: bas
+    en: but
+  - ar: شايفاكي
+    tr: shayfaki
+    en: I see you (a woman, to a woman)
+  - ar: ثانية
+    tr: sanya
+    en: a second
+  - ar: هفتح
+    tr: haftah
+    en: I will open, turn on
+  - ar: شايفاني
+    tr: shayfani
+    en: can you see me (to a woman)
+  - ar: دلوقتي
+    tr: delwa2ti
+    en: now
+  - ar: إزيك
+    tr: ezzayek
+    en: how are you (to a woman)
+  - ar: الحمد
+    tr: el-7amd
+    en: praise, thanks
+  - ar: لله
+    tr: lellah
+    en: to God
+  - ar: شوية
+    tr: shwayya
+    en: a little
+  - ar: بكرة
+    tr: bokra
+    en: tomorrow
+  - ar: ماشي
+    tr: mashi
+    en: OK
+  - ar: الولاد
+    tr: el-wlad
+    en: the kids
+  - ar: حاضر
+    tr: 7ader
+    en: of course, will do
+  - ar: والولاد
+    tr: w el-wlad
+    en: and the kids
+  - ar: بيسلموا
+    tr: beysallemo
+    en: send their greetings
+  - ar: يسلمهم
+    tr: yesallemhom
+    en: keep them safe
+  - ar: مع
+    tr: ma3a
+    en: with
+  - ar: السلامة
+    tr: es-salama
+    en: "safety (ma3a es-salama: goodbye)"
+dialogue:
+  id: u10-dlg
+  title: A video call with Tata
+  lines:
+    - id: l01
+      speaker: tata
+      ar: ألو! سامعاني يا حبيبتي؟
+      tr: alo! sam3ani ya 7abibti?
+      en: Hello! Can you hear me, dear?
+    - id: l02
+      speaker: me
+      ar: أيوه يا تاتا، سامعاكي! وحشتيني!
+      tr: aywa ya Tata, sam3aki! we7ashteeni!
+      en: Yes, Tata, I can hear you! I missed you!
+      wrong:
+        - ar: ألو؟ مش سامعة!
+          tr: alo? mesh sam3a!
+        - ar: يلا، باي!
+          tr: yalla, bye!
+    - id: l03
+      speaker: tata
+      ar: وإنتي كمان وحشتيني. بس مش شايفاكي!
+      tr: w enti kaman we7ashteeni. bas mesh shayfaki!
+      en: I missed you too. But I can't see you!
+    - id: l04
+      speaker: me
+      ar: ثانية، هفتح الكاميرا. شايفاني دلوقتي؟
+      tr: sanya, haftah el-kamera. shayfani delwa2ti?
+      en: One second, I'll turn on the camera. Can you see me now?
+      wrong:
+        - ar: ثانية، هفتح الكاميرا. شايفني دلوقتي؟
+          tr: sanya, haftah el-kamera. shayfeni delwa2ti?
+        - ar: الله يسلمها!
+          tr: allah yesallemha!
+    - id: l05
+      speaker: tata
+      ar: أيوه! إزيِّك يا حبيبتي؟
+      tr: aywa! ezzayek ya 7abibti?
+      en: Yes! How are you, dear?
+    - id: l06
+      speaker: me
+      ar: الحمد لله. نفسي أشوفِك يا تاتا.
+      tr: el-7amdulillah. nefsi ashoofek ya Tata.
+      en: Thank God. I can't wait to see you, Tata.
+      wrong:
+        - ar: الحمد لله. نفسي أشوفَك يا تاتا.
+          tr: el-7amdulillah. nefsi ashoofak ya Tata.
+        - ar: الحمد لله. هكلمِك تاني.
+          tr: el-7amdulillah. hakallemek tani.
+    - id: l07
+      speaker: tata
+      ar: قريب إن شاء الله. الصوت مقطع شوية.
+      tr: 2orayyeb inshallah. es-sot me2atta3 shwayya.
+      en: Soon, God willing. The sound keeps cutting out.
+    - id: l08
+      speaker: me
+      ar: الشبكة وحشة. هكلمِك تاني بكرة.
+      tr: esh-shabaka we7sha. hakallemek tani bokra.
+      en: The connection is bad. I'll call you again tomorrow.
+      wrong:
+        - ar: الشبكة وحشة. هكلمَك تاني بكرة.
+          tr: esh-shabaka we7sha. hakallemak tani bokra.
+        - ar: افتحي الكاميرا يا تاتا.
+          tr: eftahi el-kamera ya Tata.
+    - id: l09
+      speaker: tata
+      ar: ماشي. سلمي على الولاد.
+      tr: mashi. sallemi 3ala el-wlad.
+      en: OK. Say hello to the kids for me.
+    - id: l10
+      speaker: me
+      ar: حاضر. والولاد بيسلموا عليكي!
+      tr: 7ader. w el-wlad beysallemo 3aleeki!
+      en: Of course. And the kids send their love!
+      wrong:
+        - ar: حاضر. سلمي على الولاد.
+          tr: 7ader. sallemi 3ala el-wlad.
+        - ar: لأ، مش سامعة.
+          tr: la2, mesh sam3a.
+    - id: l11
+      speaker: tata
+      ar: الله يسلمهم. خلي بالِك من نفسِك!
+      tr: allah yesallemhom. khalli balek men nafsek!
+      en: Bless them. Take care of yourself!
+    - id: l12
+      speaker: me
+      ar: وإنتي كمان. مع السلامة يا تاتا!
+      tr: w enti kaman. ma3a es-salama ya Tata!
+      en: You too. Goodbye, Tata!
+      wrong:
+        - ar: وإنتَ كمان. مع السلامة!
+          tr: w enta kaman. ma3a es-salama!
+        - ar: ألو؟ سامعاني؟
+          tr: alo? sam3ani?
+  questions:
+    - q: What can't Tata do at first?
+      options:
+        - Hear you
+        - See you
+        - Find her phone
+      answer: 1
+    - q: Why do they stop the call?
+      options:
+        - The connection is bad
+        - Tata is tired
+        - It's time to eat
+      answer: 0
+    - q: When will you call again?
+      options:
+        - Tonight
+        - On Friday
+        - Tomorrow
+      answer: 2

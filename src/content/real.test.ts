@@ -28,15 +28,15 @@ function clipsOnDisk(): Set<string> {
   return ids;
 }
 
-const units = content.units.filter((u) => u.n <= 8);
+const units = content.units.filter((u) => u.n <= 10);
 
-describe('units 1–8 content', () => {
+describe('units 1–10 content', () => {
   test('validates with no problems (audio aside)', () => {
     expect(validateContent(content)).toEqual([]);
   });
 
   test('every lesson teaches 2 to 5 cards (a woman/man/group set is one card)', () => {
-    expect(units.map((u) => u.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(units.map((u) => u.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     for (const u of units) {
       for (const l of u.lessons) {
         const cards = teachingItems(l, content);

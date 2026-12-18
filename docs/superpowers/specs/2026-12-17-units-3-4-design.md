@@ -140,3 +140,18 @@ Calls made while building:
   thirsty and bored, did you like it, what do you think, don't be upset, I love it. Chat: "Hawawshi
   with Mai", ending in the bill fight. The dish line, "I loved it!", is a phrase.
 - Audio: Units 3–8 add 253 lines, about five nights of Gemini after the stand-ins.
+
+## 11. Units 9–10 (built 2026-12-18): the 1.0 outline is complete
+
+- **Unit 9, Blessings and their replies** (5 lessons): mabrook / allah yebarek feeki, alf salama and
+  salamtek / allah yesallemek, kol sana w enti tayyeba (and its reply), Ramadan and Eid (ramadan
+  kareem / allahu akram, 3eed mobarak, the 3eedeyya), na3eeman and rabbena ykhalleeki. Every
+  blessing is taught with its reply. Chat: "Eid morning at Tata's". Dish line: "Happy holidays to
+  you!" (fatta).
+- **Unit 10, Calls with Tata** (6 lessons): alo and "can you hear me?", a bad line, "can you see
+  me?", sending love (Tata betsallem 3aleeki / allah yesallemha), "I missed you" and "I can't wait to
+  see you", take care and goodbye. Chat: "A video call with Tata". Dish line: "Tata sends her love!"
+  (om ali).
+- Calls: Ramadan joined Eid (a lesson of only two phrases is too small for its matching question);
+  Get well soon gained salamtek / salamtak for the same reason.
+- Audio: Units 3–10 add 327 lines, about seven nights of Gemini after the stand-ins.
