@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { normalizeArabic } from '../content/load';
+import { lookupGloss } from '../content/load';
 import type { Settings } from '../domain/progress';
 import { useApp } from './ctx';
 
@@ -10,16 +10,18 @@ interface Props {
   /** Overrides her helper setting. */
   helper?: Settings['helper'];
   big?: boolean;
+  /** The unit this text belongs to, so a tapped word shows that unit's meaning. */
+  unit?: number;
 }
 
 /** Arabic text, right to left, where every word can be tapped for its meaning. */
-export function Arabic({ text, tr, helper, big }: Props) {
+export function Arabic({ text, tr, helper, big, unit }: Props) {
   const { content, progress } = useApp();
   const mode = helper ?? progress.settings.helper;
   const [open, setOpen] = useState<number | null>(null);
   const [shown, setShown] = useState(false);
   const words = text.trim().split(/\s+/);
-  const gloss = open === null ? undefined : content.glossary.get(normalizeArabic(words[open]));
+  const gloss = open === null ? undefined : lookupGloss(content, words[open], unit);
 
   return (
     <div class={big ? 'arabic big' : 'arabic'}>

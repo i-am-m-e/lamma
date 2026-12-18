@@ -45,7 +45,7 @@ export function TypeIt({ q, answered, onAnswer }: Props) {
       <div class="q-prompt">
         {q.show ? (
           <div class="card prompt-card">
-            <Arabic key={p.id} text={p.ar} tr={p.tr} big />
+            <Arabic key={p.id} text={p.ar} tr={p.tr} unit={p.unit} big />
           </div>
         ) : (
           <div class="card prompt-card">

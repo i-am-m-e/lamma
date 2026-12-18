@@ -61,7 +61,7 @@ export function Choice({ q, answered, onAnswer }: Props) {
       ask = 'What does this mean?';
       prompt = (
         <div class="card prompt-card">
-          <Arabic key={p.id} text={p.ar} tr={p.tr} big />
+          <Arabic key={p.id} text={p.ar} tr={p.tr} unit={p.unit} big />
         </div>
       );
       break;
@@ -83,7 +83,7 @@ export function Choice({ q, answered, onAnswer }: Props) {
       prompt = (
         <div class="card prompt-card">
           <p class="who">{who ? `${who} says:` : 'Someone says:'}</p>
-          <Arabic key={p.id} text={p.ar} tr={p.tr} big />
+          <Arabic key={p.id} text={p.ar} tr={p.tr} unit={p.unit} big />
           {player}
         </div>
       );
