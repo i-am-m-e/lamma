@@ -1,0 +1,490 @@
+# Unit 4: at the table. Same rules as u1.yaml: block style, and a vowel mark (kasra for a woman,
+# fatha for a man) wherever the two forms are otherwise spelled alike.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 4
+title: At the table
+titleAr: على السفرة
+lessons:
+  - title: Come and eat
+    phrases:
+      - id: u4-el-akl-gahez
+        ar: الأكل جاهز!
+        tr: el-akl gahez!
+        en: The food's ready!
+        to: any
+        by: samia
+      - id: u4-yalla-3al-akl
+        ar: يلا على الأكل!
+        tr: yalla 3al-akl!
+        en: Come and eat!
+        to: any
+      - id: u4-etfaddali
+        ar: اتفضلي
+        tr: etfaddali
+        en: Please, go ahead (to a woman)
+        to: f
+        forms: [u4-etfaddal, u4-etfaddalo]
+        note: For offering a seat, a plate, a cup, or the way in.
+      - id: u4-etfaddal
+        ar: اتفضل
+        tr: etfaddal
+        en: Please, go ahead (to a man)
+        to: m
+        forms: [u4-etfaddali, u4-etfaddalo]
+      - id: u4-etfaddalo
+        ar: اتفضلوا
+        tr: etfaddalo
+        en: Please, go ahead (to a group)
+        to: pl
+        forms: [u4-etfaddali, u4-etfaddal]
+      - id: u4-ana-ga3ana
+        ar: أنا جعانة
+        tr: ana ga3ana
+        en: I'm hungry
+        to: self
+        note: A man says ana ga3an.
+  - title: On the table
+    phrases:
+      - id: u4-3eish
+        ar: عيش
+        tr: 3eish
+        en: Bread
+        to: any
+        note: The same word means "life".
+      - id: u4-ful
+        ar: فول
+        tr: ful
+        en: Fava beans
+        to: any
+      - id: u4-ta3meya
+        ar: طعمية
+        tr: ta3meyya
+        en: Ta'meya (Egyptian falafel)
+        to: any
+      - id: u4-molokheyya
+        ar: ملوخية
+        tr: molokheyya
+        en: Molokhia (green soup)
+        to: any
+      - id: u4-rozz
+        ar: رز
+        tr: rozz
+        en: Rice
+        to: any
+  - title: More on the table
+    phrases:
+      - id: u4-ferakh
+        ar: فراخ
+        tr: ferakh
+        en: Chicken
+        to: any
+      - id: u4-la7ma
+        ar: لحمة
+        tr: la7ma
+        en: Meat
+        to: any
+      - id: u4-salata
+        ar: سلطة
+        tr: salata
+        en: Salad
+        to: any
+      - id: u4-mayya
+        ar: مية
+        tr: mayya
+        en: Water
+        to: any
+  - title: Eat, eat!
+    phrases:
+      - id: u4-kolli
+        ar: كلي!
+        tr: kolli!
+        en: Eat! (to a woman)
+        to: f
+        forms: [u4-kol, u4-kolo]
+      - id: u4-kol
+        ar: كل!
+        tr: kol!
+        en: Eat! (to a man)
+        to: m
+        forms: [u4-kolli, u4-kolo]
+      - id: u4-kolo
+        ar: كلوا!
+        tr: kolo!
+        en: Eat! (to a group)
+        to: pl
+        forms: [u4-kolli, u4-kol]
+      - id: u4-kolli-kaman
+        ar: كلي كمان!
+        tr: kolli kaman!
+        en: Have some more!
+        to: f
+        by: samia
+        replies: [u4-shbe3t]
+        note: You will hear this more than once a meal.
+      - id: u4-la2-shokran
+        ar: لأ شكرا
+        tr: la2 shokran
+        en: No, thank you
+        to: any
+      - id: u4-shbe3t
+        ar: شبعت
+        tr: shbe3t
+        en: I'm full
+        to: self
+      - id: u4-wallahi-shbe3t
+        ar: والله شبعت
+        tr: wallahi shbe3t
+        en: I swear I'm full
+        to: self
+        note: The first "I'm full" is rarely believed. Wallahi makes it count.
+  - title: Pass it, please
+    phrases:
+      - id: u4-eddini-el-3eish-f
+        ar: اديني العيش لو سمحتي
+        tr: eddini el-3eish law sama7ti
+        en: Pass me the bread, please (to a woman)
+        to: f
+        forms: [u4-eddini-el-3eish-m]
+      - id: u4-eddini-el-3eish-m
+        ar: اديني العيش لو سمحت
+        tr: eddini el-3eish law sama7t
+        en: Pass me the bread, please (to a man)
+        to: m
+        forms: [u4-eddini-el-3eish-f]
+      - id: u4-momken-shwayet-rozz
+        ar: ممكن شوية رز؟
+        tr: momken shwayet rozz?
+        en: Could I have a little rice?
+        to: any
+      - id: u4-momken-mayya
+        ar: ممكن مية؟
+        tr: momken mayya?
+        en: Could I have some water?
+        to: any
+  - title: Praising the cook
+    phrases:
+      - id: u4-teslam-edek
+        ar: تسلم إيدِك
+        tr: teslam edek
+        en: Bless your hands (to a woman)
+        to: f
+        forms: [u4-teslam-edak]
+        note: The way to thank whoever cooked.
+      - id: u4-teslam-edak
+        ar: تسلم إيدَك
+        tr: teslam edak
+        en: Bless your hands (to a man)
+        to: m
+        forms: [u4-teslam-edek]
+      - id: u4-el-akl-7elw-awi
+        ar: الأكل حلو أوي
+        tr: el-akl 7elw awi
+        en: The food is so good
+        to: any
+      - id: u4-bel-hana-wel-shefa
+        ar: بالهنا والشفا
+        tr: bel-hana wel-shefa
+        en: Enjoy it, to your health
+        to: f
+        by: samia
+        replies: [u4-allah-yehanneeki]
+      - id: u4-allah-yehanneeki
+        ar: الله يهنيكي
+        tr: allah yehanneeki
+        en: And may God bring you joy (to a woman)
+        to: f
+        note: The reply to bel-hana wel-shefa.
+  - title: Tea after
+    phrases:
+      - id: u4-te7ebbi-teshrabi-shai
+        ar: تحبي تشربي شاي؟
+        tr: te7ebbi teshrabi shai?
+        en: Would you like some tea?
+        to: f
+        by: samia
+      - id: u4-sokkar-kam-ma3la2a
+        ar: سكر كام معلقة؟
+        tr: sokkar kam ma3la2a?
+        en: How many spoons of sugar?
+        to: any
+        by: samia
+        replies: [u4-ma3la2tein]
+      - id: u4-ma3la2tein
+        ar: معلقتين
+        tr: ma3la2tein
+        en: Two spoons
+        to: self
+      - id: u4-bel-ne3na3
+        ar: بالنعناع
+        tr: bel-ne3na3
+        en: With mint
+        to: any
+glossary:
+  - ar: الأكل
+    tr: el-akl
+    en: the food
+  - ar: جاهز
+    tr: gahez
+    en: ready
+  - ar: يلا
+    tr: yalla
+    en: come on
+  - ar: على
+    tr: 3ala
+    en: "on, to (3al-akl: to the food)"
+  - ar: أنا
+    tr: ana
+    en: I
+  - ar: جعانة
+    tr: ga3ana
+    en: hungry (a woman)
+  - ar: كلي
+    tr: kolli
+    en: eat (to a woman)
+  - ar: كمان
+    tr: kaman
+    en: more, too
+  - ar: لأ
+    tr: la2
+    en: no
+  - ar: شكرا
+    tr: shokran
+    en: thanks
+  - ar: والله
+    tr: wallahi
+    en: I swear (by God)
+  - ar: شبعت
+    tr: shbe3t
+    en: "I'm full"
+  - ar: اديني
+    tr: eddini
+    en: give me
+  - ar: العيش
+    tr: el-3eish
+    en: the bread
+  - ar: لو
+    tr: law
+    en: if
+  - ar: سمحتي
+    tr: sama7ti
+    en: "you allow (law sama7ti: please, to a woman)"
+  - ar: سمحت
+    tr: sama7t
+    en: "you allow (law sama7t: please, to a man)"
+  - ar: ممكن
+    tr: momken
+    en: could I, maybe
+  - ar: شوية
+    tr: shwayet
+    en: a little
+  - ar: رز
+    tr: rozz
+    en: rice
+  - ar: مية
+    tr: mayya
+    en: water
+  - ar: تسلم
+    tr: teslam
+    en: be blessed
+  - ar: إيدك
+    tr: edek / edak
+    en: your hand (to a woman / to a man)
+  - ar: حلو
+    tr: 7elw
+    en: good, sweet, nice
+  - ar: أوي
+    tr: awi
+    en: very, so
+  - ar: بالهنا
+    tr: bel-hana
+    en: with joy
+  - ar: والشفا
+    tr: wel-shefa
+    en: and health
+  - ar: الله
+    tr: allah
+    en: God
+  - ar: يهنيكي
+    tr: yehanneeki
+    en: bring you joy (to a woman)
+  - ar: تحبي
+    tr: te7ebbi
+    en: would you like (to a woman)
+  - ar: تشربي
+    tr: teshrabi
+    en: to drink (to a woman)
+  - ar: شاي
+    tr: shai
+    en: tea
+  - ar: سكر
+    tr: sokkar
+    en: sugar
+  - ar: كام
+    tr: kam
+    en: how many
+  - ar: معلقة
+    tr: ma3la2a
+    en: spoon, spoonful
+  - ar: ملوخية
+    tr: molokheyya
+    en: molokhia
+  - ar: أيوه
+    tr: aywa
+    en: yes
+  - ar: وفراخ
+    tr: w ferakh
+    en: and chicken
+  - ar: ورز
+    tr: w rozz
+    en: and rice
+  - ar: اتفضلي
+    tr: etfaddali
+    en: go ahead, please (to a woman)
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: حبيبتي
+    tr: 7abibti
+    en: my dear (to a woman)
+  - ar: خالتو
+    tr: khalto
+    en: Auntie
+  - ar: إنتي
+    tr: enti
+    en: you (a woman)
+  - ar: ما
+    tr: ma
+    en: not (with -sh)
+  - ar: كلتيش
+    tr: kaltish
+    en: "you didn't eat (to a woman)"
+  - ar: حاجة
+    tr: 7aga
+    en: thing, anything
+  - ar: وإيدك
+    tr: w edek
+    en: and your hand (to a woman)
+  - ar: بالنعناع
+    tr: bel-ne3na3
+    en: with mint
+  - ar: معلقتين
+    tr: ma3la2tein
+    en: two spoons
+dialogue:
+  id: u4-dlg
+  title: Molokhia at Khalto Samia's
+  lines:
+    - id: l01
+      speaker: samia
+      ar: الأكل جاهز! يلا على الأكل!
+      tr: el-akl gahez! yalla 3al-akl!
+      en: The food's ready! Come and eat!
+    - id: l02
+      speaker: me
+      ar: الله! ملوخية؟
+      tr: allah! molokheyya?
+      en: Oh wow! Molokhia?
+      wrong:
+        - ar: شبعت!
+          tr: shbe3t!
+        - ar: لأ شكرا!
+          tr: la2 shokran!
+    - id: l03
+      speaker: samia
+      ar: أيوه، وفراخ ورز. اتفضلي يا حبيبتي.
+      tr: aywa, w ferakh w rozz. etfaddali ya 7abibti.
+      en: Yes, and chicken and rice. Go ahead, dear.
+    - id: l04
+      speaker: me
+      ar: شكرا يا خالتو. الأكل حلو أوي!
+      tr: shokran ya khalto. el-akl 7elw awi!
+      en: Thank you, Khalto. The food is so good!
+      wrong:
+        - ar: شكرا يا خالتو. الأكل غالي أوي!
+          tr: shokran ya khalto. el-akl ghali awi!
+        - ar: شكرا يا خالتو. الأكل جاهز!
+          tr: shokran ya khalto. el-akl gahez!
+    - id: l05
+      speaker: samia
+      ar: بالهنا والشفا! كلي كمان.
+      tr: bel-hana wel-shefa! kolli kaman.
+      en: Enjoy it! Have some more.
+    - id: l06
+      speaker: me
+      ar: الله يهنيكي. لأ شكرا، شبعت.
+      tr: allah yehanneeki. la2 shokran, shbe3t.
+      en: Thank you. No thanks, I'm full.
+      wrong:
+        - ar: الله يهنيكي. كلي كمان!
+          tr: allah yehanneeki. kolli kaman!
+        - ar: الله يهنيكي. أنا جعانة.
+          tr: allah yehanneeki. ana ga3ana.
+    - id: l07
+      speaker: samia
+      ar: لأ! إنتي ما كلتيش حاجة! كلي، كلي!
+      tr: la2! enti ma kaltish 7aga! kolli, kolli!
+      en: No! You haven't eaten anything! Eat, eat!
+    - id: l08
+      speaker: me
+      ar: والله شبعت يا خالتو. تسلم إيدِك!
+      tr: wallahi shbe3t ya khalto. teslam edek!
+      en: I swear I'm full, Khalto. Bless your hands!
+      wrong:
+        - ar: والله شبعت يا خالتو. تسلم إيدَك!
+          tr: wallahi shbe3t ya khalto. teslam edak!
+        - ar: والله جعانة يا خالتو. اتفضل!
+          tr: wallahi ga3ana ya khalto. etfaddal!
+    - id: l09
+      speaker: samia
+      ar: وإيدِك. تحبي تشربي شاي؟
+      tr: w edek. te7ebbi teshrabi shai?
+      en: And yours. Would you like some tea?
+    - id: l10
+      speaker: me
+      ar: أيوه، بالنعناع لو سمحتي.
+      tr: aywa, bel-ne3na3 law sama7ti.
+      en: Yes, with mint, please.
+      wrong:
+        - ar: أيوه، بالنعناع لو سمحت.
+          tr: aywa, bel-ne3na3 law sama7t.
+        - ar: أيوه، ممكن شوية رز؟
+          tr: aywa, momken shwayet rozz?
+    - id: l11
+      speaker: samia
+      ar: سكر كام معلقة؟
+      tr: sokkar kam ma3la2a?
+      en: How many spoons of sugar?
+    - id: l12
+      speaker: me
+      ar: معلقتين. شكرا يا خالتو!
+      tr: ma3la2tein. shokran ya khalto!
+      en: Two spoons. Thank you, Khalto!
+      wrong:
+        - ar: بكام؟ شكرا يا خالتو!
+          tr: bekam? shokran ya khalto!
+        - ar: الساعة اتنين. شكرا يا خالتو!
+          tr: es-sa3a etnein. shokran ya khalto!
+    - id: l13
+      speaker: samia
+      ar: بالهنا يا حبيبتي.
+      tr: bel-hana ya 7abibti.
+      en: Enjoy, dear.
+  questions:
+    - q: What did Khalto Samia cook?
+      options:
+        - Ta'meya and fava beans
+        - Molokhia with chicken and rice
+        - Meat and salad
+      answer: 1
+    - q: How many spoons of sugar does she take?
+      options:
+        - One
+        - Three
+        - Two
+      answer: 2
+    - q: What does she want in her tea?
+      options:
+        - Mint
+        - Milk
+        - Nothing
+      answer: 0

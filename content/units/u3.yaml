@@ -1,0 +1,481 @@
+# Unit 3: numbers. Same rules as u1.yaml: block style, and a vowel mark (kasra for a woman,
+# fatha for a man) wherever the two forms are otherwise spelled alike.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 3
+title: Numbers
+titleAr: الأرقام
+lessons:
+  - title: One to five
+    phrases:
+      - id: u3-wa7ed
+        ar: واحد
+        tr: wa7ed
+        en: One
+        to: any
+      - id: u3-etnein
+        ar: اتنين
+        tr: etnein
+        en: Two
+        to: any
+      - id: u3-talata
+        ar: تلاتة
+        tr: talata
+        en: Three
+        to: any
+      - id: u3-arba3a
+        ar: أربعة
+        tr: arba3a
+        en: Four
+        to: any
+      - id: u3-khamsa
+        ar: خمسة
+        tr: khamsa
+        en: Five
+        to: any
+  - title: Six to ten
+    phrases:
+      - id: u3-setta
+        ar: ستة
+        tr: setta
+        en: Six
+        to: any
+      - id: u3-sab3a
+        ar: سبعة
+        tr: sab3a
+        en: Seven
+        to: any
+      - id: u3-tamanya
+        ar: تمانية
+        tr: tamanya
+        en: Eight
+        to: any
+      - id: u3-tes3a
+        ar: تسعة
+        tr: tes3a
+        en: Nine
+        to: any
+      - id: u3-3ashara
+        ar: عشرة
+        tr: 3ashara
+        en: Ten
+        to: any
+  - title: Eleven to twenty
+    phrases:
+      - id: u3-7edashar
+        ar: حداشر
+        tr: 7edashar
+        en: Eleven
+        to: any
+      - id: u3-etnashar
+        ar: اتناشر
+        tr: etnashar
+        en: Twelve
+        to: any
+        note: Thirteen to nineteen follow the same -tashar pattern, like talattashar (13).
+      - id: u3-khamastashar
+        ar: خمستاشر
+        tr: khamastashar
+        en: Fifteen
+        to: any
+      - id: u3-3eshreen
+        ar: عشرين
+        tr: 3eshreen
+        en: Twenty
+        to: any
+  - title: How old?
+    phrases:
+      - id: u3-3andek-kam-sana
+        ar: عندِك كام سنة؟
+        tr: 3andek kam sana?
+        en: How old are you? (to a woman)
+        to: f
+        forms: [u3-3andak-kam-sana]
+        replies: [u3-3andi-3eshreen-sana]
+        note: Word for word, "you have how many years?"
+      - id: u3-3andak-kam-sana
+        ar: عندَك كام سنة؟
+        tr: 3andak kam sana?
+        en: How old are you? (to a man)
+        to: m
+        forms: [u3-3andek-kam-sana]
+        replies: [u3-3andi-3eshreen-sana]
+      - id: u3-3andi-3eshreen-sana
+        ar: عندي عشرين سنة
+        tr: 3andi 3eshreen sana
+        en: I'm twenty
+        to: self
+        note: From eleven up, "year" stays singular, sana.
+      - id: u3-farida-sab3-seneen
+        ar: فريدة عندها سبع سنين
+        tr: Farida 3andaha sab3 seneen
+        en: Farida is seven
+        to: any
+        note: From three to ten, "years" is plural, seneen.
+  - title: How much is it?
+    phrases:
+      - id: u3-bekam-da
+        ar: بكام ده؟
+        tr: bekam da?
+        en: How much is this?
+        to: any
+        replies: [u3-be3eshreen-geneih]
+      - id: u3-be3eshreen-geneih
+        ar: بعشرين جنيه
+        tr: be3eshreen geneih
+        en: Twenty pounds
+        to: any
+        note: The be- means "for". Prices in Egypt are in pounds, geneih.
+      - id: u3-ghali-awi
+        ar: غالي أوي!
+        tr: ghali awi!
+        en: That's so expensive!
+        to: any
+      - id: u3-rekhees
+        ar: رخيص
+        tr: rekhees
+        en: Cheap
+        to: any
+      - id: u3-khamsa-geneih
+        ar: خمسة جنيه
+        tr: khamsa geneih
+        en: Five pounds
+        to: any
+  - title: What time is it?
+    phrases:
+      - id: u3-es-sa3a-kam
+        ar: الساعة كام؟
+        tr: es-sa3a kam?
+        en: What time is it?
+        to: any
+        replies: [u3-es-sa3a-talata]
+      - id: u3-es-sa3a-talata
+        ar: الساعة تلاتة
+        tr: es-sa3a talata
+        en: It's three o'clock
+        to: any
+      - id: u3-talata-w-nos
+        ar: تلاتة ونص
+        tr: talata w nos
+        en: Half past three
+        to: any
+      - id: u3-talata-w-rob3
+        ar: تلاتة وربع
+        tr: talata w rob3
+        en: Quarter past three
+        to: any
+      - id: u3-arba3a-ella-rob3
+        ar: أربعة إلا ربع
+        tr: arba3a ella rob3
+        en: Quarter to four
+        to: any
+  - title: Days of the week
+    phrases:
+      - id: u3-el-7add
+        ar: الحد
+        tr: el-7add
+        en: Sunday
+        to: any
+        note: The Egyptian week starts on Sunday, the first day.
+      - id: u3-el-etnein
+        ar: الاتنين
+        tr: el-etnein
+        en: Monday
+        to: any
+        note: The same word as "two", with el- in front.
+      - id: u3-et-talat
+        ar: التلات
+        tr: et-talat
+        en: Tuesday
+        to: any
+      - id: u3-el-arba3
+        ar: الأربع
+        tr: el-arba3
+        en: Wednesday
+        to: any
+      - id: u3-el-khamees
+        ar: الخميس
+        tr: el-khamees
+        en: Thursday
+        to: any
+  - title: Friday, and today
+    phrases:
+      - id: u3-eg-gom3a
+        ar: الجمعة
+        tr: eg-gom3a
+        en: Friday
+        to: any
+        note: The weekend is Friday and Saturday. Families often eat together on Friday.
+      - id: u3-es-sabt
+        ar: السبت
+        tr: es-sabt
+        en: Saturday
+        to: any
+      - id: u3-embare7
+        ar: امبارح
+        tr: embare7
+        en: Yesterday
+        to: any
+      - id: u3-en-naharda
+        ar: النهارده
+        tr: en-naharda
+        en: Today
+        to: any
+      - id: u3-ba3d-bokra
+        ar: بعد بكرة
+        tr: ba3d bokra
+        en: The day after tomorrow
+        to: any
+glossary:
+  - ar: عندك
+    tr: 3andek / 3andak
+    en: you have (to a woman / to a man)
+  - ar: كام
+    tr: kam
+    en: how many, how much
+  - ar: سنة
+    tr: sana
+    en: year
+  - ar: عندي
+    tr: 3andi
+    en: I have
+  - ar: عشرين
+    tr: 3eshreen
+    en: twenty
+  - ar: فريدة
+    tr: Farida
+    en: Farida
+  - ar: عندها
+    tr: 3andaha
+    en: she has
+  - ar: سبع
+    tr: sab3
+    en: seven (before a noun)
+  - ar: سنين
+    tr: seneen
+    en: years
+  - ar: بكام
+    tr: bekam
+    en: for how much
+  - ar: ده
+    tr: da
+    en: this, that (a man or thing)
+  - ar: بعشرين
+    tr: be3eshreen
+    en: for twenty
+  - ar: جنيه
+    tr: geneih
+    en: pound (money)
+  - ar: غالي
+    tr: ghali
+    en: expensive
+  - ar: أوي
+    tr: awi
+    en: very, so
+  - ar: خمسة
+    tr: khamsa
+    en: five
+  - ar: الساعة
+    tr: es-sa3a
+    en: "the hour; o'clock"
+  - ar: تلاتة
+    tr: talata
+    en: three
+  - ar: ونص
+    tr: w nos
+    en: and a half
+  - ar: وربع
+    tr: w rob3
+    en: and a quarter
+  - ar: أربعة
+    tr: arba3a
+    en: four
+  - ar: إلا
+    tr: ella
+    en: except; to (in times)
+  - ar: ربع
+    tr: rob3
+    en: quarter
+  - ar: بعد
+    tr: ba3d
+    en: after
+  - ar: بكرة
+    tr: bokra
+    en: tomorrow
+  - ar: يلا
+    tr: yalla
+    en: come on
+  - ar: بينا
+    tr: beena
+    en: "with us (yalla beena: let's go)"
+  - ar: على
+    tr: 3ala
+    en: on, to
+  - ar: السوق
+    tr: es-soo2
+    en: the market
+  - ar: النهارده
+    tr: en-naharda
+    en: today
+  - ar: الجمعة
+    tr: eg-gom3a
+    en: Friday
+  - ar: عشرة
+    tr: 3ashara
+    en: ten
+  - ar: الغدا
+    tr: el-ghada
+    en: lunch
+  - ar: اتنين
+    tr: etnein
+    en: two
+  - ar: ماشي
+    tr: mashi
+    en: OK
+  - ar: الجوافة
+    tr: el-gawafa
+    en: the guava
+  - ar: دي
+    tr: di
+    en: this, that (a woman or thing)
+  - ar: الكيلو
+    tr: el-kilo
+    en: the kilo
+  - ar: لأ
+    tr: la2
+    en: no
+  - ar: رخيص
+    tr: rekhees
+    en: cheap
+  - ar: هناخد
+    tr: hanakhod
+    en: "we'll take"
+  - ar: كيلو
+    tr: kilo
+    en: kilo
+  - ar: تمام
+    tr: tamam
+    en: fine, OK
+  - ar: خدي
+    tr: khodi
+    en: take (to a woman)
+  - ar: وعشرين
+    tr: w 3eshreen
+    en: and twenty
+  - ar: شكرا
+    tr: shokran
+    en: thanks
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: حبيبتي
+    tr: 7abibti
+    en: my dear (to a woman)
+  - ar: بتحب
+    tr: bet7ebb
+    en: she loves
+  - ar: اتناشر
+    tr: etnashar
+    en: twelve
+dialogue:
+  id: u3-dlg
+  title: At the market with Dina
+  lines:
+    - id: l01
+      speaker: dina
+      ar: يلا بينا على السوق! النهارده الجمعة.
+      tr: yalla beena 3as-soo2! en-naharda eg-gom3a.
+      en: Come on, let's go to the market! Today's Friday.
+    - id: l02
+      speaker: me
+      ar: يلا! الساعة كام؟
+      tr: yalla! es-sa3a kam?
+      en: Let's go! What time is it?
+      wrong:
+        - ar: يلا! بكام ده؟
+          tr: yalla! bekam da?
+        - ar: يلا! عندِك كام سنة؟
+          tr: yalla! 3andek kam sana?
+    - id: l03
+      speaker: dina
+      ar: الساعة عشرة ونص. الغدا الساعة اتنين.
+      tr: es-sa3a 3ashara w nos. el-ghada es-sa3a etnein.
+      en: It's half past ten. Lunch is at two.
+    - id: l04
+      speaker: me
+      ar: ماشي. بكام الجوافة دي؟
+      tr: mashi. bekam el-gawafa di?
+      en: OK. How much is this guava?
+      wrong:
+        - ar: ماشي. بكام الجوافة ده؟
+          tr: mashi. bekam el-gawafa da?
+        - ar: ماشي. الجوافة عندها كام سنة؟
+          tr: mashi. el-gawafa 3andaha kam sana?
+    - id: l05
+      speaker: dina
+      ar: الكيلو بعشرين جنيه.
+      tr: el-kilo be3eshreen geneih.
+      en: Twenty pounds a kilo.
+    - id: l06
+      speaker: me
+      ar: غالي أوي!
+      tr: ghali awi!
+      en: That's so expensive!
+      wrong:
+        - ar: الساعة تلاتة!
+          tr: es-sa3a talata!
+        - ar: عندي عشرين سنة!
+          tr: 3andi 3eshreen sana!
+    - id: l07
+      speaker: dina
+      ar: لأ، ده رخيص! هناخد اتنين كيلو.
+      tr: la2, da rekhees! hanakhod etnein kilo.
+      en: No, that's cheap! We'll take two kilos.
+    - id: l08
+      speaker: me
+      ar: تمام. خدي عشرين وعشرين.
+      tr: tamam. khodi 3eshreen w 3eshreen.
+      en: OK. Here's twenty, and twenty.
+      wrong:
+        - ar: تمام. خد عشرين وعشرين.
+          tr: tamam. khod 3eshreen w 3eshreen.
+        - ar: تمام. بكام ده؟
+          tr: tamam. bekam da?
+    - id: l09
+      speaker: dina
+      ar: شكرا يا حبيبتي. فريدة بتحب الجوافة أوي.
+      tr: shokran ya 7abibti. Farida bet7ebb el-gawafa awi.
+      en: Thanks, dear. Farida loves guava.
+    - id: l10
+      speaker: me
+      ar: فريدة عندها كام سنة؟
+      tr: Farida 3andaha kam sana?
+      en: How old is Farida?
+      wrong:
+        - ar: فريدة بكام؟
+          tr: Farida bekam?
+        - ar: فريدة الساعة كام؟
+          tr: Farida es-sa3a kam?
+    - id: l11
+      speaker: dina
+      ar: سبع سنين. يلا بينا، الساعة اتناشر!
+      tr: sab3 seneen. yalla beena, es-sa3a etnashar!
+      en: Seven. Come on, it's twelve o'clock!
+  questions:
+    - q: What day is it?
+      options:
+        - Saturday
+        - Friday
+        - Sunday
+      answer: 1
+    - q: How much is the guava?
+      options:
+        - Five pounds a kilo
+        - Fifteen pounds a kilo
+        - Twenty pounds a kilo
+      answer: 2
+    - q: How old is Farida?
+      options:
+        - Seven
+        - Ten
+        - Twelve
+      answer: 0

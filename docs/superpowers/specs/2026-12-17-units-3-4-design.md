@@ -1,7 +1,13 @@
 # Units 3–4: Numbers, and At the table (draft for approval)
 
-Status: **draft, waiting for her partner's approval.** Nothing in `content/units/` is written yet.
-Every Masri line below is a first draft for his check.
+Status: **built (2026-12-18) on Claude's calls, after her partner said to keep building.** `content/units/u3.yaml` and `u4.yaml` exist. Every Masri line is still a first draft for his check, and the units go live only once their Gemini audio exists (after the remaining ElevenLabs stand-ins are remade).
+
+Calls made while building, where section 7's questions were still open:
+- Approach 1 (numbers first). One to ten stays, as two lessons.
+- Lessons follow the app's rule of 2–5 cards each, so Unit 3 has 8 lessons and Unit 4 has 7.
+- Spellings: 3andek / 3andak, geneih, rozz, ma3la2a. Five pounds (khamsa geneih) instead of half a pound.
+- The market chat is with Dina only (no seller in the cast); guava at twenty pounds a kilo.
+- The day names, Egypt and Egyptian are allowed in the names check, since they are not people.
 
 ## 1. Intent
 

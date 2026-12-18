@@ -28,15 +28,15 @@ function clipsOnDisk(): Set<string> {
   return ids;
 }
 
-const units = content.units.filter((u) => u.n <= 2);
+const units = content.units.filter((u) => u.n <= 4);
 
-describe('units 1–2 content', () => {
+describe('units 1–4 content', () => {
   test('validates with no problems (audio aside)', () => {
     expect(validateContent(content)).toEqual([]);
   });
 
   test('every lesson teaches 2 to 5 cards (a woman/man/group set is one card)', () => {
-    expect(units.map((u) => u.n)).toEqual([1, 2]);
+    expect(units.map((u) => u.n)).toEqual([1, 2, 3, 4]);
     for (const u of units) {
       for (const l of u.lessons) {
         const cards = teachingItems(l, content);
@@ -100,7 +100,7 @@ describe('units 1–2 content', () => {
   test('privacy: capitalised names in English and helper text are only the made-up cast', () => {
     const allowed = new Set([
       'Tata', 'Khalto', 'Samia', 'Dina', 'Salma', 'Karim', 'Hany', 'Mai', 'Farida', 'Youssef',
-      'God', 'Allah', 'Mom', 'Dad', 'Grandma', 'Grandpa', 'Auntie', 'Uncle', 'Ramadan', 'Eid', 'I', 'OK',
+      'God', 'Allah', 'Egypt', 'Egyptian', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Mom', 'Dad', 'Grandma', 'Grandpa', 'Auntie', 'Uncle', 'Ramadan', 'Eid', 'I', 'OK',
     ]);
     const texts: string[] = [];
     for (const p of Object.values(content.phrases)) texts.push(p.en, p.tr, p.note ?? '');
