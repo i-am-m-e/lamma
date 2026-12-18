@@ -43,3 +43,17 @@ test('the lesson and chat header (close button and progress) stays at the top wh
   expect(head?.[1]).toMatch(/position:\s*sticky/);
   expect(head?.[1]).toMatch(/background:\s*var\(--bg\)/);
 });
+
+test('a postcard grows to fit its message: 3:2 is its smallest shape, never a crop', () => {
+  const body = (sel: string) => rules.filter(([s]) => s === sel).map(([, b]) => b).join(';');
+  // A fixed ratio on the outer card, with faces pinned inside it, cut long messages off (Luxor, 18 Dec).
+  expect(body('.pc')).not.toMatch(/aspect-ratio/);
+  expect(body('.pc-face')).not.toMatch(/position:\s*absolute/);
+  // Both faces share one grid cell, so the card is as tall as the taller face, and at least 3:2.
+  expect(body('.pc-card')).toMatch(/display:\s*grid/);
+  expect(body('.pc-card')).toMatch(/aspect-ratio:\s*3\s*\/\s*2/);
+  expect(body('.pc-face')).toMatch(/grid-area:\s*1\s*\/\s*1/);
+  // Only the photo side clips (to its rounded corners); a clipped message side can't grow.
+  expect(body('.pc-face')).not.toMatch(/overflow:\s*hidden/);
+  expect(body('.pc-front')).toMatch(/overflow:\s*hidden/);
+});
