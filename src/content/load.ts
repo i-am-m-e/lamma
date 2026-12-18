@@ -26,6 +26,13 @@ export function normalizeArabic(s: string): string {
     .trim();
 }
 
+/** A word's meaning: from its own unit's glossary first, else the earliest unit that has it. */
+export function lookupGloss(content: Content, word: string, unit?: number): GlossEntry | undefined {
+  const key = normalizeArabic(word);
+  const own = content.units.find((u) => u.n === unit)?.glossary.find((g) => normalizeArabic(g.ar) === key);
+  return own ?? content.glossary.get(key);
+}
+
 function str(v: unknown): string {
   return typeof v === 'string' ? v : v == null ? '' : String(v);
 }
@@ -95,7 +102,6 @@ export function buildContent(castYaml: string, unitYamls: string[], renamedYaml 
     for (const g of list(raw.glossary) as any[]) {
       const entry: GlossEntry = { ar: str(g?.ar), tr: str(g?.tr), en: str(g?.en) };
       unit.glossary.push(entry);
-      glossary.set(normalizeArabic(entry.ar), entry);
     }
     if (raw.dialogue) {
       const d = raw.dialogue;
@@ -126,6 +132,13 @@ export function buildContent(castYaml: string, unitYamls: string[], renamedYaml 
   }
 
   units.sort((a, b) => a.n - b.n);
+  // When units spell a word the same way, the earliest unit's meaning is the fallback.
+  for (const u of units) {
+    for (const entry of u.glossary) {
+      const key = normalizeArabic(entry.ar);
+      if (!glossary.has(key)) glossary.set(key, entry);
+    }
+  }
   const rawRenamed = renamedYaml.trim() ? load(renamedYaml) : null;
   const renamed: Record<string, string> = {};
   if (rawRenamed && typeof rawRenamed === 'object' && !Array.isArray(rawRenamed)) {

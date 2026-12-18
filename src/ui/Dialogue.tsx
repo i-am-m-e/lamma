@@ -134,7 +134,7 @@ function Bubble({ dlg, line }: { dlg: Dialogue; line: DialogueLine }) {
       {!mine && <Avatar id={line.speaker} name={name} />}
       <div class="bubble-body">
         <p class="speaker">{name}</p>
-        <Arabic text={line.ar} tr={line.tr} />
+        <Arabic text={line.ar} tr={line.tr} unit={dlg.unit} />
         <p class="line-en">{line.en}</p>
       </div>
       <PlayButton clip={lineClip(dlg.id, line.id)} size="small" />
