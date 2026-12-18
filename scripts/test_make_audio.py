@@ -761,3 +761,49 @@ def test_redo_ids_come_from_ids_or_pasted_notes(content):
     notes = "Flagged:\nu1-dlg/l01 wrong accent\np/u1-a, and u1-b too. u1-ab is not a line."
     assert redo_ids(notes, clips) == ["p/u1-a", "p/u1-b", "d/u1-dlg/l01"]
     assert redo_ids("u1-ab", clips) == []
+
+
+# ---------------------------------------------------------------- keeping takes Gemini was paid for
+
+
+def test_a_good_natural_take_waits_when_the_slow_takes_fail(content, tmp_path):
+    out, kept = tmp_path / "audio", tmp_path / "takes"
+    first = FakeEngine({("p/u1-a", "s"): ["same", "same"]})
+    run(content, out, first, FakeEngine(), log=quiet, budget=0, takes_dir=kept)
+    assert "p/u1-a" not in manifest_of(out)
+
+    gemini = FakeEngine()
+    report = run(content, out, gemini, FakeEngine(), log=quiet, budget=0, takes_dir=kept)
+    assert [c for c in gemini.calls if c[0] == "p/u1-a"] == [("p/u1-a", "s")]  # the natural take is reused
+    assert manifest_of(out)["p/u1-a"]["engine"] == "gemini" and "p/u1-a.n" in report.made
+    assert not list(kept.rglob("*.n.wav"))  # used once, then gone
+
+
+def test_a_good_natural_take_survives_the_daily_cap(content, tmp_path):
+    out, kept = tmp_path / "audio", tmp_path / "takes"
+    run(content, out, FakeEngine({("p/u1-a", "s"): [OutOfQuota("cap")]}), FakeEngine(), log=quiet, budget=0, takes_dir=kept)
+    gemini = FakeEngine()
+    run(content, out, gemini, FakeEngine(), log=quiet, budget=0, takes_dir=kept)
+    assert [c for c in gemini.calls if c[0] == "p/u1-a"] == [("p/u1-a", "s")]
+
+
+def test_a_kept_take_of_old_text_is_not_used(content, tmp_path):
+    out, kept = tmp_path / "audio", tmp_path / "takes"
+    run(content, out, FakeEngine({("p/u1-a", "s"): ["same", "same"]}), FakeEngine(), log=quiet, budget=0, takes_dir=kept)
+    edit_unit(content, "ar: إزيك؟", "ar: إزيك يا حبيبتي؟")
+    gemini = FakeEngine()
+    run(content, out, gemini, FakeEngine(), log=quiet, budget=0, takes_dir=kept)
+    assert [c for c in gemini.calls if c[0] == "p/u1-a"] == [("p/u1-a", "n"), ("p/u1-a", "s")]
+
+
+def test_rejected_takes_are_kept_to_listen_to(content, tmp_path):
+    kept = tmp_path / "takes"
+    run(content, tmp_path / "audio", FakeEngine({("p/u1-a", "n"): ["ramble"]}), FakeEngine(), log=quiet, takes_dir=kept)
+    assert [p.name for p in (kept / "rejected").rglob("*.wav")] == ["u1-a.n.take1.wav"]
+
+
+def test_main_keeps_takes_in_superpowers(content, tmp_path, monkeypatch):
+    m = fake_main(monkeypatch, tmp_path, FakeEngine({("p/u1-a", "s"): ["same", "same"]}), FakeEngine(), left=0)
+    monkeypatch.setattr(sys, "argv", ["make_audio.py"])
+    m.main()
+    assert list((tmp_path / ".superpowers" / "audio-takes").rglob("*.n.wav"))

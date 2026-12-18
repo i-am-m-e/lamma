@@ -419,8 +419,10 @@ class GeminiFailed(Exception):
         self.why = why
 
 
-def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=None, log=print):
-    """The first Gemini take that passes its checks, as (wav, rate, segments); else "refused" or "failed takes"."""
+def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=None, log=print, rejected: Path | None = None):
+    """The first Gemini take that passes its checks, as (wav, rate, segments); else "refused" or "failed takes".
+
+    With rejected, each take that fails its checks is saved there to listen to (it was paid for)."""
     for take in range(1, takes + 1):
         try:
             wav, rate = gemini(clip, pace)
@@ -435,6 +437,10 @@ def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=Non
         if fits(segs, clip.text, pace) and (natural is None or slower(natural, segs)):
             return wav, rate, segs
         log(f"  {clip.clip_id}.{pace} take {take}: {span(segs):.2f}s of speech, rejected")
+        if rejected is not None:
+            path = rejected / f"{clip.clip_id}.{pace}.take{take}.wav"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            sf.write(str(path), wav, rate)
     return "failed takes"
 
 
@@ -447,13 +453,35 @@ def _eleven_pair(clip: Clip, eleven: Engine) -> list[tuple[np.ndarray, int]]:
     return pair
 
 
-def make_clip(clip: Clip, gemini: Engine, eleven: Engine, takes: int = TAKES, log=print, eleven_ok: bool = True) -> Made:
+def make_clip(
+    clip: Clip, gemini: Engine, eleven: Engine, takes: int = TAKES, log=print, eleven_ok: bool = True, takes_dir: Path | None = None
+) -> Made:
     """Both paces from Gemini if it can; otherwise both from ElevenLabs, so a line keeps one voice.
 
+    With takes_dir, a natural take that passed waits there until its slow take does (through a cap or
+    failed slow takes, for another day), and rejected takes are saved under takes_dir/rejected.
     Raises GeminiFailed instead when ElevenLabs is not to be used. OutOfQuota and ElevenLabs errors are
     left to the caller."""
-    natural = _gemini_take(clip, gemini, "n", takes, log=log)
-    slow = _gemini_take(clip, gemini, "s", takes, natural=natural[2], log=log) if isinstance(natural, tuple) else natural
+    rejected = takes_dir / "rejected" if takes_dir else None
+    waiting = takes_dir / f"{clip.clip_id}.{_fingerprint(clip)[:12]}.n.wav" if takes_dir else None
+    if waiting is not None and waiting.exists():
+        wav, rate = sf.read(str(waiting), dtype="float32")
+        natural = (wav, rate, bursts(wav, rate))
+        log(f"  {clip.clip_id}.n: using the natural take kept from an earlier run")
+    else:
+        natural = _gemini_take(clip, gemini, "n", takes, log=log, rejected=rejected)
+        if waiting is not None and isinstance(natural, tuple):
+            for old in waiting.parent.glob(f"{waiting.name.split('.')[0]}.*.n.wav"):
+                old.unlink()
+            waiting.parent.mkdir(parents=True, exist_ok=True)
+            sf.write(str(waiting), natural[0], natural[1])
+    slow = (
+        _gemini_take(clip, gemini, "s", takes, natural=natural[2], log=log, rejected=rejected)
+        if isinstance(natural, tuple)
+        else natural
+    )
+    if isinstance(slow, tuple) and waiting is not None:
+        waiting.unlink(missing_ok=True)
     if isinstance(slow, tuple):
         return Made(
             (trim(natural[0], natural[1], natural[2]), natural[1]), (trim(slow[0], slow[1], slow[2]), slow[1]), "gemini"
@@ -474,6 +502,7 @@ def run(
     log: Callable[..., None] = print,
     budget: int | None = None,
     redo: list[str] | tuple[str, ...] = (),
+    takes_dir: Path | None = None,
 ) -> Report:
     """One day's run. budget: ElevenLabs characters left this month (None: no limit). redo: clip ids to
     remake, Gemini first; any Gemini can't reach today stay in report.redo_left."""
@@ -516,7 +545,7 @@ def run(
             # Gemini. A refusal may use the reserve.
             eleven_ok = (kind == "new" or (kind == "redo" and cid not in fresh)) and (left is None or left >= cost)
             try:
-                made = make_clip(clip, gemini, eleven, takes, log, eleven_ok=eleven_ok)
+                made = make_clip(clip, gemini, eleven, takes, log, eleven_ok=eleven_ok, takes_dir=takes_dir)
             except OutOfQuota as e:
                 report.stopped = str(e)
                 log(f"{tag} Gemini stopped: {e}")
@@ -730,7 +759,8 @@ def main() -> int:
         print(f"ElevenLabs balance unknown ({e}); not using ElevenLabs this run")
         budget = 0
 
-    report = run(content_dir, out_dir, gemini, eleven, log=log, budget=budget, redo=redo)
+    takes_dir = ROOT / ".superpowers" / "audio-takes"  # git-ignored: takes Gemini was paid for
+    report = run(content_dir, out_dir, gemini, eleven, log=log, budget=budget, redo=redo, takes_dir=takes_dir)
     if report.redo_left:
         queue_path.write_text("\n".join(report.redo_left) + "\n", encoding="utf-8")
     elif queue_path.exists():
