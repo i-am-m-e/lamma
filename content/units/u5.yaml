@@ -371,6 +371,24 @@ glossary:
   - ar: الله
     tr: allah
     en: "God (inshallah: God willing)"
+  - ar: تعالوا
+    tr: ta3alo
+    en: come here! (to both kids)
+  - ar: بسرعة
+    tr: bsor3a
+    en: quickly
+  - ar: شاطرة
+    tr: shatra
+    en: clever girl! Well done
+  - ar: بس
+    tr: bas
+    en: that's enough! Stop
+  - ar: بحبك
+    tr: ba7ebbek / ba7ebbak
+    en: I love you (to a girl / to a boy)
+  - ar: بحبكم
+    tr: ba7ebbko
+    en: I love you both
 dialogue:
   id: u5-dlg
   title: Playing with Farida and Youssef

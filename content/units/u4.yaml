@@ -370,6 +370,36 @@ glossary:
   - ar: معلقتين
     tr: ma3la2tein
     en: two spoons
+  - ar: اتفضل
+    tr: etfaddal
+    en: please, go ahead (to a man)
+  - ar: اتفضلوا
+    tr: etfaddalo
+    en: please, go ahead (to a group)
+  - ar: عيش
+    tr: 3eish
+    en: bread
+  - ar: فول
+    tr: ful
+    en: fava beans
+  - ar: طعمية
+    tr: ta3meyya
+    en: ta'meya (Egyptian falafel)
+  - ar: فراخ
+    tr: ferakh
+    en: chicken
+  - ar: لحمة
+    tr: la7ma
+    en: meat
+  - ar: سلطة
+    tr: salata
+    en: salad
+  - ar: كل
+    tr: kol
+    en: eat! (to a man)
+  - ar: كلوا
+    tr: kolo
+    en: eat! (to a group)
 dialogue:
   id: u4-dlg
   title: Molokhia at Khalto Samia's

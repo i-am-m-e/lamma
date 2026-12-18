@@ -350,6 +350,15 @@ glossary:
   - ar: السلامة
     tr: es-salama
     en: "safety (ma3a es-salama: goodbye)"
+  - ar: سامعني
+    tr: sam3eni
+    en: can you hear me? (to a man)
+  - ar: شايفني
+    tr: shayfeni
+    en: can you see me? (to a man)
+  - ar: وحشتني
+    tr: we7ashtenni
+    en: I missed you! (to a man)
 dialogue:
   id: u10-dlg
   title: A video call with Tata

@@ -377,6 +377,51 @@ glossary:
   - ar: تسلمي
     tr: teslami
     en: thank you, bless you (to a woman)
+  - ar: ماما
+    tr: mama
+    en: mom
+  - ar: بابا
+    tr: baba
+    en: dad
+  - ar: تيتة
+    tr: teta
+    en: grandma
+  - ar: جدو
+    tr: gedo
+    en: grandpa
+  - ar: عمو
+    tr: 3ammo
+    en: uncle (your dad's brother)
+  - ar: أخوكي
+    tr: akhooki
+    en: your brother (to a woman)
+  - ar: أخوك
+    tr: akhook
+    en: your brother (to a man)
+  - ar: أخوكو
+    tr: akhooko
+    en: your brother (to a group)
+  - ar: أخوها
+    tr: akhooha
+    en: her brother
+  - ar: أمي
+    tr: ommi
+    en: my mother
+  - ar: أمك
+    tr: ommek / ommak
+    en: your mother (to a woman / to a man)
+  - ar: أمكو
+    tr: ommoko
+    en: your mother (to a group)
+  - ar: كبير
+    tr: kbir
+    en: big, older (a man or boy)
+  - ar: كبيرة
+    tr: kbira
+    en: big, older (a woman or girl)
+  - ar: صغيرة
+    tr: soghayara
+    en: small, younger (a woman or girl)
 
 dialogue:
   id: u2-dlg

@@ -337,6 +337,12 @@ glossary:
   - ar: خالتو
     tr: khalto
     en: "Auntie (mum's sister)"
+  - ar: بالليل
+    tr: bel-leil
+    en: in the evening, at night
+  - ar: معلش
+    tr: ma3lesh
+    en: sorry, never mind
 dialogue:
   id: u7-dlg
   title: Plans with Khalto Samia

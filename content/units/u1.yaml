@@ -500,6 +500,21 @@ glossary:
   - ar: جاهز
     tr: gahez
     en: ready
+  - ar: إزيكو
+    tr: ezzayoko
+    en: how are you? (to a group)
+  - ar: وحشتني
+    tr: wa7ashtni
+    en: I missed you (to a man)
+  - ar: وحشتوني
+    tr: wa7ashtoni
+    en: I missed you (to a group)
+  - ar: والولاد
+    tr: wel-welad
+    en: and the kids?
+  - ar: يوصل
+    tr: yewsal
+    en: I'll pass it on
 
 dialogue:
   id: u1-dlg

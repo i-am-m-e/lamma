@@ -376,6 +376,48 @@ glossary:
   - ar: اتناشر
     tr: etnashar
     en: twelve
+  - ar: واحد
+    tr: wa7ed
+    en: one
+  - ar: ستة
+    tr: setta
+    en: six
+  - ar: سبعة
+    tr: sab3a
+    en: seven
+  - ar: تمانية
+    tr: tamanya
+    en: eight
+  - ar: تسعة
+    tr: tes3a
+    en: nine
+  - ar: حداشر
+    tr: 7edashar
+    en: eleven
+  - ar: خمستاشر
+    tr: khamastashar
+    en: fifteen
+  - ar: الحد
+    tr: el-7add
+    en: sunday
+  - ar: الاتنين
+    tr: el-etnein
+    en: monday
+  - ar: التلات
+    tr: et-talat
+    en: tuesday
+  - ar: الأربع
+    tr: el-arba3
+    en: wednesday
+  - ar: الخميس
+    tr: el-khamees
+    en: thursday
+  - ar: السبت
+    tr: es-sabt
+    en: saturday
+  - ar: امبارح
+    tr: embare7
+    en: yesterday
 dialogue:
   id: u3-dlg
   title: At the market with Dina

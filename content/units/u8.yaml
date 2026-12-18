@@ -286,6 +286,12 @@ glossary:
   - ar: عليا
     tr: 3alaya
     en: on me
+  - ar: مالكم
+    tr: malko
+    en: what's wrong? (to a group)
+  - ar: عجبك
+    tr: 3agabek / 3agabak
+    en: did you like it? (to a woman / to a man)
 dialogue:
   id: u8-dlg
   title: Hawawshi with Mai
