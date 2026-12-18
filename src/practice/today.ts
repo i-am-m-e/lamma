@@ -1,6 +1,7 @@
 import type { Content } from '../content/types';
 import { addDays, type Day } from '../domain/dates';
 import type { Progress } from '../domain/progress';
+import { chanceToday } from '../domain/srs';
 import { dueIn } from './questions';
 
 /** Review answers a day at most; the rest waits and is re-ranked tomorrow. */
@@ -19,6 +20,15 @@ export function waitingCount(c: Content, p: Progress, today: Day): number {
 export function todaysList(c: Content, p: Progress, today: Day): string[] {
   const left = Math.max(0, DAILY_LIMIT - (p.reviewsByDay[today] ?? 0));
   return dueIn(c, p.cards, today).slice(0, left);
+}
+
+/** Review everything: every phrase she has learned, the one she's most likely to have forgotten first. */
+export function everyLearned(c: Content, p: Progress, today: Day): string[] {
+  return Object.entries(p.cards)
+    .filter(([id]) => id in c.phrases)
+    .map(([id, card]) => [id, chanceToday(card, today)] as const)
+    .sort(([a, ra], [b, rb]) => ra - rb || (a < b ? -1 : a > b ? 1 : 0))
+    .map(([id]) => id);
 }
 
 /** `n` more Review answers today; days older than a week are dropped. */

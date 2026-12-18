@@ -12,7 +12,7 @@ import { addXp, type Progress } from '../domain/progress';
 import { grade, isTricky, memoryOf, stageOf, type Card } from '../domain/srs';
 import { buildReviewQuestions, type Q } from '../practice/questions';
 import { mulberry32 } from '../practice/rng';
-import { countReviews, ROUND_SIZE, roundsOf, todaysList, waitingCount } from '../practice/today';
+import { countReviews, everyLearned, ROUND_SIZE, roundsOf, todaysList, waitingCount } from '../practice/today';
 import { NewBadges } from './Badges';
 import { useApp } from './ctx';
 import { LeaveSheet, LessonHeader, MainButton, RotateCcw } from './kit';
@@ -72,11 +72,12 @@ const startOf = (r: Round): Phase => (r.tricky.length ? { kind: 'teach', at: 0 }
 /**
  * Today's review (design 6.3): the phrases most likely forgotten, up to 100 a day, in rounds of 20.
  * Each round is graded and saved when it ends; leaving mid-round loses only that round.
+ * With `all`, review everything: every learned phrase, due or not, outside the daily 100 and its All clear.
  */
-export function ReviewScreen({ seed }: { seed?: number }) {
+export function ReviewScreen({ seed, all = false }: { seed?: number; all?: boolean }) {
   const { content, progress, update, today, now } = useApp();
   const [base] = useState(() => seed ?? Date.now());
-  const [plan] = useState(() => roundsOf(todaysList(content, progress, today)));
+  const [plan] = useState(() => roundsOf((all ? everyLearned : todaysList)(content, progress, today)));
   const [n, setN] = useState(0);
   const [round, setRound] = useState<Round | null>(() => (plan.length ? roundQuestions(plan[0], 0, content, progress, base) : null));
   const [phase, setPhase] = useState<Phase>(() => (round ? startOf(round) : { kind: 'ask' }));
@@ -110,9 +111,10 @@ export function ReviewScreen({ seed }: { seed?: number }) {
     const stronger = changed.filter((id) => memoryOf(graded[id]).s > memoryOf(before[id]).s).length;
     const nowStrong = changed.filter((id) => stageOf(before[id]) < 3 && stageOf(graded[id]) >= 3).length;
     const xp = reviewRoundXp(round.ids.length, r.bestRun);
-    const after = countReviews({ ...progress, cards: { ...before, ...graded } }, day, round.ids.length);
+    const counted = (q: Progress, k: number) => (all ? q : countReviews(q, day, k));
+    const after = counted({ ...progress, cards: { ...before, ...graded } }, round.ids.length);
     const isLast = n === plan.length - 1;
-    const cleared = isLast && todaysList(content, after, day).length === 0;
+    const cleared = !all && isLast && todaysList(content, after, day).length === 0;
     const gained = xp.total + (cleared ? ALL_CLEAR_XP : 0);
     const ids = round.ids;
     const events = { perfectRound: ids.length >= ROUND_SIZE && ids.every((id) => r.firstTry[id] ?? true) };
@@ -122,7 +124,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
     update((p) => {
       const cards = { ...p.cards };
       for (const id of ids) if (p.cards[id]) cards[id] = grade(p.cards[id], r.firstTry[id] ?? true, day, easy.has(id));
-      return awardPlates(content, awardBadges(content, addXp(countReviews({ ...p, cards }, day, ids.length), gained, day), day, events).p, day);
+      return awardPlates(content, awardBadges(content, addXp(counted({ ...p, cards }, ids.length), gained, day), day, events).p, day);
     });
     setLast({ answered: ids.length, right: ids.filter((id) => r.firstTry[id] ?? true).length, xp: xp.total, stronger, nowStrong, badges, prizes, xpToday: finished.xpByDay[day] ?? 0, streak: streak(finished.xpByDay, day).count });
     setWon((w) => [...w, ...badges]);
@@ -184,7 +186,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
               <span style={{ width: `${(100 * done) / (done + left)}%` }} />
             </div>
             <p class="left-today">
-              {left} left today{last.nowStrong > 0 ? ` · ${last.nowStrong} now strong` : ''}
+              {left} left{all ? '' : ' today'}{last.nowStrong > 0 ? ` · ${last.nowStrong} now strong` : ''}
             </p>
             <MasriLine line={last.xpToday >= GLASS_XP ? GLASS_LINE : TEA_LINE} />
             {plain.length > 0 && <NewBadges ids={plain} />}
@@ -215,7 +217,7 @@ export function ReviewScreen({ seed }: { seed?: number }) {
             <div class="glass-stage">
               <TeaGlass xp={xpToday} from={last.prizes.from} streak={last.streak} cubes={last.prizes.cubes} size={150} />
             </div>
-            <h1>{tally.cleared ? 'All clear' : "That's today's review"}</h1>
+            <h1>{tally.cleared ? 'All clear' : all ? 'Everything reviewed' : "That's today's review"}</h1>
             <p class="mabrook">
               <span class="ar" lang="ar" dir="rtl">
                 مبروك!

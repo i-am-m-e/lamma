@@ -246,3 +246,15 @@ test('the round that fills the glass pours it, then shows the full glass and its
   expect(screen.queryByRole('heading', { name: 'Perfect round' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Leave' })).toBeTruthy();
 });
+
+test('review everything: every learned phrase, weakest first, even when none is due, and outside the daily 100', () => {
+  const progress = dueProgress(30, { due: '2026-12-20' });
+  const app = renderWithApp(<ReviewScreen seed={5} all />, { content: c, progress });
+  playRound(roundQuestions(ids.slice(0, 20), 0, c, progress, 5));
+  const p = app.progress();
+  for (const id of ids.slice(0, 20)) expect(p.cards[id].r).toBe(TODAY);
+  for (const id of ids.slice(20)) expect(p.cards[id]).toEqual(progress.cards[id]);
+  expect(p.reviewsByDay[TODAY]).toBeUndefined();
+  expect(screen.getByText('Round 1 done')).toBeTruthy();
+  expect(screen.getByText('10 left')).toBeTruthy();
+});
