@@ -80,11 +80,13 @@ class FakeEngine:
     def __init__(self, script=None):
         self.script = {k: list(v) for k, v in (script or {}).items()}
         self.calls: list[tuple[str, str]] = []
-        self.strict: list[bool] = []  # per call: was the strict prompt asked for?
+        self.strict: list[bool] = []  # per call: was the strict request asked for?
+        self.attempts: list[int] = []  # per call: which strict attempt (1 for the usual prompt)
 
-    def __call__(self, clip, pace, strict=False):
+    def __call__(self, clip, pace, strict=False, attempt=1):
         self.calls.append((clip.clip_id, pace))
         self.strict.append(strict)
+        self.attempts.append(attempt)
         queue = self.script.get((clip.clip_id, pace)) or []
         outcome = queue.pop(0) if queue else "clean"
         if isinstance(outcome, BaseException):
@@ -827,11 +829,28 @@ def test_a_short_line_starts_with_the_strict_request(content, tmp_path):
     assert [s for c, s in zip(gemini.calls, gemini.strict) if c[0] == "p/u1-a"] == [True, True]
 
 
-def test_a_failed_strict_take_is_retried_with_the_usual_prompt(content, tmp_path):
-    gemini = FakeEngine({("p/u1-a", "n"): ["ramble"], ("p/u1-b", "n"): [RuntimeError("Gemini HTTP 400: bad")]})
+def test_every_take_of_a_short_line_is_strict(content, tmp_path):
+    gemini = FakeEngine({("p/u1-a", "n"): ["ramble"], ("p/u1-a", "s"): ["same"], ("p/u1-b", "n"): [RuntimeError("Gemini HTTP 500")]})
     run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet)
-    for clip in ("p/u1-a", "p/u1-b"):
-        assert [s for c, s in zip(gemini.calls, gemini.strict) if c == (clip, "n")] == [True, False]
+    for clip, pace in (("p/u1-a", "n"), ("p/u1-a", "s"), ("p/u1-b", "n")):
+        asked = [(s, a) for c, s, a in zip(gemini.calls, gemini.strict, gemini.attempts) if c == (clip, pace)]
+        assert asked == [(True, 1), (True, 2)]
+
+
+def test_short_lines_wait_for_another_night_after_failing_in_a_row(content, tmp_path):
+    edit_unit(content, "voiceText: نوّرتي!", "voiceText: نوّرتي البيت يا حبيبتي النهارده!")  # p/u1-b is long now
+    gemini = FakeEngine({("p/u1-a", "s"): ["same", "same"]})  # the first short line fails its slow takes
+    report = run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet, budget=0, short_give_up=1)
+    assert {c for c, _ in gemini.calls} == {"p/u1-a", "p/u1-b"}  # the long line still gets made
+    assert "p/u1-b.n" in report.made and "d/u1-dlg/l01" in report.waiting and "p/u1-a" in report.waiting
+
+
+def test_a_short_line_that_works_resets_the_count(content, tmp_path):
+    line = "    - { id: l01, speaker: tata, ar: أهلا, tr: ahlan, en: Hi }"
+    edit_unit(content, line, line + "\n    - { id: l02, speaker: tata, ar: يلا, tr: yalla, en: Come on }")
+    gemini = FakeEngine({("p/u1-a", "s"): ["same", "same"], ("d/u1-dlg/l01", "s"): ["same", "same"]})
+    report = run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet, short_give_up=2)
+    assert "p/u1-b.n" in report.made and "d/u1-dlg/l02.n" in report.made  # p/u1-b worked in between
 
 
 def test_a_take_not_slower_is_retried_with_the_usual_prompt(content, tmp_path):
@@ -849,7 +868,7 @@ def interactions_ok(data: bytes, mime="audio/wav"):
 
 def test_gemini_strict_request_sends_the_line_alone_with_style_on_the_side():
     post = FakePost(interactions_ok(wav_bytes()))
-    wav, rate = gemini(post)(Clip("p/x", "إزيِّك؟", "Leda", "el", "a seven-year-old girl"), "s", strict=True)
+    wav, rate = gemini(post)(Clip("p/x", "إزيِّك؟", "Leda", "el", "a seven-year-old girl"), "n", strict=True)
     url, headers, body = post.calls[0]
     assert url == "https://generativelanguage.googleapis.com/v1beta/interactions" and KEY not in url
     assert headers["x-goog-api-key"] == KEY
@@ -860,10 +879,31 @@ def test_gemini_strict_request_sends_the_line_alone_with_style_on_the_side():
     assert text["type"] == "text" and text["text"] == "إزيك؟"  # the line alone, vowel marks removed
     [meta] = text["annotations"]
     assert meta["type"] == "speech_metadata"
-    assert meta["style"] == GEMINI_PROMPTS["s"].rstrip(":") + ". Sound like a seven-year-old girl"
+    assert meta["style"] == GEMINI_PROMPTS["n"].rstrip(":") + ". Sound like a seven-year-old girl"
     assert body["response_format"] == {"type": "audio"}
     assert body["generation_config"]["speech_config"] == [{"voice": "Leda"}]
     assert rate == 24000 and len(wav) == int(0.6 * 24000)
+
+
+def strict_text(call):
+    return call[2]["input"][0]["content"][0]
+
+
+def test_gemini_strict_slow_take_asks_plainly_for_slow_speech_with_pauses():
+    from make_audio import SLOW_STYLES
+
+    post = FakePost(*[interactions_ok(wav_bytes()) for _ in range(3)])
+    engine = gemini(post)
+    engine(Clip("p/x", "مين دُول؟", "Leda", "el"), "s", strict=True)
+    engine(Clip("p/x", "مين دُول؟", "Leda", "el", "an older woman"), "s", strict=True, attempt=2)
+    engine(Clip("p/x", "بابا", "Leda", "el"), "s", strict=True, attempt=2)
+    first, second, one_word = (strict_text(c) for c in post.calls)
+    assert first["text"] == "مين <short pause> دول؟" and second["text"] == "مين <short pause> دول؟"
+    assert one_word["text"] == "بابا"
+    assert first["annotations"][0]["style"] == SLOW_STYLES[0]
+    assert second["annotations"][0]["style"] == SLOW_STYLES[1] + ", like an older woman"
+    assert SLOW_STYLES[0].startswith("speaking slowly") and "very slowly" in SLOW_STYLES[1]
+    assert all("Egyptian" in style for style in SLOW_STYLES)
 
 
 def test_gemini_strict_reply_without_audio_is_a_failed_take_not_a_refusal():

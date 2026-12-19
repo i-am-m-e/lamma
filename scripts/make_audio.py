@@ -63,7 +63,15 @@ ELEVEN_CUES = {  # ElevenLabs counts these as characters; the owner preferred th
 # wording in a separate style field (Google's Interactions API). Short lines start with it; other lines get it
 # after a take that ran far too long. The wording is GEMINI_PROMPTS, so the fingerprint (_WORDING) is unchanged
 # and no clip that is already good gets remade.
-SHORT_WORDS = 3  # a line of up to this many words starts with the strict request
+SHORT_WORDS = 3  # every take of a line this short uses the strict request; longer lines start with the usual prompt
+# The strict slow take: Google's docs set pace with a short style ("speaking slowly") and <short pause> tags
+# between words; the long slow prompt came back no slower than the natural take. A second attempt asks more
+# firmly. Kept out of the fingerprint, like the strict request itself.
+SLOW_STYLES = (
+    "speaking slowly, in an Egyptian Cairene accent",
+    "speaking very slowly and deliberately, drawing out each syllable, in an Egyptian Cairene accent",
+)
+SHORT_GIVE_UP = 5  # short lines failing in a row before a run leaves the rest of them for another night
 RESERVE = 1000  # ElevenLabs characters kept for lines Gemini refuses or garbles
 _WORDING = hashlib.sha1(json.dumps([GEMINI_PROMPTS, ELEVEN_CUES], sort_keys=True).encode("utf-8")).hexdigest()[:8]
 PIPELINE = f"v3 {GEMINI_MODEL} takes={TAKES} wording={_WORDING}"
@@ -310,8 +318,12 @@ def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.mono
             raise RuntimeError(f"Gemini HTTP {status}: {message}")
         raise OutOfQuota("Gemini: still rate-limited after 5 tries")
 
-    def strict_engine(clip: Clip, pace: Pace, line: str) -> tuple[np.ndarray, int]:
-        style = GEMINI_PROMPTS[pace].rstrip(":") + (f". Sound like {clip.style}" if clip.style else "")
+    def strict_engine(clip: Clip, pace: Pace, line: str, attempt: int) -> tuple[np.ndarray, int]:
+        if pace == "s":
+            style = SLOW_STYLES[min(attempt, len(SLOW_STYLES)) - 1] + (f", like {clip.style}" if clip.style else "")
+            line = " <short pause> ".join(line.split())
+        else:
+            style = GEMINI_PROMPTS[pace].rstrip(":") + (f". Sound like {clip.style}" if clip.style else "")
         text = {"type": "text", "text": line, "annotations": [{"type": "speech_metadata", "style": style}]}
         body = {
             "model": GEMINI_MODEL,
@@ -332,10 +344,10 @@ def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.mono
         mime = audio[-1].get("mime_type") or audio[-1].get("mimeType") or "audio/wav"
         return _decode(mime, base64.b64decode(audio[-1]["data"]))
 
-    def engine(clip: Clip, pace: Pace, strict: bool = False) -> tuple[np.ndarray, int]:
+    def engine(clip: Clip, pace: Pace, strict: bool = False, attempt: int = 1) -> tuple[np.ndarray, int]:
         line = VOWEL_MARKS.sub("", clip.text)
         if strict:
-            return strict_engine(clip, pace, line)
+            return strict_engine(clip, pace, line, attempt)
         prompt = GEMINI_PROMPTS[pace]
         if clip.style:
             prompt = prompt.rstrip(":") + f". Sound like {clip.style}:"
@@ -457,20 +469,25 @@ class GeminiFailed(Exception):
         self.why = why
 
 
+def is_short(clip: Clip) -> bool:
+    return len(clip.text.split()) <= SHORT_WORDS
+
+
 def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=None, log=print, rejected: Path | None = None):
     """The first Gemini take that passes its checks, as (wav, rate, segments); else "refused" or "failed takes".
 
     With rejected, each take that fails its checks is saved there to listen to (it was paid for)."""
-    strict = len(clip.text.split()) <= SHORT_WORDS
+    short = is_short(clip)
+    strict = short
     for take in range(1, takes + 1):
         try:
-            wav, rate = gemini(clip, pace, strict=strict) if strict else gemini(clip, pace)
+            wav, rate = gemini(clip, pace, strict=True, attempt=take) if strict else gemini(clip, pace)
         except Refused as e:
             log(f"  {clip.clip_id}.{pace}: {e}")
             return "refused"
         except RuntimeError as e:
             log(f"  {clip.clip_id}.{pace} take {take}{' (strict)' if strict else ''}: {e}")
-            strict = False
+            strict = short
             continue
         wav = np.asarray(wav, dtype=np.float32)
         segs = bursts(wav, rate)
@@ -479,7 +496,8 @@ def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=Non
         log(f"  {clip.clip_id}.{pace} take {take}{' (strict)' if strict else ''}: {span(segs):.2f}s of speech, rejected")
         # after the strict request, the usual prompt; after a far-too-long usual take (likely the
         # instructions read aloud), the strict request
-        strict = not strict and too_long(segs, clip.text, pace)
+        # (a short line never goes back to the usual prompt: it reads the instructions aloud)
+        strict = short or (not strict and too_long(segs, clip.text, pace))
         if rejected is not None:
             path = rejected / f"{clip.clip_id}.{pace}.take{take}.wav"
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -546,9 +564,12 @@ def run(
     budget: int | None = None,
     redo: list[str] | tuple[str, ...] = (),
     takes_dir: Path | None = None,
+    short_give_up: int = SHORT_GIVE_UP,
 ) -> Report:
     """One day's run. budget: ElevenLabs characters left this month (None: no limit). redo: clip ids to
-    remake, Gemini first; any Gemini can't reach today stay in report.redo_left."""
+    remake, Gemini first; any Gemini can't reach today stay in report.redo_left. After short_give_up short
+    lines in a row fail their Gemini takes, the rest of the short lines wait for another night, so the
+    day's requests go to longer lines instead."""
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / "manifest.json"
     old = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
@@ -579,10 +600,15 @@ def run(
             if c.clip_id not in redo_ids_ and c.clip_id in fresh and manifest[c.clip_id].get("why") == why
         ]
     remade: set[str] = set()
+    short_fails = 0
 
     for i, (clip, kind) in enumerate(queue, 1):
         cid, fp, cost, tag = clip.clip_id, _fingerprint(clip), eleven_cost(clip), f"[{i}/{len(queue)}]"
         made = None
+        if not report.stopped and is_short(clip) and short_fails >= short_give_up:
+            if kind == "new":
+                report.waiting.append(cid)
+            continue
         if not report.stopped:
             # ElevenLabs only for a line with no usable audio: a flagged line that still has some waits for
             # Gemini. A refusal may use the reserve.
@@ -593,6 +619,10 @@ def run(
                 report.stopped = str(e)
                 log(f"{tag} Gemini stopped: {e}")
             except GeminiFailed as e:
+                if is_short(clip) and e.why == "failed takes":
+                    short_fails += 1
+                    if short_fails == short_give_up:
+                        log(f"{tag} {short_fails} short lines in a row failed; the rest of them wait for another night")
                 if kind == "upgrade":  # keep the ElevenLabs clips; Gemini tries again another day unless it refused
                     manifest[cid]["why"] = e.why
                     save()
@@ -604,6 +634,8 @@ def run(
                 report.failed.append(f"{cid}: {e}")
                 log(f"{tag} {cid} FAILED: {e}")
                 continue
+        if made is not None and is_short(clip):  # Gemini made it: start counting again; handed off: one more
+            short_fails = 0 if made.engine == "gemini" else short_fails + (made.why == "failed takes")
         if made is None:  # Gemini is done for today: only new or changed lines go to ElevenLabs
             if kind != "new":
                 continue
