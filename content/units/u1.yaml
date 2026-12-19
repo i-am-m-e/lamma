@@ -22,12 +22,12 @@ lessons:
         to: m
         forms: [u1-ezzayek, u1-ezzayoko]
       - id: u1-ezzayoko
-        ar: إزيكو؟
-        tr: ezzayoko?
+        ar: إزيكم؟
+        tr: ezzayokom?
         en: How are you? (to a group)
         to: pl
         forms: [u1-ezzayek, u1-ezzayak]
-        note: Also written إزيكم.
+        note: You will also hear إزيكو (ezzayoko).
       - id: u1-3amla-eh
         ar: عاملة إيه؟
         tr: 3amla eh?
@@ -210,8 +210,8 @@ lessons:
         to: m
         forms: [u1-ba3d-eznek, u1-ba3d-eznoko]
       - id: u1-ba3d-eznoko
-        ar: بعد إذنكو
-        tr: ba3d eznoko
+        ar: بعد إذنكم
+        tr: ba3d eznokom
         en: Excuse me (to a group)
         to: pl
         forms: [u1-ba3d-eznek, u1-ba3d-eznak]
@@ -236,8 +236,8 @@ lessons:
         to: m
         forms: [u1-allah-ysallemek, u1-allah-ysallemko]
       - id: u1-allah-ysallemko
-        ar: الله يسلّمكو
-        tr: allah ysallemko
+        ar: الله يسلّمكم
+        tr: allah ysallemkom
         en: Goodbye (reply, to a group)
         to: pl
         forms: [u1-allah-ysallemek, u1-allah-ysallemak]
@@ -262,8 +262,8 @@ lessons:
         to: m
         forms: [u1-ashoufek, u1-ashoufko]
       - id: u1-ashoufko
-        ar: أشوفكو بكرة
-        tr: ashoufko bokra
+        ar: أشوفكم بكرة
+        tr: ashoufkom bokra
         en: See you tomorrow (to a group)
         to: pl
         forms: [u1-ashoufek, u1-ashoufak]
@@ -410,8 +410,8 @@ glossary:
   - ar: إذنك
     tr: eznek / eznak
     en: your permission (to a woman / to a man)
-  - ar: إذنكو
-    tr: eznoko
+  - ar: إذنكم
+    tr: eznokom
     en: your permission (to a group)
   - ar: مع
     tr: ma3a
@@ -425,8 +425,8 @@ glossary:
   - ar: يسلّمك
     tr: ysallemek / ysallemak
     en: keep you safe (to a woman / to a man)
-  - ar: يسلّمكو
-    tr: ysallemko
+  - ar: يسلّمكم
+    tr: ysallemkom
     en: keep you safe (to a group)
   - ar: شكرا
     tr: shokran
@@ -440,8 +440,8 @@ glossary:
   - ar: أشوفك
     tr: ashoufek / ashoufak
     en: I'll see you (to a woman / to a man)
-  - ar: أشوفكو
-    tr: ashoufko
+  - ar: أشوفكم
+    tr: ashoufkom
     en: I'll see you (to a group)
   - ar: بكرة
     tr: bokra
@@ -500,8 +500,8 @@ glossary:
   - ar: جاهز
     tr: gahez
     en: ready
-  - ar: إزيكو
-    tr: ezzayoko
+  - ar: إزيكم
+    tr: ezzayokom
     en: how are you? (to a group)
   - ar: وحشتني
     tr: wa7ashtni
@@ -583,8 +583,8 @@ dialogue:
       wrong:
         - ar: أهلا يا فريدة! إزيَّك يا حبيبي؟
           tr: ahlan ya Farida! ezzayak ya 7abibi?
-        - ar: أهلا يا فريدة! إزيكو؟
-          tr: ahlan ya Farida! ezzayoko?
+        - ar: أهلا يا فريدة! إزيكم؟
+          tr: ahlan ya Farida! ezzayokom?
     - id: l10
       speaker: farida
       ar: كويسة!

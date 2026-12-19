@@ -146,7 +146,7 @@ lessons:
         forms: [u5-khalli-balek, u5-khallo-balko]
       - id: u5-khallo-balko
         ar: خلوا بالكم!
-        tr: khallo balko!
+        tr: khallo balkom!
         en: Careful, both of you!
         to: pl
         forms: [u5-khalli-balek, u5-khalli-balak]
@@ -214,7 +214,7 @@ lessons:
         forms: [u5-ba7ebbek, u5-ba7ebbko]
       - id: u5-ba7ebbko
         ar: بحبكم
-        tr: ba7ebbko
+        tr: ba7ebbkom
         en: I love you both
         to: pl
         forms: [u5-ba7ebbek, u5-ba7ebbak]
@@ -270,7 +270,7 @@ glossary:
     tr: khallo
     en: keep (to a group)
   - ar: بالكم
-    tr: balko
+    tr: balkom
     en: your mind (to a group)
   - ar: كده
     tr: keda
@@ -387,7 +387,7 @@ glossary:
     tr: ba7ebbek / ba7ebbak
     en: I love you (to a girl / to a boy)
   - ar: بحبكم
-    tr: ba7ebbko
+    tr: ba7ebbkom
     en: I love you both
 dialogue:
   id: u5-dlg
