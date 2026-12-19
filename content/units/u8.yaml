@@ -1,0 +1,407 @@
+# Unit 8: feelings and opinions. Same rules as u1.yaml: block style, and a vowel mark (kasra for a woman,
+# fatha for a man) wherever the two forms are otherwise spelled alike.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 8
+title: Feelings and opinions
+titleAr: مشاعر وآراء
+lessons:
+  - title: What's wrong?
+    phrases:
+      - id: u8-malek
+        ar: مالِك؟
+        tr: malek?
+        en: What's wrong? (to a woman)
+        to: f
+        forms: [u8-malak, u8-malko]
+      - id: u8-malak
+        ar: مالَك؟
+        tr: malak?
+        en: What's wrong? (to a man)
+        to: m
+        forms: [u8-malek, u8-malko]
+      - id: u8-malko
+        ar: مالكم؟
+        tr: malkom?
+        en: What's wrong? (to a group)
+        to: pl
+        forms: [u8-malek, u8-malak]
+      - id: u8-ana-mabsoota
+        ar: أنا مبسوطة
+        tr: ana mabsoota
+        en: I'm happy
+        to: self
+        note: A man says mabsoot.
+      - id: u8-ana-ta3bana
+        ar: أنا تعبانة
+        tr: ana ta3bana
+        en: I'm tired
+        to: self
+  - title: Hungry and thirsty
+    phrases:
+      - id: u8-ana-ga3ana
+        ar: أنا جعانة
+        tr: ana ga3ana
+        en: I'm hungry
+        to: self
+        note: A man says ga3an, and 3atshan, zah2an.
+      - id: u8-ana-3atshana
+        ar: أنا عطشانة
+        tr: ana 3atshana
+        en: I'm thirsty
+        to: self
+      - id: u8-ana-zah2ana
+        ar: أنا زهقانة
+        tr: ana zah2ana
+        en: I'm bored
+        to: self
+      - id: u8-shwayya
+        ar: شوية
+        tr: shwayya
+        en: A little
+        to: any
+  - title: Did you like it?
+    phrases:
+      - id: u8-3agabek
+        ar: عجبِك؟
+        tr: 3agabek?
+        en: Did you like it? (to a woman)
+        to: f
+        forms: [u8-3agabak]
+        replies: [u8-3agabni-awi]
+      - id: u8-3agabak
+        ar: عجبَك؟
+        tr: 3agabak?
+        en: Did you like it? (to a man)
+        to: m
+        forms: [u8-3agabek]
+        replies: [u8-3agabni-awi]
+      - id: u8-3agabni-awi
+        ar: عجبني أوي!
+        tr: 3agabni awi!
+        en: I loved it!
+        to: any
+        note: Word for word, "it pleased me a lot".
+      - id: u8-ma-3agabneesh
+        ar: ما عجبنيش
+        tr: ma 3agabneesh
+        en: I didn't like it
+        to: any
+  - title: What do you think?
+    phrases:
+      - id: u8-ra2yek-eh
+        ar: رأيِك إيه؟
+        tr: ra2yek eh?
+        en: What do you think? (to a woman)
+        to: f
+        forms: [u8-ra2yak-eh]
+      - id: u8-ra2yak-eh
+        ar: رأيَك إيه؟
+        tr: ra2yak eh?
+        en: What do you think? (to a man)
+        to: m
+        forms: [u8-ra2yek-eh]
+      - id: u8-fekra-7elwa
+        ar: فكرة حلوة!
+        tr: fekra 7elwa!
+        en: Good idea!
+        to: any
+      - id: u8-mesh-3arfa
+        ar: مش عارفة
+        tr: mesh 3arfa
+        en: I don't know
+        to: self
+        note: A man says mesh 3aref.
+  - title: Don't be upset
+    phrases:
+      - id: u8-ana-za3lana
+        ar: أنا زعلانة
+        tr: ana za3lana
+        en: I'm upset
+        to: self
+      - id: u8-ma-teza3leesh
+        ar: ما تزعليش
+        tr: ma teza3leesh
+        en: Don't be upset (to a woman)
+        to: f
+        forms: [u8-ma-teza3alsh]
+      - id: u8-ma-teza3alsh
+        ar: ما تزعلش
+        tr: ma teza3alsh
+        en: Don't be upset (to a man)
+        to: m
+        forms: [u8-ma-teza3leesh]
+      - id: u8-inshallah-kheir
+        ar: إن شاء الله خير
+        tr: inshallah kheir
+        en: It'll be fine, God willing
+        to: any
+  - title: I love it
+    phrases:
+      - id: u8-ba7ebb-el-akl-el-masri
+        ar: بحب الأكل المصري
+        tr: ba7ebb el-akl el-masri
+        en: I love Egyptian food
+        to: any
+      - id: u8-bamoot-fel-molokheyya
+        ar: بموت في الملوخية
+        tr: bamoot fel-molokheyya
+        en: I'm crazy about molokhia
+        to: any
+        note: Word for word, "I die in it". Said with a smile.
+      - id: u8-bgad
+        ar: بجد؟
+        tr: bgad?
+        en: Really?
+        to: any
+glossary:
+  - ar: أنا
+    tr: ana
+    en: I
+  - ar: مبسوطة
+    tr: mabsoota
+    en: happy (a woman)
+  - ar: تعبانة
+    tr: ta3bana
+    en: tired (a woman)
+  - ar: جعانة
+    tr: ga3ana
+    en: hungry (a woman)
+  - ar: عطشانة
+    tr: 3atshana
+    en: thirsty (a woman)
+  - ar: زهقانة
+    tr: zah2ana
+    en: bored (a woman)
+  - ar: عجبني
+    tr: 3agabni
+    en: I liked it
+  - ar: أوي
+    tr: awi
+    en: very, so
+  - ar: ما
+    tr: ma
+    en: not (with -sh)
+  - ar: عجبنيش
+    tr: 3agabneesh
+    en: "I didn't like it (with ma)"
+  - ar: رأيك
+    tr: ra2yek / ra2yak
+    en: your opinion (a woman / a man)
+  - ar: إيه
+    tr: eh
+    en: what
+  - ar: فكرة
+    tr: fekra
+    en: idea
+  - ar: حلوة
+    tr: 7elwa
+    en: nice, good (a feminine thing)
+  - ar: مش
+    tr: mesh
+    en: not
+  - ar: عارفة
+    tr: 3arfa
+    en: know (a woman)
+  - ar: زعلانة
+    tr: za3lana
+    en: upset (a woman)
+  - ar: تزعليش
+    tr: teza3leesh
+    en: be upset (to a woman, with ma)
+  - ar: تزعلش
+    tr: teza3alsh
+    en: be upset (to a man, with ma)
+  - ar: إن
+    tr: in
+    en: if
+  - ar: شاء
+    tr: sha2
+    en: wills
+  - ar: الله
+    tr: allah
+    en: God
+  - ar: خير
+    tr: kheir
+    en: good
+  - ar: بحب
+    tr: ba7ebb
+    en: I love, I like
+  - ar: الأكل
+    tr: el-akl
+    en: the food
+  - ar: المصري
+    tr: el-masri
+    en: Egyptian
+  - ar: بموت
+    tr: bamoot
+    en: "I die (bamoot fi: I'm crazy about)"
+  - ar: في
+    tr: fi
+    en: in, about
+  - ar: الملوخية
+    tr: el-molokheyya
+    en: molokhia
+  - ar: مالك
+    tr: malek / malak
+    en: "what's wrong with you (a woman / a man)"
+  - ar: إنتي
+    tr: enti
+    en: you (a woman)
+  - ar: لأ
+    tr: la2
+    en: no
+  - ar: كويسة
+    tr: kwayesa
+    en: fine, well (a woman)
+  - ar: بس
+    tr: bas
+    en: just, but
+  - ar: شوية
+    tr: shwayya
+    en: a little
+  - ar: يلا
+    tr: yalla
+    en: "come on, let's"
+  - ar: ناكل
+    tr: nakol
+    en: we eat
+  - ar: حواوشي
+    tr: 7awawshi
+    en: hawawshi
+  - ar: الحواوشي
+    tr: el-7awawshi
+    en: the hawawshi
+  - ar: بجد
+    tr: bgad
+    en: really, seriously
+  - ar: وأنا
+    tr: w ana
+    en: and I, and me
+  - ar: كمان
+    tr: kaman
+    en: too, also
+  - ar: الحساب
+    tr: el-7esab
+    en: the bill
+  - ar: عليا
+    tr: 3alaya
+    en: on me
+  - ar: مالكم
+    tr: malkom
+    en: what's wrong? (to a group)
+  - ar: عجبك
+    tr: 3agabek / 3agabak
+    en: did you like it? (to a woman / to a man)
+dialogue:
+  id: u8-dlg
+  title: Hawawshi with Mai
+  lines:
+    - id: l01
+      speaker: mai
+      ar: مالِك؟ إنتي تعبانة؟
+      tr: malek? enti ta3bana?
+      en: What's wrong? Are you tired?
+    - id: l02
+      speaker: me
+      ar: لأ، أنا كويسة. بس جعانة شوية.
+      tr: la2, ana kwayesa. bas ga3ana shwayya.
+      en: No, I'm fine. Just a little hungry.
+      wrong:
+        - ar: لأ، أنا كويس. بس جعان شوية.
+          tr: la2, ana kwayes. bas ga3an shwayya.
+        - ar: ما تزعليش.
+          tr: ma teza3leesh.
+    - id: l03
+      speaker: mai
+      ar: يلا ناكل حواوشي!
+      tr: yalla nakol 7awawshi!
+      en: Let's have hawawshi!
+    - id: l04
+      speaker: me
+      ar: فكرة حلوة!
+      tr: fekra 7elwa!
+      en: Good idea!
+      wrong:
+        - ar: ما عجبنيش.
+          tr: ma 3agabneesh.
+        - ar: رأيَك إيه؟
+          tr: ra2yak eh?
+    - id: l05
+      speaker: mai
+      ar: عجبِك؟
+      tr: 3agabek?
+      en: Do you like it?
+    - id: l06
+      speaker: me
+      ar: عجبني أوي! بموت في الحواوشي.
+      tr: 3agabni awi! bamoot fel-7awawshi.
+      en: I love it! I'm crazy about hawawshi.
+      wrong:
+        - ar: عجبَك أوي!
+          tr: 3agabak awi!
+        - ar: أنا زعلانة.
+          tr: ana za3lana.
+    - id: l07
+      speaker: mai
+      ar: رأيِك إيه في الأكل المصري؟
+      tr: ra2yek eh fel-akl el-masri?
+      en: What do you think of Egyptian food?
+    - id: l08
+      speaker: me
+      ar: بحب الأكل المصري أوي!
+      tr: ba7ebb el-akl el-masri awi!
+      en: I love Egyptian food!
+      wrong:
+        - ar: رأيِك إيه؟
+          tr: ra2yek eh?
+        - ar: أنا زهقانة.
+          tr: ana zah2ana.
+    - id: l09
+      speaker: mai
+      ar: بجد؟ أنا مبسوطة أوي!
+      tr: bgad? ana mabsoota awi!
+      en: Really? I'm so happy!
+    - id: l10
+      speaker: me
+      ar: وأنا كمان مبسوطة.
+      tr: w ana kaman mabsoota.
+      en: I'm happy too.
+      wrong:
+        - ar: وأنا كمان مبسوط.
+          tr: w ana kaman mabsoot.
+        - ar: وأنا كمان تعبانة.
+          tr: w ana kaman ta3bana.
+    - id: l11
+      speaker: mai
+      ar: يلا، الحساب عليا!
+      tr: yalla, el-7esab 3alaya!
+      en: OK, the bill's on me!
+    - id: l12
+      speaker: me
+      ar: لأ، عليا أنا!
+      tr: la2, 3alaya ana!
+      en: No, it's on me!
+      wrong:
+        - ar: أنا جعانة!
+          tr: ana ga3ana!
+        - ar: مالِك؟
+          tr: malek?
+  questions:
+    - q: How does she feel at the start?
+      options:
+        - Upset
+        - A little hungry
+        - Bored
+      answer: 1
+    - q: What do they eat?
+      options:
+        - Hawawshi
+        - Koshari
+        - Molokhia
+      answer: 0
+    - q: Who wants to pay the bill?
+      options:
+        - Only Mai
+        - Only you
+        - Both of you
+      answer: 2

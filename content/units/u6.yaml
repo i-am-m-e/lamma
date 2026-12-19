@@ -1,0 +1,457 @@
+# Unit 6: what did you do? (the past). Same rules as u1.yaml: block style, and a vowel mark (kasra for a
+# woman, fatha for a man) wherever the two forms are otherwise spelled alike.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 6
+title: What did you do?
+titleAr: عملتي إيه؟
+lessons:
+  - title: What did you do today?
+    phrases:
+      - id: u6-3amalti-eh
+        ar: عملتي إيه النهارده؟
+        tr: 3amalti eh en-naharda?
+        en: What did you do today? (to a woman)
+        to: f
+        forms: [u6-3amalt-eh, u6-3amalto-eh]
+        replies: [u6-3amalt-shoghl-keteer]
+        note: For "I did", drop the -i. 3amalt means "I did" and "you did" (to a man).
+      - id: u6-3amalt-eh
+        ar: عملت إيه النهارده؟
+        tr: 3amalt eh en-naharda?
+        en: What did you do today? (to a man)
+        to: m
+        forms: [u6-3amalti-eh, u6-3amalto-eh]
+        replies: [u6-3amalt-shoghl-keteer]
+      - id: u6-3amalto-eh
+        ar: عملتوا إيه النهارده؟
+        tr: 3amalto eh en-naharda?
+        en: What did you do today? (to a group)
+        to: pl
+        forms: [u6-3amalti-eh, u6-3amalt-eh]
+      - id: u6-3amalt-shoghl-keteer
+        ar: عملت شغل كتير
+        tr: 3amalt shoghl keteer
+        en: I did a lot of work
+        to: self
+      - id: u6-ma-3amaltesh-7aga
+        ar: ما عملتش حاجة
+        tr: ma 3amaltesh 7aga
+        en: I didn't do anything
+        to: self
+        note: Ma ... -sh around a verb makes it "not".
+  - title: Where did you go?
+    phrases:
+      - id: u6-ro7ti-fein
+        ar: روحتي فين؟
+        tr: ro7ti fein?
+        en: Where did you go? (to a woman)
+        to: f
+        forms: [u6-ro7t-fein]
+      - id: u6-ro7t-fein
+        ar: روحت فين؟
+        tr: ro7t fein?
+        en: Where did you go? (to a man)
+        to: m
+        forms: [u6-ro7ti-fein]
+      - id: u6-ana-ro7t-esh-shoghl
+        ar: أنا روحت الشغل
+        tr: ana ro7t esh-shoghl
+        en: I went to work
+        to: self
+      - id: u6-ana-ro7t-es-soo2
+        ar: أنا روحت السوق
+        tr: ana ro7t es-soo2
+        en: I went to the market
+        to: self
+  - title: What did you eat?
+    phrases:
+      - id: u6-kalti-eh
+        ar: كلتي إيه؟
+        tr: kalti eh?
+        en: What did you eat? (to a woman)
+        to: f
+        forms: [u6-kalt-eh]
+        replies: [u6-kalt-koshari]
+      - id: u6-kalt-eh
+        ar: كلت إيه؟
+        tr: kalt eh?
+        en: What did you eat? (to a man)
+        to: m
+        forms: [u6-kalti-eh]
+        replies: [u6-kalt-koshari]
+      - id: u6-kalt-koshari
+        ar: كلت كشري
+        tr: kalt koshari
+        en: I had koshari
+        to: self
+      - id: u6-lessa-ma-kaltesh
+        ar: لسه ما كلتش
+        tr: lessa ma kaltesh
+        en: I haven't eaten yet
+        to: self
+  - title: Did you see her?
+    phrases:
+      - id: u6-shofti-dina
+        ar: شفتي دينا؟
+        tr: shofti Dina?
+        en: Did you see Dina? (to a woman)
+        to: f
+        forms: [u6-shoft-dina]
+      - id: u6-shoft-dina
+        ar: شفت دينا؟
+        tr: shoft Dina?
+        en: Did you see Dina? (to a man)
+        to: m
+        forms: [u6-shofti-dina]
+      - id: u6-shoft-tata-embare7
+        ar: شفت تاتا امبارح
+        tr: shoft Tata embare7
+        en: I saw Tata yesterday
+        to: self
+      - id: u6-la2-ma-shoftahash
+        ar: لأ، ما شفتهاش
+        tr: la2, ma shoftahash
+        en: No, I didn't see her
+        to: self
+  - title: How was it?
+    phrases:
+      - id: u6-kan-7elw
+        ar: كان حلو؟
+        tr: kan 7elw?
+        en: Was it nice?
+        to: any
+        replies: [u6-kan-7elw-awi]
+      - id: u6-kan-7elw-awi
+        ar: كان حلو أوي
+        tr: kan 7elw awi
+        en: It was really nice
+        to: any
+      - id: u6-kanet-7elwa
+        ar: كانت حلوة
+        tr: kanet 7elwa
+        en: It was nice (a party, a trip)
+        to: any
+        note: Kanet for things that are feminine in Arabic, like a 7afla (party).
+      - id: u6-kan-momel
+        ar: كان ممل
+        tr: kan momel
+        en: It was boring
+        to: any
+  - title: Yesterday
+    phrases:
+      - id: u6-kont-ta3bana
+        ar: امبارح كنت تعبانة
+        tr: embare7 kont ta3bana
+        en: I was tired yesterday
+        to: self
+        note: A man says ta3ban.
+      - id: u6-nemt-badri
+        ar: نمت بدري
+        tr: nemt badri
+        en: I went to bed early
+        to: self
+      - id: u6-sa7eet-met2akhar
+        ar: صحيت متأخر
+        tr: sa7eet met2akhar
+        en: I woke up late
+        to: self
+glossary:
+  - ar: عملتي
+    tr: 3amalti
+    en: you did (to a woman)
+  - ar: إيه
+    tr: eh
+    en: what
+  - ar: النهارده
+    tr: en-naharda
+    en: today
+  - ar: عملت
+    tr: 3amalt
+    en: I did; you did (to a man)
+  - ar: عملتوا
+    tr: 3amalto
+    en: you did (to a group)
+  - ar: شغل
+    tr: shoghl
+    en: work
+  - ar: كتير
+    tr: keteer
+    en: a lot
+  - ar: ما
+    tr: ma
+    en: not (with -sh)
+  - ar: عملتش
+    tr: 3amaltesh
+    en: "I didn't do (with ma)"
+  - ar: حاجة
+    tr: 7aga
+    en: thing, anything
+  - ar: روحتي
+    tr: ro7ti
+    en: you went (to a woman)
+  - ar: فين
+    tr: fein
+    en: where
+  - ar: روحت
+    tr: ro7t
+    en: I went; you went (to a man)
+  - ar: أنا
+    tr: ana
+    en: I
+  - ar: الشغل
+    tr: esh-shoghl
+    en: work, the office
+  - ar: السوق
+    tr: es-soo2
+    en: the market
+  - ar: كلتي
+    tr: kalti
+    en: you ate (to a woman)
+  - ar: كلت
+    tr: kalt
+    en: I ate; you ate (to a man)
+  - ar: كشري
+    tr: koshari
+    en: koshari
+  - ar: لسه
+    tr: lessa
+    en: still, yet
+  - ar: كلتش
+    tr: kaltesh
+    en: "I didn't eat (with ma)"
+  - ar: شفتي
+    tr: shofti
+    en: you saw (to a woman)
+  - ar: دينا
+    tr: Dina
+    en: Dina
+  - ar: شفت
+    tr: shoft
+    en: I saw; you saw (to a man)
+  - ar: تاتا
+    tr: Tata
+    en: Tata
+  - ar: امبارح
+    tr: embare7
+    en: yesterday
+  - ar: لأ
+    tr: la2
+    en: no
+  - ar: شفتهاش
+    tr: shoftahash
+    en: "I didn't see her (with ma)"
+  - ar: كان
+    tr: kan
+    en: it was, he was
+  - ar: حلو
+    tr: 7elw
+    en: nice, good
+  - ar: أوي
+    tr: awi
+    en: very, so
+  - ar: كانت
+    tr: kanet
+    en: it was, she was
+  - ar: حلوة
+    tr: 7elwa
+    en: nice (a feminine thing)
+  - ar: ممل
+    tr: momel
+    en: boring
+  - ar: كنت
+    tr: kont
+    en: I was
+  - ar: تعبانة
+    tr: ta3bana
+    en: tired (a woman)
+  - ar: نمت
+    tr: nemt
+    en: I slept
+  - ar: بدري
+    tr: badri
+    en: early
+  - ar: صحيت
+    tr: sa7eet
+    en: I woke up
+  - ar: متأخر
+    tr: met2akhar
+    en: late
+  - ar: إزيك
+    tr: ezzayek
+    en: how are you (to a woman)
+  - ar: الحمد
+    tr: el-7amd
+    en: praise, thanks
+  - ar: لله
+    tr: lellah
+    en: to God
+  - ar: وعملت
+    tr: w 3amalt
+    en: and I did
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: حبيبتي
+    tr: 7abibti
+    en: my dear (to a woman)
+  - ar: مع
+    tr: ma3a
+    en: with
+  - ar: الله
+    tr: allah
+    en: God
+  - ar: وإنتي
+    tr: w enti
+    en: and you (a woman)
+  - ar: ولا
+    tr: wala
+    en: "not even (wala 7aga: nothing)"
+  - ar: وصحيت
+    tr: w sa7eet
+    en: and I woke up
+  - ar: بكرة
+    tr: bokra
+    en: tomorrow
+  - ar: إن
+    tr: in
+    en: if
+  - ar: شاء
+    tr: sha2
+    en: wills
+  - ar: شفتها
+    tr: shoftaha
+    en: I saw her
+  - ar: كويسة
+    tr: kwayesa
+    en: well, fine (a woman)
+  - ar: يلا
+    tr: yalla
+    en: come on, OK then
+  - ar: تصبحي
+    tr: tesba7i
+    en: may you wake up (to a woman)
+  - ar: على
+    tr: 3ala
+    en: on
+  - ar: خير
+    tr: kheir
+    en: good
+  - ar: من
+    tr: men
+    en: from, of
+  - ar: أهله
+    tr: ahlo
+    en: "its people (w enti men ahlo: and you too)"
+dialogue:
+  id: u6-dlg
+  title: An evening chat with Salma
+  lines:
+    - id: l01
+      speaker: salma
+      ar: إزيِّك؟ عملتي إيه النهارده؟
+      tr: ezzayek? 3amalti eh en-naharda?
+      en: How are you? What did you do today?
+    - id: l02
+      speaker: me
+      ar: الحمد لله. روحت الشغل، وعملت شغل كتير.
+      tr: el-7amdulillah. ro7t esh-shoghl, w 3amalt shoghl keteer.
+      en: Thank God. I went to work, and did a lot of work.
+      wrong:
+        - ar: الحمد لله. روحتي الشغل؟
+          tr: el-7amdulillah. ro7ti esh-shoghl?
+        - ar: تصبحي على خير!
+          tr: tesba7i 3ala kheir!
+    - id: l03
+      speaker: salma
+      ar: يا حبيبتي! كلتي إيه؟
+      tr: ya 7abibti! kalti eh?
+      en: Oh, dear! What did you eat?
+    - id: l04
+      speaker: me
+      ar: كلت كشري مع دينا.
+      tr: kalt koshari ma3a Dina.
+      en: I had koshari with Dina.
+      wrong:
+        - ar: كلتي كشري مع دينا؟
+          tr: kalti koshari ma3a Dina?
+        - ar: شفت كشري مع دينا.
+          tr: shoft koshari ma3a Dina.
+    - id: l05
+      speaker: salma
+      ar: الله! كان حلو؟
+      tr: allah! kan 7elw?
+      en: Oh nice! Was it good?
+    - id: l06
+      speaker: me
+      ar: كان حلو أوي! وإنتي، عملتي إيه؟
+      tr: kan 7elw awi! w enti, 3amalti eh?
+      en: It was really good! And you, what did you do?
+      wrong:
+        - ar: كان حلو أوي! وإنتَ، عملت إيه؟
+          tr: kan 7elw awi! w enta, 3amalt eh?
+        - ar: كان ممل أوي!
+          tr: kan momel awi!
+    - id: l07
+      speaker: salma
+      ar: ولا حاجة. نمت بدري امبارح، وصحيت متأخر.
+      tr: wala 7aga. nemt badri embare7, w sa7eet met2akhar.
+      en: Nothing. I went to bed early yesterday, and woke up late.
+    - id: l08
+      speaker: me
+      ar: شفتي تاتا؟
+      tr: shofti Tata?
+      en: Did you see Tata?
+      wrong:
+        - ar: شفت تاتا؟
+          tr: shoft Tata?
+        - ar: كلتي تاتا؟
+          tr: kalti Tata?
+    - id: l09
+      speaker: salma
+      ar: لأ، ما شفتهاش. بكرة إن شاء الله.
+      tr: la2, ma shoftahash. bokra inshallah.
+      en: No, I didn't see her. Tomorrow, God willing.
+    - id: l10
+      speaker: me
+      ar: أنا شفتها امبارح. كانت كويسة الحمد لله.
+      tr: ana shoftaha embare7. kanet kwayesa el-7amdulillah.
+      en: I saw her yesterday. She was well, thank God.
+      wrong:
+        - ar: أنا كلتها امبارح.
+          tr: ana kaltaha embare7.
+        - ar: لأ، ما شفتهاش.
+          tr: la2, ma shoftahash.
+    - id: l11
+      speaker: salma
+      ar: الحمد لله. يلا، تصبحي على خير!
+      tr: el-7amdulillah. yalla, tesba7i 3ala kheir!
+      en: Thank God. OK, good night!
+    - id: l12
+      speaker: me
+      ar: وإنتي من أهله!
+      tr: w enti men ahlo!
+      en: Good night to you too!
+      wrong:
+        - ar: وإنتَ من أهله!
+          tr: w enta men ahlo!
+        - ar: صباح الخير!
+          tr: saba7 el-kheir!
+  questions:
+    - q: What did she eat today?
+      options:
+        - Ful
+        - Molokhia
+        - Koshari
+      answer: 2
+    - q: Who did she eat with?
+      options:
+        - Dina
+        - Salma
+        - Tata
+      answer: 0
+    - q: Has Salma seen Tata?
+      options:
+        - Yes, yesterday
+        - No, she'll see her tomorrow
+        - Yes, today
+      answer: 1

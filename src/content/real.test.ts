@@ -28,15 +28,15 @@ function clipsOnDisk(): Set<string> {
   return ids;
 }
 
-const units = content.units.filter((u) => u.n <= 2);
+const units = content.units.filter((u) => u.n <= 10);
 
-describe('units 1–2 content', () => {
+describe('units 1–10 content', () => {
   test('validates with no problems (audio aside)', () => {
     expect(validateContent(content)).toEqual([]);
   });
 
   test('every lesson teaches 2 to 5 cards (a woman/man/group set is one card)', () => {
-    expect(units.map((u) => u.n)).toEqual([1, 2]);
+    expect(units.map((u) => u.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     for (const u of units) {
       for (const l of u.lessons) {
         const cards = teachingItems(l, content);
@@ -82,14 +82,13 @@ describe('units 1–2 content', () => {
     }
   });
 
-  test("every word of a unit's multi-word phrases and dialogue lines is in that unit's glossary", () => {
+  // A tapped word shows its own unit's meaning, so even one-word phrases need an entry.
+  test("every word of a unit's phrases and dialogue lines is in that unit's glossary", () => {
     const missing: string[] = [];
     for (const u of units) {
       const gloss = new Set(u.glossary.map((g) => normalizeArabic(g.ar)));
       const check = (ar: string) => {
-        const words = tokens(ar);
-        if (words.length < 2) return;
-        for (const w of words) if (!gloss.has(normalizeArabic(w))) missing.push(`unit ${u.n}: ${w}`);
+        for (const w of tokens(ar)) if (!gloss.has(normalizeArabic(w))) missing.push(`unit ${u.n}: ${w}`);
       };
       for (const p of Object.values(content.phrases)) if (p.unit === u.n) check(p.ar);
       for (const l of u.dialogue!.lines) check(l.ar);
@@ -100,7 +99,7 @@ describe('units 1–2 content', () => {
   test('privacy: capitalised names in English and helper text are only the made-up cast', () => {
     const allowed = new Set([
       'Tata', 'Khalto', 'Samia', 'Dina', 'Salma', 'Karim', 'Hany', 'Mai', 'Farida', 'Youssef',
-      'God', 'Allah', 'Mom', 'Dad', 'Grandma', 'Grandpa', 'Auntie', 'Uncle', 'Ramadan', 'Eid', 'I', 'OK',
+      'God', 'Allah', 'Egypt', 'Egyptian', 'Arabic', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Mom', 'Dad', 'Grandma', 'Grandpa', 'Auntie', 'Uncle', 'Ramadan', 'Eid', 'I', 'OK',
     ]);
     const texts: string[] = [];
     for (const p of Object.values(content.phrases)) texts.push(p.en, p.tr, p.note ?? '');

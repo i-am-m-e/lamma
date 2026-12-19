@@ -178,6 +178,9 @@ function PhrasesCard({ content, progress, today, learned }: { content: Content; 
           </li>
         ))}
       </ul>
+      <a class="btn-second review-all" href="#/review/all">
+        Review everything · {learned}
+      </a>
       <a class="text-link" href={`#/phrases/${unit}`}>
         See every phrase
       </a>

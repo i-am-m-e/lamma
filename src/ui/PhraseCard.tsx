@@ -38,7 +38,7 @@ export function PhraseCard({ item, autoPlay = false, label = 'New phrase' }: { i
       <p class="label">{forms.length > 1 ? `${label} · ${forms.length} ways to say it` : label}</p>
       <article class="card phrase-card">
         {speaker && <p class="who">{speaker} says this</p>}
-        <Arabic key={phrase.id} text={phrase.ar} tr={phrase.tr} big />
+        <Arabic key={phrase.id} text={phrase.ar} tr={phrase.tr} unit={phrase.unit} big />
         <hr class="divider" />
         <p class="en">{withoutAudience(phrase.en)}</p>
         <AudienceTag to={phrase.to} />

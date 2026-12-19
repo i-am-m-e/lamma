@@ -142,3 +142,11 @@ describe('with many phrases due', () => {
     expect(within(glass()).getByText("Today's review: done for today · 130 wait for tomorrow")).toBeTruthy();
   });
 });
+
+test('review everything: any time she has learned phrases, even with nothing due', () => {
+  home(withProgress({ cards: { 'u1-ezzayek': strong, 'u1-ezzayak': strong } }));
+  expect(screen.getByRole('link', { name: 'Review everything · 2' }).getAttribute('href')).toBe('#/review/all');
+  cleanup();
+  home(defaultProgress());
+  expect(screen.queryByRole('link', { name: /Review everything/ })).toBeNull();
+});

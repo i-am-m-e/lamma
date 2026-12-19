@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { dump, load } from 'js-yaml';
 import castYaml from './__fixtures__/cast.yaml?raw';
 import miniYaml from './__fixtures__/mini.yaml?raw';
-import { buildContent, normalizeArabic, validateContent } from './load';
+import { buildContent, lookupGloss, normalizeArabic, validateContent } from './load';
 
 /** Parse the mini unit, let the test change it, and dump it back to YAML. */
 function mutated(change: (unit: any) => void): string {
@@ -29,6 +29,21 @@ describe('buildContent', () => {
   test('glossary lookups ignore hamza shapes and tashkeel', () => {
     const c = buildContent(castYaml, [miniYaml]);
     expect(c.glossary.get(normalizeArabic('ازيك'))?.en).toBe('how are you (to a woman)');
+  });
+
+  // Two units can spell different words the same way once vowel marks are gone (سلّمي "say hi" and سلمى "Salma").
+  const laterUnit = dump({ n: 2, title: 'Later', glossary: [{ ar: 'الحمد', tr: 'el-7amd', en: 'a later meaning' }] });
+
+  test("a word is looked up in its own unit's glossary first", () => {
+    const c = buildContent(castYaml, [miniYaml, laterUnit]);
+    expect(lookupGloss(c, 'الحمد', 1)?.en).toBe('praise');
+    expect(lookupGloss(c, 'الحمد', 2)?.en).toBe('a later meaning');
+  });
+
+  test("a word missing from its unit falls back to the earliest unit's meaning, whatever the file order", () => {
+    expect(lookupGloss(buildContent(castYaml, [miniYaml, laterUnit]), 'الحمد')?.en).toBe('praise');
+    expect(lookupGloss(buildContent(castYaml, [laterUnit, miniYaml]), 'الحمد')?.en).toBe('praise');
+    expect(lookupGloss(buildContent(castYaml, [miniYaml, laterUnit]), 'الحمد', 3)?.en).toBe('praise');
   });
 });
 

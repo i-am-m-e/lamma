@@ -1,0 +1,458 @@
+# Unit 7: plans (the future with ha-). Same rules as u1.yaml: block style, and a vowel mark (kasra for a
+# woman, fatha for a man) wherever the two forms are otherwise spelled alike.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 7
+title: Plans
+titleAr: خطط
+lessons:
+  - title: What will you do tomorrow?
+    phrases:
+      - id: u7-hate3meli-eh
+        ar: هتعملي إيه بكرة؟
+        tr: hate3meli eh bokra?
+        en: What will you do tomorrow? (to a woman)
+        to: f
+        forms: [u7-hate3mel-eh, u7-hate3melo-eh]
+        replies: [u7-haro7-esh-shoghl]
+        note: Ha- in front of a verb makes it the future.
+      - id: u7-hate3mel-eh
+        ar: هتعمل إيه بكرة؟
+        tr: hate3mel eh bokra?
+        en: What will you do tomorrow? (to a man)
+        to: m
+        forms: [u7-hate3meli-eh, u7-hate3melo-eh]
+        replies: [u7-haro7-esh-shoghl]
+      - id: u7-hate3melo-eh
+        ar: هتعملوا إيه بكرة؟
+        tr: hate3melo eh bokra?
+        en: What will you do tomorrow? (to a group)
+        to: pl
+        forms: [u7-hate3meli-eh, u7-hate3mel-eh]
+      - id: u7-haro7-esh-shoghl
+        ar: هروح الشغل
+        tr: haro7 esh-shoghl
+        en: I'll go to work
+        to: self
+      - id: u7-mesh-ha3mel-7aga
+        ar: مش هعمل حاجة
+        tr: mesh ha3mel 7aga
+        en: I won't do anything
+        to: self
+        note: For "won't", put mesh in front.
+  - title: God willing
+    phrases:
+      - id: u7-inshallah
+        ar: إن شاء الله
+        tr: inshallah
+        en: God willing
+        to: any
+        note: Said about anything in the future, even tomorrow's lunch.
+      - id: u7-hashoofek-bokra
+        ar: هشوفِك بكرة
+        tr: hashoofek bokra
+        en: See you tomorrow (to a woman)
+        to: f
+        forms: [u7-hashoofak-bokra]
+      - id: u7-hashoofak-bokra
+        ar: هشوفَك بكرة
+        tr: hashoofak bokra
+        en: See you tomorrow (to a man)
+        to: m
+        forms: [u7-hashoofek-bokra]
+      - id: u7-hakallemek-ba3dein
+        ar: هكلمِك بعدين
+        tr: hakallemek ba3dein
+        en: I'll call you later (to a woman)
+        to: f
+        forms: [u7-hakallemak-ba3dein]
+      - id: u7-hakallemak-ba3dein
+        ar: هكلمَك بعدين
+        tr: hakallemak ba3dein
+        en: I'll call you later (to a man)
+        to: m
+        forms: [u7-hakallemek-ba3dein]
+  - title: Want to come?
+    phrases:
+      - id: u7-3ayza-tigi
+        ar: عايزة تيجي معانا؟
+        tr: 3ayza tigi ma3ana?
+        en: Do you want to come with us? (to a woman)
+        to: f
+        forms: [u7-3ayez-tigi]
+        replies: [u7-akeed]
+      - id: u7-3ayez-tigi
+        ar: عايز تيجي معانا؟
+        tr: 3ayez tigi ma3ana?
+        en: Do you want to come with us? (to a man)
+        to: m
+        forms: [u7-3ayza-tigi]
+        replies: [u7-akeed]
+      - id: u7-akeed
+        ar: أكيد!
+        tr: akeed!
+        en: Sure! Of course!
+        to: any
+      - id: u7-yalla-nokhrog
+        ar: يلا نخرج!
+        tr: yalla nokhrog!
+        en: Let's go out!
+        to: any
+  - title: When shall we meet?
+    phrases:
+      - id: u7-hanet2abel-emta
+        ar: هنتقابل إمتى؟
+        tr: hanet2abel emta?
+        en: When will we meet?
+        to: any
+      - id: u7-ba3d-ed-dohr
+        ar: بعد الضهر
+        tr: ba3d ed-dohr
+        en: In the afternoon
+        to: any
+      - id: u7-bel-leil
+        ar: بالليل
+        tr: bel-leil
+        en: In the evening, at night
+        to: any
+      - id: u7-es-sob7
+        ar: الصبح
+        tr: es-sob7
+        en: In the morning
+        to: any
+  - title: Another time
+    phrases:
+      - id: u7-mesh-ha2dar
+        ar: مش هقدر
+        tr: mesh ha2dar
+        en: I won't be able to
+        to: self
+      - id: u7-ma3lesh
+        ar: معلش
+        tr: ma3lesh
+        en: Sorry, never mind
+        to: any
+        note: The softest way to say sorry, and to say it doesn't matter.
+      - id: u7-marra-tanya
+        ar: مرة تانية
+        tr: marra tanya
+        en: Another time
+        to: any
+      - id: u7-mesh-moshkela
+        ar: مش مشكلة
+        tr: mesh moshkela
+        en: No problem
+        to: any
+  - title: Friday at Tata's
+    phrases:
+      - id: u7-hanetghadda-3and-tata
+        ar: هنتغدى عند تاتا يوم الجمعة
+        tr: hanetghadda 3and Tata yom el-gom3a
+        en: We'll have lunch at Tata's on Friday
+        to: self
+      - id: u7-ma7shi-yom-el-gom3a
+        ar: محشي يوم الجمعة، إن شاء الله!
+        tr: ma7shi yom el-gom3a, inshallah!
+        en: Mahshi on Friday, God willing!
+        to: any
+      - id: u7-hagi-badri
+        ar: هاجي بدري
+        tr: hagi badri
+        en: I'll come early
+        to: self
+glossary:
+  - ar: هتعملي
+    tr: hate3meli
+    en: you will do (to a woman)
+  - ar: إيه
+    tr: eh
+    en: what
+  - ar: بكرة
+    tr: bokra
+    en: tomorrow
+  - ar: هتعمل
+    tr: hate3mel
+    en: you will do (to a man); she will do
+  - ar: هتعملوا
+    tr: hate3melo
+    en: you will do (to a group)
+  - ar: هروح
+    tr: haro7
+    en: I will go
+  - ar: الشغل
+    tr: esh-shoghl
+    en: work
+  - ar: مش
+    tr: mesh
+    en: not
+  - ar: هعمل
+    tr: ha3mel
+    en: I will do
+  - ar: حاجة
+    tr: 7aga
+    en: thing, anything
+  - ar: إن
+    tr: in
+    en: if
+  - ar: شاء
+    tr: sha2
+    en: wills
+  - ar: الله
+    tr: allah
+    en: "God (inshallah: God willing)"
+  - ar: هشوفك
+    tr: hashoofek / hashoofak
+    en: I will see you (a woman / a man)
+  - ar: هكلمك
+    tr: hakallemek / hakallemak
+    en: I will call you (a woman / a man)
+  - ar: بعدين
+    tr: ba3dein
+    en: later
+  - ar: عايزة
+    tr: 3ayza
+    en: want (a woman)
+  - ar: تيجي
+    tr: tigi
+    en: you come
+  - ar: معانا
+    tr: ma3ana
+    en: with us
+  - ar: عايز
+    tr: 3ayez
+    en: want (a man)
+  - ar: يلا
+    tr: yalla
+    en: "come on, let's"
+  - ar: نخرج
+    tr: nokhrog
+    en: we go out
+  - ar: هنتقابل
+    tr: hanet2abel
+    en: we'll meet
+  - ar: إمتى
+    tr: emta
+    en: when
+  - ar: بعد
+    tr: ba3d
+    en: after
+  - ar: الضهر
+    tr: ed-dohr
+    en: noon
+  - ar: هقدر
+    tr: ha2dar
+    en: I will be able
+  - ar: مرة
+    tr: marra
+    en: time, once
+  - ar: تانية
+    tr: tanya
+    en: another, again
+  - ar: مشكلة
+    tr: moshkela
+    en: problem
+  - ar: هنتغدى
+    tr: hanetghadda
+    en: we will have lunch
+  - ar: عند
+    tr: 3and
+    en: "at (someone's place)"
+  - ar: تاتا
+    tr: Tata
+    en: Tata
+  - ar: يوم
+    tr: yom
+    en: day
+  - ar: الجمعة
+    tr: el-gom3a
+    en: Friday
+  - ar: محشي
+    tr: ma7shi
+    en: mahshi, stuffed vegetables
+  - ar: هاجي
+    tr: hagi
+    en: I will come
+  - ar: بدري
+    tr: badri
+    en: early
+  - ar: إزيك
+    tr: ezzayek
+    en: how are you (to a woman)
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: حبيبتي
+    tr: 7abibti
+    en: my dear (to a woman)
+  - ar: الحمد
+    tr: el-7amd
+    en: praise, thanks
+  - ar: لله
+    tr: lellah
+    en: to God
+  - ar: الصبح
+    tr: es-sob7
+    en: the morning
+  - ar: وبالليل
+    tr: w bel-leil
+    en: and in the evening
+  - ar: السينما
+    tr: es-senema
+    en: the cinema
+  - ar: أكيد
+    tr: akeed
+    en: sure, of course
+  - ar: الساعة
+    tr: es-sa3a
+    en: "the hour, o'clock"
+  - ar: تمانية
+    tr: tamanya
+    en: eight
+  - ar: ماشي
+    tr: mashi
+    en: OK
+  - ar: ويوم
+    tr: w yom
+    en: and on (a day)
+  - ar: بس
+    tr: bas
+    en: but, just
+  - ar: أجي
+    tr: agi
+    en: I come
+  - ar: تعالي
+    tr: ta3ali
+    en: come (to a woman)
+  - ar: وقت
+    tr: wa2t
+    en: time
+  - ar: ما
+    tr: ma
+    en: "(wa2t ma: whenever)"
+  - ar: تحبي
+    tr: te7ebbi
+    en: you like (to a woman)
+  - ar: شكراً
+    tr: shokran
+    en: thank you
+  - ar: خالتو
+    tr: khalto
+    en: "Auntie (mum's sister)"
+  - ar: بالليل
+    tr: bel-leil
+    en: in the evening, at night
+  - ar: معلش
+    tr: ma3lesh
+    en: sorry, never mind
+dialogue:
+  id: u7-dlg
+  title: Plans with Khalto Samia
+  lines:
+    - id: l01
+      speaker: samia
+      ar: إزيِّك يا حبيبتي؟ هتعملي إيه بكرة؟
+      tr: ezzayek ya 7abibti? hate3meli eh bokra?
+      en: How are you, dear? What will you do tomorrow?
+    - id: l02
+      speaker: me
+      ar: الحمد لله. هروح الشغل الصبح.
+      tr: el-7amdulillah. haro7 esh-shoghl es-sob7.
+      en: Thank God. I'll go to work in the morning.
+      wrong:
+        - ar: الحمد لله. هتروحي الشغل الصبح؟
+          tr: el-7amdulillah. hatro7i esh-shoghl es-sob7?
+        - ar: معلش، مرة تانية.
+          tr: ma3lesh, marra tanya.
+    - id: l03
+      speaker: samia
+      ar: وبالليل؟ عايزة تيجي معانا السينما؟
+      tr: w bel-leil? 3ayza tigi ma3ana es-senema?
+      en: And in the evening? Do you want to come to the cinema with us?
+    - id: l04
+      speaker: me
+      ar: أكيد! هنتقابل إمتى؟
+      tr: akeed! hanet2abel emta?
+      en: Sure! When will we meet?
+      wrong:
+        - ar: أكيد! عايز تيجي معانا؟
+          tr: akeed! 3ayez tigi ma3ana?
+        - ar: مش هعمل حاجة.
+          tr: mesh ha3mel 7aga.
+    - id: l05
+      speaker: samia
+      ar: الساعة تمانية.
+      tr: es-sa3a tamanya.
+      en: At eight.
+    - id: l06
+      speaker: me
+      ar: ماشي، هشوفِك الساعة تمانية إن شاء الله.
+      tr: mashi, hashoofek es-sa3a tamanya inshallah.
+      en: OK, see you at eight, God willing.
+      wrong:
+        - ar: ماشي، هشوفَك الساعة تمانية إن شاء الله.
+          tr: mashi, hashoofak es-sa3a tamanya inshallah.
+        - ar: ماشي، هروح الشغل بالليل.
+          tr: mashi, haro7 esh-shoghl bel-leil.
+    - id: l07
+      speaker: samia
+      ar: ويوم الجمعة هنتغدى عند تاتا.
+      tr: w yom el-gom3a hanetghadda 3and Tata.
+      en: And on Friday we'll have lunch at Tata's.
+    - id: l08
+      speaker: me
+      ar: الله! هتعمل محشي؟
+      tr: allah! hate3mel ma7shi?
+      en: Oh nice! Will she make mahshi?
+      wrong:
+        - ar: الله! هتعملي محشي؟
+          tr: allah! hate3meli ma7shi?
+        - ar: مش هقدر.
+          tr: mesh ha2dar.
+    - id: l09
+      speaker: samia
+      ar: أكيد! محشي يوم الجمعة، إن شاء الله!
+      tr: akeed! ma7shi yom el-gom3a, inshallah!
+      en: Of course! Mahshi on Friday, God willing!
+    - id: l10
+      speaker: me
+      ar: يلا! بس مش هقدر أجي بدري.
+      tr: yalla! bas mesh ha2dar agi badri.
+      en: Great! But I won't be able to come early.
+      wrong:
+        - ar: معلش، مرة تانية.
+          tr: ma3lesh, marra tanya.
+        - ar: هتعملي إيه بكرة؟
+          tr: hate3meli eh bokra?
+    - id: l11
+      speaker: samia
+      ar: مش مشكلة. تعالي وقت ما تحبي.
+      tr: mesh moshkela. ta3ali wa2t ma te7ebbi.
+      en: No problem. Come whenever you like.
+    - id: l12
+      speaker: me
+      ar: شكراً يا خالتو!
+      tr: shokran ya khalto!
+      en: Thank you, Auntie!
+      wrong:
+        - ar: أكيد يا خالتو، هاجي بدري!
+          tr: akeed ya khalto, hagi badri!
+        - ar: مش مشكلة يا خالتو.
+          tr: mesh moshkela ya khalto.
+  questions:
+    - q: Where is she going tomorrow morning?
+      options:
+        - To Tata's
+        - To work
+        - To the market
+      answer: 1
+    - q: What time will they meet in the evening?
+      options:
+        - At eight
+        - At seven
+        - At nine
+      answer: 0
+    - q: What will Tata make on Friday?
+      options:
+        - Molokhia
+        - Koshari
+        - Mahshi
+      answer: 2

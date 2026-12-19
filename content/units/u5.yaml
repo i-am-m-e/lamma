@@ -1,0 +1,504 @@
+# Unit 5: talking with the kids. Same rules as u1.yaml: block style, and a vowel mark (kasra for a woman,
+# fatha for a man) wherever the two forms are otherwise spelled alike.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 5
+title: Talking with the kids
+titleAr: مع الولاد
+lessons:
+  - title: Come here!
+    phrases:
+      - id: u5-ta3ali
+        ar: تعالي!
+        tr: ta3ali!
+        en: Come here! (to a girl)
+        to: f
+        forms: [u5-ta3ala, u5-ta3alo]
+        note: The same three forms work for grown-ups too.
+      - id: u5-ta3ala
+        ar: تعالى!
+        tr: ta3ala!
+        en: Come here! (to a boy)
+        to: m
+        forms: [u5-ta3ali, u5-ta3alo]
+      - id: u5-ta3alo
+        ar: تعالوا!
+        tr: ta3alo!
+        en: Come here! (to both kids)
+        to: pl
+        forms: [u5-ta3ali, u5-ta3ala]
+      - id: u5-yalla
+        ar: يلا!
+        tr: yalla!
+        en: Come on! Let's go!
+        to: any
+      - id: u5-bsor3a
+        ar: بسرعة!
+        tr: bsor3a!
+        en: Quickly!
+        to: any
+  - title: Well done!
+    phrases:
+      - id: u5-shatra
+        ar: شاطرة!
+        tr: shatra!
+        en: Clever girl! Well done!
+        to: f
+        forms: [u5-shater, u5-shatreen]
+      - id: u5-shater
+        ar: شاطر!
+        tr: shater!
+        en: Clever boy! Well done!
+        to: m
+        forms: [u5-shatra, u5-shatreen]
+      - id: u5-shatreen
+        ar: شاطرين!
+        tr: shatreen!
+        en: Well done, both of you!
+        to: pl
+        forms: [u5-shatra, u5-shater]
+      - id: u5-brafo
+        ar: برافو!
+        tr: brafo!
+        en: Bravo!
+        to: any
+      - id: u5-gamed-awi
+        ar: جامد أوي!
+        tr: gamed awi!
+        en: That's awesome!
+        to: any
+        note: Gamed means "solid". Kids and young people say it for anything great.
+  - title: What do you want?
+    phrases:
+      - id: u5-3ayza-eh
+        ar: عايزة إيه؟
+        tr: 3ayza eh?
+        en: What do you want? (to a girl)
+        to: f
+        forms: [u5-3ayez-eh, u5-3ayzeen-eh]
+      - id: u5-3ayez-eh
+        ar: عايز إيه؟
+        tr: 3ayez eh?
+        en: What do you want? (to a boy)
+        to: m
+        forms: [u5-3ayza-eh, u5-3ayzeen-eh]
+      - id: u5-3ayzeen-eh
+        ar: عايزين إيه؟
+        tr: 3ayzeen eh?
+        en: What do you want? (to both kids)
+        to: pl
+        forms: [u5-3ayza-eh, u5-3ayez-eh]
+        replies: [u5-3ayzeen-nel3ab]
+      - id: u5-3ayzeen-nel3ab
+        ar: عايزين نلعب!
+        tr: 3ayzeen nel3ab!
+        en: We want to play!
+        to: any
+        by: farida
+      - id: u5-yalla-nel3ab
+        ar: يلا نلعب!
+        tr: yalla nel3ab!
+        en: Let's play!
+        to: any
+  - title: Your turn
+    phrases:
+      - id: u5-dorek
+        ar: دورِك
+        tr: dorek
+        en: Your turn (to a girl)
+        to: f
+        forms: [u5-dorak]
+      - id: u5-dorak
+        ar: دورَك
+        tr: dorak
+        en: Your turn (to a boy)
+        to: m
+        forms: [u5-dorek]
+      - id: u5-dori
+        ar: دوري!
+        tr: dori!
+        en: My turn!
+        to: any
+        by: youssef
+      - id: u5-ana-kasabt
+        ar: أنا كسبت!
+        tr: ana kasabt!
+        en: I won!
+        to: any
+        by: farida
+      - id: u5-mesh-mohem
+        ar: مش مهم
+        tr: mesh mohem
+        en: Never mind, it doesn't matter
+        to: any
+  - title: Careful!
+    phrases:
+      - id: u5-khalli-balek
+        ar: خلي بالِك!
+        tr: khalli balek!
+        en: Careful! (to a girl)
+        to: f
+        forms: [u5-khalli-balak, u5-khallo-balko]
+      - id: u5-khalli-balak
+        ar: خلي بالَك!
+        tr: khalli balak!
+        en: Careful! (to a boy)
+        to: m
+        forms: [u5-khalli-balek, u5-khallo-balko]
+      - id: u5-khallo-balko
+        ar: خلوا بالكم!
+        tr: khallo balkom!
+        en: Careful, both of you!
+        to: pl
+        forms: [u5-khalli-balek, u5-khalli-balak]
+      - id: u5-bas
+        ar: بس!
+        tr: bas!
+        en: That's enough! Stop!
+        to: any
+        note: Bas also means "only" and "but".
+      - id: u5-mesh-keda
+        ar: مش كده
+        tr: mesh keda
+        en: Not like that
+        to: any
+  - title: Where are you?
+    phrases:
+      - id: u5-enti-fein
+        ar: إنتِ فين؟
+        tr: enti fein?
+        en: Where are you? (to a girl)
+        to: f
+        forms: [u5-enta-fein, u5-ento-fein]
+      - id: u5-enta-fein
+        ar: إنتَ فين؟
+        tr: enta fein?
+        en: Where are you? (to a boy)
+        to: m
+        forms: [u5-enti-fein, u5-ento-fein]
+      - id: u5-ento-fein
+        ar: إنتو فين؟
+        tr: ento fein?
+        en: Where are you? (to both kids)
+        to: pl
+        forms: [u5-enti-fein, u5-enta-fein]
+        replies: [u5-ehna-hena]
+      - id: u5-ehna-hena
+        ar: إحنا هنا!
+        tr: e7na hena!
+        en: We're here!
+        to: any
+        by: youssef
+      - id: u5-fein-el-kora
+        ar: فين الكورة؟
+        tr: fein el-kora?
+        en: Where's the ball?
+        to: any
+  - title: Bedtime
+    phrases:
+      - id: u5-yalla-3an-nom
+        ar: يلا على النوم!
+        tr: yalla 3an-nom!
+        en: Off to bed!
+        to: any
+      - id: u5-ba7ebbek
+        ar: بحبِك
+        tr: ba7ebbek
+        en: I love you (to a girl)
+        to: f
+        forms: [u5-ba7ebbak, u5-ba7ebbko]
+      - id: u5-ba7ebbak
+        ar: بحبَك
+        tr: ba7ebbak
+        en: I love you (to a boy)
+        to: m
+        forms: [u5-ba7ebbek, u5-ba7ebbko]
+      - id: u5-ba7ebbko
+        ar: بحبكم
+        tr: ba7ebbkom
+        en: I love you both
+        to: pl
+        forms: [u5-ba7ebbek, u5-ba7ebbak]
+      - id: u5-bokra-nel3ab-tani
+        ar: بكرة نلعب تاني
+        tr: bokra nel3ab tani
+        en: We'll play again tomorrow
+        to: any
+glossary:
+  - ar: جامد
+    tr: gamed
+    en: solid; awesome
+  - ar: أوي
+    tr: awi
+    en: very, so
+  - ar: عايزة
+    tr: 3ayza
+    en: want (a woman or girl)
+  - ar: إيه
+    tr: eh
+    en: what
+  - ar: عايز
+    tr: 3ayez
+    en: want (a man or boy)
+  - ar: عايزين
+    tr: 3ayzeen
+    en: want (a group)
+  - ar: نلعب
+    tr: nel3ab
+    en: we play
+  - ar: يلا
+    tr: yalla
+    en: come on
+  - ar: أنا
+    tr: ana
+    en: I
+  - ar: كسبت
+    tr: kasabt
+    en: I won
+  - ar: مش
+    tr: mesh
+    en: not
+  - ar: مهم
+    tr: mohem
+    en: important
+  - ar: خلي
+    tr: khalli
+    en: keep, let
+  - ar: بالك
+    tr: balek / balak
+    en: your mind (to a girl / to a boy)
+  - ar: خلوا
+    tr: khallo
+    en: keep (to a group)
+  - ar: بالكم
+    tr: balkom
+    en: your mind (to a group)
+  - ar: كده
+    tr: keda
+    en: like this, like that
+  - ar: إنت
+    tr: enti / enta
+    en: you (a girl / a boy)
+  - ar: فين
+    tr: fein
+    en: where
+  - ar: إنتو
+    tr: ento
+    en: you (a group)
+  - ar: إحنا
+    tr: e7na
+    en: we
+  - ar: هنا
+    tr: hena
+    en: here
+  - ar: الكورة
+    tr: el-kora
+    en: the ball
+  - ar: على
+    tr: 3ala
+    en: on, to
+  - ar: النوم
+    tr: en-nom
+    en: sleep
+  - ar: بكرة
+    tr: bokra
+    en: tomorrow
+  - ar: تاني
+    tr: tani
+    en: again
+  - ar: تعالي
+    tr: ta3ali
+    en: come (to a girl)
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: طنط
+    tr: tant
+    en: Auntie (what kids call a grown-up woman)
+  - ar: ماشي
+    tr: mashi
+    en: OK
+  - ar: تلعبوا
+    tr: tel3abo
+    en: you play (to a group)
+  - ar: كورة
+    tr: kora
+    en: football
+  - ar: بينا
+    tr: beena
+    en: "with us (yalla beena: let's go)"
+  - ar: يوسف
+    tr: Youssef
+    en: Youssef
+  - ar: دورك
+    tr: dorek / dorak
+    en: your turn (to a girl / to a boy)
+  - ar: جون
+    tr: gon
+    en: goal!
+  - ar: برافو
+    tr: brafo
+    en: bravo
+  - ar: شاطر
+    tr: shater
+    en: clever, good at it (a boy)
+  - ar: وأنا
+    tr: w ana
+    en: and me
+  - ar: دوري
+    tr: dori
+    en: my turn
+  - ar: فريدة
+    tr: Farida
+    en: Farida
+  - ar: كمان
+    tr: kaman
+    en: too, also
+  - ar: الاتنين
+    tr: el-etnein
+    en: both, the two
+  - ar: شاطرين
+    tr: shatreen
+    en: clever (a group)
+  - ar: أيوه
+    tr: aywa
+    en: yes
+  - ar: إن
+    tr: in
+    en: if
+  - ar: شاء
+    tr: sha2
+    en: wills
+  - ar: الله
+    tr: allah
+    en: "God (inshallah: God willing)"
+  - ar: تعالوا
+    tr: ta3alo
+    en: come here! (to both kids)
+  - ar: بسرعة
+    tr: bsor3a
+    en: quickly
+  - ar: شاطرة
+    tr: shatra
+    en: clever girl! Well done
+  - ar: بس
+    tr: bas
+    en: that's enough! Stop
+  - ar: بحبك
+    tr: ba7ebbek / ba7ebbak
+    en: I love you (to a girl / to a boy)
+  - ar: بحبكم
+    tr: ba7ebbkom
+    en: I love you both
+dialogue:
+  id: u5-dlg
+  title: Playing with Farida and Youssef
+  lines:
+    - id: l01
+      speaker: farida
+      ar: تعالي يا طنط! عايزين نلعب!
+      tr: ta3ali ya tant! 3ayzeen nel3ab!
+      en: Come here, Auntie! We want to play!
+    - id: l02
+      speaker: me
+      ar: ماشي! عايزين تلعبوا إيه؟
+      tr: mashi! 3ayzeen tel3abo eh?
+      en: OK! What do you want to play?
+      wrong:
+        - ar: ماشي! عايز تلعب إيه؟
+          tr: mashi! 3ayez tel3ab eh?
+        - ar: يلا على النوم!
+          tr: yalla 3an-nom!
+    - id: l03
+      speaker: youssef
+      ar: كورة! يلا بينا!
+      tr: kora! yalla beena!
+      en: Football! Let's go!
+    - id: l04
+      speaker: me
+      ar: يلا! يوسف، دورَك.
+      tr: yalla! Youssef, dorak.
+      en: Come on! Youssef, your turn.
+      wrong:
+        - ar: يلا! يوسف، دورِك.
+          tr: yalla! Youssef, dorek.
+        - ar: يلا! يوسف، مش كده.
+          tr: yalla! Youssef, mesh keda.
+    - id: l05
+      speaker: youssef
+      ar: جون! أنا كسبت!
+      tr: gon! ana kasabt!
+      en: Goal! I won!
+    - id: l06
+      speaker: me
+      ar: برافو يا يوسف! شاطر!
+      tr: brafo ya Youssef! shater!
+      en: Bravo, Youssef! Well done!
+      wrong:
+        - ar: برافو يا يوسف! شاطرة!
+          tr: brafo ya Youssef! shatra!
+        - ar: بس يا يوسف!
+          tr: bas ya Youssef!
+    - id: l07
+      speaker: farida
+      ar: وأنا؟ دوري!
+      tr: w ana? dori!
+      en: And me? My turn!
+    - id: l08
+      speaker: me
+      ar: ماشي يا فريدة، دورِك. خلي بالِك!
+      tr: mashi ya Farida, dorek. khalli balek!
+      en: OK, Farida, your turn. Careful!
+      wrong:
+        - ar: ماشي يا فريدة، دورَك. خلي بالَك!
+          tr: mashi ya Farida, dorak. khalli balak!
+        - ar: ماشي يا فريدة، أنا كسبت!
+          tr: mashi ya Farida, ana kasabt!
+    - id: l09
+      speaker: farida
+      ar: جون! أنا كمان كسبت!
+      tr: gon! ana kaman kasabt!
+      en: Goal! I won too!
+    - id: l10
+      speaker: me
+      ar: إنتو الاتنين شاطرين!
+      tr: ento el-etnein shatreen!
+      en: You're both so clever!
+      wrong:
+        - ar: إنتِ شاطرة يا فريدة!
+          tr: enti shatra ya Farida!
+        - ar: إنتو فين؟
+          tr: ento fein?
+    - id: l11
+      speaker: youssef
+      ar: بكرة نلعب تاني؟
+      tr: bokra nel3ab tani?
+      en: Can we play again tomorrow?
+    - id: l12
+      speaker: me
+      ar: أيوه، إن شاء الله! يلا على النوم.
+      tr: aywa, inshallah! yalla 3an-nom.
+      en: Yes, God willing! Off to bed now.
+      wrong:
+        - ar: لأ، يلا نلعب!
+          tr: la2, yalla nel3ab!
+        - ar: أيوه، أنا كسبت!
+          tr: aywa, ana kasabt!
+  questions:
+    - q: What do the kids want to play?
+      options:
+        - Cards
+        - Football
+        - Hide and seek
+      answer: 1
+    - q: Who scores first?
+      options:
+        - Youssef
+        - Farida
+        - You
+      answer: 0
+    - q: When will they play again?
+      options:
+        - Tonight
+        - On Friday
+        - Tomorrow
+      answer: 2

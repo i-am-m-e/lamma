@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/preact';
+import { dump } from 'js-yaml';
 import { expect, test } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
@@ -15,6 +16,13 @@ test('tapping a word in the glossary shows its meaning; tapping again hides it',
   expect(screen.getByRole('tooltip').textContent).toMatch(/praise/);
   fireEvent.click(screen.getByRole('button', { name: 'الحمد' }));
   expect(screen.queryByRole('tooltip')).toBeNull();
+});
+
+test("a tapped word shows its own unit's meaning when a later unit spells a word the same way", () => {
+  const later = dump({ n: 2, title: 'Later', glossary: [{ ar: 'الحمد', tr: 'el-7amd', en: 'a later meaning' }] });
+  renderWithApp(<Arabic text="الحمد لله" unit={1} />, { content: buildContent(castYaml, [miniYaml, later]) });
+  fireEvent.click(screen.getByRole('button', { name: 'الحمد' }));
+  expect(screen.getByRole('tooltip').textContent).toMatch(/praise/);
 });
 
 test('a word with no glossary entry shows nothing', () => {
