@@ -58,14 +58,12 @@ ELEVEN_CUES = {  # ElevenLabs counts these as characters; the owner preferred th
     "n": "[Egyptian accent]",
     "s": "[Egyptian accent] [slowly]",
 }
-# A second take, after one that ran far too long: on a short line Gemini sometimes reads the instructions
-# aloud. Only for retries, and kept out of the fingerprint (_WORDING) on purpose: editing these never
-# remakes clips that are already good.
-STRICT_PROMPTS = {
-    "n": 'In an Egyptian Cairene accent{style}, say only the Arabic in quotes, clearly, and nothing else:',
-    "s": 'In an Egyptian Cairene accent{style}, say only the Arabic in quotes, very slowly, with a small pause '
-    "after each word, and nothing else:",
-}
+# Gemini 3.8 TTS reads the request text word for word, so on a short line the instructions in front of it
+# get spoken too (10-17 s of speech for one word). The strict request sends the line alone and puts the same
+# wording in a separate style field (Google's Interactions API). Short lines start with it; other lines get it
+# after a take that ran far too long. The wording is GEMINI_PROMPTS, so the fingerprint (_WORDING) is unchanged
+# and no clip that is already good gets remade.
+SHORT_WORDS = 3  # a line of up to this many words starts with the strict request
 RESERVE = 1000  # ElevenLabs characters kept for lines Gemini refuses or garbles
 _WORDING = hashlib.sha1(json.dumps([GEMINI_PROMPTS, ELEVEN_CUES], sort_keys=True).encode("utf-8")).hexdigest()[:8]
 PIPELINE = f"v3 {GEMINI_MODEL} takes={TAKES} wording={_WORDING}"
@@ -214,6 +212,7 @@ class OutOfQuota(Exception):
 Post = Callable[[str, "dict[str, str]", bytes], "tuple[int, dict[str, str], bytes]"]
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_STRICT_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 GEMINI_GAP = 6.5  # seconds between requests, for the paid tier; a per-minute limit just means a short wait
 LONGEST_WAIT = 120  # seconds; a longer wait means the daily cap
 VOWEL_MARKS = re.compile("[\u064b-\u0652]")  # they trip Gemini's content filter
@@ -289,7 +288,7 @@ def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.mono
     headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
     last: list[float] = []
 
-    def ask(body: bytes) -> dict:
+    def ask(body: bytes, url: str = url) -> dict:
         for _ in range(5):
             if last:
                 wait = GEMINI_GAP - (clock() - last[-1])
@@ -311,16 +310,36 @@ def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.mono
             raise RuntimeError(f"Gemini HTTP {status}: {message}")
         raise OutOfQuota("Gemini: still rate-limited after 5 tries")
 
+    def strict_engine(clip: Clip, pace: Pace, line: str) -> tuple[np.ndarray, int]:
+        style = GEMINI_PROMPTS[pace].rstrip(":") + (f". Sound like {clip.style}" if clip.style else "")
+        text = {"type": "text", "text": line, "annotations": [{"type": "speech_metadata", "style": style}]}
+        body = {
+            "model": GEMINI_MODEL,
+            "input": [{"type": "user_input", "content": [text]}],
+            "response_format": {"type": "audio"},
+            "generation_config": {"speech_config": [{"voice": clip.voice}]},
+        }
+        data = ask(json.dumps(body, ensure_ascii=False).encode("utf-8"), GEMINI_STRICT_URL)
+        audio = [
+            item
+            for step in data.get("steps") or []
+            if isinstance(step, dict) and step.get("type") == "model_output"
+            for item in step.get("content") or []
+            if isinstance(item, dict) and item.get("type") == "audio" and item.get("data")
+        ]
+        if not audio:  # a new request shape: count it as a failed take, so the usual prompt gets its turn
+            raise RuntimeError(f"Gemini strict request sent no audio (reply keys: {', '.join(sorted(data))[:100]})")
+        mime = audio[-1].get("mime_type") or audio[-1].get("mimeType") or "audio/wav"
+        return _decode(mime, base64.b64decode(audio[-1]["data"]))
+
     def engine(clip: Clip, pace: Pace, strict: bool = False) -> tuple[np.ndarray, int]:
         line = VOWEL_MARKS.sub("", clip.text)
         if strict:
-            style = f", like {clip.style}" if clip.style else ""
-            text = f'{STRICT_PROMPTS[pace].format(style=style)} "{line}"'
-        else:
-            prompt = GEMINI_PROMPTS[pace]
-            if clip.style:
-                prompt = prompt.rstrip(":") + f". Sound like {clip.style}:"
-            text = f"{prompt} {line}"
+            return strict_engine(clip, pace, line)
+        prompt = GEMINI_PROMPTS[pace]
+        if clip.style:
+            prompt = prompt.rstrip(":") + f". Sound like {clip.style}:"
+        text = f"{prompt} {line}"
         speech = {"languageCode": "ar-EG", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": clip.voice}}}
         body = {
             "contents": [{"parts": [{"text": text}]}],
@@ -442,7 +461,7 @@ def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=Non
     """The first Gemini take that passes its checks, as (wav, rate, segments); else "refused" or "failed takes".
 
     With rejected, each take that fails its checks is saved there to listen to (it was paid for)."""
-    strict = False
+    strict = len(clip.text.split()) <= SHORT_WORDS
     for take in range(1, takes + 1):
         try:
             wav, rate = gemini(clip, pace, strict=strict) if strict else gemini(clip, pace)
@@ -450,14 +469,17 @@ def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=Non
             log(f"  {clip.clip_id}.{pace}: {e}")
             return "refused"
         except RuntimeError as e:
-            log(f"  {clip.clip_id}.{pace} take {take}: {e}")
+            log(f"  {clip.clip_id}.{pace} take {take}{' (strict)' if strict else ''}: {e}")
+            strict = False
             continue
         wav = np.asarray(wav, dtype=np.float32)
         segs = bursts(wav, rate)
         if fits(segs, clip.text, pace) and (natural is None or slower(natural, segs)):
             return wav, rate, segs
-        log(f"  {clip.clip_id}.{pace} take {take}: {span(segs):.2f}s of speech, rejected")
-        strict = too_long(segs, clip.text, pace)  # likely the instructions read aloud: ask plainly next time
+        log(f"  {clip.clip_id}.{pace} take {take}{' (strict)' if strict else ''}: {span(segs):.2f}s of speech, rejected")
+        # after the strict request, the usual prompt; after a far-too-long usual take (likely the
+        # instructions read aloud), the strict request
+        strict = not strict and too_long(segs, clip.text, pace)
         if rejected is not None:
             path = rejected / f"{clip.clip_id}.{pace}.take{take}.wav"
             path.parent.mkdir(parents=True, exist_ok=True)

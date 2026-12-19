@@ -814,26 +814,71 @@ def test_main_keeps_takes_in_superpowers(content, tmp_path, monkeypatch):
 # ---------------------------------------------------------------- when Gemini reads the instructions aloud
 
 
-def test_a_too_long_take_is_retried_with_the_strict_prompt(content, tmp_path):
-    gemini = FakeEngine({("p/u1-a", "s"): ["ramble"]})
+def test_a_too_long_take_is_retried_with_the_strict_request(content, tmp_path):
+    edit_unit(content, "voiceText: نوّرتي!", "voiceText: نوّرتي البيت يا حبيبتي النهارده!")  # a long line starts with the usual prompt
+    gemini = FakeEngine({("p/u1-b", "n"): ["ramble"]})
     run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet)
-    asked = [strict for call, strict in zip(gemini.calls, gemini.strict) if call == ("p/u1-a", "s")]
-    assert asked == [False, True]
+    assert [s for c, s in zip(gemini.calls, gemini.strict) if c == ("p/u1-b", "n")] == [False, True]
+
+
+def test_a_short_line_starts_with_the_strict_request(content, tmp_path):
+    gemini = FakeEngine()
+    run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet)
+    assert [s for c, s in zip(gemini.calls, gemini.strict) if c[0] == "p/u1-a"] == [True, True]
+
+
+def test_a_failed_strict_take_is_retried_with_the_usual_prompt(content, tmp_path):
+    gemini = FakeEngine({("p/u1-a", "n"): ["ramble"], ("p/u1-b", "n"): [RuntimeError("Gemini HTTP 400: bad")]})
+    run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet)
+    for clip in ("p/u1-a", "p/u1-b"):
+        assert [s for c, s in zip(gemini.calls, gemini.strict) if c == (clip, "n")] == [True, False]
 
 
 def test_a_take_not_slower_is_retried_with_the_usual_prompt(content, tmp_path):
+    edit_unit(content, "voiceText: نوّرتي!", "voiceText: نوّرتي البيت يا حبيبتي النهارده!")
     gemini = FakeEngine({("p/u1-b", "s"): ["same"]})
     run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet)
     assert [s for c, s in zip(gemini.calls, gemini.strict) if c == ("p/u1-b", "s")] == [False, False]
 
 
-def test_gemini_strict_prompt_asks_for_the_quoted_line_only():
-    from make_audio import STRICT_PROMPTS
+def interactions_ok(data: bytes, mime="audio/wav"):
+    audio = {"type": "audio", "mime_type": mime, "data": base64.b64encode(data).decode()}
+    steps = [{"type": "user_input"}, {"type": "model_output", "content": [audio]}]
+    return 200, {}, json.dumps({"steps": steps}).encode()
 
-    post = FakePost(gemini_ok(wav_bytes()))
-    gemini(post)(Clip("p/x", "إزيِّك؟", "Leda", "el", "a seven-year-old girl"), "s", strict=True)
-    assert spoken(post.calls[0]) == STRICT_PROMPTS["s"].format(style=", like a seven-year-old girl") + ' "إزيك؟"'
-    assert "only" in STRICT_PROMPTS["s"] and "slowly" in STRICT_PROMPTS["s"]
+
+def test_gemini_strict_request_sends_the_line_alone_with_style_on_the_side():
+    post = FakePost(interactions_ok(wav_bytes()))
+    wav, rate = gemini(post)(Clip("p/x", "إزيِّك؟", "Leda", "el", "a seven-year-old girl"), "s", strict=True)
+    url, headers, body = post.calls[0]
+    assert url == "https://generativelanguage.googleapis.com/v1beta/interactions" and KEY not in url
+    assert headers["x-goog-api-key"] == KEY
+    assert body["model"] == "gemini-3.8-flash-tts"
+    [turn] = body["input"]
+    assert turn["type"] == "user_input"
+    [text] = turn["content"]
+    assert text["type"] == "text" and text["text"] == "إزيك؟"  # the line alone, vowel marks removed
+    [meta] = text["annotations"]
+    assert meta["type"] == "speech_metadata"
+    assert meta["style"] == GEMINI_PROMPTS["s"].rstrip(":") + ". Sound like a seven-year-old girl"
+    assert body["response_format"] == {"type": "audio"}
+    assert body["generation_config"]["speech_config"] == [{"voice": "Leda"}]
+    assert rate == 24000 and len(wav) == int(0.6 * 24000)
+
+
+def test_gemini_strict_reply_without_audio_is_a_failed_take_not_a_refusal():
+    with pytest.raises(RuntimeError, match="no audio") as e:
+        gemini(FakePost((200, {}, b'{"steps": []}')))(GREETING, "n", strict=True)
+    assert not isinstance(e.value, Refused)
+
+
+def test_gemini_strict_request_waits_and_runs_out_like_the_usual_one():
+    clock = FakeClock()
+    post = FakePost(gemini_error(429, "slow down", "7s"), interactions_ok(wav_bytes()))
+    gemini(post, clock)(GREETING, "n", strict=True)
+    assert len(post.calls) == 2 and 7.0 in clock.sleeps
+    with pytest.raises(OutOfQuota):
+        gemini(FakePost(gemini_error(429, "daily limit", "3600s")))(GREETING, "n", strict=True)
 
 
 def test_prompt_wording_is_pinned_so_no_clip_is_remade_by_accident():
