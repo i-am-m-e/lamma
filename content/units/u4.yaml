@@ -13,10 +13,10 @@ lessons:
         en: The food's ready!
         to: any
         by: samia
-      - id: u4-yalla-3al-akl
-        ar: يلا على الأكل!
-        tr: yalla 3al-akl!
-        en: Come and eat!
+      - id: u4-yalla-nakol
+        ar: يلا ناكل!
+        tr: yalla nakol!
+        en: Let's eat!
         to: any
       - id: u4-etfaddali
         ar: اتفضلي
@@ -139,18 +139,18 @@ lessons:
         note: The first "I'm full" is rarely believed. Wallahi makes it count.
   - title: Pass it, please
     phrases:
-      - id: u4-eddini-el-3eish-f
-        ar: اديني العيش لو سمحتي
-        tr: eddini el-3eish law sama7ti
-        en: Pass me the bread, please (to a woman)
+      - id: u4-momken-el-3eish-f
+        ar: ممكن العيش لو سمحتي؟
+        tr: momken el-3eish law sama7ti?
+        en: Could I have the bread, please? (to a woman)
         to: f
-        forms: [u4-eddini-el-3eish-m]
-      - id: u4-eddini-el-3eish-m
-        ar: اديني العيش لو سمحت
-        tr: eddini el-3eish law sama7t
-        en: Pass me the bread, please (to a man)
+        forms: [u4-momken-el-3eish-m]
+      - id: u4-momken-el-3eish-m
+        ar: ممكن العيش لو سمحت؟
+        tr: momken el-3eish law sama7t?
+        en: Could I have the bread, please? (to a man)
         to: m
-        forms: [u4-eddini-el-3eish-f]
+        forms: [u4-momken-el-3eish-f]
       - id: u4-momken-shwayet-rozz
         ar: ممكن شوية رز؟
         tr: momken shwayet rozz?
@@ -202,9 +202,9 @@ lessons:
         en: Would you like some tea?
         to: f
         by: samia
-      - id: u4-sokkar-kam-ma3la2a
-        ar: سكر كام معلقة؟
-        tr: sokkar kam ma3la2a?
+      - id: u4-kam-ma3la2a-sokkar
+        ar: كام معلقة سكر؟
+        tr: kam ma3la2a sokkar?
         en: How many spoons of sugar?
         to: any
         by: samia
@@ -229,9 +229,6 @@ glossary:
   - ar: يلا
     tr: yalla
     en: come on
-  - ar: على
-    tr: 3ala
-    en: "on, to (3al-akl: to the food)"
   - ar: أنا
     tr: ana
     en: I
@@ -256,9 +253,6 @@ glossary:
   - ar: شبعت
     tr: shbe3t
     en: "I'm full"
-  - ar: اديني
-    tr: eddini
-    en: give me
   - ar: العيش
     tr: el-3eish
     en: the bread
@@ -319,6 +313,15 @@ glossary:
   - ar: سكر
     tr: sokkar
     en: sugar
+  - ar: ناكل
+    tr: nakol
+    en: we eat (yalla nakol, let's eat)
+  - ar: الحمد
+    tr: el-7amd
+    en: praise, thanks
+  - ar: لله
+    tr: lellah
+    en: to God
   - ar: كام
     tr: kam
     en: how many
@@ -406,9 +409,9 @@ dialogue:
   lines:
     - id: l01
       speaker: samia
-      ar: الأكل جاهز! يلا على الأكل!
-      tr: el-akl gahez! yalla 3al-akl!
-      en: The food's ready! Come and eat!
+      ar: الأكل جاهز! يلا ناكل!
+      tr: el-akl gahez! yalla nakol!
+      en: The food's ready! Let's eat!
     - id: l02
       speaker: me
       ar: الله! ملوخية؟
@@ -441,9 +444,9 @@ dialogue:
       en: Enjoy it! Have some more.
     - id: l06
       speaker: me
-      ar: الله يهنيكي. لأ شكرا، شبعت.
-      tr: allah yehanneeki. la2 shokran, shbe3t.
-      en: Thank you. No thanks, I'm full.
+      ar: الله يهنيكي. لأ شكرا، شبعت، الحمد لله.
+      tr: allah yehanneeki. la2 shokran, shbe3t, el-7amdulillah.
+      en: Thank you. No thanks, I'm full, thank God.
       wrong:
         - ar: الله يهنيكي. كلي كمان!
           tr: allah yehanneeki. kolli kaman!
@@ -481,8 +484,8 @@ dialogue:
           tr: aywa, momken shwayet rozz?
     - id: l11
       speaker: samia
-      ar: سكر كام معلقة؟
-      tr: sokkar kam ma3la2a?
+      ar: كام معلقة سكر؟
+      tr: kam ma3la2a sokkar?
       en: How many spoons of sugar?
     - id: l12
       speaker: me

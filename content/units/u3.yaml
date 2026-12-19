@@ -358,9 +358,9 @@ glossary:
   - ar: خدي
     tr: khodi
     en: take (to a woman)
-  - ar: وعشرين
-    tr: w 3eshreen
-    en: and twenty
+  - ar: أربعين
+    tr: arbe3een
+    en: forty
   - ar: شكرا
     tr: shokran
     en: thanks
@@ -474,12 +474,12 @@ dialogue:
       en: No, that's cheap! We'll take two kilos.
     - id: l08
       speaker: me
-      ar: تمام. خدي عشرين وعشرين.
-      tr: tamam. khodi 3eshreen w 3eshreen.
-      en: OK. Here's twenty, and twenty.
+      ar: تمام. خدي أربعين.
+      tr: tamam. khodi arbe3een.
+      en: OK. Here's forty.
       wrong:
-        - ar: تمام. خد عشرين وعشرين.
-          tr: tamam. khod 3eshreen w 3eshreen.
+        - ar: تمام. خد أربعين.
+          tr: tamam. khod arbe3een.
         - ar: تمام. بكام ده؟
           tr: tamam. bekam da?
     - id: l09

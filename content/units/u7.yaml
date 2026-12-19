@@ -99,10 +99,10 @@ lessons:
         to: any
   - title: When shall we meet?
     phrases:
-      - id: u7-net2abel-emta
-        ar: نتقابل إمتى؟
-        tr: net2abel emta?
-        en: When shall we meet?
+      - id: u7-hanet2abel-emta
+        ar: هنتقابل إمتى؟
+        tr: hanet2abel emta?
+        en: When will we meet?
         to: any
       - id: u7-ba3d-ed-dohr
         ar: بعد الضهر
@@ -226,9 +226,9 @@ glossary:
   - ar: نخرج
     tr: nokhrog
     en: we go out
-  - ar: نتقابل
-    tr: net2abel
-    en: we meet
+  - ar: هنتقابل
+    tr: hanet2abel
+    en: we'll meet
   - ar: إمتى
     tr: emta
     en: when
@@ -369,9 +369,9 @@ dialogue:
       en: And in the evening? Do you want to come to the cinema with us?
     - id: l04
       speaker: me
-      ar: أكيد! نتقابل إمتى؟
-      tr: akeed! net2abel emta?
-      en: Sure! When shall we meet?
+      ar: أكيد! هنتقابل إمتى؟
+      tr: akeed! hanet2abel emta?
+      en: Sure! When will we meet?
       wrong:
         - ar: أكيد! عايز تيجي معانا؟
           tr: akeed! 3ayez tigi ma3ana?
