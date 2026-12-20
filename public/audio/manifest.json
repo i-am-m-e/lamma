@@ -77,11 +77,51 @@
   "s": "f66a4025a5a0f3555e3c210c33658147758bc725",
   "why": "quota"
  },
+ "d/u10-dlg/l04": {
+  "engine": "gemini",
+  "n": "ecaf0647920b180dbb3bf268231ab5e49965c4dc",
+  "s": "ecaf0647920b180dbb3bf268231ab5e49965c4dc"
+ },
  "d/u10-dlg/l05": {
   "engine": "elevenlabs",
   "n": "69c486c7298fd14e08461b0e181516fb906cc7c4",
   "s": "69c486c7298fd14e08461b0e181516fb906cc7c4",
   "why": "quota"
+ },
+ "d/u10-dlg/l06": {
+  "engine": "gemini",
+  "n": "ab8eb7f84e0e0f2f8bab0487ec5fb8116f0d5202",
+  "s": "ab8eb7f84e0e0f2f8bab0487ec5fb8116f0d5202"
+ },
+ "d/u10-dlg/l07": {
+  "engine": "gemini",
+  "n": "7180fcf6de78a61e2e4d09c065e2c23203b67782",
+  "s": "7180fcf6de78a61e2e4d09c065e2c23203b67782"
+ },
+ "d/u10-dlg/l08": {
+  "engine": "gemini",
+  "n": "158e6ffc0533e2809146225873f4b39e7bc44e0b",
+  "s": "158e6ffc0533e2809146225873f4b39e7bc44e0b"
+ },
+ "d/u10-dlg/l09": {
+  "engine": "gemini",
+  "n": "2b4d9374877db38aba414889dc2ea2dd4718b1ad",
+  "s": "2b4d9374877db38aba414889dc2ea2dd4718b1ad"
+ },
+ "d/u10-dlg/l10": {
+  "engine": "gemini",
+  "n": "c7dfad67ce34487d2111226eb8d5b950bb3aa85d",
+  "s": "c7dfad67ce34487d2111226eb8d5b950bb3aa85d"
+ },
+ "d/u10-dlg/l11": {
+  "engine": "gemini",
+  "n": "5a15161c5a806f8a7be595c929cae45ef216eb76",
+  "s": "5a15161c5a806f8a7be595c929cae45ef216eb76"
+ },
+ "d/u10-dlg/l12": {
+  "engine": "gemini",
+  "n": "af9114e8375e0ebc8071dc15d9f2a1d94a651a59",
+  "s": "af9114e8375e0ebc8071dc15d9f2a1d94a651a59"
  },
  "d/u2-dlg/l01": {
   "engine": "gemini",
@@ -741,5 +781,79 @@
   "n": "6487ed92b4535114482e36d45be4442819b029b6",
   "s": "6487ed92b4535114482e36d45be4442819b029b6",
   "why": "failed takes"
+ },
+ "p/u3-3ashara": {
+  "engine": "elevenlabs",
+  "n": "8e5f4e2a3e067c2421d2c5e09e83fed06f6a4e7e",
+  "s": "8e5f4e2a3e067c2421d2c5e09e83fed06f6a4e7e",
+  "why": "quota"
+ },
+ "p/u3-7edashar": {
+  "engine": "elevenlabs",
+  "n": "12abc7c918a086fd9f71735868b39e017b353843",
+  "s": "12abc7c918a086fd9f71735868b39e017b353843",
+  "why": "quota"
+ },
+ "p/u3-arba3a": {
+  "engine": "gemini",
+  "n": "850d920aced6c7a38ec6df726ee1c72cc488088c",
+  "s": "850d920aced6c7a38ec6df726ee1c72cc488088c"
+ },
+ "p/u3-etnashar": {
+  "engine": "elevenlabs",
+  "n": "a062a1d2ef21e3321287cbf5840f47975e875a65",
+  "s": "a062a1d2ef21e3321287cbf5840f47975e875a65",
+  "why": "quota"
+ },
+ "p/u3-etnein": {
+  "engine": "gemini",
+  "n": "07f7bea79af3a5d57d8a72755ce9da40ea704457",
+  "s": "07f7bea79af3a5d57d8a72755ce9da40ea704457"
+ },
+ "p/u3-khamastashar": {
+  "engine": "elevenlabs",
+  "n": "78eb64cfe21f22a6b601fd3f4cdd065a80964ff8",
+  "s": "78eb64cfe21f22a6b601fd3f4cdd065a80964ff8",
+  "why": "quota"
+ },
+ "p/u3-khamsa": {
+  "engine": "gemini",
+  "n": "fd64e0a466e84026dbb05848d3e7f9f9970a8a56",
+  "s": "fd64e0a466e84026dbb05848d3e7f9f9970a8a56"
+ },
+ "p/u3-sab3a": {
+  "engine": "elevenlabs",
+  "n": "4acd0aef4431b120728ad44a9d778d9f30d7cccd",
+  "s": "4acd0aef4431b120728ad44a9d778d9f30d7cccd",
+  "why": "quota"
+ },
+ "p/u3-setta": {
+  "engine": "elevenlabs",
+  "n": "e243e4b3e877ea6e62b46bfc56c580bf798ef217",
+  "s": "e243e4b3e877ea6e62b46bfc56c580bf798ef217",
+  "why": "quota"
+ },
+ "p/u3-talata": {
+  "engine": "elevenlabs",
+  "n": "e0d7057756054d19aa45c299c077eb7dc9ae2c22",
+  "s": "e0d7057756054d19aa45c299c077eb7dc9ae2c22",
+  "why": "failed takes"
+ },
+ "p/u3-tamanya": {
+  "engine": "elevenlabs",
+  "n": "88831b4aa6e061422da9ec93d53c6755080a6272",
+  "s": "88831b4aa6e061422da9ec93d53c6755080a6272",
+  "why": "quota"
+ },
+ "p/u3-tes3a": {
+  "engine": "elevenlabs",
+  "n": "8c3bebb59578754059ab97cf705e8623626a95d7",
+  "s": "8c3bebb59578754059ab97cf705e8623626a95d7",
+  "why": "quota"
+ },
+ "p/u3-wa7ed": {
+  "engine": "gemini",
+  "n": "3d9a5566f3789bd1f7bb3547ff6067547a3c975c",
+  "s": "3d9a5566f3789bd1f7bb3547ff6067547a3c975c"
  }
 }

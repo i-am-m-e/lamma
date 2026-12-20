@@ -67,30 +67,18 @@ to these lines in Settings → Content check.
 - `p/u2-ommoko` (ElevenLabs, for now: Gemini's takes failed the checks): أمكم
 - `p/u2-shabah-tata` (ElevenLabs, for now: Gemini's takes failed the checks): شبه تاتا
 - `p/u2-teta` (ElevenLabs, for now: Gemini's takes failed the checks): تيتة
+- `p/u3-3ashara` (ElevenLabs, for now: Gemini's daily cap): عشرة
+- `p/u3-7edashar` (ElevenLabs, for now: Gemini's daily cap): حداشر
+- `p/u3-etnashar` (ElevenLabs, for now: Gemini's daily cap): اتناشر
+- `p/u3-khamastashar` (ElevenLabs, for now: Gemini's daily cap): خمستاشر
+- `p/u3-sab3a` (ElevenLabs, for now: Gemini's daily cap): سبعة
+- `p/u3-setta` (ElevenLabs, for now: Gemini's daily cap): ستة
+- `p/u3-talata` (ElevenLabs, for now: Gemini's takes failed the checks): تلاتة
+- `p/u3-tamanya` (ElevenLabs, for now: Gemini's daily cap): تمانية
+- `p/u3-tes3a` (ElevenLabs, for now: Gemini's daily cap): تسعة
 
 ## Waiting for a later run (old audio kept)
 
-- `d/u10-dlg/l04`: ثانية، هفتح الكاميرا. شايفاني دلوقتي؟
-- `d/u10-dlg/l06`: الحمد لله. نفسي أشوفِك يا تاتا.
-- `d/u10-dlg/l07`: قريب إن شاء الله. الصوت مقطع شوية.
-- `d/u10-dlg/l08`: الشبكة وحشة. هكلمِك تاني بكرة.
-- `d/u10-dlg/l09`: ماشي. سلمي على الولاد.
-- `d/u10-dlg/l10`: حاضر. والولاد بيسلموا عليكي!
-- `d/u10-dlg/l11`: الله يسلمهم. خلي بالِك من نفسِك!
-- `d/u10-dlg/l12`: وإنتي كمان. مع السلامة يا تاتا!
-- `p/u3-wa7ed`: واحد
-- `p/u3-etnein`: اتنين
-- `p/u3-talata`: تلاتة
-- `p/u3-arba3a`: أربعة
-- `p/u3-khamsa`: خمسة
-- `p/u3-setta`: ستة
-- `p/u3-sab3a`: سبعة
-- `p/u3-tamanya`: تمانية
-- `p/u3-tes3a`: تسعة
-- `p/u3-3ashara`: عشرة
-- `p/u3-7edashar`: حداشر
-- `p/u3-etnashar`: اتناشر
-- `p/u3-khamastashar`: خمستاشر
 - `p/u3-3eshreen`: عشرين
 - `p/u3-3andek-kam-sana`: عندِك كام سنة؟
 - `p/u3-3andak-kam-sana`: عندَك كام سنة؟
@@ -369,11 +357,11 @@ to these lines in Settings → Content check.
 
 ## Gemini stopped early
 
-Gemini's limit of 100 requests a day is used up; it resets in about 23.7 hours. Run the same command again later: it carries on.
+Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per minute on Tier 1). Please retry in 55s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
 
 ## ElevenLabs characters
 
-2441 used this run; 1006 left this month.
+493 used this run; 1003 left this month.
 
 ## Not checked
 
