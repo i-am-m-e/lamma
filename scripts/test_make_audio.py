@@ -65,7 +65,7 @@ def tone(segments, length=1.4, rate=RATE, freq=220.0):
 
 
 CLEAN = [(0.2, 0.65)]
-STRAY = [(0.2, 0.65), (0.98, 1.15)]
+STRAY = [(0.2, 0.65), (1.15, 1.32)]  # a short sound 0.5 s after the word (one word may hush 0.35 s inside)
 
 
 SLOW_TAKE = [(0.2, 1.4)]  # 1.2 s: clearly slower than the 0.45 s natural take
@@ -358,6 +358,16 @@ def test_stray_burst_fails_for_one_word_and_for_many():
     assert not passes(segs, words=3)
 
 
+def test_one_word_with_a_stop_consonant_inside_passes():
+    # measured from Gemini takes the owner heard as clean: السبت, الحد, ستة (the final consonant pops after a hush)
+    for segs in ([(0.0, 0.5), (0.81, 0.92)], [(0.0, 0.94), (1.15, 1.24)], [(0.01, 0.33), (0.6, 0.84)]):
+        assert passes(segs, words=1)
+
+
+def test_one_word_with_a_longer_silence_before_a_second_sound_fails():
+    assert not passes([(0.0, 0.5), (0.95, 1.05)], words=1)  # 0.45 s: more than a consonant's hush
+
+
 def test_two_real_words_with_a_pause_pass():
     segs = bursts(tone([(0.1, 0.5), (0.8, 1.3)]), RATE)
     assert passes(segs, words=2)
@@ -400,7 +410,7 @@ def test_natural_rejects_rambling_and_a_blip():
 
 
 def test_natural_keeps_the_stray_sound_check():
-    assert not fits([(0.2, 0.65), (0.98, 1.15)], "إزيك؟", "n")
+    assert not fits([(0.2, 0.65), (1.15, 1.32)], "إزيك؟", "n")
 
 
 def test_silent_take_fits_nothing():

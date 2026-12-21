@@ -113,6 +113,9 @@ class Report:
 GAP = 0.18  # quieter stretches shorter than this are inside one burst
 STRAY_LEN = 0.3  # a burst shorter than this...
 STRAY_GAP = 0.25  # ...starting this long after the speech before it, is a stray sound
+# Inside one word, a hush this short is a consonant, not a gap: السبت, الحد and ستة end with a pop after
+# 0.2-0.31 s of silence, and the owner heard those takes as clean (2026-12-20).
+WORD_GAP = 0.35
 LEAD, TAIL = 0.1, 0.15  # silence kept before and after the speech
 
 
@@ -145,6 +148,14 @@ def _strays(segments: list[tuple[float, float]]) -> list[int]:
 
 def passes(segments: list[tuple[float, float]], words: int) -> bool:
     """A clean take: some speech, no stray burst, and one burst for a one-word phrase."""
+    if words == 1:  # join the parts of a word split by a consonant's hush
+        joined: list[tuple[float, float]] = []
+        for a, b in segments:
+            if joined and a - joined[-1][1] <= WORD_GAP:
+                joined[-1] = (joined[-1][0], b)
+            else:
+                joined.append((a, b))
+        segments = joined
     if not segments or _strays(segments):
         return False
     return len(segments) == 1 if words == 1 else True
