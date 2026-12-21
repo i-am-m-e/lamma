@@ -67,9 +67,9 @@ SHORT_WORDS = 3  # every take of a line this short uses the strict request; long
 # The strict slow take: Google's docs set pace with a short style ("speaking slowly") and <short pause> tags
 # between words; the long slow prompt came back no slower than the natural take. A second attempt asks more
 # firmly. Kept out of the fingerprint, like the strict request itself.
-SLOW_STYLES = (
-    "speaking slowly, in an Egyptian Cairene accent",
+SLOW_STYLES = (  # on 2026-12-20 "speaking slowly" passed 1 of 5 one-word lines; this first one passed 3 of 4
     "speaking very slowly and deliberately, drawing out each syllable, in an Egyptian Cairene accent",
+    "speaking extremely slowly and deliberately, drawing out every syllable, in an Egyptian Cairene accent",
 )
 SHORT_GIVE_UP = 5  # short lines failing in a row before a run leaves the rest of them for another night
 RESERVE = 1000  # ElevenLabs characters kept for lines Gemini refuses or garbles
@@ -221,7 +221,7 @@ Post = Callable[[str, "dict[str, str]", bytes], "tuple[int, dict[str, str], byte
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 GEMINI_STRICT_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
-GEMINI_GAP = 6.5  # seconds between requests, for the paid tier; a per-minute limit just means a short wait
+GEMINI_GAP = 7.0  # seconds between requests: ten never fit in a minute (Tier 1 allows 10 a minute)
 LONGEST_WAIT = 120  # seconds; a longer wait means the daily cap
 VOWEL_MARKS = re.compile("[\u064b-\u0652]")  # they trip Gemini's content filter
 
@@ -275,6 +275,11 @@ def _delay(error: dict) -> float | None:
                 return float(str(detail["retryDelay"]).rstrip("s"))
             except ValueError:
                 return None
+    # The Interactions API gives the wait only in its message: "Please retry in 55s" / "in 16h40m"
+    found = re.search(r"retry in ((?:\d+h)?(?:\d+m(?!s))?(?:[\d.]+s)?)", str(error.get("message") or ""))
+    if found and found.group(1):
+        units = {unit: number for number, unit in re.findall(r"([\d.]+)([hms])", found.group(1))}
+        return float(units.get("h", 0)) * 3600 + float(units.get("m", 0)) * 60 + float(units.get("s", 0))
     return None
 
 

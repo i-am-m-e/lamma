@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from make_audio import Clip, OutOfQuota, Refused, bursts, passes, plan_clips, run, trim
+from make_audio import GEMINI_GAP, Clip, OutOfQuota, Refused, bursts, passes, plan_clips, run, trim
 
 CAST = """
 me: { name: You, ar: إنتي, gender: f, voice: Achernar, fallback: el-me }
@@ -541,7 +541,8 @@ def test_gemini_spaces_requests():
     engine = gemini(FakePost(gemini_ok(wav_bytes()), gemini_ok(wav_bytes())), clock)
     engine(GREETING, "n")
     engine(GREETING, "s")
-    assert clock.sleeps == [pytest.approx(6.5)]
+    assert clock.sleeps == [pytest.approx(GEMINI_GAP)]
+    assert 9 * GEMINI_GAP > 60  # ten requests never fit in one minute (the Tier 1 limit is 10 a minute)
 
 
 def test_gemini_error_never_contains_the_key():
@@ -902,8 +903,28 @@ def test_gemini_strict_slow_take_asks_plainly_for_slow_speech_with_pauses():
     assert one_word["text"] == "بابا"
     assert first["annotations"][0]["style"] == SLOW_STYLES[0]
     assert second["annotations"][0]["style"] == SLOW_STYLES[1] + ", like an older woman"
-    assert SLOW_STYLES[0].startswith("speaking slowly") and "very slowly" in SLOW_STYLES[1]
+    assert "very slowly" in SLOW_STYLES[0] and "extremely slowly" in SLOW_STYLES[1]  # the firmer one worked 3 of 4
     assert all("Egyptian" in style for style in SLOW_STYLES)
+
+
+def interactions_error(status, message):  # the Interactions API puts the wait in the message only
+    return status, {}, json.dumps({"error": {"message": message, "code": "too_many_requests"}}).encode()
+
+
+def test_gemini_reads_the_wait_from_the_message_when_there_is_no_retry_info():
+    clock = FakeClock()
+    minute = "Rate limit exceeded (limit: 10 requests per minute on Tier 1). Please retry in 55s or upgrade."
+    post = FakePost(interactions_error(429, minute), interactions_ok(wav_bytes()))
+    gemini(post, clock)(GREETING, "n", strict=True)
+    assert len(post.calls) == 2 and 55.0 in clock.sleeps
+    day = "Rate limit exceeded (limit: 100 requests per day on Tier 1). Please retry in 16h40m or upgrade."
+    with pytest.raises(OutOfQuota, match="100 requests per day"):
+        gemini(FakePost(interactions_error(429, day)))(GREETING, "n", strict=True)
+    for wait, seconds in (("1m30s", 90.0), ("2.5s", 2.5)):
+        clock = FakeClock()
+        post = FakePost(interactions_error(429, f"Please retry in {wait}."), interactions_ok(wav_bytes()))
+        gemini(post, clock)(GREETING, "n", strict=True)
+        assert seconds in clock.sleeps
 
 
 def test_gemini_strict_reply_without_audio_is_a_failed_take_not_a_refusal():
