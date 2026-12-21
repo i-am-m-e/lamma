@@ -1,3 +1,4 @@
+import { LIVE_THROUGH } from './live';
 import { buildContent } from './load';
 import type { Content } from './types';
 
@@ -7,11 +8,11 @@ const files = import.meta.glob('/content/**/*.yaml', { query: '?raw', import: 'd
 >;
 
 const unitFiles = Object.keys(files)
-  .filter((path) => path.startsWith('/content/units/'))
+  .filter((path) => Number(/^\/content\/units\/u(\d+)\.yaml$/.exec(path)?.[1]) <= LIVE_THROUGH)
   .sort()
   .map((path) => files[path]);
 
-/** All of the app's lessons, phrases and dialogues. */
+/** All of the live lessons, phrases and dialogues. */
 export const content: Content = buildContent(
   files['/content/cast.yaml'] ?? '',
   unitFiles,

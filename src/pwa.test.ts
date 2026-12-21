@@ -20,9 +20,16 @@ describe('the built site works offline', () => {
 
   test('every phrase and dialogue clip, at both speeds, is in the offline cache', () => {
     const sw = read('sw.js');
-    expect(clipIds.length).toBe(106);
+    expect(clipIds.length).toBeGreaterThanOrEqual(155); // Units 1–3
     const missing = clipIds.flatMap((id) => ['n', 's'].map((s) => `audio/${id}.${s}.mp3`)).filter((url) => !sw.includes(`"${url}"`));
     expect(missing).toEqual([]);
+  });
+
+  test('clips of units that are not live yet stay out of the offline cache', () => {
+    const live = new Set(clipIds);
+    const cached = [...read('sw.js').matchAll(/"audio\/([^"]+)\.[ns]\.mp3"/g)].map((m) => m[1]);
+    expect(cached.length).toBeGreaterThan(0);
+    expect(cached.filter((id) => !live.has(id))).toEqual([]);
   });
 
   test('cached audio answers byte-range requests with partial content (Safari asks for ranges)', () => {

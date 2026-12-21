@@ -1,8 +1,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { content } from './index';
-import { normalizeArabic, teachingItems, validateContent } from './load';
+import { content as live } from './index';
+import { LIVE_THROUGH } from './live';
+import { buildContent, normalizeArabic, teachingItems, validateContent } from './load';
 import { buildLessonQuestions, lessonSteps, subjectIds, tokens } from '../practice/questions';
 import { mulberry32 } from '../practice/rng';
 
@@ -28,7 +29,38 @@ function clipsOnDisk(): Set<string> {
   return ids;
 }
 
+const CONTENT = join(__dirname, '../../content');
+const yaml = (path: string) => readFileSync(join(CONTENT, path), 'utf8');
+
+/** Every unit written so far, live or not. */
+const content = buildContent(
+  yaml('cast.yaml'),
+  readdirSync(join(CONTENT, 'units')).map((name) => yaml(`units/${name}`)),
+  yaml('renamed.yaml'),
+);
 const units = content.units.filter((u) => u.n <= 10);
+
+const shippedIds = () =>
+  yaml('shipped-ids.txt')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'));
+
+describe('what is live on the site', () => {
+  test('the units up to LIVE_THROUGH, in order, and nothing after them', () => {
+    expect(live.units.map((u) => u.n)).toEqual(Array.from({ length: LIVE_THROUGH }, (_, i) => i + 1));
+    expect(validateContent(live)).toEqual([]);
+  });
+
+  test('every live phrase and dialogue line has both audio files', () => {
+    expect(validateContent(live, clipsOnDisk()).filter((p) => p.startsWith('missing audio'))).toEqual([]);
+  });
+
+  test('every live phrase id is listed in shipped-ids.txt', () => {
+    const shipped = new Set(shippedIds());
+    expect(Object.keys(live.phrases).filter((id) => !shipped.has(id))).toEqual([]);
+  });
+});
 
 describe('units 1–10 content', () => {
   test('validates with no problems (audio aside)', () => {
@@ -48,14 +80,11 @@ describe('units 1–10 content', () => {
   });
 
   test('every shipped phrase id still exists, or is renamed to one that does', () => {
-    const shipped = readFileSync(join(__dirname, '../../content/shipped-ids.txt'), 'utf8')
-      .split('\n')
-      .map((l) => l.trim())
-      .filter((l) => l && !l.startsWith('#'));
+    const shipped = shippedIds();
     expect(shipped.length).toBeGreaterThan(0);
     for (const id of shipped) {
       const now = content.renamed[id] ?? id;
-      expect(content.phrases[now], `${id} vanished: add it to content/renamed.yaml`).toBeDefined();
+      expect(live.phrases[now], `${id} vanished: add it to content/renamed.yaml`).toBeDefined();
     }
   });
 
@@ -154,10 +183,6 @@ describe('units 1–10 content', () => {
         learned.push(...lesson.phraseIds);
       }
     }
-  });
-
-  test('every phrase and dialogue line has both audio files', () => {
-    expect(validateContent(content, clipsOnDisk()).filter((p) => p.startsWith('missing audio'))).toEqual([]);
   });
 
   test('the manifest on disk matches the audio files', () => {
