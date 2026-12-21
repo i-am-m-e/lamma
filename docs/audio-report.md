@@ -14,6 +14,8 @@ to these lines in Settings → Content check.
 - `d/u10-dlg/l03` (ElevenLabs, for now: Gemini's daily cap): وإنتي كمان وحشتيني. بس مش شايفاكي!
 - `d/u10-dlg/l05` (ElevenLabs, for now: Gemini's daily cap): أيوه! إزيِّك يا حبيبتي؟
 - `d/u2-dlg/l07` (ElevenLabs, for now: Gemini's takes failed the checks): دينا. سلمى الصغيرة.
+- `d/u3-dlg/l03` (ElevenLabs, for now: Gemini's takes failed the checks): الساعة عشرة ونص. الغدا الساعة اتنين.
+- `d/u3-dlg/l07` (ElevenLabs, for now: Gemini's takes failed the checks): لأ، ده رخيص! هناخد اتنين كيلو.
 - `p/u1-ashoufko` (ElevenLabs, for now: Gemini's takes failed the checks): أشوفكم بكرة
 - `p/u1-ba3d-eznak` (ElevenLabs, for now: Gemini's takes failed the checks): بعد إذنَك
 - `p/u1-ba3d-eznek` (ElevenLabs, for now: Gemini's takes failed the checks): بعد إذنِك
@@ -81,50 +83,6 @@ to these lines in Settings → Content check.
 
 ## Waiting for a later run (old audio kept)
 
-- `d/u3-dlg/l02`: يلا! الساعة كام؟
-- `d/u3-dlg/l03`: الساعة عشرة ونص. الغدا الساعة اتنين.
-- `d/u3-dlg/l04`: ماشي. بكام الجوافة دي؟
-- `d/u3-dlg/l05`: الكيلو بعشرين جنيه.
-- `d/u3-dlg/l06`: غالي أوي!
-- `d/u3-dlg/l07`: لأ، ده رخيص! هناخد اتنين كيلو.
-- `d/u3-dlg/l08`: تمام. خدي أربعين.
-- `d/u3-dlg/l09`: شكرا يا حبيبتي. فريدة بتحب الجوافة أوي.
-- `d/u3-dlg/l10`: فريدة عندها كام سنة؟
-- `d/u3-dlg/l11`: سبع سنين. يلا بينا، الساعة اتناشر!
-- `p/u4-el-akl-gahez`: الأكل جاهز!
-- `p/u4-yalla-nakol`: يلا ناكل!
-- `p/u4-etfaddali`: اتفضلي
-- `p/u4-etfaddal`: اتفضل
-- `p/u4-etfaddalo`: اتفضلوا
-- `p/u4-ana-ga3ana`: أنا جعانة
-- `p/u4-3eish`: عيش
-- `p/u4-ful`: فول
-- `p/u4-ta3meya`: طعمية
-- `p/u4-molokheyya`: ملوخية
-- `p/u4-rozz`: رز
-- `p/u4-ferakh`: فراخ
-- `p/u4-la7ma`: لحمة
-- `p/u4-salata`: سلطة
-- `p/u4-mayya`: مية
-- `p/u4-kolli`: كلي!
-- `p/u4-kol`: كل!
-- `p/u4-kolo`: كلوا!
-- `p/u4-kolli-kaman`: كلي كمان!
-- `p/u4-la2-shokran`: لأ شكرا
-- `p/u4-shbe3t`: شبعت
-- `p/u4-wallahi-shbe3t`: والله شبعت
-- `p/u4-momken-el-3eish-f`: ممكن العيش لو سمحتي؟
-- `p/u4-momken-el-3eish-m`: ممكن العيش لو سمحت؟
-- `p/u4-momken-shwayet-rozz`: ممكن شوية رز؟
-- `p/u4-momken-mayya`: ممكن مية؟
-- `p/u4-teslam-edek`: تسلم إيدِك
-- `p/u4-teslam-edak`: تسلم إيدَك
-- `p/u4-el-akl-7elw-awi`: الأكل حلو أوي
-- `p/u4-bel-hana-wel-shefa`: بالهنا والشفا
-- `p/u4-allah-yehanneeki`: الله يهنيكي
-- `p/u4-te7ebbi-teshrabi-shai`: تحبي تشربي شاي؟
-- `p/u4-kam-ma3la2a-sokkar`: كام معلقة سكر؟
-- `p/u4-ma3la2tein`: معلقتين
 - `p/u4-bel-ne3na3`: بالنعناع
 - `d/u4-dlg/l01`: الأكل جاهز! يلا ناكل!
 - `d/u4-dlg/l02`: الله! ملوخية؟
@@ -333,11 +291,11 @@ to these lines in Settings → Content check.
 
 ## Gemini stopped early
 
-Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 7h9m34s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
+Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h37m41s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
 
 ## ElevenLabs characters
 
-112 used this run; 989 left this month.
+222 used this run; 790 left this month.
 
 ## Not checked
 
