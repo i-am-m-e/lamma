@@ -58,6 +58,20 @@ ELEVEN_CUES = {  # ElevenLabs counts these as characters; the owner preferred th
     "n": "[Egyptian accent]",
     "s": "[Egyptian accent] [slowly]",
 }
+# Gemini 3.8 TTS reads the request text word for word, so on a short line the instructions in front of it
+# get spoken too (10-17 s of speech for one word). The strict request sends the line alone and puts the same
+# wording in a separate style field (Google's Interactions API). Short lines start with it; other lines get it
+# after a take that ran far too long. The wording is GEMINI_PROMPTS, so the fingerprint (_WORDING) is unchanged
+# and no clip that is already good gets remade.
+SHORT_WORDS = 3  # every take of a line this short uses the strict request; longer lines start with the usual prompt
+# The strict slow take: Google's docs set pace with a short style ("speaking slowly") and <short pause> tags
+# between words; the long slow prompt came back no slower than the natural take. A second attempt asks more
+# firmly. Kept out of the fingerprint, like the strict request itself.
+SLOW_STYLES = (  # on 2026-12-20 "speaking slowly" passed 1 of 5 one-word lines; this first one passed 3 of 4
+    "speaking very slowly and deliberately, drawing out each syllable, in an Egyptian Cairene accent",
+    "speaking extremely slowly and deliberately, drawing out every syllable, in an Egyptian Cairene accent",
+)
+SHORT_GIVE_UP = 5  # short lines failing in a row before a run leaves the rest of them for another night
 RESERVE = 1000  # ElevenLabs characters kept for lines Gemini refuses or garbles
 _WORDING = hashlib.sha1(json.dumps([GEMINI_PROMPTS, ELEVEN_CUES], sort_keys=True).encode("utf-8")).hexdigest()[:8]
 PIPELINE = f"v3 {GEMINI_MODEL} takes={TAKES} wording={_WORDING}"
@@ -74,7 +88,7 @@ class Clip:
 
 
 # a clip and a pace -> (waveform, sample rate)
-Engine = Callable[[Clip, Pace], "tuple[np.ndarray, int]"]
+Engine = Callable[..., "tuple[np.ndarray, int]"]  # (clip, pace, strict=False) -> (wav, rate)
 
 
 @dataclass
@@ -99,6 +113,9 @@ class Report:
 GAP = 0.18  # quieter stretches shorter than this are inside one burst
 STRAY_LEN = 0.3  # a burst shorter than this...
 STRAY_GAP = 0.25  # ...starting this long after the speech before it, is a stray sound
+# Inside one word, a hush this short is a consonant, not a gap: السبت, الحد and ستة end with a pop after
+# 0.2-0.31 s of silence, and the owner heard those takes as clean (2026-12-20).
+WORD_GAP = 0.35
 LEAD, TAIL = 0.1, 0.15  # silence kept before and after the speech
 
 
@@ -131,6 +148,14 @@ def _strays(segments: list[tuple[float, float]]) -> list[int]:
 
 def passes(segments: list[tuple[float, float]], words: int) -> bool:
     """A clean take: some speech, no stray burst, and one burst for a one-word phrase."""
+    if words == 1:  # join the parts of a word split by a consonant's hush
+        joined: list[tuple[float, float]] = []
+        for a, b in segments:
+            if joined and a - joined[-1][1] <= WORD_GAP:
+                joined[-1] = (joined[-1][0], b)
+            else:
+                joined.append((a, b))
+        segments = joined
     if not segments or _strays(segments):
         return False
     return len(segments) == 1 if words == 1 else True
@@ -149,6 +174,11 @@ def letters(text: str) -> int:
 
 def span(segments: list[tuple[float, float]]) -> float:
     return segments[-1][1] - segments[0][0] if segments else 0.0
+
+
+def too_long(segments: list[tuple[float, float]], text: str, pace: Pace) -> bool:
+    base, per = NATURAL_LIMIT if pace == "n" else SLOW_LIMIT
+    return span(segments) > base + per * letters(text)
 
 
 def fits(segments: list[tuple[float, float]], text: str, pace: Pace) -> bool:
@@ -201,7 +231,8 @@ class OutOfQuota(Exception):
 Post = Callable[[str, "dict[str, str]", bytes], "tuple[int, dict[str, str], bytes]"]
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-GEMINI_GAP = 6.5  # seconds between requests, for the paid tier; a per-minute limit just means a short wait
+GEMINI_STRICT_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
+GEMINI_GAP = 7.0  # seconds between requests: ten never fit in a minute (Tier 1 allows 10 a minute)
 LONGEST_WAIT = 120  # seconds; a longer wait means the daily cap
 VOWEL_MARKS = re.compile("[\u064b-\u0652]")  # they trip Gemini's content filter
 
@@ -255,6 +286,11 @@ def _delay(error: dict) -> float | None:
                 return float(str(detail["retryDelay"]).rstrip("s"))
             except ValueError:
                 return None
+    # The Interactions API gives the wait only in its message: "Please retry in 55s" / "in 16h40m"
+    found = re.search(r"retry in ((?:\d+h)?(?:\d+m(?!s))?(?:[\d.]+s)?)", str(error.get("message") or ""))
+    if found and found.group(1):
+        units = {unit: number for number, unit in re.findall(r"([\d.]+)([hms])", found.group(1))}
+        return float(units.get("h", 0)) * 3600 + float(units.get("m", 0)) * 60 + float(units.get("s", 0))
     return None
 
 
@@ -276,7 +312,7 @@ def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.mono
     headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
     last: list[float] = []
 
-    def ask(body: bytes) -> dict:
+    def ask(body: bytes, url: str = url) -> dict:
         for _ in range(5):
             if last:
                 wait = GEMINI_GAP - (clock() - last[-1])
@@ -298,13 +334,43 @@ def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.mono
             raise RuntimeError(f"Gemini HTTP {status}: {message}")
         raise OutOfQuota("Gemini: still rate-limited after 5 tries")
 
-    def engine(clip: Clip, pace: Pace) -> tuple[np.ndarray, int]:
+    def strict_engine(clip: Clip, pace: Pace, line: str, attempt: int) -> tuple[np.ndarray, int]:
+        if pace == "s":
+            style = SLOW_STYLES[min(attempt, len(SLOW_STYLES)) - 1] + (f", like {clip.style}" if clip.style else "")
+            line = " <short pause> ".join(line.split())
+        else:
+            style = GEMINI_PROMPTS[pace].rstrip(":") + (f". Sound like {clip.style}" if clip.style else "")
+        text = {"type": "text", "text": line, "annotations": [{"type": "speech_metadata", "style": style}]}
+        body = {
+            "model": GEMINI_MODEL,
+            "input": [{"type": "user_input", "content": [text]}],
+            "response_format": {"type": "audio"},
+            "generation_config": {"speech_config": [{"voice": clip.voice}]},
+        }
+        data = ask(json.dumps(body, ensure_ascii=False).encode("utf-8"), GEMINI_STRICT_URL)
+        audio = [
+            item
+            for step in data.get("steps") or []
+            if isinstance(step, dict) and step.get("type") == "model_output"
+            for item in step.get("content") or []
+            if isinstance(item, dict) and item.get("type") == "audio" and item.get("data")
+        ]
+        if not audio:  # a new request shape: count it as a failed take, so the usual prompt gets its turn
+            raise RuntimeError(f"Gemini strict request sent no audio (reply keys: {', '.join(sorted(data))[:100]})")
+        mime = audio[-1].get("mime_type") or audio[-1].get("mimeType") or "audio/wav"
+        return _decode(mime, base64.b64decode(audio[-1]["data"]))
+
+    def engine(clip: Clip, pace: Pace, strict: bool = False, attempt: int = 1) -> tuple[np.ndarray, int]:
+        line = VOWEL_MARKS.sub("", clip.text)
+        if strict:
+            return strict_engine(clip, pace, line, attempt)
         prompt = GEMINI_PROMPTS[pace]
         if clip.style:
             prompt = prompt.rstrip(":") + f". Sound like {clip.style}:"
+        text = f"{prompt} {line}"
         speech = {"languageCode": "ar-EG", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": clip.voice}}}
         body = {
-            "contents": [{"parts": [{"text": f"{prompt} {VOWEL_MARKS.sub('', clip.text)}"}]}],
+            "contents": [{"parts": [{"text": text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech},
         }
         data = ask(json.dumps(body, ensure_ascii=False).encode("utf-8"))
@@ -419,22 +485,39 @@ class GeminiFailed(Exception):
         self.why = why
 
 
-def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=None, log=print):
-    """The first Gemini take that passes its checks, as (wav, rate, segments); else "refused" or "failed takes"."""
+def is_short(clip: Clip) -> bool:
+    return len(clip.text.split()) <= SHORT_WORDS
+
+
+def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=None, log=print, rejected: Path | None = None):
+    """The first Gemini take that passes its checks, as (wav, rate, segments); else "refused" or "failed takes".
+
+    With rejected, each take that fails its checks is saved there to listen to (it was paid for)."""
+    short = is_short(clip)
+    strict = short
     for take in range(1, takes + 1):
         try:
-            wav, rate = gemini(clip, pace)
+            wav, rate = gemini(clip, pace, strict=True, attempt=take) if strict else gemini(clip, pace)
         except Refused as e:
             log(f"  {clip.clip_id}.{pace}: {e}")
             return "refused"
         except RuntimeError as e:
-            log(f"  {clip.clip_id}.{pace} take {take}: {e}")
+            log(f"  {clip.clip_id}.{pace} take {take}{' (strict)' if strict else ''}: {e}")
+            strict = short
             continue
         wav = np.asarray(wav, dtype=np.float32)
         segs = bursts(wav, rate)
         if fits(segs, clip.text, pace) and (natural is None or slower(natural, segs)):
             return wav, rate, segs
-        log(f"  {clip.clip_id}.{pace} take {take}: {span(segs):.2f}s of speech, rejected")
+        log(f"  {clip.clip_id}.{pace} take {take}{' (strict)' if strict else ''}: {span(segs):.2f}s of speech, rejected")
+        # after the strict request, the usual prompt; after a far-too-long usual take (likely the
+        # instructions read aloud), the strict request
+        # (a short line never goes back to the usual prompt: it reads the instructions aloud)
+        strict = short or (not strict and too_long(segs, clip.text, pace))
+        if rejected is not None:
+            path = rejected / f"{clip.clip_id}.{pace}.take{take}.wav"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            sf.write(str(path), wav, rate)
     return "failed takes"
 
 
@@ -447,13 +530,35 @@ def _eleven_pair(clip: Clip, eleven: Engine) -> list[tuple[np.ndarray, int]]:
     return pair
 
 
-def make_clip(clip: Clip, gemini: Engine, eleven: Engine, takes: int = TAKES, log=print, eleven_ok: bool = True) -> Made:
+def make_clip(
+    clip: Clip, gemini: Engine, eleven: Engine, takes: int = TAKES, log=print, eleven_ok: bool = True, takes_dir: Path | None = None
+) -> Made:
     """Both paces from Gemini if it can; otherwise both from ElevenLabs, so a line keeps one voice.
 
+    With takes_dir, a natural take that passed waits there until its slow take does (through a cap or
+    failed slow takes, for another day), and rejected takes are saved under takes_dir/rejected.
     Raises GeminiFailed instead when ElevenLabs is not to be used. OutOfQuota and ElevenLabs errors are
     left to the caller."""
-    natural = _gemini_take(clip, gemini, "n", takes, log=log)
-    slow = _gemini_take(clip, gemini, "s", takes, natural=natural[2], log=log) if isinstance(natural, tuple) else natural
+    rejected = takes_dir / "rejected" if takes_dir else None
+    waiting = takes_dir / f"{clip.clip_id}.{_fingerprint(clip)[:12]}.n.wav" if takes_dir else None
+    if waiting is not None and waiting.exists():
+        wav, rate = sf.read(str(waiting), dtype="float32")
+        natural = (wav, rate, bursts(wav, rate))
+        log(f"  {clip.clip_id}.n: using the natural take kept from an earlier run")
+    else:
+        natural = _gemini_take(clip, gemini, "n", takes, log=log, rejected=rejected)
+        if waiting is not None and isinstance(natural, tuple):
+            for old in waiting.parent.glob(f"{waiting.name.split('.')[0]}.*.n.wav"):
+                old.unlink()
+            waiting.parent.mkdir(parents=True, exist_ok=True)
+            sf.write(str(waiting), natural[0], natural[1])
+    slow = (
+        _gemini_take(clip, gemini, "s", takes, natural=natural[2], log=log, rejected=rejected)
+        if isinstance(natural, tuple)
+        else natural
+    )
+    if isinstance(slow, tuple) and waiting is not None:
+        waiting.unlink(missing_ok=True)
     if isinstance(slow, tuple):
         return Made(
             (trim(natural[0], natural[1], natural[2]), natural[1]), (trim(slow[0], slow[1], slow[2]), slow[1]), "gemini"
@@ -474,9 +579,13 @@ def run(
     log: Callable[..., None] = print,
     budget: int | None = None,
     redo: list[str] | tuple[str, ...] = (),
+    takes_dir: Path | None = None,
+    short_give_up: int = SHORT_GIVE_UP,
 ) -> Report:
     """One day's run. budget: ElevenLabs characters left this month (None: no limit). redo: clip ids to
-    remake, Gemini first; any Gemini can't reach today stay in report.redo_left."""
+    remake, Gemini first; any Gemini can't reach today stay in report.redo_left. After short_give_up short
+    lines in a row fail their Gemini takes, the rest of the short lines wait for another night, so the
+    day's requests go to longer lines instead."""
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / "manifest.json"
     old = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
@@ -507,20 +616,29 @@ def run(
             if c.clip_id not in redo_ids_ and c.clip_id in fresh and manifest[c.clip_id].get("why") == why
         ]
     remade: set[str] = set()
+    short_fails = 0
 
     for i, (clip, kind) in enumerate(queue, 1):
         cid, fp, cost, tag = clip.clip_id, _fingerprint(clip), eleven_cost(clip), f"[{i}/{len(queue)}]"
         made = None
+        if not report.stopped and is_short(clip) and short_fails >= short_give_up:
+            if kind == "new":
+                report.waiting.append(cid)
+            continue
         if not report.stopped:
             # ElevenLabs only for a line with no usable audio: a flagged line that still has some waits for
             # Gemini. A refusal may use the reserve.
             eleven_ok = (kind == "new" or (kind == "redo" and cid not in fresh)) and (left is None or left >= cost)
             try:
-                made = make_clip(clip, gemini, eleven, takes, log, eleven_ok=eleven_ok)
+                made = make_clip(clip, gemini, eleven, takes, log, eleven_ok=eleven_ok, takes_dir=takes_dir)
             except OutOfQuota as e:
                 report.stopped = str(e)
                 log(f"{tag} Gemini stopped: {e}")
             except GeminiFailed as e:
+                if is_short(clip) and e.why == "failed takes":
+                    short_fails += 1
+                    if short_fails == short_give_up:
+                        log(f"{tag} {short_fails} short lines in a row failed; the rest of them wait for another night")
                 if kind == "upgrade":  # keep the ElevenLabs clips; Gemini tries again another day unless it refused
                     manifest[cid]["why"] = e.why
                     save()
@@ -532,6 +650,8 @@ def run(
                 report.failed.append(f"{cid}: {e}")
                 log(f"{tag} {cid} FAILED: {e}")
                 continue
+        if made is not None and is_short(clip):  # Gemini made it: start counting again; handed off: one more
+            short_fails = 0 if made.engine == "gemini" else short_fails + (made.why == "failed takes")
         if made is None:  # Gemini is done for today: only new or changed lines go to ElevenLabs
             if kind != "new":
                 continue
@@ -730,7 +850,8 @@ def main() -> int:
         print(f"ElevenLabs balance unknown ({e}); not using ElevenLabs this run")
         budget = 0
 
-    report = run(content_dir, out_dir, gemini, eleven, log=log, budget=budget, redo=redo)
+    takes_dir = ROOT / ".superpowers" / "audio-takes"  # git-ignored: takes Gemini was paid for
+    report = run(content_dir, out_dir, gemini, eleven, log=log, budget=budget, redo=redo, takes_dir=takes_dir)
     if report.redo_left:
         queue_path.write_text("\n".join(report.redo_left) + "\n", encoding="utf-8")
     elif queue_path.exists():

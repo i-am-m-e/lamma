@@ -1,8 +1,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { content } from './index';
-import { normalizeArabic, teachingItems, validateContent } from './load';
+import { content as live } from './index';
+import { LIVE_THROUGH } from './live';
+import { buildContent, normalizeArabic, teachingItems, validateContent } from './load';
 import { buildLessonQuestions, lessonSteps, subjectIds, tokens } from '../practice/questions';
 import { mulberry32 } from '../practice/rng';
 
@@ -28,15 +29,46 @@ function clipsOnDisk(): Set<string> {
   return ids;
 }
 
-const units = content.units.filter((u) => u.n <= 2);
+const CONTENT = join(__dirname, '../../content');
+const yaml = (path: string) => readFileSync(join(CONTENT, path), 'utf8');
 
-describe('units 1–2 content', () => {
+/** Every unit written so far, live or not. */
+const content = buildContent(
+  yaml('cast.yaml'),
+  readdirSync(join(CONTENT, 'units')).map((name) => yaml(`units/${name}`)),
+  yaml('renamed.yaml'),
+);
+const units = content.units.filter((u) => u.n <= 10);
+
+const shippedIds = () =>
+  yaml('shipped-ids.txt')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'));
+
+describe('what is live on the site', () => {
+  test('the units up to LIVE_THROUGH, in order, and nothing after them', () => {
+    expect(live.units.map((u) => u.n)).toEqual(Array.from({ length: LIVE_THROUGH }, (_, i) => i + 1));
+    expect(validateContent(live)).toEqual([]);
+  });
+
+  test('every live phrase and dialogue line has both audio files', () => {
+    expect(validateContent(live, clipsOnDisk()).filter((p) => p.startsWith('missing audio'))).toEqual([]);
+  });
+
+  test('every live phrase id is listed in shipped-ids.txt', () => {
+    const shipped = new Set(shippedIds());
+    expect(Object.keys(live.phrases).filter((id) => !shipped.has(id))).toEqual([]);
+  });
+});
+
+describe('units 1–10 content', () => {
   test('validates with no problems (audio aside)', () => {
     expect(validateContent(content)).toEqual([]);
   });
 
   test('every lesson teaches 2 to 5 cards (a woman/man/group set is one card)', () => {
-    expect(units.map((u) => u.n)).toEqual([1, 2]);
+    expect(units.map((u) => u.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     for (const u of units) {
       for (const l of u.lessons) {
         const cards = teachingItems(l, content);
@@ -48,14 +80,11 @@ describe('units 1–2 content', () => {
   });
 
   test('every shipped phrase id still exists, or is renamed to one that does', () => {
-    const shipped = readFileSync(join(__dirname, '../../content/shipped-ids.txt'), 'utf8')
-      .split('\n')
-      .map((l) => l.trim())
-      .filter((l) => l && !l.startsWith('#'));
+    const shipped = shippedIds();
     expect(shipped.length).toBeGreaterThan(0);
     for (const id of shipped) {
       const now = content.renamed[id] ?? id;
-      expect(content.phrases[now], `${id} vanished: add it to content/renamed.yaml`).toBeDefined();
+      expect(live.phrases[now], `${id} vanished: add it to content/renamed.yaml`).toBeDefined();
     }
   });
 
@@ -82,14 +111,13 @@ describe('units 1–2 content', () => {
     }
   });
 
-  test("every word of a unit's multi-word phrases and dialogue lines is in that unit's glossary", () => {
+  // A tapped word shows its own unit's meaning, so even one-word phrases need an entry.
+  test("every word of a unit's phrases and dialogue lines is in that unit's glossary", () => {
     const missing: string[] = [];
     for (const u of units) {
       const gloss = new Set(u.glossary.map((g) => normalizeArabic(g.ar)));
       const check = (ar: string) => {
-        const words = tokens(ar);
-        if (words.length < 2) return;
-        for (const w of words) if (!gloss.has(normalizeArabic(w))) missing.push(`unit ${u.n}: ${w}`);
+        for (const w of tokens(ar)) if (!gloss.has(normalizeArabic(w))) missing.push(`unit ${u.n}: ${w}`);
       };
       for (const p of Object.values(content.phrases)) if (p.unit === u.n) check(p.ar);
       for (const l of u.dialogue!.lines) check(l.ar);
@@ -100,7 +128,7 @@ describe('units 1–2 content', () => {
   test('privacy: capitalised names in English and helper text are only the made-up cast', () => {
     const allowed = new Set([
       'Tata', 'Khalto', 'Samia', 'Dina', 'Salma', 'Karim', 'Hany', 'Mai', 'Farida', 'Youssef',
-      'God', 'Allah', 'Mom', 'Dad', 'Grandma', 'Grandpa', 'Auntie', 'Uncle', 'Ramadan', 'Eid', 'I', 'OK',
+      'God', 'Allah', 'Egypt', 'Egyptian', 'Arabic', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Mom', 'Dad', 'Grandma', 'Grandpa', 'Auntie', 'Uncle', 'Ramadan', 'Eid', 'I', 'OK',
     ]);
     const texts: string[] = [];
     for (const p of Object.values(content.phrases)) texts.push(p.en, p.tr, p.note ?? '');
@@ -155,10 +183,6 @@ describe('units 1–2 content', () => {
         learned.push(...lesson.phraseIds);
       }
     }
-  });
-
-  test('every phrase and dialogue line has both audio files', () => {
-    expect(validateContent(content, clipsOnDisk()).filter((p) => p.startsWith('missing audio'))).toEqual([]);
   });
 
   test('the manifest on disk matches the audio files', () => {

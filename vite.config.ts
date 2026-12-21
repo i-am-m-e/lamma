@@ -1,6 +1,14 @@
+import { readdirSync } from 'node:fs';
 import { configDefaults, defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { LIVE_THROUGH } from './src/content/live';
+
+/** Clips of units that aren't live yet: on the site, but not downloaded to her phone. */
+const hiddenClips = readdirSync(new URL('./content/units', import.meta.url))
+  .map((name) => Number(/^u(\d+)\.yaml$/.exec(name)?.[1]))
+  .filter((n) => n > LIVE_THROUGH)
+  .flatMap((n) => [`audio/p/u${n}-*.mp3`, `audio/d/u${n}-dlg/*.mp3`]);
 
 export default defineConfig({
   base: '/lamma/',
@@ -26,8 +34,9 @@ export default defineConfig({
         background_color: '#f6efe4',
       },
       injectManifest: {
-        // Everything, every audio clip included, so lessons work with no signal.
+        // Everything, every live audio clip included, so lessons work with no signal.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,json}'],
+        globIgnores: ['**/node_modules/**/*', ...hiddenClips],
         maximumFileSizeToCacheInBytes: 5_000_000,
       },
     }),

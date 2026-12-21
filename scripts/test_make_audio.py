@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from make_audio import Clip, OutOfQuota, Refused, bursts, passes, plan_clips, run, trim
+from make_audio import GEMINI_GAP, Clip, OutOfQuota, Refused, bursts, passes, plan_clips, run, trim
 
 CAST = """
 me: { name: You, ar: إنتي, gender: f, voice: Achernar, fallback: el-me }
@@ -65,7 +65,7 @@ def tone(segments, length=1.4, rate=RATE, freq=220.0):
 
 
 CLEAN = [(0.2, 0.65)]
-STRAY = [(0.2, 0.65), (0.98, 1.15)]
+STRAY = [(0.2, 0.65), (1.15, 1.32)]  # a short sound 0.5 s after the word (one word may hush 0.35 s inside)
 
 
 SLOW_TAKE = [(0.2, 1.4)]  # 1.2 s: clearly slower than the 0.45 s natural take
@@ -80,9 +80,13 @@ class FakeEngine:
     def __init__(self, script=None):
         self.script = {k: list(v) for k, v in (script or {}).items()}
         self.calls: list[tuple[str, str]] = []
+        self.strict: list[bool] = []  # per call: was the strict request asked for?
+        self.attempts: list[int] = []  # per call: which strict attempt (1 for the usual prompt)
 
-    def __call__(self, clip, pace):
+    def __call__(self, clip, pace, strict=False, attempt=1):
         self.calls.append((clip.clip_id, pace))
+        self.strict.append(strict)
+        self.attempts.append(attempt)
         queue = self.script.get((clip.clip_id, pace)) or []
         outcome = queue.pop(0) if queue else "clean"
         if isinstance(outcome, BaseException):
@@ -354,6 +358,16 @@ def test_stray_burst_fails_for_one_word_and_for_many():
     assert not passes(segs, words=3)
 
 
+def test_one_word_with_a_stop_consonant_inside_passes():
+    # measured from Gemini takes the owner heard as clean: السبت, الحد, ستة (the final consonant pops after a hush)
+    for segs in ([(0.0, 0.5), (0.81, 0.92)], [(0.0, 0.94), (1.15, 1.24)], [(0.01, 0.33), (0.6, 0.84)]):
+        assert passes(segs, words=1)
+
+
+def test_one_word_with_a_longer_silence_before_a_second_sound_fails():
+    assert not passes([(0.0, 0.5), (0.95, 1.05)], words=1)  # 0.45 s: more than a consonant's hush
+
+
 def test_two_real_words_with_a_pause_pass():
     segs = bursts(tone([(0.1, 0.5), (0.8, 1.3)]), RATE)
     assert passes(segs, words=2)
@@ -396,7 +410,7 @@ def test_natural_rejects_rambling_and_a_blip():
 
 
 def test_natural_keeps_the_stray_sound_check():
-    assert not fits([(0.2, 0.65), (0.98, 1.15)], "إزيك؟", "n")
+    assert not fits([(0.2, 0.65), (1.15, 1.32)], "إزيك؟", "n")
 
 
 def test_silent_take_fits_nothing():
@@ -537,7 +551,8 @@ def test_gemini_spaces_requests():
     engine = gemini(FakePost(gemini_ok(wav_bytes()), gemini_ok(wav_bytes())), clock)
     engine(GREETING, "n")
     engine(GREETING, "s")
-    assert clock.sleeps == [pytest.approx(6.5)]
+    assert clock.sleeps == [pytest.approx(GEMINI_GAP)]
+    assert 9 * GEMINI_GAP > 60  # ten requests never fit in one minute (the Tier 1 limit is 10 a minute)
 
 
 def test_gemini_error_never_contains_the_key():
@@ -761,3 +776,185 @@ def test_redo_ids_come_from_ids_or_pasted_notes(content):
     notes = "Flagged:\nu1-dlg/l01 wrong accent\np/u1-a, and u1-b too. u1-ab is not a line."
     assert redo_ids(notes, clips) == ["p/u1-a", "p/u1-b", "d/u1-dlg/l01"]
     assert redo_ids("u1-ab", clips) == []
+
+
+# ---------------------------------------------------------------- keeping takes Gemini was paid for
+
+
+def test_a_good_natural_take_waits_when_the_slow_takes_fail(content, tmp_path):
+    out, kept = tmp_path / "audio", tmp_path / "takes"
+    first = FakeEngine({("p/u1-a", "s"): ["same", "same"]})
+    run(content, out, first, FakeEngine(), log=quiet, budget=0, takes_dir=kept)
+    assert "p/u1-a" not in manifest_of(out)
+
+    gemini = FakeEngine()
+    report = run(content, out, gemini, FakeEngine(), log=quiet, budget=0, takes_dir=kept)
+    assert [c for c in gemini.calls if c[0] == "p/u1-a"] == [("p/u1-a", "s")]  # the natural take is reused
+    assert manifest_of(out)["p/u1-a"]["engine"] == "gemini" and "p/u1-a.n" in report.made
+    assert not list(kept.rglob("*.n.wav"))  # used once, then gone
+
+
+def test_a_good_natural_take_survives_the_daily_cap(content, tmp_path):
+    out, kept = tmp_path / "audio", tmp_path / "takes"
+    run(content, out, FakeEngine({("p/u1-a", "s"): [OutOfQuota("cap")]}), FakeEngine(), log=quiet, budget=0, takes_dir=kept)
+    gemini = FakeEngine()
+    run(content, out, gemini, FakeEngine(), log=quiet, budget=0, takes_dir=kept)
+    assert [c for c in gemini.calls if c[0] == "p/u1-a"] == [("p/u1-a", "s")]
+
+
+def test_a_kept_take_of_old_text_is_not_used(content, tmp_path):
+    out, kept = tmp_path / "audio", tmp_path / "takes"
+    run(content, out, FakeEngine({("p/u1-a", "s"): ["same", "same"]}), FakeEngine(), log=quiet, budget=0, takes_dir=kept)
+    edit_unit(content, "ar: إزيك؟", "ar: إزيك يا حبيبتي؟")
+    gemini = FakeEngine()
+    run(content, out, gemini, FakeEngine(), log=quiet, budget=0, takes_dir=kept)
+    assert [c for c in gemini.calls if c[0] == "p/u1-a"] == [("p/u1-a", "n"), ("p/u1-a", "s")]
+
+
+def test_rejected_takes_are_kept_to_listen_to(content, tmp_path):
+    kept = tmp_path / "takes"
+    run(content, tmp_path / "audio", FakeEngine({("p/u1-a", "n"): ["ramble"]}), FakeEngine(), log=quiet, takes_dir=kept)
+    assert [p.name for p in (kept / "rejected").rglob("*.wav")] == ["u1-a.n.take1.wav"]
+
+
+def test_main_keeps_takes_in_superpowers(content, tmp_path, monkeypatch):
+    m = fake_main(monkeypatch, tmp_path, FakeEngine({("p/u1-a", "s"): ["same", "same"]}), FakeEngine(), left=0)
+    monkeypatch.setattr(sys, "argv", ["make_audio.py"])
+    m.main()
+    assert list((tmp_path / ".superpowers" / "audio-takes").rglob("*.n.wav"))
+
+
+# ---------------------------------------------------------------- when Gemini reads the instructions aloud
+
+
+def test_a_too_long_take_is_retried_with_the_strict_request(content, tmp_path):
+    edit_unit(content, "voiceText: نوّرتي!", "voiceText: نوّرتي البيت يا حبيبتي النهارده!")  # a long line starts with the usual prompt
+    gemini = FakeEngine({("p/u1-b", "n"): ["ramble"]})
+    run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet)
+    assert [s for c, s in zip(gemini.calls, gemini.strict) if c == ("p/u1-b", "n")] == [False, True]
+
+
+def test_a_short_line_starts_with_the_strict_request(content, tmp_path):
+    gemini = FakeEngine()
+    run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet)
+    assert [s for c, s in zip(gemini.calls, gemini.strict) if c[0] == "p/u1-a"] == [True, True]
+
+
+def test_every_take_of_a_short_line_is_strict(content, tmp_path):
+    gemini = FakeEngine({("p/u1-a", "n"): ["ramble"], ("p/u1-a", "s"): ["same"], ("p/u1-b", "n"): [RuntimeError("Gemini HTTP 500")]})
+    run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet)
+    for clip, pace in (("p/u1-a", "n"), ("p/u1-a", "s"), ("p/u1-b", "n")):
+        asked = [(s, a) for c, s, a in zip(gemini.calls, gemini.strict, gemini.attempts) if c == (clip, pace)]
+        assert asked == [(True, 1), (True, 2)]
+
+
+def test_short_lines_wait_for_another_night_after_failing_in_a_row(content, tmp_path):
+    edit_unit(content, "voiceText: نوّرتي!", "voiceText: نوّرتي البيت يا حبيبتي النهارده!")  # p/u1-b is long now
+    gemini = FakeEngine({("p/u1-a", "s"): ["same", "same"]})  # the first short line fails its slow takes
+    report = run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet, budget=0, short_give_up=1)
+    assert {c for c, _ in gemini.calls} == {"p/u1-a", "p/u1-b"}  # the long line still gets made
+    assert "p/u1-b.n" in report.made and "d/u1-dlg/l01" in report.waiting and "p/u1-a" in report.waiting
+
+
+def test_a_short_line_that_works_resets_the_count(content, tmp_path):
+    line = "    - { id: l01, speaker: tata, ar: أهلا, tr: ahlan, en: Hi }"
+    edit_unit(content, line, line + "\n    - { id: l02, speaker: tata, ar: يلا, tr: yalla, en: Come on }")
+    gemini = FakeEngine({("p/u1-a", "s"): ["same", "same"], ("d/u1-dlg/l01", "s"): ["same", "same"]})
+    report = run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet, short_give_up=2)
+    assert "p/u1-b.n" in report.made and "d/u1-dlg/l02.n" in report.made  # p/u1-b worked in between
+
+
+def test_a_take_not_slower_is_retried_with_the_usual_prompt(content, tmp_path):
+    edit_unit(content, "voiceText: نوّرتي!", "voiceText: نوّرتي البيت يا حبيبتي النهارده!")
+    gemini = FakeEngine({("p/u1-b", "s"): ["same"]})
+    run(content, tmp_path / "audio", gemini, FakeEngine(), log=quiet)
+    assert [s for c, s in zip(gemini.calls, gemini.strict) if c == ("p/u1-b", "s")] == [False, False]
+
+
+def interactions_ok(data: bytes, mime="audio/wav"):
+    audio = {"type": "audio", "mime_type": mime, "data": base64.b64encode(data).decode()}
+    steps = [{"type": "user_input"}, {"type": "model_output", "content": [audio]}]
+    return 200, {}, json.dumps({"steps": steps}).encode()
+
+
+def test_gemini_strict_request_sends_the_line_alone_with_style_on_the_side():
+    post = FakePost(interactions_ok(wav_bytes()))
+    wav, rate = gemini(post)(Clip("p/x", "إزيِّك؟", "Leda", "el", "a seven-year-old girl"), "n", strict=True)
+    url, headers, body = post.calls[0]
+    assert url == "https://generativelanguage.googleapis.com/v1beta/interactions" and KEY not in url
+    assert headers["x-goog-api-key"] == KEY
+    assert body["model"] == "gemini-3.8-flash-tts"
+    [turn] = body["input"]
+    assert turn["type"] == "user_input"
+    [text] = turn["content"]
+    assert text["type"] == "text" and text["text"] == "إزيك؟"  # the line alone, vowel marks removed
+    [meta] = text["annotations"]
+    assert meta["type"] == "speech_metadata"
+    assert meta["style"] == GEMINI_PROMPTS["n"].rstrip(":") + ". Sound like a seven-year-old girl"
+    assert body["response_format"] == {"type": "audio"}
+    assert body["generation_config"]["speech_config"] == [{"voice": "Leda"}]
+    assert rate == 24000 and len(wav) == int(0.6 * 24000)
+
+
+def strict_text(call):
+    return call[2]["input"][0]["content"][0]
+
+
+def test_gemini_strict_slow_take_asks_plainly_for_slow_speech_with_pauses():
+    from make_audio import SLOW_STYLES
+
+    post = FakePost(*[interactions_ok(wav_bytes()) for _ in range(3)])
+    engine = gemini(post)
+    engine(Clip("p/x", "مين دُول؟", "Leda", "el"), "s", strict=True)
+    engine(Clip("p/x", "مين دُول؟", "Leda", "el", "an older woman"), "s", strict=True, attempt=2)
+    engine(Clip("p/x", "بابا", "Leda", "el"), "s", strict=True, attempt=2)
+    first, second, one_word = (strict_text(c) for c in post.calls)
+    assert first["text"] == "مين <short pause> دول؟" and second["text"] == "مين <short pause> دول؟"
+    assert one_word["text"] == "بابا"
+    assert first["annotations"][0]["style"] == SLOW_STYLES[0]
+    assert second["annotations"][0]["style"] == SLOW_STYLES[1] + ", like an older woman"
+    assert "very slowly" in SLOW_STYLES[0] and "extremely slowly" in SLOW_STYLES[1]  # the firmer one worked 3 of 4
+    assert all("Egyptian" in style for style in SLOW_STYLES)
+
+
+def interactions_error(status, message):  # the Interactions API puts the wait in the message only
+    return status, {}, json.dumps({"error": {"message": message, "code": "too_many_requests"}}).encode()
+
+
+def test_gemini_reads_the_wait_from_the_message_when_there_is_no_retry_info():
+    clock = FakeClock()
+    minute = "Rate limit exceeded (limit: 10 requests per minute on Tier 1). Please retry in 55s or upgrade."
+    post = FakePost(interactions_error(429, minute), interactions_ok(wav_bytes()))
+    gemini(post, clock)(GREETING, "n", strict=True)
+    assert len(post.calls) == 2 and 55.0 in clock.sleeps
+    day = "Rate limit exceeded (limit: 100 requests per day on Tier 1). Please retry in 16h40m or upgrade."
+    with pytest.raises(OutOfQuota, match="100 requests per day"):
+        gemini(FakePost(interactions_error(429, day)))(GREETING, "n", strict=True)
+    for wait, seconds in (("1m30s", 90.0), ("2.5s", 2.5)):
+        clock = FakeClock()
+        post = FakePost(interactions_error(429, f"Please retry in {wait}."), interactions_ok(wav_bytes()))
+        gemini(post, clock)(GREETING, "n", strict=True)
+        assert seconds in clock.sleeps
+
+
+def test_gemini_strict_reply_without_audio_is_a_failed_take_not_a_refusal():
+    with pytest.raises(RuntimeError, match="no audio") as e:
+        gemini(FakePost((200, {}, b'{"steps": []}')))(GREETING, "n", strict=True)
+    assert not isinstance(e.value, Refused)
+
+
+def test_gemini_strict_request_waits_and_runs_out_like_the_usual_one():
+    clock = FakeClock()
+    post = FakePost(gemini_error(429, "slow down", "7s"), interactions_ok(wav_bytes()))
+    gemini(post, clock)(GREETING, "n", strict=True)
+    assert len(post.calls) == 2 and 7.0 in clock.sleeps
+    with pytest.raises(OutOfQuota):
+        gemini(FakePost(gemini_error(429, "daily limit", "3600s")))(GREETING, "n", strict=True)
+
+
+def test_prompt_wording_is_pinned_so_no_clip_is_remade_by_accident():
+    import make_audio
+
+    # Changing GEMINI_PROMPTS or ELEVEN_CUES changes every clip's fingerprint: the next run remakes all of
+    # them (over 200 lines, several days of Gemini's limit). Change this pin only on purpose.
+    assert make_audio.PIPELINE == "v3 gemini-3.8-flash-tts takes=2 wording=d3e10107"
