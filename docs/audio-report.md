@@ -69,6 +69,8 @@ to these lines in Settings → Content check.
 - `p/u2-teta` (ElevenLabs, for now: Gemini's takes failed the checks): تيتة
 - `p/u3-3ashara` (ElevenLabs, for now: Gemini's daily cap): عشرة
 - `p/u3-7edashar` (ElevenLabs, for now: Gemini's daily cap): حداشر
+- `p/u3-es-sabt` (ElevenLabs, for now: Gemini's takes failed the checks): السبت
+- `p/u3-et-talat` (ElevenLabs, for now: Gemini's takes failed the checks): التلات
 - `p/u3-etnashar` (ElevenLabs, for now: Gemini's daily cap): اتناشر
 - `p/u3-khamastashar` (ElevenLabs, for now: Gemini's daily cap): خمستاشر
 - `p/u3-sab3a` (ElevenLabs, for now: Gemini's daily cap): سبعة
@@ -79,32 +81,6 @@ to these lines in Settings → Content check.
 
 ## Waiting for a later run (old audio kept)
 
-- `p/u3-3eshreen`: عشرين
-- `p/u3-3andek-kam-sana`: عندِك كام سنة؟
-- `p/u3-3andak-kam-sana`: عندَك كام سنة؟
-- `p/u3-3andi-3eshreen-sana`: عندي عشرين سنة
-- `p/u3-farida-sab3-seneen`: فريدة عندها سبع سنين
-- `p/u3-bekam-da`: بكام ده؟
-- `p/u3-be3eshreen-geneih`: بعشرين جنيه
-- `p/u3-ghali-awi`: غالي أوي!
-- `p/u3-rekhees`: رخيص
-- `p/u3-khamsa-geneih`: خمسة جنيه
-- `p/u3-es-sa3a-kam`: الساعة كام؟
-- `p/u3-es-sa3a-talata`: الساعة تلاتة
-- `p/u3-talata-w-nos`: تلاتة ونص
-- `p/u3-talata-w-rob3`: تلاتة وربع
-- `p/u3-arba3a-ella-rob3`: أربعة إلا ربع
-- `p/u3-el-7add`: الحد
-- `p/u3-el-etnein`: الاتنين
-- `p/u3-et-talat`: التلات
-- `p/u3-el-arba3`: الأربع
-- `p/u3-el-khamees`: الخميس
-- `p/u3-eg-gom3a`: الجمعة
-- `p/u3-es-sabt`: السبت
-- `p/u3-embare7`: امبارح
-- `p/u3-en-naharda`: النهارده
-- `p/u3-ba3d-bokra`: بعد بكرة
-- `d/u3-dlg/l01`: يلا بينا على السوق! النهارده الجمعة.
 - `d/u3-dlg/l02`: يلا! الساعة كام؟
 - `d/u3-dlg/l03`: الساعة عشرة ونص. الغدا الساعة اتنين.
 - `d/u3-dlg/l04`: ماشي. بكام الجوافة دي؟
@@ -357,11 +333,11 @@ to these lines in Settings → Content check.
 
 ## Gemini stopped early
 
-Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per minute on Tier 1). Please retry in 55s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
+Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 7h9m34s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
 
 ## ElevenLabs characters
 
-493 used this run; 1003 left this month.
+112 used this run; 989 left this month.
 
 ## Not checked
 

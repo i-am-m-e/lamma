@@ -189,6 +189,11 @@
   "n": "a20267ba37151e270e645c1c72cb9dbbd2761e5b",
   "s": "a20267ba37151e270e645c1c72cb9dbbd2761e5b"
  },
+ "d/u3-dlg/l01": {
+  "engine": "gemini",
+  "n": "cfc7f411701aaf964853f4e957a3d76af306fe2a",
+  "s": "cfc7f411701aaf964853f4e957a3d76af306fe2a"
+ },
  "p/u1-3amel-eh": {
   "engine": "gemini",
   "n": "7f8f4f8881ee0e29373ed7b4c98a163ce5375ed8",
@@ -782,11 +787,31 @@
   "s": "6487ed92b4535114482e36d45be4442819b029b6",
   "why": "failed takes"
  },
+ "p/u3-3andak-kam-sana": {
+  "engine": "gemini",
+  "n": "ec25d0044df738d19f2e879ae50019e12ab9d22a",
+  "s": "ec25d0044df738d19f2e879ae50019e12ab9d22a"
+ },
+ "p/u3-3andek-kam-sana": {
+  "engine": "gemini",
+  "n": "4b2d2aec846b74f7453ce443bc8048cc85e244a6",
+  "s": "4b2d2aec846b74f7453ce443bc8048cc85e244a6"
+ },
+ "p/u3-3andi-3eshreen-sana": {
+  "engine": "gemini",
+  "n": "9aedb4a4a9c91b201429de438e0bd7ce52454773",
+  "s": "9aedb4a4a9c91b201429de438e0bd7ce52454773"
+ },
  "p/u3-3ashara": {
   "engine": "elevenlabs",
   "n": "8e5f4e2a3e067c2421d2c5e09e83fed06f6a4e7e",
   "s": "8e5f4e2a3e067c2421d2c5e09e83fed06f6a4e7e",
   "why": "quota"
+ },
+ "p/u3-3eshreen": {
+  "engine": "gemini",
+  "n": "1bdea0a9d426f7731e7b6bf3a099b52e18dc09d3",
+  "s": "1bdea0a9d426f7731e7b6bf3a099b52e18dc09d3"
  },
  "p/u3-7edashar": {
   "engine": "elevenlabs",
@@ -799,6 +824,83 @@
   "n": "850d920aced6c7a38ec6df726ee1c72cc488088c",
   "s": "850d920aced6c7a38ec6df726ee1c72cc488088c"
  },
+ "p/u3-arba3a-ella-rob3": {
+  "engine": "gemini",
+  "n": "0d0aa58712f3078568ca60cd62c960bf9291a16e",
+  "s": "0d0aa58712f3078568ca60cd62c960bf9291a16e"
+ },
+ "p/u3-ba3d-bokra": {
+  "engine": "gemini",
+  "n": "1faf03355f2631895da4de27727af8160dd98336",
+  "s": "1faf03355f2631895da4de27727af8160dd98336"
+ },
+ "p/u3-be3eshreen-geneih": {
+  "engine": "gemini",
+  "n": "dd450f39063198b9d7f45a1eb12e9dc3fb602df1",
+  "s": "dd450f39063198b9d7f45a1eb12e9dc3fb602df1"
+ },
+ "p/u3-bekam-da": {
+  "engine": "gemini",
+  "n": "15e05c0b557c8e913fe401c2a36b4f9d4d602027",
+  "s": "15e05c0b557c8e913fe401c2a36b4f9d4d602027"
+ },
+ "p/u3-eg-gom3a": {
+  "engine": "gemini",
+  "n": "3ca73f7014975a087e9559534b700491bab7a9e4",
+  "s": "3ca73f7014975a087e9559534b700491bab7a9e4"
+ },
+ "p/u3-el-7add": {
+  "engine": "gemini",
+  "n": "68e37564a469d1a47740d3c8ed3b3bdad646fd52",
+  "s": "68e37564a469d1a47740d3c8ed3b3bdad646fd52"
+ },
+ "p/u3-el-arba3": {
+  "engine": "gemini",
+  "n": "535acf6368df9d903fd3abfe0cf6d24a18e7a124",
+  "s": "535acf6368df9d903fd3abfe0cf6d24a18e7a124"
+ },
+ "p/u3-el-etnein": {
+  "engine": "gemini",
+  "n": "dfa57aa08f76f539fa931320d53cc536c4f1150d",
+  "s": "dfa57aa08f76f539fa931320d53cc536c4f1150d"
+ },
+ "p/u3-el-khamees": {
+  "engine": "gemini",
+  "n": "adcd3e745f025d9df14cf5e58d966595397cf4a8",
+  "s": "adcd3e745f025d9df14cf5e58d966595397cf4a8"
+ },
+ "p/u3-embare7": {
+  "engine": "gemini",
+  "n": "074a99a900eb9f68a10b467aee442efd0ea1a38f",
+  "s": "074a99a900eb9f68a10b467aee442efd0ea1a38f"
+ },
+ "p/u3-en-naharda": {
+  "engine": "gemini",
+  "n": "ca48a623073fffa37fd0cd87b206ddb169af9613",
+  "s": "ca48a623073fffa37fd0cd87b206ddb169af9613"
+ },
+ "p/u3-es-sa3a-kam": {
+  "engine": "gemini",
+  "n": "42e6715372eade0eeffc0c934842621af0835486",
+  "s": "42e6715372eade0eeffc0c934842621af0835486"
+ },
+ "p/u3-es-sa3a-talata": {
+  "engine": "gemini",
+  "n": "69cde8378ad835fcb455b13b73d0e6fde5bba611",
+  "s": "69cde8378ad835fcb455b13b73d0e6fde5bba611"
+ },
+ "p/u3-es-sabt": {
+  "engine": "elevenlabs",
+  "n": "f09811f927293b65ebf8b78cc7de96c2e672acb6",
+  "s": "f09811f927293b65ebf8b78cc7de96c2e672acb6",
+  "why": "failed takes"
+ },
+ "p/u3-et-talat": {
+  "engine": "elevenlabs",
+  "n": "2571da65adf36dff28fc040906884feafc67d34c",
+  "s": "2571da65adf36dff28fc040906884feafc67d34c",
+  "why": "failed takes"
+ },
  "p/u3-etnashar": {
   "engine": "elevenlabs",
   "n": "a062a1d2ef21e3321287cbf5840f47975e875a65",
@@ -810,6 +912,16 @@
   "n": "07f7bea79af3a5d57d8a72755ce9da40ea704457",
   "s": "07f7bea79af3a5d57d8a72755ce9da40ea704457"
  },
+ "p/u3-farida-sab3-seneen": {
+  "engine": "gemini",
+  "n": "026b6d6321afa3f0a2ab8b6fe3a264d27033b7b3",
+  "s": "026b6d6321afa3f0a2ab8b6fe3a264d27033b7b3"
+ },
+ "p/u3-ghali-awi": {
+  "engine": "gemini",
+  "n": "975da2358aad85a79f413b4f588a29d13ba817b4",
+  "s": "975da2358aad85a79f413b4f588a29d13ba817b4"
+ },
  "p/u3-khamastashar": {
   "engine": "elevenlabs",
   "n": "78eb64cfe21f22a6b601fd3f4cdd065a80964ff8",
@@ -820,6 +932,16 @@
   "engine": "gemini",
   "n": "fd64e0a466e84026dbb05848d3e7f9f9970a8a56",
   "s": "fd64e0a466e84026dbb05848d3e7f9f9970a8a56"
+ },
+ "p/u3-khamsa-geneih": {
+  "engine": "gemini",
+  "n": "7ee6614ba623ea76135e0f2a6d26192f99f7327d",
+  "s": "7ee6614ba623ea76135e0f2a6d26192f99f7327d"
+ },
+ "p/u3-rekhees": {
+  "engine": "gemini",
+  "n": "58c821029aec3161c267e9fafaf8592409f4d270",
+  "s": "58c821029aec3161c267e9fafaf8592409f4d270"
  },
  "p/u3-sab3a": {
   "engine": "elevenlabs",
@@ -838,6 +960,16 @@
   "n": "e0d7057756054d19aa45c299c077eb7dc9ae2c22",
   "s": "e0d7057756054d19aa45c299c077eb7dc9ae2c22",
   "why": "failed takes"
+ },
+ "p/u3-talata-w-nos": {
+  "engine": "gemini",
+  "n": "321dbcef7da5da8f8cf83ede6b514c3bc24f0f5a",
+  "s": "321dbcef7da5da8f8cf83ede6b514c3bc24f0f5a"
+ },
+ "p/u3-talata-w-rob3": {
+  "engine": "gemini",
+  "n": "979ebb1b8fafec6e4564e37a412d11807efd41ba",
+  "s": "979ebb1b8fafec6e4564e37a412d11807efd41ba"
  },
  "p/u3-tamanya": {
   "engine": "elevenlabs",
