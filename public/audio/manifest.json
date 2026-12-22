@@ -246,6 +246,71 @@
   "n": "26ea37d151002f11297f80d4b9784db2452015a9",
   "s": "26ea37d151002f11297f80d4b9784db2452015a9"
  },
+ "d/u4-dlg/l01": {
+  "engine": "gemini",
+  "n": "043c1c51e839a3d4cdf0fedf3fffe301550672c2",
+  "s": "043c1c51e839a3d4cdf0fedf3fffe301550672c2"
+ },
+ "d/u4-dlg/l02": {
+  "engine": "gemini",
+  "n": "1310b7852714e7eb15c0d535725dd2fa07368b95",
+  "s": "1310b7852714e7eb15c0d535725dd2fa07368b95"
+ },
+ "d/u4-dlg/l03": {
+  "engine": "gemini",
+  "n": "dc1a9de4d8e064740f70a570a18f084245b79840",
+  "s": "dc1a9de4d8e064740f70a570a18f084245b79840"
+ },
+ "d/u4-dlg/l04": {
+  "engine": "gemini",
+  "n": "69ffc7b2a3f5eff1a42ec3c68800479a868a9ba7",
+  "s": "69ffc7b2a3f5eff1a42ec3c68800479a868a9ba7"
+ },
+ "d/u4-dlg/l05": {
+  "engine": "gemini",
+  "n": "b82bdb53fda5eb7223f6a0b47c5ec0ae26d8e575",
+  "s": "b82bdb53fda5eb7223f6a0b47c5ec0ae26d8e575"
+ },
+ "d/u4-dlg/l06": {
+  "engine": "gemini",
+  "n": "f03c8b309c8c627a34a0a544589fbe3f28601d0a",
+  "s": "f03c8b309c8c627a34a0a544589fbe3f28601d0a"
+ },
+ "d/u4-dlg/l07": {
+  "engine": "gemini",
+  "n": "ac13399510f70b6bf42c7e07519bd3cdd5af7799",
+  "s": "ac13399510f70b6bf42c7e07519bd3cdd5af7799"
+ },
+ "d/u4-dlg/l08": {
+  "engine": "gemini",
+  "n": "2dc134cf03584f719c375651075357e0ba5c5248",
+  "s": "2dc134cf03584f719c375651075357e0ba5c5248"
+ },
+ "d/u4-dlg/l09": {
+  "engine": "gemini",
+  "n": "96c388064d4f03746e2dad6b5088e7efcfdb14dc",
+  "s": "96c388064d4f03746e2dad6b5088e7efcfdb14dc"
+ },
+ "d/u4-dlg/l10": {
+  "engine": "gemini",
+  "n": "0a46d118a2f94b75bb582533b588b408c634aba3",
+  "s": "0a46d118a2f94b75bb582533b588b408c634aba3"
+ },
+ "d/u4-dlg/l11": {
+  "engine": "gemini",
+  "n": "0aca4ed31622789f45e818bd5aaea41ec6b3e878",
+  "s": "0aca4ed31622789f45e818bd5aaea41ec6b3e878"
+ },
+ "d/u4-dlg/l12": {
+  "engine": "gemini",
+  "n": "6693e7436c3261bf48b71d0eaedb9b4c8450cf40",
+  "s": "6693e7436c3261bf48b71d0eaedb9b4c8450cf40"
+ },
+ "d/u4-dlg/l13": {
+  "engine": "gemini",
+  "n": "09e82821c292ca2853d955bda9c313d7523466d4",
+  "s": "09e82821c292ca2853d955bda9c313d7523466d4"
+ },
  "p/u1-3amel-eh": {
   "engine": "gemini",
   "n": "7f8f4f8881ee0e29373ed7b4c98a163ce5375ed8",
@@ -1060,6 +1125,11 @@
   "n": "5e5e722e6e2acb25f8b633c59bcfaee4fddef6b7",
   "s": "5e5e722e6e2acb25f8b633c59bcfaee4fddef6b7"
  },
+ "p/u4-bel-ne3na3": {
+  "engine": "gemini",
+  "n": "45a809465185e6a4aeec8a5f064d42950786aba1",
+  "s": "45a809465185e6a4aeec8a5f064d42950786aba1"
+ },
  "p/u4-el-akl-7elw-awi": {
   "engine": "gemini",
   "n": "a2951db85ed4198e405ee6b280255ee5bf1a6e69",
@@ -1209,5 +1279,155 @@
   "engine": "gemini",
   "n": "6d7aed4c0fb36d0d83f93c7aa58043084e0e8554",
   "s": "6d7aed4c0fb36d0d83f93c7aa58043084e0e8554"
+ },
+ "p/u5-3ayez-eh": {
+  "engine": "gemini",
+  "n": "0b27e38066810eb63fd617bf4edc3d993ec430b0",
+  "s": "0b27e38066810eb63fd617bf4edc3d993ec430b0"
+ },
+ "p/u5-3ayza-eh": {
+  "engine": "gemini",
+  "n": "f9341cadb011c9f6093d5e73e92127f392895d56",
+  "s": "f9341cadb011c9f6093d5e73e92127f392895d56"
+ },
+ "p/u5-3ayzeen-eh": {
+  "engine": "gemini",
+  "n": "d089e42ba25d84fa6729707c8c6edb836f578c7a",
+  "s": "d089e42ba25d84fa6729707c8c6edb836f578c7a"
+ },
+ "p/u5-3ayzeen-nel3ab": {
+  "engine": "gemini",
+  "n": "300c5e78d4a9ba464cabccebd84e0f070766e1be",
+  "s": "300c5e78d4a9ba464cabccebd84e0f070766e1be"
+ },
+ "p/u5-ana-kasabt": {
+  "engine": "gemini",
+  "n": "e27af3bc0d86591effd76ac8fe788f2559ff108c",
+  "s": "e27af3bc0d86591effd76ac8fe788f2559ff108c"
+ },
+ "p/u5-bas": {
+  "engine": "gemini",
+  "n": "bed65fdcf438524507aebbc7ef05de573a3f203e",
+  "s": "bed65fdcf438524507aebbc7ef05de573a3f203e"
+ },
+ "p/u5-brafo": {
+  "engine": "gemini",
+  "n": "bae46d29d11a983c88f0e1d88fa09e5203e48a70",
+  "s": "bae46d29d11a983c88f0e1d88fa09e5203e48a70"
+ },
+ "p/u5-bsor3a": {
+  "engine": "gemini",
+  "n": "252acbe9045ad42ad5af81bdcb7d3f820cfac69b",
+  "s": "252acbe9045ad42ad5af81bdcb7d3f820cfac69b"
+ },
+ "p/u5-dorak": {
+  "engine": "gemini",
+  "n": "05da28c280ab2a74bef8743e0feb8069807cdcbd",
+  "s": "05da28c280ab2a74bef8743e0feb8069807cdcbd"
+ },
+ "p/u5-dorek": {
+  "engine": "gemini",
+  "n": "a2f6508faa2db4954f7b874e6d97657243b2d928",
+  "s": "a2f6508faa2db4954f7b874e6d97657243b2d928"
+ },
+ "p/u5-dori": {
+  "engine": "gemini",
+  "n": "66cc2ff87a41628a46ea0855b3868a8650511339",
+  "s": "66cc2ff87a41628a46ea0855b3868a8650511339"
+ },
+ "p/u5-ehna-hena": {
+  "engine": "gemini",
+  "n": "c0619fb5177db451a536b873cdb7b4675edfc15a",
+  "s": "c0619fb5177db451a536b873cdb7b4675edfc15a"
+ },
+ "p/u5-enta-fein": {
+  "engine": "gemini",
+  "n": "ee977a0552ddc12383d2de4e0429b0fe9c11cd32",
+  "s": "ee977a0552ddc12383d2de4e0429b0fe9c11cd32"
+ },
+ "p/u5-enti-fein": {
+  "engine": "gemini",
+  "n": "a71d98231619508f66a611dc6ec5a20fd3076621",
+  "s": "a71d98231619508f66a611dc6ec5a20fd3076621"
+ },
+ "p/u5-ento-fein": {
+  "engine": "gemini",
+  "n": "9e6f0193c05c7b29d86e940cbbfe39710c081710",
+  "s": "9e6f0193c05c7b29d86e940cbbfe39710c081710"
+ },
+ "p/u5-fein-el-kora": {
+  "engine": "gemini",
+  "n": "b74399df5f9898dad91d227894d0138c4362a3ec",
+  "s": "b74399df5f9898dad91d227894d0138c4362a3ec"
+ },
+ "p/u5-gamed-awi": {
+  "engine": "gemini",
+  "n": "fb632036e24a6380777a19491bb6a853c06e5559",
+  "s": "fb632036e24a6380777a19491bb6a853c06e5559"
+ },
+ "p/u5-khalli-balak": {
+  "engine": "gemini",
+  "n": "c36519282a03877e7d518310a8f38254fac27043",
+  "s": "c36519282a03877e7d518310a8f38254fac27043"
+ },
+ "p/u5-khalli-balek": {
+  "engine": "gemini",
+  "n": "8419a5589c2421b1385229af87cfc8c44d652e0e",
+  "s": "8419a5589c2421b1385229af87cfc8c44d652e0e"
+ },
+ "p/u5-khallo-balko": {
+  "engine": "gemini",
+  "n": "7a541c193b2737891eff5c069e971b66cc38df7f",
+  "s": "7a541c193b2737891eff5c069e971b66cc38df7f"
+ },
+ "p/u5-mesh-keda": {
+  "engine": "gemini",
+  "n": "b9b79c18b09880f35f16d3cdaf228b3258a35d7d",
+  "s": "b9b79c18b09880f35f16d3cdaf228b3258a35d7d"
+ },
+ "p/u5-mesh-mohem": {
+  "engine": "gemini",
+  "n": "f96936ece43acee95a2c0ad55e978f8f18330df3",
+  "s": "f96936ece43acee95a2c0ad55e978f8f18330df3"
+ },
+ "p/u5-shater": {
+  "engine": "gemini",
+  "n": "137017821c2ea882a54db25f24270415998927f4",
+  "s": "137017821c2ea882a54db25f24270415998927f4"
+ },
+ "p/u5-shatra": {
+  "engine": "gemini",
+  "n": "7ad7b8113b6e5b7c3000ee44d6e5e2492f6f9a42",
+  "s": "7ad7b8113b6e5b7c3000ee44d6e5e2492f6f9a42"
+ },
+ "p/u5-shatreen": {
+  "engine": "gemini",
+  "n": "59d4bc0bf5cefab4864fff4beb863a675c2a5dd1",
+  "s": "59d4bc0bf5cefab4864fff4beb863a675c2a5dd1"
+ },
+ "p/u5-ta3ala": {
+  "engine": "gemini",
+  "n": "7b3caa909f55b6527217f5e80f5699ef989db4e9",
+  "s": "7b3caa909f55b6527217f5e80f5699ef989db4e9"
+ },
+ "p/u5-ta3ali": {
+  "engine": "gemini",
+  "n": "67623b7c127d2795b2c2cfae2eb827e6a180ccfb",
+  "s": "67623b7c127d2795b2c2cfae2eb827e6a180ccfb"
+ },
+ "p/u5-ta3alo": {
+  "engine": "gemini",
+  "n": "c6e62a9a6235dc55179df5cd703b839e0a0423a0",
+  "s": "c6e62a9a6235dc55179df5cd703b839e0a0423a0"
+ },
+ "p/u5-yalla": {
+  "engine": "gemini",
+  "n": "b94ef06a9c7cd1059979ca30def3c76af3f0d7c7",
+  "s": "b94ef06a9c7cd1059979ca30def3c76af3f0d7c7"
+ },
+ "p/u5-yalla-nel3ab": {
+  "engine": "gemini",
+  "n": "4d22a1d807652e7b425ba29ffaf94c60d3c5a5cb",
+  "s": "4d22a1d807652e7b425ba29ffaf94c60d3c5a5cb"
  }
 }

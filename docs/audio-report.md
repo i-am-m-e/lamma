@@ -83,50 +83,6 @@ to these lines in Settings → Content check.
 
 ## Waiting for a later run (old audio kept)
 
-- `p/u4-bel-ne3na3`: بالنعناع
-- `d/u4-dlg/l01`: الأكل جاهز! يلا ناكل!
-- `d/u4-dlg/l02`: الله! ملوخية؟
-- `d/u4-dlg/l03`: أيوه، وفراخ ورز. اتفضلي يا حبيبتي.
-- `d/u4-dlg/l04`: شكرا يا خالتو. الأكل حلو أوي!
-- `d/u4-dlg/l05`: بالهنا والشفا! كلي كمان.
-- `d/u4-dlg/l06`: الله يهنيكي. لأ شكرا، شبعت، الحمد لله.
-- `d/u4-dlg/l07`: لأ! إنتي ما كلتيش حاجة! كلي، كلي!
-- `d/u4-dlg/l08`: والله شبعت يا خالتو. تسلم إيدِك!
-- `d/u4-dlg/l09`: وإيدِك. تحبي تشربي شاي؟
-- `d/u4-dlg/l10`: أيوه، بالنعناع لو سمحتي.
-- `d/u4-dlg/l11`: كام معلقة سكر؟
-- `d/u4-dlg/l12`: معلقتين. شكرا يا خالتو!
-- `d/u4-dlg/l13`: بالهنا يا حبيبتي.
-- `p/u5-ta3ali`: تعالي!
-- `p/u5-ta3ala`: تعالى!
-- `p/u5-ta3alo`: تعالوا!
-- `p/u5-yalla`: يلا!
-- `p/u5-bsor3a`: بسرعة!
-- `p/u5-shatra`: شاطرة!
-- `p/u5-shater`: شاطر!
-- `p/u5-shatreen`: شاطرين!
-- `p/u5-brafo`: برافو!
-- `p/u5-gamed-awi`: جامد أوي!
-- `p/u5-3ayza-eh`: عايزة إيه؟
-- `p/u5-3ayez-eh`: عايز إيه؟
-- `p/u5-3ayzeen-eh`: عايزين إيه؟
-- `p/u5-3ayzeen-nel3ab`: عايزين نلعب!
-- `p/u5-yalla-nel3ab`: يلا نلعب!
-- `p/u5-dorek`: دورِك
-- `p/u5-dorak`: دورَك
-- `p/u5-dori`: دوري!
-- `p/u5-ana-kasabt`: أنا كسبت!
-- `p/u5-mesh-mohem`: مش مهم
-- `p/u5-khalli-balek`: خلي بالِك!
-- `p/u5-khalli-balak`: خلي بالَك!
-- `p/u5-khallo-balko`: خلوا بالكم!
-- `p/u5-bas`: بس!
-- `p/u5-mesh-keda`: مش كده
-- `p/u5-enti-fein`: إنتِ فين؟
-- `p/u5-enta-fein`: إنتَ فين؟
-- `p/u5-ento-fein`: إنتو فين؟
-- `p/u5-ehna-hena`: إحنا هنا!
-- `p/u5-fein-el-kora`: فين الكورة؟
 - `p/u5-yalla-3an-nom`: يلا على النوم!
 - `p/u5-ba7ebbek`: بحبِك
 - `p/u5-ba7ebbak`: بحبَك
@@ -291,11 +247,11 @@ to these lines in Settings → Content check.
 
 ## Gemini stopped early
 
-Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h37m41s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
+Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h37m33s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
 
 ## ElevenLabs characters
 
-222 used this run; 790 left this month.
+0 used this run; 835 left this month.
 
 ## Not checked
 
