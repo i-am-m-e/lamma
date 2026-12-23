@@ -83,51 +83,6 @@ to these lines in Settings → Content check.
 
 ## Waiting for a later run (old audio kept)
 
-- `p/u5-yalla-3an-nom`: يلا على النوم!
-- `p/u5-ba7ebbek`: بحبِك
-- `p/u5-ba7ebbak`: بحبَك
-- `p/u5-ba7ebbko`: بحبكم
-- `p/u5-bokra-nel3ab-tani`: بكرة نلعب تاني
-- `d/u5-dlg/l01`: تعالي يا طنط! عايزين نلعب!
-- `d/u5-dlg/l02`: ماشي! عايزين تلعبوا إيه؟
-- `d/u5-dlg/l03`: كورة! يلا بينا!
-- `d/u5-dlg/l04`: يلا! يوسف، دورَك.
-- `d/u5-dlg/l05`: جون! أنا كسبت!
-- `d/u5-dlg/l06`: برافو يا يوسف! شاطر!
-- `d/u5-dlg/l07`: وأنا؟ دوري!
-- `d/u5-dlg/l08`: ماشي يا فريدة، دورِك. خلي بالِك!
-- `d/u5-dlg/l09`: جون! أنا كمان كسبت!
-- `d/u5-dlg/l10`: إنتو الاتنين شاطرين!
-- `d/u5-dlg/l11`: بكرة نلعب تاني؟
-- `d/u5-dlg/l12`: أيوه، إن شاء الله! يلا على النوم.
-- `p/u6-3amalti-eh`: عملتي إيه النهارده؟
-- `p/u6-3amalt-eh`: عملت إيه النهارده؟
-- `p/u6-3amalto-eh`: عملتوا إيه النهارده؟
-- `p/u6-3amalt-shoghl-keteer`: عملت شغل كتير
-- `p/u6-ma-3amaltesh-7aga`: ما عملتش حاجة
-- `p/u6-ro7ti-fein`: روحتي فين؟
-- `p/u6-ro7t-fein`: روحت فين؟
-- `p/u6-ana-ro7t-esh-shoghl`: أنا روحت الشغل
-- `p/u6-ana-ro7t-es-soo2`: أنا روحت السوق
-- `p/u6-kalti-eh`: كلتي إيه؟
-- `p/u6-kalt-eh`: كلت إيه؟
-- `p/u6-kalt-koshari`: كلت كشري
-- `p/u6-lessa-ma-kaltesh`: لسه ما كلتش
-- `p/u6-shofti-dina`: شفتي دينا؟
-- `p/u6-shoft-dina`: شفت دينا؟
-- `p/u6-shoft-tata-embare7`: شفت تاتا امبارح
-- `p/u6-la2-ma-shoftahash`: لأ، ما شفتهاش
-- `p/u6-kan-7elw`: كان حلو؟
-- `p/u6-kan-7elw-awi`: كان حلو أوي
-- `p/u6-kanet-7elwa`: كانت حلوة
-- `p/u6-kan-momel`: كان ممل
-- `p/u6-kont-ta3bana`: امبارح كنت تعبانة
-- `p/u6-nemt-badri`: نمت بدري
-- `p/u6-sa7eet-met2akhar`: صحيت متأخر
-- `d/u6-dlg/l01`: إزيِّك؟ عملتي إيه النهارده؟
-- `d/u6-dlg/l02`: الحمد لله. روحت الشغل، وعملت شغل كتير.
-- `d/u6-dlg/l03`: يا حبيبتي! كلتي إيه؟
-- `d/u6-dlg/l04`: كلت كشري مع دينا.
 - `d/u6-dlg/l05`: الله! كان حلو؟
 - `d/u6-dlg/l06`: كان حلو أوي! وإنتي، عملتي إيه؟
 - `d/u6-dlg/l07`: ولا حاجة. نمت بدري امبارح، وصحيت متأخر.
@@ -247,7 +202,7 @@ to these lines in Settings → Content check.
 
 ## Gemini stopped early
 
-Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h37m33s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
+Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h38m44s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
 
 ## ElevenLabs characters
 

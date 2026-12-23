@@ -311,6 +311,86 @@
   "n": "09e82821c292ca2853d955bda9c313d7523466d4",
   "s": "09e82821c292ca2853d955bda9c313d7523466d4"
  },
+ "d/u5-dlg/l01": {
+  "engine": "gemini",
+  "n": "0eee1b2269a0364d14a1c763a138512355c5bf10",
+  "s": "0eee1b2269a0364d14a1c763a138512355c5bf10"
+ },
+ "d/u5-dlg/l02": {
+  "engine": "gemini",
+  "n": "1afaf1f54b8f8859ce7a700e4717ae7c30824df7",
+  "s": "1afaf1f54b8f8859ce7a700e4717ae7c30824df7"
+ },
+ "d/u5-dlg/l03": {
+  "engine": "gemini",
+  "n": "b756abc32d8e5c0f7d488f085a13e998d78dbe2a",
+  "s": "b756abc32d8e5c0f7d488f085a13e998d78dbe2a"
+ },
+ "d/u5-dlg/l04": {
+  "engine": "gemini",
+  "n": "c34287f45c7853d135be593ba00852adf79d7794",
+  "s": "c34287f45c7853d135be593ba00852adf79d7794"
+ },
+ "d/u5-dlg/l05": {
+  "engine": "gemini",
+  "n": "6866648c71bea006cbd27f6fa5a1536567eeec53",
+  "s": "6866648c71bea006cbd27f6fa5a1536567eeec53"
+ },
+ "d/u5-dlg/l06": {
+  "engine": "gemini",
+  "n": "a642c408875c986d56dedac7bd73282c48dd8cb9",
+  "s": "a642c408875c986d56dedac7bd73282c48dd8cb9"
+ },
+ "d/u5-dlg/l07": {
+  "engine": "gemini",
+  "n": "9dc1c35e09033f960b2e0070ef1e520c1e0b2565",
+  "s": "9dc1c35e09033f960b2e0070ef1e520c1e0b2565"
+ },
+ "d/u5-dlg/l08": {
+  "engine": "gemini",
+  "n": "61286748a6b7030d1a046dcac07c80626479946f",
+  "s": "61286748a6b7030d1a046dcac07c80626479946f"
+ },
+ "d/u5-dlg/l09": {
+  "engine": "gemini",
+  "n": "47aa92e6f407b03bca9dc347624f4a0bbafd4e50",
+  "s": "47aa92e6f407b03bca9dc347624f4a0bbafd4e50"
+ },
+ "d/u5-dlg/l10": {
+  "engine": "gemini",
+  "n": "f1c1bfb1546877633e7a388ab99d9ad2403bd2a7",
+  "s": "f1c1bfb1546877633e7a388ab99d9ad2403bd2a7"
+ },
+ "d/u5-dlg/l11": {
+  "engine": "gemini",
+  "n": "34a1900653d18f9497dec1f78712e0fd8268eca4",
+  "s": "34a1900653d18f9497dec1f78712e0fd8268eca4"
+ },
+ "d/u5-dlg/l12": {
+  "engine": "gemini",
+  "n": "2e0fa07d26583845f62f86727038b730b9fe6039",
+  "s": "2e0fa07d26583845f62f86727038b730b9fe6039"
+ },
+ "d/u6-dlg/l01": {
+  "engine": "gemini",
+  "n": "d83d7386f2682db6e5f5d6c5082695eb33444159",
+  "s": "d83d7386f2682db6e5f5d6c5082695eb33444159"
+ },
+ "d/u6-dlg/l02": {
+  "engine": "gemini",
+  "n": "ebe8074d888d4f3d9ed18da105eaee023efe421d",
+  "s": "ebe8074d888d4f3d9ed18da105eaee023efe421d"
+ },
+ "d/u6-dlg/l03": {
+  "engine": "gemini",
+  "n": "e6d82aa949b29d57e25f9201e587920fb4fa3f4e",
+  "s": "e6d82aa949b29d57e25f9201e587920fb4fa3f4e"
+ },
+ "d/u6-dlg/l04": {
+  "engine": "gemini",
+  "n": "0995a8e247ee041892a9faef297c63b9c92e06b3",
+  "s": "0995a8e247ee041892a9faef297c63b9c92e06b3"
+ },
  "p/u1-3amel-eh": {
   "engine": "gemini",
   "n": "7f8f4f8881ee0e29373ed7b4c98a163ce5375ed8",
@@ -1305,10 +1385,30 @@
   "n": "e27af3bc0d86591effd76ac8fe788f2559ff108c",
   "s": "e27af3bc0d86591effd76ac8fe788f2559ff108c"
  },
+ "p/u5-ba7ebbak": {
+  "engine": "gemini",
+  "n": "0079225573b6bf20850e14b14ebe71a3501082db",
+  "s": "0079225573b6bf20850e14b14ebe71a3501082db"
+ },
+ "p/u5-ba7ebbek": {
+  "engine": "gemini",
+  "n": "715b795b81fcebaa45d7e6ed4c990adeaab9d99b",
+  "s": "715b795b81fcebaa45d7e6ed4c990adeaab9d99b"
+ },
+ "p/u5-ba7ebbko": {
+  "engine": "gemini",
+  "n": "2f5e94118dd5fcea89d2106dea5d49b619c4afd7",
+  "s": "2f5e94118dd5fcea89d2106dea5d49b619c4afd7"
+ },
  "p/u5-bas": {
   "engine": "gemini",
   "n": "bed65fdcf438524507aebbc7ef05de573a3f203e",
   "s": "bed65fdcf438524507aebbc7ef05de573a3f203e"
+ },
+ "p/u5-bokra-nel3ab-tani": {
+  "engine": "gemini",
+  "n": "6975a0cfc6e0b15871777442bf28e36cea8c4f49",
+  "s": "6975a0cfc6e0b15871777442bf28e36cea8c4f49"
  },
  "p/u5-brafo": {
   "engine": "gemini",
@@ -1425,9 +1525,134 @@
   "n": "b94ef06a9c7cd1059979ca30def3c76af3f0d7c7",
   "s": "b94ef06a9c7cd1059979ca30def3c76af3f0d7c7"
  },
+ "p/u5-yalla-3an-nom": {
+  "engine": "gemini",
+  "n": "12c4de805dca52c9fb18a6ae6560fbd6da541f19",
+  "s": "12c4de805dca52c9fb18a6ae6560fbd6da541f19"
+ },
  "p/u5-yalla-nel3ab": {
   "engine": "gemini",
   "n": "4d22a1d807652e7b425ba29ffaf94c60d3c5a5cb",
   "s": "4d22a1d807652e7b425ba29ffaf94c60d3c5a5cb"
+ },
+ "p/u6-3amalt-eh": {
+  "engine": "gemini",
+  "n": "19a6f639aa2923a303888e1e87620b0185616e59",
+  "s": "19a6f639aa2923a303888e1e87620b0185616e59"
+ },
+ "p/u6-3amalt-shoghl-keteer": {
+  "engine": "gemini",
+  "n": "859ce06644f06097d38beebabd51fb3c3ec9eabc",
+  "s": "859ce06644f06097d38beebabd51fb3c3ec9eabc"
+ },
+ "p/u6-3amalti-eh": {
+  "engine": "gemini",
+  "n": "9ef28ae1578750cda063239ca36867944a74cfd5",
+  "s": "9ef28ae1578750cda063239ca36867944a74cfd5"
+ },
+ "p/u6-3amalto-eh": {
+  "engine": "gemini",
+  "n": "3bcb13645657ce03487f4d7cb88d4625d2b9be35",
+  "s": "3bcb13645657ce03487f4d7cb88d4625d2b9be35"
+ },
+ "p/u6-ana-ro7t-es-soo2": {
+  "engine": "gemini",
+  "n": "6021b3580c274e70a151eab75ec06e6c2b988a60",
+  "s": "6021b3580c274e70a151eab75ec06e6c2b988a60"
+ },
+ "p/u6-ana-ro7t-esh-shoghl": {
+  "engine": "gemini",
+  "n": "47e8ca23080fff67b8660d0981ef2ed2d11ca4e2",
+  "s": "47e8ca23080fff67b8660d0981ef2ed2d11ca4e2"
+ },
+ "p/u6-kalt-eh": {
+  "engine": "gemini",
+  "n": "c334a65917434d773c52278a8c73a5ba254bdafd",
+  "s": "c334a65917434d773c52278a8c73a5ba254bdafd"
+ },
+ "p/u6-kalt-koshari": {
+  "engine": "gemini",
+  "n": "d18b4d30bab63104749ccb94fe4d60e9a9091512",
+  "s": "d18b4d30bab63104749ccb94fe4d60e9a9091512"
+ },
+ "p/u6-kalti-eh": {
+  "engine": "gemini",
+  "n": "39415af987e63ac38f05d55cad41b2d6e7b71668",
+  "s": "39415af987e63ac38f05d55cad41b2d6e7b71668"
+ },
+ "p/u6-kan-7elw": {
+  "engine": "gemini",
+  "n": "a1070f6b4fbcf6413cdcb8bf9b14913a2911da67",
+  "s": "a1070f6b4fbcf6413cdcb8bf9b14913a2911da67"
+ },
+ "p/u6-kan-7elw-awi": {
+  "engine": "gemini",
+  "n": "07b56e75400d87f3095b24892fac05b2895cf8ba",
+  "s": "07b56e75400d87f3095b24892fac05b2895cf8ba"
+ },
+ "p/u6-kan-momel": {
+  "engine": "gemini",
+  "n": "f8a7454baf54489cb5614f6bde21b14b047e0577",
+  "s": "f8a7454baf54489cb5614f6bde21b14b047e0577"
+ },
+ "p/u6-kanet-7elwa": {
+  "engine": "gemini",
+  "n": "2b90caa908e2e2a9387d2ad44445b91a51cf2342",
+  "s": "2b90caa908e2e2a9387d2ad44445b91a51cf2342"
+ },
+ "p/u6-kont-ta3bana": {
+  "engine": "gemini",
+  "n": "0fe1052e159b7e8e1eb40cf773ce21fc897ef479",
+  "s": "0fe1052e159b7e8e1eb40cf773ce21fc897ef479"
+ },
+ "p/u6-la2-ma-shoftahash": {
+  "engine": "gemini",
+  "n": "8fbbcb6f5442febe6a29948a524dd4a9730a15cb",
+  "s": "8fbbcb6f5442febe6a29948a524dd4a9730a15cb"
+ },
+ "p/u6-lessa-ma-kaltesh": {
+  "engine": "gemini",
+  "n": "1c72a9eb2b92ce019234c5a98e10965a20b1ef6f",
+  "s": "1c72a9eb2b92ce019234c5a98e10965a20b1ef6f"
+ },
+ "p/u6-ma-3amaltesh-7aga": {
+  "engine": "gemini",
+  "n": "1af3f29a7a1e56a99916766399911ce3c533b0e5",
+  "s": "1af3f29a7a1e56a99916766399911ce3c533b0e5"
+ },
+ "p/u6-nemt-badri": {
+  "engine": "gemini",
+  "n": "a5ed06443bea14ad1d3d6e91e581adf049e3516b",
+  "s": "a5ed06443bea14ad1d3d6e91e581adf049e3516b"
+ },
+ "p/u6-ro7t-fein": {
+  "engine": "gemini",
+  "n": "fea108c501dcd8648e7acd0e248ca479fd1b5f61",
+  "s": "fea108c501dcd8648e7acd0e248ca479fd1b5f61"
+ },
+ "p/u6-ro7ti-fein": {
+  "engine": "gemini",
+  "n": "36db044c7ebc3393a34d8949446c32f87a84eb5a",
+  "s": "36db044c7ebc3393a34d8949446c32f87a84eb5a"
+ },
+ "p/u6-sa7eet-met2akhar": {
+  "engine": "gemini",
+  "n": "8544cfd5cc8b1ca8e3af6ba0f7dd8db2faf82b32",
+  "s": "8544cfd5cc8b1ca8e3af6ba0f7dd8db2faf82b32"
+ },
+ "p/u6-shoft-dina": {
+  "engine": "gemini",
+  "n": "b8a1c440e4bc1eac474e51f136e2b407428dec40",
+  "s": "b8a1c440e4bc1eac474e51f136e2b407428dec40"
+ },
+ "p/u6-shoft-tata-embare7": {
+  "engine": "gemini",
+  "n": "627b48c2a995ecdf75d941a2a8820e8a16352d87",
+  "s": "627b48c2a995ecdf75d941a2a8820e8a16352d87"
+ },
+ "p/u6-shofti-dina": {
+  "engine": "gemini",
+  "n": "869c406bdd0d6a5ac5117cd939a6875103224183",
+  "s": "869c406bdd0d6a5ac5117cd939a6875103224183"
  }
 }
