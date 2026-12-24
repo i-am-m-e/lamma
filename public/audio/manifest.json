@@ -391,6 +391,82 @@
   "n": "0995a8e247ee041892a9faef297c63b9c92e06b3",
   "s": "0995a8e247ee041892a9faef297c63b9c92e06b3"
  },
+ "d/u6-dlg/l05": {
+  "engine": "gemini",
+  "n": "6ed27bd634bb817dac0d57bd40ba63dfbb782a16",
+  "s": "6ed27bd634bb817dac0d57bd40ba63dfbb782a16"
+ },
+ "d/u6-dlg/l06": {
+  "engine": "gemini",
+  "n": "440419dadd33d5be09b0ae6ec295c1abf66e648f",
+  "s": "440419dadd33d5be09b0ae6ec295c1abf66e648f"
+ },
+ "d/u6-dlg/l07": {
+  "engine": "gemini",
+  "n": "a5b89be8df19d234720585a53f23a46d0bb2932a",
+  "s": "a5b89be8df19d234720585a53f23a46d0bb2932a"
+ },
+ "d/u6-dlg/l08": {
+  "engine": "gemini",
+  "n": "03b8b9c09ae065b686891785dbd897594880ac3a",
+  "s": "03b8b9c09ae065b686891785dbd897594880ac3a"
+ },
+ "d/u6-dlg/l09": {
+  "engine": "gemini",
+  "n": "53fa3ccea11b35fd2fa437e39975d24e009ccc2c",
+  "s": "53fa3ccea11b35fd2fa437e39975d24e009ccc2c"
+ },
+ "d/u6-dlg/l10": {
+  "engine": "elevenlabs",
+  "n": "e8932132d92102e459ac1a024b30f746d0345581",
+  "s": "e8932132d92102e459ac1a024b30f746d0345581",
+  "why": "failed takes"
+ },
+ "d/u6-dlg/l11": {
+  "engine": "gemini",
+  "n": "2d8d432f0481a802bfaa96dc4b78cc051b92e81e",
+  "s": "2d8d432f0481a802bfaa96dc4b78cc051b92e81e"
+ },
+ "d/u6-dlg/l12": {
+  "engine": "gemini",
+  "n": "e7a59eaed9e6a8171c3b305d5e496f7b8289487a",
+  "s": "e7a59eaed9e6a8171c3b305d5e496f7b8289487a"
+ },
+ "d/u7-dlg/l01": {
+  "engine": "gemini",
+  "n": "fad46ba71c00d2e9a360e824856022edca4f0aa9",
+  "s": "fad46ba71c00d2e9a360e824856022edca4f0aa9"
+ },
+ "d/u7-dlg/l02": {
+  "engine": "gemini",
+  "n": "8b5b2635f259d27757c578bd8affa556dcb71329",
+  "s": "8b5b2635f259d27757c578bd8affa556dcb71329"
+ },
+ "d/u7-dlg/l03": {
+  "engine": "gemini",
+  "n": "c7c33baac82ae84e84fb8861f7476ff249631242",
+  "s": "c7c33baac82ae84e84fb8861f7476ff249631242"
+ },
+ "d/u7-dlg/l04": {
+  "engine": "gemini",
+  "n": "9b6e4b513b365da7ae31f136af3b241110e4e052",
+  "s": "9b6e4b513b365da7ae31f136af3b241110e4e052"
+ },
+ "d/u7-dlg/l05": {
+  "engine": "gemini",
+  "n": "8f6cbf1b3c11383454ab6234a5a36f5fcb7f2950",
+  "s": "8f6cbf1b3c11383454ab6234a5a36f5fcb7f2950"
+ },
+ "d/u7-dlg/l06": {
+  "engine": "gemini",
+  "n": "555e93aaf1fce7fce4b8e0e6fe2a9fd50be01577",
+  "s": "555e93aaf1fce7fce4b8e0e6fe2a9fd50be01577"
+ },
+ "d/u7-dlg/l07": {
+  "engine": "gemini",
+  "n": "abffdf7c0e61b18ae091e5de0b707bd8f41087dd",
+  "s": "abffdf7c0e61b18ae091e5de0b707bd8f41087dd"
+ },
  "p/u1-3amel-eh": {
   "engine": "gemini",
   "n": "7f8f4f8881ee0e29373ed7b4c98a163ce5375ed8",
@@ -1654,5 +1730,130 @@
   "engine": "gemini",
   "n": "869c406bdd0d6a5ac5117cd939a6875103224183",
   "s": "869c406bdd0d6a5ac5117cd939a6875103224183"
+ },
+ "p/u7-3ayez-tigi": {
+  "engine": "gemini",
+  "n": "201455d9f4343c6086c0cb3a3760526ea8e0241f",
+  "s": "201455d9f4343c6086c0cb3a3760526ea8e0241f"
+ },
+ "p/u7-3ayza-tigi": {
+  "engine": "gemini",
+  "n": "e15a27eaf1da718b412ffac8fc85ad7fcdc957f3",
+  "s": "e15a27eaf1da718b412ffac8fc85ad7fcdc957f3"
+ },
+ "p/u7-akeed": {
+  "engine": "gemini",
+  "n": "35d7c876dbd5e5ce870fe9d7af7de36e62c9929f",
+  "s": "35d7c876dbd5e5ce870fe9d7af7de36e62c9929f"
+ },
+ "p/u7-ba3d-ed-dohr": {
+  "engine": "gemini",
+  "n": "e4d9aee884a0d7233f19b3d2b6bb6fdf1411f205",
+  "s": "e4d9aee884a0d7233f19b3d2b6bb6fdf1411f205"
+ },
+ "p/u7-bel-leil": {
+  "engine": "gemini",
+  "n": "e7aab4aaa7f51e63d19d632ef0c2dce4bc2a207b",
+  "s": "e7aab4aaa7f51e63d19d632ef0c2dce4bc2a207b"
+ },
+ "p/u7-es-sob7": {
+  "engine": "gemini",
+  "n": "68d343667a65dbfdf16928f9d90d1e80e3392c42",
+  "s": "68d343667a65dbfdf16928f9d90d1e80e3392c42"
+ },
+ "p/u7-hagi-badri": {
+  "engine": "gemini",
+  "n": "9f8bf5dbdc72fefb48027bc0cec1e908a652caf8",
+  "s": "9f8bf5dbdc72fefb48027bc0cec1e908a652caf8"
+ },
+ "p/u7-hakallemak-ba3dein": {
+  "engine": "gemini",
+  "n": "7193e1cd70d209dbc0377a8f99b9b1e4cbcf1155",
+  "s": "7193e1cd70d209dbc0377a8f99b9b1e4cbcf1155"
+ },
+ "p/u7-hakallemek-ba3dein": {
+  "engine": "gemini",
+  "n": "904a8b1f81caad61b495cab31c6e05af6fa74fe3",
+  "s": "904a8b1f81caad61b495cab31c6e05af6fa74fe3"
+ },
+ "p/u7-hanet2abel-emta": {
+  "engine": "gemini",
+  "n": "20ca85a76295671a7832c30c12ab254669889333",
+  "s": "20ca85a76295671a7832c30c12ab254669889333"
+ },
+ "p/u7-hanetghadda-3and-tata": {
+  "engine": "gemini",
+  "n": "3ee5244d2029815c64515f8fcb68368bf86f0f6f",
+  "s": "3ee5244d2029815c64515f8fcb68368bf86f0f6f"
+ },
+ "p/u7-haro7-esh-shoghl": {
+  "engine": "gemini",
+  "n": "5076134bb7be4a2db8c0c4069d60b8ad49b9ab53",
+  "s": "5076134bb7be4a2db8c0c4069d60b8ad49b9ab53"
+ },
+ "p/u7-hashoofak-bokra": {
+  "engine": "gemini",
+  "n": "2cc564084488228097553248fae9efe62538b14d",
+  "s": "2cc564084488228097553248fae9efe62538b14d"
+ },
+ "p/u7-hashoofek-bokra": {
+  "engine": "gemini",
+  "n": "ad264da968609415bc6b07e27d595f624bd63a86",
+  "s": "ad264da968609415bc6b07e27d595f624bd63a86"
+ },
+ "p/u7-hate3mel-eh": {
+  "engine": "gemini",
+  "n": "abcdba596df985858fd279c885515ec4008a2f38",
+  "s": "abcdba596df985858fd279c885515ec4008a2f38"
+ },
+ "p/u7-hate3meli-eh": {
+  "engine": "gemini",
+  "n": "ed16c9b8684e5ed09fa284e134f4e11d48243d78",
+  "s": "ed16c9b8684e5ed09fa284e134f4e11d48243d78"
+ },
+ "p/u7-hate3melo-eh": {
+  "engine": "gemini",
+  "n": "85d63d84f0f7110034e30e558edeee050688e081",
+  "s": "85d63d84f0f7110034e30e558edeee050688e081"
+ },
+ "p/u7-inshallah": {
+  "engine": "gemini",
+  "n": "5f25c7dc51a1bc55d10e7d83f87a75e0adbc8012",
+  "s": "5f25c7dc51a1bc55d10e7d83f87a75e0adbc8012"
+ },
+ "p/u7-ma3lesh": {
+  "engine": "gemini",
+  "n": "316d3f2b15e3d14ccfe6f045cbb497963cc13af3",
+  "s": "316d3f2b15e3d14ccfe6f045cbb497963cc13af3"
+ },
+ "p/u7-ma7shi-yom-el-gom3a": {
+  "engine": "gemini",
+  "n": "5ba510fd5d728f35c59cb315d3d3487ec713de0c",
+  "s": "5ba510fd5d728f35c59cb315d3d3487ec713de0c"
+ },
+ "p/u7-marra-tanya": {
+  "engine": "gemini",
+  "n": "7ad100ac498588c1022a8e67bb42f942b1237a7d",
+  "s": "7ad100ac498588c1022a8e67bb42f942b1237a7d"
+ },
+ "p/u7-mesh-ha2dar": {
+  "engine": "gemini",
+  "n": "5bd20a283759896eb3dcdbe71a182e70b35a7a53",
+  "s": "5bd20a283759896eb3dcdbe71a182e70b35a7a53"
+ },
+ "p/u7-mesh-ha3mel-7aga": {
+  "engine": "gemini",
+  "n": "c3e514502976e3cb4f0afe318875fa440940af20",
+  "s": "c3e514502976e3cb4f0afe318875fa440940af20"
+ },
+ "p/u7-mesh-moshkela": {
+  "engine": "gemini",
+  "n": "0f0183b1956e67fd007d06efeb8199ec3627d209",
+  "s": "0f0183b1956e67fd007d06efeb8199ec3627d209"
+ },
+ "p/u7-yalla-nokhrog": {
+  "engine": "gemini",
+  "n": "9a26e9f1634642e32f64a54010c36af602bea2af",
+  "s": "9a26e9f1634642e32f64a54010c36af602bea2af"
  }
 }

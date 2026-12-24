@@ -16,6 +16,7 @@ to these lines in Settings → Content check.
 - `d/u2-dlg/l07` (ElevenLabs, for now: Gemini's takes failed the checks): دينا. سلمى الصغيرة.
 - `d/u3-dlg/l03` (ElevenLabs, for now: Gemini's takes failed the checks): الساعة عشرة ونص. الغدا الساعة اتنين.
 - `d/u3-dlg/l07` (ElevenLabs, for now: Gemini's takes failed the checks): لأ، ده رخيص! هناخد اتنين كيلو.
+- `d/u6-dlg/l10` (ElevenLabs, for now: Gemini's takes failed the checks): أنا شفتها امبارح. كانت كويسة الحمد لله.
 - `p/u1-ashoufko` (ElevenLabs, for now: Gemini's takes failed the checks): أشوفكم بكرة
 - `p/u1-ba3d-eznak` (ElevenLabs, for now: Gemini's takes failed the checks): بعد إذنَك
 - `p/u1-ba3d-eznek` (ElevenLabs, for now: Gemini's takes failed the checks): بعد إذنِك
@@ -83,46 +84,6 @@ to these lines in Settings → Content check.
 
 ## Waiting for a later run (old audio kept)
 
-- `d/u6-dlg/l05`: الله! كان حلو؟
-- `d/u6-dlg/l06`: كان حلو أوي! وإنتي، عملتي إيه؟
-- `d/u6-dlg/l07`: ولا حاجة. نمت بدري امبارح، وصحيت متأخر.
-- `d/u6-dlg/l08`: شفتي تاتا؟
-- `d/u6-dlg/l09`: لأ، ما شفتهاش. بكرة إن شاء الله.
-- `d/u6-dlg/l10`: أنا شفتها امبارح. كانت كويسة الحمد لله.
-- `d/u6-dlg/l11`: الحمد لله. يلا، تصبحي على خير!
-- `d/u6-dlg/l12`: وإنتي من أهله!
-- `p/u7-hate3meli-eh`: هتعملي إيه بكرة؟
-- `p/u7-hate3mel-eh`: هتعمل إيه بكرة؟
-- `p/u7-hate3melo-eh`: هتعملوا إيه بكرة؟
-- `p/u7-haro7-esh-shoghl`: هروح الشغل
-- `p/u7-mesh-ha3mel-7aga`: مش هعمل حاجة
-- `p/u7-inshallah`: إن شاء الله
-- `p/u7-hashoofek-bokra`: هشوفِك بكرة
-- `p/u7-hashoofak-bokra`: هشوفَك بكرة
-- `p/u7-hakallemek-ba3dein`: هكلمِك بعدين
-- `p/u7-hakallemak-ba3dein`: هكلمَك بعدين
-- `p/u7-3ayza-tigi`: عايزة تيجي معانا؟
-- `p/u7-3ayez-tigi`: عايز تيجي معانا؟
-- `p/u7-akeed`: أكيد!
-- `p/u7-yalla-nokhrog`: يلا نخرج!
-- `p/u7-hanet2abel-emta`: هنتقابل إمتى؟
-- `p/u7-ba3d-ed-dohr`: بعد الضهر
-- `p/u7-bel-leil`: بالليل
-- `p/u7-es-sob7`: الصبح
-- `p/u7-mesh-ha2dar`: مش هقدر
-- `p/u7-ma3lesh`: معلش
-- `p/u7-marra-tanya`: مرة تانية
-- `p/u7-mesh-moshkela`: مش مشكلة
-- `p/u7-hanetghadda-3and-tata`: هنتغدى عند تاتا يوم الجمعة
-- `p/u7-ma7shi-yom-el-gom3a`: محشي يوم الجمعة، إن شاء الله!
-- `p/u7-hagi-badri`: هاجي بدري
-- `d/u7-dlg/l01`: إزيِّك يا حبيبتي؟ هتعملي إيه بكرة؟
-- `d/u7-dlg/l02`: الحمد لله. هروح الشغل الصبح.
-- `d/u7-dlg/l03`: وبالليل؟ عايزة تيجي معانا السينما؟
-- `d/u7-dlg/l04`: أكيد! هنتقابل إمتى؟
-- `d/u7-dlg/l05`: الساعة تمانية.
-- `d/u7-dlg/l06`: ماشي، هشوفِك الساعة تمانية إن شاء الله.
-- `d/u7-dlg/l07`: ويوم الجمعة هنتغدى عند تاتا.
 - `d/u7-dlg/l08`: الله! هتعمل محشي؟
 - `d/u7-dlg/l09`: أكيد! محشي يوم الجمعة، إن شاء الله!
 - `d/u7-dlg/l10`: يلا! بس مش هقدر أجي بدري.
@@ -202,11 +163,11 @@ to these lines in Settings → Content check.
 
 ## Gemini stopped early
 
-Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h38m44s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
+Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h39m41s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
 
 ## ElevenLabs characters
 
-0 used this run; 835 left this month.
+123 used this run; 712 left this month.
 
 ## Not checked
 
