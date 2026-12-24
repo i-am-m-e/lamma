@@ -3,4 +3,4 @@
  * raise this then, and add the unit's phrase ids to content/shipped-ids.txt (the tests check both).
  * vite.config.ts reads it too, to keep hidden units' clips out of the offline cache.
  */
-export const LIVE_THROUGH = 5;
+export const LIVE_THROUGH = 6;
