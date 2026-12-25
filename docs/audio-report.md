@@ -81,55 +81,10 @@ to these lines in Settings → Content check.
 - `p/u3-talata` (ElevenLabs, for now: Gemini's takes failed the checks): تلاتة
 - `p/u3-tamanya` (ElevenLabs, for now: Gemini's daily cap): تمانية
 - `p/u3-tes3a` (ElevenLabs, for now: Gemini's daily cap): تسعة
+- `p/u9-mabrook` (ElevenLabs, for now: Gemini's takes failed the checks): مبروك!
 
 ## Waiting for a later run (old audio kept)
 
-- `d/u7-dlg/l08`: الله! هتعمل محشي؟
-- `d/u7-dlg/l09`: أكيد! محشي يوم الجمعة، إن شاء الله!
-- `d/u7-dlg/l10`: يلا! بس مش هقدر أجي بدري.
-- `d/u7-dlg/l11`: مش مشكلة. تعالي وقت ما تحبي.
-- `d/u7-dlg/l12`: شكراً يا خالتو!
-- `p/u8-malek`: مالِك؟
-- `p/u8-malak`: مالَك؟
-- `p/u8-malko`: مالكم؟
-- `p/u8-ana-mabsoota`: أنا مبسوطة
-- `p/u8-ana-ta3bana`: أنا تعبانة
-- `p/u8-ana-ga3ana`: أنا جعانة
-- `p/u8-ana-3atshana`: أنا عطشانة
-- `p/u8-ana-zah2ana`: أنا زهقانة
-- `p/u8-shwayya`: شوية
-- `p/u8-3agabek`: عجبِك؟
-- `p/u8-3agabak`: عجبَك؟
-- `p/u8-3agabni-awi`: عجبني أوي!
-- `p/u8-ma-3agabneesh`: ما عجبنيش
-- `p/u8-ra2yek-eh`: رأيِك إيه؟
-- `p/u8-ra2yak-eh`: رأيَك إيه؟
-- `p/u8-fekra-7elwa`: فكرة حلوة!
-- `p/u8-mesh-3arfa`: مش عارفة
-- `p/u8-ana-za3lana`: أنا زعلانة
-- `p/u8-ma-teza3leesh`: ما تزعليش
-- `p/u8-ma-teza3alsh`: ما تزعلش
-- `p/u8-inshallah-kheir`: إن شاء الله خير
-- `p/u8-ba7ebb-el-akl-el-masri`: بحب الأكل المصري
-- `p/u8-bamoot-fel-molokheyya`: بموت في الملوخية
-- `p/u8-bgad`: بجد؟
-- `d/u8-dlg/l01`: مالِك؟ إنتي تعبانة؟
-- `d/u8-dlg/l02`: لأ، أنا كويسة. بس جعانة شوية.
-- `d/u8-dlg/l03`: يلا ناكل حواوشي!
-- `d/u8-dlg/l04`: فكرة حلوة!
-- `d/u8-dlg/l05`: عجبِك؟
-- `d/u8-dlg/l06`: عجبني أوي! بموت في الحواوشي.
-- `d/u8-dlg/l07`: رأيِك إيه في الأكل المصري؟
-- `d/u8-dlg/l08`: بحب الأكل المصري أوي!
-- `d/u8-dlg/l09`: بجد؟ أنا مبسوطة أوي!
-- `d/u8-dlg/l10`: وأنا كمان مبسوطة.
-- `d/u8-dlg/l11`: يلا، الحساب عليا!
-- `d/u8-dlg/l12`: لأ، عليا أنا!
-- `p/u9-mabrook`: مبروك!
-- `p/u9-allah-yebarek-feeki`: الله يبارك فيكي
-- `p/u9-allah-yebarek-feek`: الله يبارك فيك
-- `p/u9-allah-yebarek-feekom`: الله يبارك فيكم
-- `p/u9-alf-salama`: ألف سلامة!
 - `p/u9-allah-yesallemek`: الله يسلمِك
 - `p/u9-allah-yesallemak`: الله يسلمَك
 - `p/u9-salamtek`: سلامتِك!
@@ -163,11 +118,11 @@ to these lines in Settings → Content check.
 
 ## Gemini stopped early
 
-Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h39m41s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
+Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h37m27s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
 
 ## ElevenLabs characters
 
-123 used this run; 712 left this month.
+57 used this run; 679 left this month.
 
 ## Not checked
 
