@@ -20,34 +20,17 @@ to these lines in Settings → Content check.
 - `p/u1-ashoufko` (ElevenLabs, for now: Gemini's takes failed the checks): أشوفكم بكرة
 - `p/u1-ba3d-eznak` (ElevenLabs, for now: Gemini's takes failed the checks): بعد إذنَك
 - `p/u1-ba3d-eznek` (ElevenLabs, for now: Gemini's takes failed the checks): بعد إذنِك
-- `p/u1-ba3d-eznoko` (ElevenLabs, for now: Gemini's daily cap): بعد إذنكم
 - `p/u1-ezzayak` (ElevenLabs, for now: Gemini's takes failed the checks): إزيَّك؟
-- `p/u1-ezzayoko` (ElevenLabs, for now: Gemini's daily cap): إزيكم؟
 - `p/u1-ma3a-salama` (ElevenLabs, for now: Gemini's takes failed the checks): مع السلامة
 - `p/u1-w-enti-men-ahlo` (ElevenLabs, for now: Gemini's takes failed the checks): وإنتي من أهله
 - `p/u10-2orayyeb-inshallah` (ElevenLabs, for now: Gemini's daily cap): قريب إن شاء الله
 - `p/u10-allah-yesallemha` (ElevenLabs, for now: Gemini's daily cap): الله يسلمها
-- `p/u10-alo` (ElevenLabs, for now: Gemini's daily cap): ألو!
-- `p/u10-aywa-sam3aki` (ElevenLabs, for now: Gemini's daily cap): أيوه، سامعاكي
-- `p/u10-eftah-el-kamera` (ElevenLabs, for now: Gemini's daily cap): افتح الكاميرا
-- `p/u10-eftahi-el-kamera` (ElevenLabs, for now: Gemini's daily cap): افتحي الكاميرا
-- `p/u10-es-sot-me2atta3` (ElevenLabs, for now: Gemini's daily cap): الصوت مقطع
-- `p/u10-esh-shabaka-we7sha` (ElevenLabs, for now: Gemini's daily cap): الشبكة وحشة
-- `p/u10-hakallemak-tani` (ElevenLabs, for now: Gemini's daily cap): هكلمَك تاني
-- `p/u10-hakallemek-tani` (ElevenLabs, for now: Gemini's daily cap): هكلمِك تاني
 - `p/u10-khalli-balak-men-nafsak` (ElevenLabs, for now: Gemini's daily cap): خلي بالَك من نفسَك
 - `p/u10-khalli-balek-men-nafsek` (ElevenLabs, for now: Gemini's daily cap): خلي بالِك من نفسِك
-- `p/u10-mesh-sam3a` (ElevenLabs, for now: Gemini's daily cap): مش سامعة
 - `p/u10-nefsi-ashoofak` (ElevenLabs, for now: Gemini's daily cap): نفسي أشوفَك
 - `p/u10-nefsi-ashoofek` (ElevenLabs, for now: Gemini's daily cap): نفسي أشوفِك
 - `p/u10-sallem-3ala-tata` (ElevenLabs, for now: Gemini's daily cap): سلم على تاتا
 - `p/u10-sallemi-3ala-tata` (ElevenLabs, for now: Gemini's daily cap): سلمي على تاتا
-- `p/u10-sam3ani` (ElevenLabs, for now: Gemini's daily cap): سامعاني؟
-- `p/u10-sam3eni` (ElevenLabs, for now: Gemini's daily cap): سامعني؟
-- `p/u10-sanya` (ElevenLabs, for now: Gemini's daily cap): ثانية!
-- `p/u10-shayfani` (ElevenLabs, for now: Gemini's daily cap): شايفاني؟
-- `p/u10-shayfeni` (ElevenLabs, for now: Gemini's daily cap): شايفني؟
-- `p/u10-tata-betsallem-3aleeki` (ElevenLabs, for now: Gemini's daily cap): تاتا بتسلم عليكي!
 - `p/u10-w-enti-kaman` (ElevenLabs, for now: Gemini's daily cap): وإنتي كمان
 - `p/u10-we7ashteeni` (ElevenLabs, for now: Gemini's daily cap): وحشتيني!
 - `p/u10-we7ashtenni` (ElevenLabs, for now: Gemini's daily cap): وحشتني!
@@ -83,46 +66,13 @@ to these lines in Settings → Content check.
 - `p/u3-tes3a` (ElevenLabs, for now: Gemini's daily cap): تسعة
 - `p/u9-mabrook` (ElevenLabs, for now: Gemini's takes failed the checks): مبروك!
 
-## Waiting for a later run (old audio kept)
-
-- `p/u9-allah-yesallemek`: الله يسلمِك
-- `p/u9-allah-yesallemak`: الله يسلمَك
-- `p/u9-salamtek`: سلامتِك!
-- `p/u9-salamtak`: سلامتَك!
-- `p/u9-kol-sana-w-enti-tayyeba`: كل سنة وإنتي طيبة!
-- `p/u9-kol-sana-w-enta-tayyeb`: كل سنة وإنتَ طيب!
-- `p/u9-kol-sana-w-ento-tayyebeen`: كل سنة وإنتو طيبين!
-- `p/u9-w-enti-tayyeba`: وإنتي طيبة
-- `p/u9-ramadan-kareem`: رمضان كريم!
-- `p/u9-allahu-akram`: الله أكرم
-- `p/u9-3eed-mobarak`: عيد مبارك!
-- `p/u9-fein-el-3eedeyya`: فين العيدية؟
-- `p/u9-etfaddal`: اتفضل!
-- `p/u9-na3eeman`: نعيماً!
-- `p/u9-allah-yen3em-3aleeki`: الله ينعم عليكي
-- `p/u9-rabbena-ykhalleeki`: ربنا يخليكي
-- `p/u9-rabbena-ykhalleek`: ربنا يخليك
-- `d/u9-dlg/l01`: كل سنة وإنتي طيبة يا حبيبتي!
-- `d/u9-dlg/l02`: وإنتي طيبة يا تاتا! عيد مبارك!
-- `d/u9-dlg/l03`: طنط! فين العيدية؟
-- `d/u9-dlg/l04`: اتفضل يا يوسف!
-- `d/u9-dlg/l05`: شكراً! ربنا يخليكي!
-- `d/u9-dlg/l06`: ويخليك يا حبيبي!
-- `d/u9-dlg/l07`: سمعتي؟ دينا اتخطبت!
-- `d/u9-dlg/l08`: بجد؟ ألف مبروك!
-- `d/u9-dlg/l09`: الله يبارك فيكي. بس هاني تعبان شوية.
-- `d/u9-dlg/l10`: يا خبر! ألف سلامة عليه.
-- `d/u9-dlg/l11`: الله يسلمِك يا حبيبتي.
-- `d/u9-dlg/l12`: يلا، الفتة جاهزة!
-- `d/u9-dlg/l13`: الله! تسلم إيدِك يا تاتا!
-
 ## Gemini stopped early
 
-Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h37m27s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
+Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h38m14s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
 
 ## ElevenLabs characters
 
-57 used this run; 679 left this month.
+0 used this run; 691 left this month.
 
 ## Not checked
 

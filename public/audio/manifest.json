@@ -552,6 +552,71 @@
   "n": "fd6aa130c9778dab28bb01e56cca73df71cb87cb",
   "s": "fd6aa130c9778dab28bb01e56cca73df71cb87cb"
  },
+ "d/u9-dlg/l01": {
+  "engine": "gemini",
+  "n": "de07f09b039a6fca976a687aefb99da03a87031f",
+  "s": "de07f09b039a6fca976a687aefb99da03a87031f"
+ },
+ "d/u9-dlg/l02": {
+  "engine": "gemini",
+  "n": "596a81b661fcbbcb810348a023e3763a8baae608",
+  "s": "596a81b661fcbbcb810348a023e3763a8baae608"
+ },
+ "d/u9-dlg/l03": {
+  "engine": "gemini",
+  "n": "6ebb21ab8f3be3b6f54e830f900d668b539f0037",
+  "s": "6ebb21ab8f3be3b6f54e830f900d668b539f0037"
+ },
+ "d/u9-dlg/l04": {
+  "engine": "gemini",
+  "n": "6a5c03419a98b7a567ca21263a29fc391886b34d",
+  "s": "6a5c03419a98b7a567ca21263a29fc391886b34d"
+ },
+ "d/u9-dlg/l05": {
+  "engine": "gemini",
+  "n": "7066acc60f18579907cdf295766706ad871ee98a",
+  "s": "7066acc60f18579907cdf295766706ad871ee98a"
+ },
+ "d/u9-dlg/l06": {
+  "engine": "gemini",
+  "n": "29ca62b6794145c0913c2babebf6186c481a0367",
+  "s": "29ca62b6794145c0913c2babebf6186c481a0367"
+ },
+ "d/u9-dlg/l07": {
+  "engine": "gemini",
+  "n": "db6136a9e4a9934ccd7585a4209af9db714ec65f",
+  "s": "db6136a9e4a9934ccd7585a4209af9db714ec65f"
+ },
+ "d/u9-dlg/l08": {
+  "engine": "gemini",
+  "n": "59cc20e9f1ebac8660b561b0f666579c70cf08ad",
+  "s": "59cc20e9f1ebac8660b561b0f666579c70cf08ad"
+ },
+ "d/u9-dlg/l09": {
+  "engine": "gemini",
+  "n": "954aae4910136cbb52a1612d90540b5e9aa9d583",
+  "s": "954aae4910136cbb52a1612d90540b5e9aa9d583"
+ },
+ "d/u9-dlg/l10": {
+  "engine": "gemini",
+  "n": "58a987535ef22d41267cadb2279306274553cf51",
+  "s": "58a987535ef22d41267cadb2279306274553cf51"
+ },
+ "d/u9-dlg/l11": {
+  "engine": "gemini",
+  "n": "f5302c02818469eec4558d38c54b9db3fbdf72cb",
+  "s": "f5302c02818469eec4558d38c54b9db3fbdf72cb"
+ },
+ "d/u9-dlg/l12": {
+  "engine": "gemini",
+  "n": "98f07a58de3a94df2de11e27ac472c1652dbd8f0",
+  "s": "98f07a58de3a94df2de11e27ac472c1652dbd8f0"
+ },
+ "d/u9-dlg/l13": {
+  "engine": "gemini",
+  "n": "b8af2c9f31f9e177d4a77d84133469ca27d00ed6",
+  "s": "b8af2c9f31f9e177d4a77d84133469ca27d00ed6"
+ },
  "p/u1-3amel-eh": {
   "engine": "gemini",
   "n": "7f8f4f8881ee0e29373ed7b4c98a163ce5375ed8",
@@ -621,10 +686,9 @@
   "why": "failed takes"
  },
  "p/u1-ba3d-eznoko": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "93e8c7af3a0807fd0f6567571acd24d8b79fde56",
-  "s": "93e8c7af3a0807fd0f6567571acd24d8b79fde56",
-  "why": "quota"
+  "s": "93e8c7af3a0807fd0f6567571acd24d8b79fde56"
  },
  "p/u1-da-nourak": {
   "engine": "gemini",
@@ -653,10 +717,9 @@
   "s": "b0013df503c9a8e8755c9349961e27d39e764321"
  },
  "p/u1-ezzayoko": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "531c6da54a00f413e727aefd1be56c5367fcc375",
-  "s": "531c6da54a00f413e727aefd1be56c5367fcc375",
-  "why": "quota"
+  "s": "531c6da54a00f413e727aefd1be56c5367fcc375"
  },
  "p/u1-hamdulillah": {
   "engine": "gemini",
@@ -798,52 +861,44 @@
   "why": "quota"
  },
  "p/u10-alo": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "47675f0b5908c5de70fb1bcbb6671fea651de92c",
-  "s": "47675f0b5908c5de70fb1bcbb6671fea651de92c",
-  "why": "quota"
+  "s": "47675f0b5908c5de70fb1bcbb6671fea651de92c"
  },
  "p/u10-aywa-sam3aki": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "e0bca8408cee15e8440c14f728e6a666e742575d",
-  "s": "e0bca8408cee15e8440c14f728e6a666e742575d",
-  "why": "quota"
+  "s": "e0bca8408cee15e8440c14f728e6a666e742575d"
  },
  "p/u10-eftah-el-kamera": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "c215c16c295338ef76516712c19ca2d7ad7af287",
-  "s": "c215c16c295338ef76516712c19ca2d7ad7af287",
-  "why": "quota"
+  "s": "c215c16c295338ef76516712c19ca2d7ad7af287"
  },
  "p/u10-eftahi-el-kamera": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "8583ab2d47380d674210e818bd8d246ff7303319",
-  "s": "8583ab2d47380d674210e818bd8d246ff7303319",
-  "why": "quota"
+  "s": "8583ab2d47380d674210e818bd8d246ff7303319"
  },
  "p/u10-es-sot-me2atta3": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "8a4796ed3a40ef40b1f755698865071dc115b0df",
-  "s": "8a4796ed3a40ef40b1f755698865071dc115b0df",
-  "why": "quota"
+  "s": "8a4796ed3a40ef40b1f755698865071dc115b0df"
  },
  "p/u10-esh-shabaka-we7sha": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "b76d005e73a751ab630ef434362de1924a17944a",
-  "s": "b76d005e73a751ab630ef434362de1924a17944a",
-  "why": "quota"
+  "s": "b76d005e73a751ab630ef434362de1924a17944a"
  },
  "p/u10-hakallemak-tani": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "c34733e713c44bf04962752f39064c58dd257389",
-  "s": "c34733e713c44bf04962752f39064c58dd257389",
-  "why": "quota"
+  "s": "c34733e713c44bf04962752f39064c58dd257389"
  },
  "p/u10-hakallemek-tani": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "9280da787841f0700065770f0b73e404315938ff",
-  "s": "9280da787841f0700065770f0b73e404315938ff",
-  "why": "quota"
+  "s": "9280da787841f0700065770f0b73e404315938ff"
  },
  "p/u10-khalli-balak-men-nafsak": {
   "engine": "elevenlabs",
@@ -858,10 +913,9 @@
   "why": "quota"
  },
  "p/u10-mesh-sam3a": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "f7d93bfe6e67318a5f6a46c8a3cafbf43fabc7da",
-  "s": "f7d93bfe6e67318a5f6a46c8a3cafbf43fabc7da",
-  "why": "quota"
+  "s": "f7d93bfe6e67318a5f6a46c8a3cafbf43fabc7da"
  },
  "p/u10-nefsi-ashoofak": {
   "engine": "elevenlabs",
@@ -888,40 +942,34 @@
   "why": "quota"
  },
  "p/u10-sam3ani": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "729536869ad5d9a3a65bc99d6a0fc8530f0a2e33",
-  "s": "729536869ad5d9a3a65bc99d6a0fc8530f0a2e33",
-  "why": "quota"
+  "s": "729536869ad5d9a3a65bc99d6a0fc8530f0a2e33"
  },
  "p/u10-sam3eni": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "2ecd52bf527df026d2aef592f51453f37f03adb5",
-  "s": "2ecd52bf527df026d2aef592f51453f37f03adb5",
-  "why": "quota"
+  "s": "2ecd52bf527df026d2aef592f51453f37f03adb5"
  },
  "p/u10-sanya": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "c157709df868bc67af69dc484cb4061da554aba2",
-  "s": "c157709df868bc67af69dc484cb4061da554aba2",
-  "why": "quota"
+  "s": "c157709df868bc67af69dc484cb4061da554aba2"
  },
  "p/u10-shayfani": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "e13d4a6fb5664fac7cd786f5774125e693607c3c",
-  "s": "e13d4a6fb5664fac7cd786f5774125e693607c3c",
-  "why": "quota"
+  "s": "e13d4a6fb5664fac7cd786f5774125e693607c3c"
  },
  "p/u10-shayfeni": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "cab54ba18723f7e24a2cbc41c146c27e0e020cc8",
-  "s": "cab54ba18723f7e24a2cbc41c146c27e0e020cc8",
-  "why": "quota"
+  "s": "cab54ba18723f7e24a2cbc41c146c27e0e020cc8"
  },
  "p/u10-tata-betsallem-3aleeki": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "908b560b87c591d7ff852bed648d8c3b48f46f57",
-  "s": "908b560b87c591d7ff852bed648d8c3b48f46f57",
-  "why": "quota"
+  "s": "908b560b87c591d7ff852bed648d8c3b48f46f57"
  },
  "p/u10-w-enti-kaman": {
   "engine": "elevenlabs",
@@ -2061,6 +2109,11 @@
   "n": "8356446a2b2c46e35cad9e9f3e8013346ef5809c",
   "s": "8356446a2b2c46e35cad9e9f3e8013346ef5809c"
  },
+ "p/u9-3eed-mobarak": {
+  "engine": "gemini",
+  "n": "00517b474334326571990750cdc2d79de67c7b7a",
+  "s": "00517b474334326571990750cdc2d79de67c7b7a"
+ },
  "p/u9-alf-salama": {
   "engine": "gemini",
   "n": "d7c0a6ea7fdf8aaed6c47b46a89fa8dad7a1bf56",
@@ -2081,10 +2134,90 @@
   "n": "a5f1b9009694bce453bb17a04d9b3255c9a06815",
   "s": "a5f1b9009694bce453bb17a04d9b3255c9a06815"
  },
+ "p/u9-allah-yen3em-3aleeki": {
+  "engine": "gemini",
+  "n": "129b7540fc6a53b81f6a1b54df88928cc1d7d94c",
+  "s": "129b7540fc6a53b81f6a1b54df88928cc1d7d94c"
+ },
+ "p/u9-allah-yesallemak": {
+  "engine": "gemini",
+  "n": "dcbad3f66ff992d0e381a714a14f1cda6bb43562",
+  "s": "dcbad3f66ff992d0e381a714a14f1cda6bb43562"
+ },
+ "p/u9-allah-yesallemek": {
+  "engine": "gemini",
+  "n": "164c2b4084f5f7959c44dc5647f4e438f39bfc59",
+  "s": "164c2b4084f5f7959c44dc5647f4e438f39bfc59"
+ },
+ "p/u9-allahu-akram": {
+  "engine": "gemini",
+  "n": "a3209a2ed1fdff819c491536db24c9640511d565",
+  "s": "a3209a2ed1fdff819c491536db24c9640511d565"
+ },
+ "p/u9-etfaddal": {
+  "engine": "gemini",
+  "n": "507c334af3d1808efe19d978002149538e203c31",
+  "s": "507c334af3d1808efe19d978002149538e203c31"
+ },
+ "p/u9-fein-el-3eedeyya": {
+  "engine": "gemini",
+  "n": "72d8e842dac864197cbef9c5065a610c65928969",
+  "s": "72d8e842dac864197cbef9c5065a610c65928969"
+ },
+ "p/u9-kol-sana-w-enta-tayyeb": {
+  "engine": "gemini",
+  "n": "c00e4fdac9d266f9698b06c0e33fc0292882c101",
+  "s": "c00e4fdac9d266f9698b06c0e33fc0292882c101"
+ },
+ "p/u9-kol-sana-w-enti-tayyeba": {
+  "engine": "gemini",
+  "n": "4a4a0f831191a635892e2a06b0e41fca9eb62ab7",
+  "s": "4a4a0f831191a635892e2a06b0e41fca9eb62ab7"
+ },
+ "p/u9-kol-sana-w-ento-tayyebeen": {
+  "engine": "gemini",
+  "n": "69578b708d922f6659a5d3fe276478da46cd9921",
+  "s": "69578b708d922f6659a5d3fe276478da46cd9921"
+ },
  "p/u9-mabrook": {
   "engine": "elevenlabs",
   "n": "a06b315a09c0046dc916b296e57f0f99be187b0c",
   "s": "a06b315a09c0046dc916b296e57f0f99be187b0c",
   "why": "failed takes"
+ },
+ "p/u9-na3eeman": {
+  "engine": "gemini",
+  "n": "0d7fde3568e1c518c58dfb2a9bacd2bb75d7d4e4",
+  "s": "0d7fde3568e1c518c58dfb2a9bacd2bb75d7d4e4"
+ },
+ "p/u9-rabbena-ykhalleek": {
+  "engine": "gemini",
+  "n": "f9a47fa56aab012ed1c055c6a9523aababd1e002",
+  "s": "f9a47fa56aab012ed1c055c6a9523aababd1e002"
+ },
+ "p/u9-rabbena-ykhalleeki": {
+  "engine": "gemini",
+  "n": "3a714eb274d1c623670de6901604771d15d14c08",
+  "s": "3a714eb274d1c623670de6901604771d15d14c08"
+ },
+ "p/u9-ramadan-kareem": {
+  "engine": "gemini",
+  "n": "a8458fc93bc465e2a82a41f345c9d8a37e9e5c75",
+  "s": "a8458fc93bc465e2a82a41f345c9d8a37e9e5c75"
+ },
+ "p/u9-salamtak": {
+  "engine": "gemini",
+  "n": "13fbe5734c2712a37d644e10760291835b18cd30",
+  "s": "13fbe5734c2712a37d644e10760291835b18cd30"
+ },
+ "p/u9-salamtek": {
+  "engine": "gemini",
+  "n": "89f741e43190a7b1383a7d496466c179cae61c1b",
+  "s": "89f741e43190a7b1383a7d496466c179cae61c1b"
+ },
+ "p/u9-w-enti-tayyeba": {
+  "engine": "gemini",
+  "n": "147107460e8b10536bf0f770fc711fb5ed0003a7",
+  "s": "147107460e8b10536bf0f770fc711fb5ed0003a7"
  }
 }
