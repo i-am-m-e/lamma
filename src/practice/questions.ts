@@ -8,6 +8,7 @@ export function dueIn(c: Content, cards: Record<string, Card>, today: Day): stri
   return dueIds(cards, today).filter((id) => id in c.phrases);
 }
 import { shuffle } from './rng';
+import type { SpellQ } from './spelling';
 
 type Rand = () => number;
 
@@ -28,7 +29,9 @@ export type Q =
    * Type the phrase on the Arabic keyboard: copying it (show) or from memory. With `blank`, only that word
    * (its index in tokens(ar)) is typed, the rest of the phrase shown: the step before typing it whole.
    */
-  | { kind: 'type'; phraseId: string; show: boolean; blank?: number };
+  | { kind: 'type'; phraseId: string; show: boolean; blank?: number }
+  /** Spelling practice only: never in a lesson or a review. */
+  | SpellQ;
 
 /** What a question set may include. */
 export interface QuestionOptions {
@@ -63,7 +66,7 @@ function typeWord(p: Phrase | undefined, rand: Rand): Q | null {
   return { kind: 'type', phraseId: p.id, show: false, blank: can[Math.floor(rand() * can.length)] };
 }
 
-/** The phrases a question tests: these get graded after the session. */
+/** The phrases a question tests: these get graded after the session. A spelling question goes by its clip. */
 export function subjectIds(q: Q): string[] {
   switch (q.kind) {
     case 'match':
@@ -71,6 +74,8 @@ export function subjectIds(q: Q): string[] {
     case 'whoTo':
     case 'reply':
       return [q.options[q.answer]];
+    case 'spell':
+      return [q.clip];
     default:
       return [q.phraseId];
   }

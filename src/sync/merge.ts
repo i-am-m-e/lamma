@@ -25,6 +25,7 @@ export function mergeProgress(local: Progress, remote: Progress): Progress {
     reviewsByDay: both(local.reviewsByDay, remote.reviewsByDay, Math.max),
     badges: both(local.badges, remote.badges, earlier),
     plates: both(local.plates, remote.plates, earlier),
+    spelling: both(local.spelling, remote.spelling, (l, r) => (r.n > l.n ? r : l)),
     seen: { ...remote.seen, ...local.seen },
     flags: both<Flag>(local.flags, remote.flags, (l, r) => ({ ...r, ...l })),
   };

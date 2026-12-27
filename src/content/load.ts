@@ -9,6 +9,7 @@ import {
   type GlossEntry,
   type Lesson,
   type Phrase,
+  type SpellWord,
   type Unit,
 } from './types';
 
@@ -45,8 +46,26 @@ function optionalIds(v: unknown): string[] | undefined {
   return Array.isArray(v) ? v.map(str) : undefined;
 }
 
+/** The one letter `longer` has that `shorter` lacks, or '' when that isn't the only difference. */
+function extraLetter(longer: string, shorter: string): string {
+  const letters = [...longer];
+  const i = letters.findIndex((_, k) => letters.filter((_l, j) => j !== k).join('') === shorter);
+  return i < 0 ? '' : letters[i];
+}
+
+function spellWords(yaml: string): SpellWord[] {
+  const raw = ((yaml.trim() && load(yaml)) || {}) as Record<string, Record<string, unknown> | null>;
+  return (['long', 'short'] as const).flatMap((group) =>
+    Object.entries(raw[group] ?? {}).map(([right, w]) => {
+      const wrong = str(w);
+      const long = group === 'long';
+      return { right, wrong, letter: long ? extraLetter(right, wrong) : extraLetter(wrong, right), long };
+    }),
+  );
+}
+
 /** Turn the cast file, one YAML file per unit and the rename map into the app's content. Never validates meaning. */
-export function buildContent(castYaml: string, unitYamls: string[], renamedYaml = ''): Content {
+export function buildContent(castYaml: string, unitYamls: string[], renamedYaml = '', spellingYaml = ''): Content {
   const rawCast = (load(castYaml) ?? {}) as Record<string, any>;
   const cast = {} as Record<CharacterId, Character>;
   for (const [id, c] of Object.entries(rawCast)) {
@@ -146,7 +165,7 @@ export function buildContent(castYaml: string, unitYamls: string[], renamedYaml 
   if (rawRenamed && typeof rawRenamed === 'object' && !Array.isArray(rawRenamed)) {
     for (const [from, to] of Object.entries(rawRenamed)) renamed[from] = str(to);
   }
-  const content: Content = { cast, units, phrases, glossary, renamed };
+  const content: Content = { cast, units, phrases, glossary, renamed, spelling: spellWords(spellingYaml) };
   // Duplicates are kept out of the lookup but remembered for validation.
   duplicateIds.set(content, findDuplicates(phraseOrder.map((p) => p.id)));
   return content;

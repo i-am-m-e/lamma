@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { content } from './content';
 import { localDay } from './domain/dates';
 import type { Progress } from './domain/progress';
+import { SPELL_KINDS, type SpellKind } from './practice/spelling';
 import { useProgress } from './state';
 import { AccountScreen, type AccountScreenName } from './ui/account/screens';
 import { ContentCheck } from './ui/ContentCheck';
@@ -14,6 +15,7 @@ import { PhrasesScreen } from './ui/Phrases';
 import { SufraScreen } from './ui/Sufra';
 import { ReviewScreen } from './ui/Review';
 import { Settings } from './ui/Settings';
+import { SpellingScreen } from './ui/Spelling';
 import { StartScreen } from './ui/Start';
 import { TabBar } from './ui/TabBar';
 import { Welcome } from './ui/Welcome';
@@ -28,6 +30,7 @@ export type Route =
   | { name: 'dialogue'; unit: number }
   | { name: 'phrases'; unit: number }
   | { name: 'sufra'; arriving?: string }
+  | { name: 'spelling'; kind?: SpellKind }
   | { name: 'settings' }
   | { name: 'account'; screen: AccountScreenName }
   | { name: 'check' };
@@ -53,6 +56,10 @@ export function parseRoute(hash: string): Route {
     }
     case 'sufra':
       return parts[1] ? { name: 'sufra', arriving: decodeURIComponent(parts[1]) } : { name: 'sufra' };
+    case 'spelling': {
+      const kind = SPELL_KINDS.find((k) => k === parts[1]);
+      return kind ? { name: 'spelling', kind } : { name: 'spelling' };
+    }
     case 'settings':
       return { name: 'settings' };
     case 'account':
@@ -132,6 +139,8 @@ function Screen({ route }: { route: Route }) {
           <TabBar current="sufra" />
         </>
       );
+    case 'spelling':
+      return <SpellingScreen kind={route.kind} />;
     case 'check':
       return <ContentCheck />;
   }
