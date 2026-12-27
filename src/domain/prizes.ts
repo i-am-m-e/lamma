@@ -50,7 +50,8 @@ export const PLATE_LINE: PrizeLine = { ar: 'فطار ملوك', tr: 'fetar moloo
 
 /**
  * The sufra: one dish per finished unit, in unit order, each with the Masri line her partner chose
- * (17 Dec). Units 1 to 6 are the design note's order; he settled 7 to 10 as they stand.
+ * (17 Dec). Units 1 to 6 are the design note's order; he settled 7 to 10 as they stand. Units 11 and
+ * 12 are first drafts, waiting for his check.
  */
 export const DISHES: Prize[] = [
   prize('dish', 'koshari', 'Koshari', 'كشري', ['أهلاً بيكي على السفرة!', 'ahlan beeki 3ala es-sofra!', 'Welcome to the table!'], "Rice, lentils and pasta under tomato sauce and crispy onions: Cairo's favourite street food."),
@@ -63,6 +64,8 @@ export const DISHES: Prize[] = [
   prize('dish', 'hawawshi', 'Hawawshi', 'حواوشي', ['عجبني أوي!', '3agabni awi!', 'I loved it!'], 'Flatbread baked with spiced minced meat inside.'),
   prize('dish', 'fatta', 'Fatta', 'فتة', ['كل سنة وإنتي طيبة!', 'kol sana w enti tayyeba!', 'Happy holidays to you! (to a woman)'], 'Rice and crisp bread under a garlic tomato sauce: the feast-day dish.'),
   prize('dish', 'om-ali', 'Om ali', 'أم علي', ['تاتا بتسلم عليكي!', 'Tata betsallem 3aleeki!', 'Tata sends her love!'], 'Baked pastry in hot milk with nuts and raisins.'),
+  prize('dish', 'konafa', 'Konafa', 'كنافة', ['جبت معايا كنافة!', 'gebt ma3aya konafa!', 'I brought konafa with me!'], 'Crisp shredded pastry soaked in syrup: the box of sweets you bring when you visit.'),
+  prize('dish', 'macarona', 'Macarona bechamel', 'مكرونة بشاميل', ['أنا اللي عملتها!', 'ana elli 3amaltaha!', 'I made it myself!'], 'Baked pasta with minced meat under a baked white sauce: every family has its own recipe.'),
 ];
 
 const from = (p: Prize, sign: string): Prize => ({ ...p, from: sign });
@@ -89,6 +92,9 @@ const DRINKS: Record<string, Prize> = {
 };
 
 export const DRINK_BADGES = Object.keys(DRINKS);
+
+/** Places at the table: ten from the start, then one more for each live unit after the tenth. */
+export const tablePlaces = (liveUnits: number): number => Math.max(10, liveUnits);
 
 export const dishFor = (unit: number): Prize | undefined => DISHES[unit - 1];
 

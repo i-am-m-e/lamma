@@ -1,8 +1,11 @@
 import { act, fireEvent, screen, within } from '@testing-library/preact';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
+import { CHARACTER_IDS } from '../content/types';
 import { defaultProgress } from '../domain/progress';
 import { DIALOGUE_XP } from '../domain/streak';
 import { DialogueScreen, SCENE_MS, TYPING_MS } from './Dialogue';
@@ -175,10 +178,16 @@ test('a chat opens with its scene and who is there, before anyone speaks', async
   renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: set });
   const scene = screen.getByRole('region', { name: 'The scene' });
   expect(within(scene).getByText("You've just arrived at Tata's.")).toBeTruthy();
-  expect(within(within(scene).getByRole('list', { name: 'In this chat' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['TTata']);
+  expect(within(within(scene).getByRole('list', { name: 'In this chat' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Tata']);
+  expect(scene.querySelector('.avatar img')?.getAttribute('src')).toMatch(/art\/face-tata\.webp$/);
   expect(screen.queryByRole('status', { name: 'Tata is typing' })).toBeNull();
   await wait(SCENE_MS + 10);
   expect(screen.getByRole('status', { name: 'Tata is typing' })).toBeTruthy();
   await wait();
   expect(within(chat()).getByText("You've brightened the place!")).toBeTruthy();
+});
+
+test('everyone in the family has a face picture; she has none', () => {
+  const missing = CHARACTER_IDS.filter((id) => !existsSync(join(__dirname, `../../public/art/face-${id}.webp`)));
+  expect(missing).toEqual(['me']);
 });

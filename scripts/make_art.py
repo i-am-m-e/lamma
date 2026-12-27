@@ -62,6 +62,8 @@ ART = [
     Art("dish-hawawshi", "dish", "Hawawshi: two round crisp-baked flatbreads stuffed with spiced minced meat, cut in half to show the filling"),
     Art("dish-om-ali", "dish", "Om ali: an oval clay dish of baked pastry in milk with nuts and raisins, golden on top"),
     Art("dish-basbousa", "dish", "Basbousa: a square tray of golden semolina cake cut into diamond pieces, each with a blanched almond on top, glistening with syrup"),
+    Art("dish-konafa", "dish", "Konafa: a round golden tray of crisp shredded-pastry dessert soaked in syrup, topped with chopped pistachios, one wedge cut out"),
+    Art("dish-macarona", "dish", "Egyptian macarona bechamel: a square ceramic baking dish of penne baked with minced meat under a thick golden-brown bechamel top, one square piece cut and lifted slightly to show the pasta layers"),
     Art("dish-breakfast", "dish", "An Egyptian breakfast plate: a small bowl of ful with olive oil, a halved boiled egg, white cheese with tomato slices, a few olives and a round baladi bread"),
     Art("drink-ahwa", "drink", "Egyptian coffee in a small white demitasse cup with a light foam on top, beside a small brass coffee pot (kanaka)"),
     Art("drink-karkadeh", "drink", "Karkadeh: a tall glass of deep red hibiscus drink with ice, a few dried hibiscus flowers beside it"),

@@ -1,0 +1,538 @@
+# Unit 11: taxis, directions and running late, ending with a call to Karim when she is lost. Same rules as u1.yaml: block style, and a vowel
+# mark (kasra for a woman, fatha for a man) wherever the two forms are otherwise spelled alike.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 11
+title: Getting around
+titleAr: مشاوير
+canDo:
+  text: Take a taxi and find your way
+  phrase: u11-fein-el-ma7atta
+lessons:
+  - title: Taking a taxi
+    phrases:
+      - id: u11-fadi
+        ar: فاضي؟
+        tr: fadi?
+        en: Are you free? (to a taxi driver, a man)
+        to: m
+      - id: u11-3ayza-aroo7-west-el-balad
+        ar: عايزة أروح وسط البلد
+        tr: 3ayza aroo7 west el-balad
+        en: I want to go downtown (a woman says this)
+        to: any
+        note: A man says 3ayez aroo7. Swap in any place after aroo7.
+      - id: u11-bekam-le7add-henak
+        ar: بكام لحد هناك؟
+        tr: bekam le7add henak?
+        en: How much to get there?
+        to: any
+      - id: u11-shaghghal-el-3addad
+        ar: شغل العداد، لو سمحت
+        tr: shaghghal el-3addad, law sama7t
+        en: Turn on the meter, please (to a man)
+        to: m
+  - title: Where is it?
+    phrases:
+      - id: u11-fein-el-ma7atta
+        ar: فين المحطة؟
+        tr: fein el-ma7atta?
+        en: Where's the station?
+        to: any
+        replies: [u11-ganb-el-bank]
+      - id: u11-ganb-el-bank
+        ar: جنب البنك
+        tr: ganb el-bank
+        en: Next to the bank
+        to: any
+      - id: u11-fein-a2rab-saydaleyya
+        ar: فين أقرب صيدلية؟
+        tr: fein a2rab saydaleyya?
+        en: Where's the nearest pharmacy?
+        to: any
+      - id: u11-2orayyeb-men-hena
+        ar: قريب من هنا؟
+        tr: 2orayyeb men hena?
+        en: Is it near here?
+        to: any
+        replies: [u11-la2-be3eed-shwayya]
+        note: 2orayyeb means near in place as well as soon in time.
+      - id: u11-la2-be3eed-shwayya
+        ar: لأ، بعيد شوية
+        tr: la2, be3eed shwayya
+        en: No, it's a bit far
+        to: any
+  - title: Left and right
+    phrases:
+      - id: u11-3ala-tool
+        ar: على طول
+        tr: 3ala tool
+        en: Straight ahead
+        to: any
+        note: It also means right away.
+      - id: u11-khoshshi-yemeen
+        ar: خشي يمين
+        tr: khoshshi yemeen
+        en: Turn right (to a woman)
+        to: f
+        forms: [u11-khoshsh-yemeen]
+      - id: u11-khoshsh-yemeen
+        ar: خش يمين
+        tr: khoshsh yemeen
+        en: Turn right (to a man)
+        to: m
+        forms: [u11-khoshshi-yemeen]
+      - id: u11-khoshshi-shemal
+        ar: خشي شمال
+        tr: khoshshi shemal
+        en: Turn left (to a woman)
+        to: f
+        forms: [u11-khoshsh-shemal]
+      - id: u11-khoshsh-shemal
+        ar: خش شمال
+        tr: khoshsh shemal
+        en: Turn left (to a man)
+        to: m
+        forms: [u11-khoshshi-shemal]
+      - id: u11-fi-akher-esh-share3
+        ar: في آخر الشارع
+        tr: fi akher esh-share3
+        en: At the end of the street
+        to: any
+  - title: Stop here
+    phrases:
+      - id: u11-ber-ra7a
+        ar: بالراحة، لو سمحت
+        tr: ber-ra7a, law sama7t
+        en: Slowly, please (to a man)
+        to: m
+      - id: u11-3ala-ganb
+        ar: على جنب، لو سمحت
+        tr: 3ala ganb, law sama7t
+        en: Pull over, please (to a man)
+        to: m
+        note: What everyone says to get out of a taxi or a microbus.
+      - id: u11-hena-kwayyes
+        ar: هنا كويس
+        tr: hena kwayyes
+        en: Here is fine
+        to: any
+      - id: u11-khalli-el-ba2i
+        ar: خلي الباقي عشانَك
+        tr: khalli el-ba2i 3ashanak
+        en: Keep the change (to a man)
+        to: m
+  - title: On my way
+    phrases:
+      - id: u11-ana-fet-taree2
+        ar: أنا في الطريق
+        tr: ana fet-taree2
+        en: I'm on my way
+        to: self
+      - id: u11-et-taree2-za7ma
+        ar: الطريق زحمة
+        tr: et-taree2 za7ma
+        en: The traffic is bad
+        to: any
+      - id: u11-2oddami-3ashar-da2aye2
+        ar: قدامي عشر دقايق
+        tr: 2oddami 3ashar da2aye2
+        en: I'm ten minutes away
+        to: self
+      - id: u11-ma3lesh-et2akhkhart
+        ar: معلش، اتأخرت
+        tr: ma3lesh, et2akhkhart
+        en: Sorry, I'm late
+        to: any
+      - id: u11-weselt
+        ar: وصلت!
+        tr: weselt!
+        en: I'm here!
+        to: self
+  - title: I'm lost
+    phrases:
+      - id: u11-ana-toht
+        ar: أنا تهت
+        tr: ana toht
+        en: I'm lost
+        to: self
+      - id: u11-eb3ateeli-el-lokeshan
+        ar: ابعتيلي اللوكيشن
+        tr: eb3ateeli el-lokeshan
+        en: Send me the location (to a woman)
+        to: f
+        forms: [u11-eb3atli-el-lokeshan]
+      - id: u11-eb3atli-el-lokeshan
+        ar: ابعتلي اللوكيشن
+        tr: eb3atli el-lokeshan
+        en: Send me the location (to a man)
+        to: m
+        forms: [u11-eb3ateeli-el-lokeshan]
+      - id: u11-ana-mestanneyyaki
+        ar: أنا مستنياكي
+        tr: ana mestanneyyaki
+        en: I'm waiting for you (a woman, to a woman)
+        to: f
+        forms: [u11-ana-mestanneyyak]
+      - id: u11-ana-mestanneyyak
+        ar: أنا مستنياك
+        tr: ana mestanneyyak
+        en: I'm waiting for you (a woman, to a man)
+        to: m
+        forms: [u11-ana-mestanneyyaki]
+      - id: u11-ana-ta7t-el-beit
+        ar: أنا تحت البيت
+        tr: ana ta7t el-beit
+        en: I'm downstairs, outside the building
+        to: self
+glossary:
+  - ar: فاضي
+    tr: fadi
+    en: free, empty (a man)
+  - ar: عايزة
+    tr: 3ayza
+    en: want (a woman)
+  - ar: أروح
+    tr: aroo7
+    en: I go
+  - ar: وسط
+    tr: west
+    en: the middle of
+  - ar: البلد
+    tr: el-balad
+    en: "the town (west el-balad: downtown)"
+  - ar: بكام
+    tr: bekam
+    en: for how much
+  - ar: لحد
+    tr: le7add
+    en: up to, as far as
+  - ar: هناك
+    tr: henak
+    en: there
+  - ar: شغل
+    tr: shaghghal
+    en: turn on (to a man)
+  - ar: العداد
+    tr: el-3addad
+    en: the meter
+  - ar: لو
+    tr: law
+    en: if
+  - ar: سمحت
+    tr: sama7t
+    en: "you allow (law sama7t: please, to a man)"
+  - ar: فين
+    tr: fein
+    en: where
+  - ar: المحطة
+    tr: el-ma7atta
+    en: the station
+  - ar: جنب
+    tr: ganb
+    en: "next to; side (3ala ganb: pull over)"
+  - ar: البنك
+    tr: el-bank
+    en: the bank
+  - ar: أقرب
+    tr: a2rab
+    en: the nearest
+  - ar: صيدلية
+    tr: saydaleyya
+    en: a pharmacy
+  - ar: قريب
+    tr: 2orayyeb
+    en: near
+  - ar: من
+    tr: men
+    en: from
+  - ar: هنا
+    tr: hena
+    en: here
+  - ar: لأ
+    tr: la2
+    en: no
+  - ar: بعيد
+    tr: be3eed
+    en: far
+  - ar: شوية
+    tr: shwayya
+    en: a little
+  - ar: على
+    tr: 3ala
+    en: on, to
+  - ar: طول
+    tr: tool
+    en: "length (3ala tool: straight ahead)"
+  - ar: خشي
+    tr: khoshshi
+    en: go in, turn (to a woman)
+  - ar: خش
+    tr: khoshsh
+    en: go in, turn (to a man)
+  - ar: يمين
+    tr: yemeen
+    en: right
+  - ar: شمال
+    tr: shemal
+    en: left
+  - ar: في
+    tr: fi
+    en: in, at
+  - ar: آخر
+    tr: akher
+    en: the end of
+  - ar: الشارع
+    tr: esh-share3
+    en: the street
+  - ar: بالراحة
+    tr: ber-ra7a
+    en: slowly, gently
+  - ar: كويس
+    tr: kwayyes
+    en: fine, good
+  - ar: خلي
+    tr: khalli
+    en: keep, let
+  - ar: الباقي
+    tr: el-ba2i
+    en: the change, the rest
+  - ar: عشانك
+    tr: 3ashanak
+    en: for you (to a man)
+  - ar: أنا
+    tr: ana
+    en: I
+  - ar: الطريق
+    tr: et-taree2
+    en: the road, the way
+  - ar: زحمة
+    tr: za7ma
+    en: crowded, busy
+  - ar: قدامي
+    tr: 2oddami
+    en: in front of me, ahead of me
+  - ar: عشر
+    tr: 3ashar
+    en: ten (before a noun)
+  - ar: دقايق
+    tr: da2aye2
+    en: minutes
+  - ar: معلش
+    tr: ma3lesh
+    en: sorry, never mind
+  - ar: اتأخرت
+    tr: et2akhkhart
+    en: I'm late
+  - ar: وصلت
+    tr: weselt
+    en: I arrived
+  - ar: تهت
+    tr: toht
+    en: I got lost
+  - ar: ابعتيلي
+    tr: eb3ateeli
+    en: send me (to a woman)
+  - ar: ابعتلي
+    tr: eb3atli
+    en: send me (to a man)
+  - ar: اللوكيشن
+    tr: el-lokeshan
+    en: the location
+  - ar: مستنياكي
+    tr: mestanneyyaki
+    en: waiting for you (a woman, to a woman)
+  - ar: مستنياك
+    tr: mestanneyyak
+    en: waiting for you (a woman, to a man)
+  - ar: تحت
+    tr: ta7t
+    en: under, downstairs
+  - ar: البيت
+    tr: el-beit
+    en: the house, home
+  - ar: ألو
+    tr: alo
+    en: hello (on the phone)
+  - ar: إنتي
+    tr: enti
+    en: you (a woman)
+  - ar: كلنا
+    tr: kollena
+    en: all of us
+  - ar: مستنيينك
+    tr: mestanneyeenek
+    en: waiting for you (a group, to a woman)
+  - ar: يا
+    tr: ya
+    en: "(before a name, when calling someone)"
+  - ar: كريم
+    tr: Karim
+    en: Karim
+  - ar: ولا
+    tr: wala
+    en: not even
+  - ar: يهمك
+    tr: yhemmek
+    en: "worries you (wala yhemmek: don't worry)"
+  - ar: شايفة
+    tr: shayfa
+    en: seeing (a woman)
+  - ar: إيه
+    tr: eh
+    en: what
+  - ar: قدامك
+    tr: 2oddamek
+    en: in front of you (a woman)
+  - ar: تمام
+    tr: tamam
+    en: fine, great
+  - ar: امشي
+    tr: emshi
+    en: walk, go (to a woman)
+  - ar: وبعدين
+    tr: w ba3dein
+    en: and then
+  - ar: ماشي
+    tr: mashi
+    en: OK
+  - ar: أيوه
+    tr: aywa
+    en: yes
+  - ar: خمس
+    tr: khamas
+    en: five (before a noun)
+  - ar: حاضر
+    tr: 7ader
+    en: of course, will do
+  - ar: بعته
+    tr: ba3atto
+    en: I sent it
+  - ar: شكرا
+    tr: shokran
+    en: thank you
+  - ar: اطلعي
+    tr: etla3i
+    en: come up (to a woman)
+  - ar: الأكل
+    tr: el-akl
+    en: the food
+  - ar: جاهز
+    tr: gahez
+    en: ready
+  - ar: طالعة
+    tr: tal3a
+    en: coming up (a woman)
+dialogue:
+  id: u11-dlg
+  title: Lost on the way to lunch
+  scene: "You're on your way to lunch at Khalto Samia's, and you can't find the building."
+  lines:
+    - id: l01
+      speaker: karim
+      ar: ألو! إنتي فين؟ كلنا مستنيينِك!
+      tr: alo! enti fein? kollena mestanneyeenek!
+      en: Hello! Where are you? We're all waiting for you!
+    - id: l02
+      speaker: me
+      ar: معلش يا كريم، أنا تهت!
+      tr: ma3lesh ya Karim, ana toht!
+      en: Sorry, Karim, I'm lost!
+      wrong:
+        - ar: وصلت! أنا تحت البيت.
+          tr: weselt! ana ta7t el-beit.
+        - ar: خلي الباقي عشانَك!
+          tr: khalli el-ba2i 3ashanak!
+    - id: l03
+      speaker: karim
+      ar: ولا يهمِك. شايفة إيه قدامِك؟
+      tr: wala yhemmek. shayfa eh 2oddamek?
+      en: Don't worry. What can you see in front of you?
+    - id: l04
+      speaker: me
+      ar: شايفة صيدلية، جنب البنك.
+      tr: shayfa saydaleyya, ganb el-bank.
+      en: I can see a pharmacy, next to the bank.
+      wrong:
+        - ar: شايف صيدلية، جنب البنك.
+          tr: shayef saydaleyya, ganb el-bank.
+        - ar: لأ، بعيد شوية.
+          tr: la2, be3eed shwayya.
+    - id: l05
+      speaker: karim
+      ar: تمام! امشي على طول، وبعدين خشي يمين.
+      tr: tamam! emshi 3ala tool, w ba3dein khoshshi yemeen.
+      en: Great! Go straight ahead, and then turn right.
+    - id: l06
+      speaker: me
+      ar: يمين؟ ماشي. قريب من هنا؟
+      tr: yemeen? mashi. 2orayyeb men hena?
+      en: Right? OK. Is it near here?
+      wrong:
+        - ar: شمال؟ ماشي. قريب من هنا؟
+          tr: shemal? mashi. 2orayyeb men hena?
+        - ar: هنا كويس. بكام؟
+          tr: hena kwayyes. bekam?
+    - id: l07
+      speaker: karim
+      ar: أيوه، خمس دقايق. البيت في آخر الشارع.
+      tr: aywa, khamas da2aye2. el-beit fi akher esh-share3.
+      en: Yes, five minutes. The building is at the end of the street.
+    - id: l08
+      speaker: me
+      ar: ابعتلي اللوكيشن، لو سمحت.
+      tr: eb3atli el-lokeshan, law sama7t.
+      en: Send me the location, please.
+      wrong:
+        - ar: ابعتيلي اللوكيشن، لو سمحتي.
+          tr: eb3ateeli el-lokeshan, law sama7ti.
+        - ar: شغل العداد، لو سمحت.
+          tr: shaghghal el-3addad, law sama7t.
+    - id: l09
+      speaker: karim
+      ar: حاضر، بعته!
+      tr: 7ader, ba3atto!
+      en: Sure, I've sent it!
+    - id: l10
+      speaker: me
+      ar: شكرا يا كريم! وصلت، أنا تحت البيت!
+      tr: shokran ya Karim! weselt, ana ta7t el-beit!
+      en: Thanks, Karim! I'm here, I'm downstairs!
+      wrong:
+        - ar: شكرا يا كريم! أنا تهت!
+          tr: shokran ya Karim! ana toht!
+        - ar: شكرا يا كريم! الطريق زحمة.
+          tr: shokran ya Karim! et-taree2 za7ma.
+    - id: l11
+      speaker: karim
+      ar: اطلعي، الأكل جاهز!
+      tr: etla3i, el-akl gahez!
+      en: Come on up, the food's ready!
+    - id: l12
+      speaker: me
+      ar: حاضر، طالعة!
+      tr: 7ader, tal3a!
+      en: OK, coming up!
+      wrong:
+        - ar: حاضر، طالع!
+          tr: 7ader, tale3!
+        - ar: لأ، على جنب!
+          tr: la2, 3ala ganb!
+  questions:
+    - q: What can you see in front of you?
+      options:
+        - The station
+        - A pharmacy
+        - The market
+      answer: 1
+    - q: Which way does Karim tell you to turn?
+      options:
+        - Right
+        - Left
+        - Back the way you came
+      answer: 0
+    - q: How far away is the building?
+      options:
+        - Ten minutes
+        - An hour
+        - Five minutes
+      answer: 2

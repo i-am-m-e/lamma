@@ -1,7 +1,7 @@
 import { phraseClip } from '../audio/clips';
 import type { Content, Lesson, Phrase } from '../content/types';
 import type { Day } from '../domain/dates';
-import { DISHES, dishFor, finishedUnits, glassLevel, sugarCubeCount } from '../domain/prizes';
+import { dishFor, finishedUnits, glassLevel, sugarCubeCount, tablePlaces } from '../domain/prizes';
 import { TYPING_AFTER, type Progress } from '../domain/progress';
 import { stageOf } from '../domain/srs';
 import { GLASS_XP, streak } from '../domain/streak';
@@ -273,7 +273,7 @@ function SufraCard({ content, progress }: { content: Content; progress: Progress
   const dishes = finishedUnits(content, progress)
     .map(dishFor)
     .filter((d) => d !== undefined);
-  const places = Math.max(DISHES.length, content.units.length);
+  const places = tablePlaces(content.units.length);
   return (
     <a class="card sufra-card" href="#/sufra">
       <span class="row-text">

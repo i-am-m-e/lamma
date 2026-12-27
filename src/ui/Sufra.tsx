@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { badgeList, type Badge } from '../domain/badges';
-import { badgePrize, DISHES, dishFor, finishedUnits, platesOf, sugarCubeCount, type Prize } from '../domain/prizes';
+import { badgePrize, dishFor, finishedUnits, platesOf, sugarCubeCount, tablePlaces, type Prize } from '../domain/prizes';
 import { useApp } from './ctx';
 import { artUrl, MasriLine, PrizeCard } from './Prizes';
 import { SugarCubes } from './TeaGlass';
@@ -32,7 +32,7 @@ const Bread = () => (
 export function SufraScreen({ arriving }: { arriving?: string }) {
   const { content, progress } = useApp();
   const done = new Set(finishedUnits(content, progress));
-  const count = Math.max(DISHES.length, content.units.length);
+  const count = tablePlaces(content.units.length);
   const places = Array.from({ length: count }, (_, i) => i + 1).map((n) => ({ n, dish: done.has(n) ? dishFor(n) : undefined }));
   const won = places.filter((p) => p.dish).map((p) => p.dish!);
   const [pick, setPick] = useState<Prize | undefined>(() => won.find((d) => d.id === arriving) ?? won[won.length - 1]);
