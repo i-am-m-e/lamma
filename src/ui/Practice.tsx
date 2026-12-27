@@ -6,7 +6,7 @@ import { subjectIds, type Q } from '../practice/questions';
 import type { PracticePlace } from '../practice/place';
 import { Session } from '../practice/session';
 import { useApp } from './ctx';
-import { Hint, LessonHeader, MainButton, PlayButton, SecondButton } from './kit';
+import { Hint, LessonHeader, MainButton, PlayButton, SecondButton, SlowButton } from './kit';
 import { Build } from './questions/Build';
 import { Choice } from './questions/Choice';
 import { Match } from './questions/Match';
@@ -29,6 +29,23 @@ export interface Answered {
   missed: string[];
   run: number;
   retry: boolean;
+  /** Draw her eye to the Slow button (see useNudge). */
+  nudge?: boolean;
+}
+
+/** Misses before the Slow button asks to be noticed. */
+const NUDGE_AFTER = 2;
+
+/** Counts misses as they come; true on every second one, when hearing the answer slowly may help. */
+export function useNudge(): (q: Q, correct: boolean) => boolean {
+  const misses = useRef(0);
+  return (q, correct) => {
+    if (!correct) misses.current++;
+    // Matching pairs shows no Slow button, so its miss waits for the next question that does.
+    if (correct || q.kind === 'match' || misses.current < NUDGE_AFTER) return false;
+    misses.current = 0;
+    return true;
+  };
 }
 
 interface Props {
@@ -47,10 +64,12 @@ interface Props {
   stageOf?: (id: string) => number;
   /** In a review: a right answer offers "Knew it easily", so an easy phrase comes back much later. */
   rate?: boolean;
+  /** A lesson's own miss count (useNudge), so its quick checks and this round count together. */
+  nudge?: ReturnType<typeof useNudge>;
 }
 
 /** Runs questions one at a time with feedback; a wrong one comes back once at the end. */
-export function Practice({ questions, encore, onFinish, onQuit, before = 0, place, onPlace, stageOf, rate = false }: Props) {
+export function Practice({ questions, encore, onFinish, onQuit, before = 0, place, onPlace, stageOf, rate = false, nudge: shared }: Props) {
   const { progress } = useApp();
   const [session] = useState(() => (place ? Session.restore(place) : new Session(questions, encore)));
   const [answered, setAnswered] = useState<Answered | null>(null);
@@ -58,6 +77,8 @@ export function Practice({ questions, encore, onFinish, onQuit, before = 0, plac
   const [count, setCount] = useState(place?.count ?? 0);
   const firstWrong = useRef(place?.firstWrong ?? 0);
   const finished = useRef(false);
+  const own = useNudge();
+  const nudge = shared ?? own;
 
   function finish() {
     if (finished.current) return;
@@ -89,7 +110,7 @@ export function Practice({ questions, encore, onFinish, onQuit, before = 0, plac
     onPlace?.({ ...session.snapshot(), count: count + 1, firstWrong: firstWrong.current });
     chime(correct, progress.settings.sfx);
     setCount(count + 1);
-    setAnswered({ q: shown, correct, missed, run: session.run(), retry });
+    setAnswered({ q: shown, correct, missed, run: session.run(), retry, nudge: nudge(shown, correct) });
   }
 
   function knewItEasily() {
@@ -177,18 +198,17 @@ export function QuestionView({ q, answered, onAnswer }: { q: Q; answered: boolea
   );
 }
 
-/** Right or not, pinned to the bottom. A miss shows the answer and plays it slowly. */
+/** Right or not, pinned to the bottom. A miss shows the answer and plays it at her chosen speed. */
 export function Feedback({ a, onContinue, onEasy }: { a: Answered; onContinue: () => void; onEasy?: () => void }) {
   const { content, progress } = useApp();
   const shown: Phrase[] = (a.q.kind === 'match' ? a.missed.filter((id, i, all) => all.indexOf(id) === i) : subjectIds(a.q))
     .map((id) => content.phrases[id])
     .filter(Boolean);
   const main = a.q.kind === 'match' ? undefined : shown[0];
+  const { speed } = progress.settings;
 
   useEffect(() => {
-    if (!main) return;
-    if (!a.correct) void play(phraseClip(main.id), 's');
-    else if (a.q.kind !== 'listen') void play(phraseClip(main.id), progress.settings.speed);
+    if (main && !(a.correct && a.q.kind === 'listen')) void play(phraseClip(main.id), speed);
   }, []);
 
   return (
@@ -208,7 +228,10 @@ export function Feedback({ a, onContinue, onEasy }: { a: Answered; onContinue: (
             <p class="fb-en">{main.en}</p>
             {!a.correct && main.note && <p class="note">{main.note}</p>}
           </div>
-          <PlayButton clip={phraseClip(main.id)} speed="s" size="small" label="Play the answer slowly" />
+          <div class="fb-play">
+            <PlayButton clip={phraseClip(main.id)} size="small" label="Play the answer" />
+            {speed === 'n' && <SlowButton clip={phraseClip(main.id)} label="Play the answer slowly" nudge={a.nudge} />}
+          </div>
         </div>
       )}
       {!a.correct && a.q.kind === 'match' && (

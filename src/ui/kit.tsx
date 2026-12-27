@@ -110,6 +110,16 @@ export function PlayButton({ clip, speed, size = 'big', label = 'Play' }: PlayPr
   );
 }
 
+/** Plays a clip slowly this once; her speed setting stays. `nudge` outlines it and shakes it briefly. */
+export function SlowButton({ clip, label, nudge = false }: { clip: string; label: string; nudge?: boolean }) {
+  return (
+    <button type="button" class={nudge ? 'slow-once nudge' : 'slow-once'} aria-label={label} onClick={() => void play(clip, 's')}>
+      <Gauge aria-hidden="true" />
+      Slow
+    </button>
+  );
+}
+
 export const SPEED_LABEL: Record<Speed, string> = { n: 'Natural', s: 'Slow' };
 
 /** Her speed setting, and a setter that saves it: the speed she last chose is used everywhere. */
