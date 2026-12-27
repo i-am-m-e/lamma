@@ -1,5 +1,5 @@
 import { lineClipId, phraseClipId } from '../content/load';
-import type { Content, Unit } from '../content/types';
+import type { Content, SpellWord, Unit } from '../content/types';
 import type { Flag } from '../domain/progress';
 
 export interface CheckItem {
@@ -39,10 +39,13 @@ export function checkItems(c: Content): { unit: Unit; items: CheckItem[] }[] {
   });
 }
 
+/** The flag key of a word in "Long or short?". It has no clip of its own. */
+export const spellKey = (w: SpellWord): string => `s/${w.right}`;
+
 const isSet = (f: Flag | undefined): f is Flag => !!f && (!!f.wrong || !!f.soundsOff || !!f.note?.trim());
 
-function noteLine(parts: string[], f: Flag): string {
-  const marks = [f.wrong && 'ARABIC WRONG', f.soundsOff && 'SOUNDS OFF'].filter(Boolean);
+function noteLine(parts: string[], f: Flag, wrong = 'ARABIC WRONG'): string {
+  const marks = [f.wrong && wrong, f.soundsOff && 'SOUNDS OFF'].filter(Boolean);
   const note = f.note?.replace(/\s+/g, ' ').trim();
   return [...parts, ...(marks.length ? [marks.join(', ')] : []), ...(note ? [`note: ${note}`] : [])].join(' | ');
 }
@@ -60,6 +63,14 @@ export function notesText(c: Content, flags: Record<string, Flag>): string {
     }
     if (lines.length) groups.push([`Unit ${unit.n}: ${unit.title}`, ...lines].join('\n'));
   }
+  const words: string[] = [];
+  for (const w of c.spelling) {
+    const key = spellKey(w);
+    known.add(key);
+    const f = flags[key];
+    if (isSet(f)) words.push(noteLine([w.right, `not ${w.wrong}`], f, 'SPELLING WRONG'));
+  }
+  if (words.length) groups.push(['Spelling words', ...words].join('\n'));
   const other = Object.keys(flags)
     .filter((k) => !known.has(k) && isSet(flags[k]))
     .sort()

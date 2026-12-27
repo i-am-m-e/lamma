@@ -2298,6 +2298,40 @@ input[type='password'] {
   white-space: nowrap;
 }
 
+main.check {
+  text-align: start;
+}
+
+/* The copy button sticks to the top, so a jump stops below it */
+.check h2 {
+  scroll-margin-top: 96px;
+}
+
+.check-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+.check-jump .chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.check-not {
+  margin-inline-start: 14px;
+  color: var(--muted);
+}
+
 .check-row {
   margin: 10px 0;
   padding: 12px 14px;
