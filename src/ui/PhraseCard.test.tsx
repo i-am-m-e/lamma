@@ -63,6 +63,19 @@ test('choosing Natural right after the card plays itself, then Play, plays natur
   expect(FakeAudio.last).toMatch(/p\/u1-hamdulillah\.n\.mp3$/);
 });
 
+test('with Natural chosen, Play right after the card plays itself is natural, and so is every tap after', async () => {
+  const progress = defaultProgress();
+  progress.settings.speed = 'n';
+  renderWithApp(<PhraseCard item={['u1-hamdulillah']} autoPlay />, { content: c, progress });
+  await Promise.resolve();
+  expect(FakeAudio.last).toMatch(/p\/u1-hamdulillah\.n\.mp3$/);
+  for (let tap = 0; tap < 3; tap++) {
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    await Promise.resolve();
+    expect(FakeAudio.last).toMatch(/p\/u1-hamdulillah\.n\.mp3$/);
+  }
+});
+
 test('"Sounds off" shows only in checking mode, and flags the clip', () => {
   const { unmount } = renderWithApp(<PhraseCard item={['u1-hamdulillah']} />, { content: c });
   expect(screen.queryByRole('button', { name: /Sounds off/ })).toBeNull();

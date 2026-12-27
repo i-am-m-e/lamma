@@ -5,9 +5,6 @@ import { clipUrl, type Speed } from './clips';
 // which is what lets listening questions start by themselves.
 let el: HTMLAudioElement | null = null;
 let interrupt: (() => void) | null = null;
-/** The last clip started, and when: a second tap on it soon after plays it slow. */
-let last: { clipId: string; at: number } | null = null;
-export const REPLAY_SLOW_MS = 4000;
 
 /** The clip playing now, for play buttons that show sound bars while their clip plays. */
 let current: string | null = null;
@@ -47,20 +44,8 @@ function start(clipId: string, speed: Speed): HTMLAudioElement {
   const a = element();
   a.pause();
   a.src = clipUrl(clipId, speed);
-  last = { clipId, at: Date.now() };
   setCurrent(clipId);
   return a;
-}
-
-/** For play buttons: the same clip again within 4 seconds plays slow ("again, slower"). */
-export function playClip(clipId: string, speed: Speed): Promise<boolean> {
-  const again = last !== null && last.clipId === clipId && Date.now() - last.at < REPLAY_SLOW_MS;
-  return play(clipId, again ? 's' : speed);
-}
-
-/** After she picks a speed, her next tap plays at that speed, not "again, slower". */
-export function forgetReplay(): void {
-  last = null;
 }
 
 /** Plays a clip, stopping any other. Resolves false instead of throwing when the phone refuses or the file is missing. */
