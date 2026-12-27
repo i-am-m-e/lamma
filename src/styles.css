@@ -3397,6 +3397,54 @@ input[type='password'] {
   margin-top: 8px;
 }
 
+/* All lessons on Home: one row per unit, opening to its lessons and chat. */
+.all-lessons details {
+  border-top: 1px solid var(--line);
+}
+
+.all-lessons .card-head + details {
+  border-top: 0;
+}
+
+.all-lessons summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font-size: 15px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.all-lessons summary::-webkit-details-marker {
+  display: none;
+}
+
+.all-lessons .unit-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.all-lessons .unit-count {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.all-lessons summary svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.all-lessons details[open] > summary svg {
+  transform: rotate(90deg);
+}
+
+.all-lessons .rows {
+  padding: 4px 0 14px;
+}
+
 .sufra-card {
   display: flex;
   align-items: center;

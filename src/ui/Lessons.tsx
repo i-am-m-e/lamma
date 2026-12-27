@@ -8,10 +8,9 @@ import { loadPlace } from '../practice/place';
 import { storage } from '../state';
 import { useApp } from './ctx';
 import { nextLesson } from './Home';
-import { Check, ChevronRight, MessageCircle } from './kit';
+import { ChevronRight } from './kit';
+import { LessonRows } from './LessonRows';
 import { Stars } from './Stars';
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** The Lessons tab (design note): what's next, then every unit's lessons and chat, with her level and stars. */
 export function LessonsScreen() {
@@ -111,7 +110,6 @@ interface UnitProps {
 }
 
 function UnitSection({ unit: u, content, progress, next, earned }: UnitProps) {
-  const chatDone = u.dialogue ? u.dialogue.id in progress.dialoguesDone : false;
   return (
     <section class="unit" aria-labelledby={`unit-${u.n}`}>
       <div class="unit-head">
@@ -124,50 +122,7 @@ function UnitSection({ unit: u, content, progress, next, earned }: UnitProps) {
         {earned && <Stars n={unitStars(u, progress)} />}
         {earned && <StrongCount unit={u} content={content} progress={progress} />}
       </div>
-      <ol class="rows" aria-label={`Unit ${u.n} lessons`}>
-        {u.lessons.map((l) => {
-          const done = l.id in progress.lessonsDone;
-          const isNext = next?.id === l.id;
-          const count = plural(teachingItems(l, content).length, 'phrase');
-          return (
-            <li key={l.id}>
-              <a
-                class={`row${done ? ' done' : ''}${isNext ? ' next' : ''}`}
-                href={`#/lesson/${l.id}`}
-                aria-label={`Lesson ${l.n}: ${l.title}${done ? ', done' : isNext ? ', up next' : ''}`}
-                aria-current={isNext ? 'step' : undefined}
-              >
-                <span class="row-mark" aria-hidden="true">
-                  {done ? <Check /> : l.n}
-                </span>
-                <span class="row-text">
-                  <strong>{l.title}</strong>
-                  <small>{done ? `Done · ${count}` : isNext ? `Up next · ${count}` : count}</small>
-                </span>
-                <ChevronRight class="row-go" aria-hidden="true" />
-              </a>
-            </li>
-          );
-        })}
-        {u.dialogue && (
-          <li>
-            <a
-              class={`row talk${chatDone ? ' done' : ''}`}
-              href={`#/dialogue/${u.n}`}
-              aria-label={`Chat: ${u.dialogue.title}${chatDone ? ', done' : ''}`}
-            >
-              <span class="row-mark" aria-hidden="true">
-                {chatDone ? <Check /> : <MessageCircle />}
-              </span>
-              <span class="row-text">
-                <strong>Chat: {u.dialogue.title}</strong>
-                <small>{chatDone ? 'Done · the whole conversation' : 'The whole conversation, line by line'}</small>
-              </span>
-              <ChevronRight class="row-go" aria-hidden="true" />
-            </a>
-          </li>
-        )}
-      </ol>
+      <LessonRows unit={u} content={content} progress={progress} next={next} />
     </section>
   );
 }
