@@ -38,7 +38,7 @@ const content = buildContent(
   readdirSync(join(CONTENT, 'units')).map((name) => yaml(`units/${name}`)),
   yaml('renamed.yaml'),
 );
-const units = content.units.filter((u) => u.n <= 10);
+const units = content.units.filter((u) => u.n <= 12);
 
 const shippedIds = () =>
   yaml('shipped-ids.txt')
@@ -66,13 +66,13 @@ describe('what is live on the site', () => {
   });
 });
 
-describe('units 1–10 content', () => {
+describe('units 1–12 content', () => {
   test('validates with no problems (audio aside)', () => {
     expect(validateContent(content)).toEqual([]);
   });
 
   test('every lesson teaches 2 to 5 cards (a woman/man/group set is one card)', () => {
-    expect(units.map((u) => u.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(units.map((u) => u.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     for (const u of units) {
       for (const l of u.lessons) {
         const cards = teachingItems(l, content);

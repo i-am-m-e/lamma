@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { content as real } from '../content';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
@@ -9,6 +11,7 @@ import {
   awardPlates,
   badgePrize,
   DISHES,
+  tablePlaces,
   dishFor,
   finishedUnits,
   glassLevel,
@@ -32,7 +35,7 @@ const weak: Card = { box: 1, due: '2026-12-15', seen: 2, wrong: 1, s: 2, d: 6, r
 const make = (over: Partial<Progress> = {}): Progress => ({ ...defaultProgress(), ...over });
 const allDone = { lessonsDone: { u1l1: TODAY, u1l2: TODAY }, dialoguesDone: { 'u1-dlg': TODAY } };
 
-test('the sufra: koshari, ful, ta\'meya, molokhia, feteer, basbousa for Units 1 to 6, then four more, each with a line', () => {
+test('the sufra: koshari, ful, ta\'meya, molokhia, feteer, basbousa for Units 1 to 6, then six more, each with a line and a picture', () => {
   expect(DISHES.map((d) => d.id)).toEqual([
     'dish-koshari',
     'dish-ful',
@@ -44,16 +47,19 @@ test('the sufra: koshari, ful, ta\'meya, molokhia, feteer, basbousa for Units 1 
     'dish-hawawshi',
     'dish-fatta',
     'dish-om-ali',
+    'dish-konafa',
+    'dish-macarona',
   ]);
   expect(dishFor(2)?.name).toBe('Ful');
-  expect(dishFor(11)).toBeUndefined();
+  expect(dishFor(13)).toBeUndefined();
   for (const d of DISHES) {
     expect(d.kind).toBe('dish');
     expect(d.line.ar && d.line.tr && d.line.en && d.ar && d.about, d.id).toBeTruthy();
+    expect(existsSync(join(__dirname, `../../public/art/${d.id}.webp`)), d.id).toBe(true);
   }
 });
 
-test("each dish, drink and the full glass has the Masri line her partner chose", () => {
+test("each dish, drink and the full glass has its Masri line", () => {
   expect(DISHES.map((d) => d.line.tr)).toEqual([
     'ahlan beeki 3ala es-sofra!',
     'saba7 el-foll!',
@@ -65,6 +71,8 @@ test("each dish, drink and the full glass has the Masri line her partner chose",
     '3agabni awi!',
     'kol sana w enti tayyeba!',
     'Tata betsallem 3aleeki!',
+    'gebt ma3aya konafa!',
+    'ana elli 3amaltaha!',
   ]);
   const drinks = ['month', 'strong-50', 'strong-150', 'strong-300', 'perfect-round', 'welcome-back'];
   expect(drinks.map((id) => badgePrize(id)?.line.tr)).toEqual([
@@ -87,6 +95,10 @@ test('each postcard has its own line from Tata about that city', () => {
     ['Aswan', 'en-neel hena yegannen! ta3aali.'],
   ]);
   expect(cards.map((id) => badgePrize(id)?.from)).toEqual(['ba7ebbek, Tata', 'bosat, Dina', 'salamaat, Karim', 'ba7ebbek, Khalto Samia']);
+});
+
+test('the table has ten places until more than ten units are live', () => {
+  expect([1, 9, 10, 11, 12].map(tablePlaces)).toEqual([10, 10, 10, 11, 12]);
 });
 
 test('a unit is finished when every lesson and its chat are done', () => {

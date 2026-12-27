@@ -1,0 +1,545 @@
+# Unit 12: helping in the kitchen and asking how a dish is made, ending with Tata's molokhia. Same rules as u1.yaml: block style, and a vowel
+# mark (kasra for a woman, fatha for a man) wherever the two forms are otherwise spelled alike.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 12
+title: In the kitchen
+titleAr: في المطبخ
+canDo:
+  text: Help cook, and ask how a dish is made
+  phrase: u12-asa3dek
+lessons:
+  - title: Can I help?
+    phrases:
+      - id: u12-asa3dek
+        ar: أساعدِك؟
+        tr: asa3dek?
+        en: Can I help you? (to a woman)
+        to: f
+        forms: [u12-asa3dak]
+        replies: [u12-ya-reit]
+      - id: u12-asa3dak
+        ar: أساعدَك؟
+        tr: asa3dak?
+        en: Can I help you? (to a man)
+        to: m
+        forms: [u12-asa3dek]
+        replies: [u12-ya-reit]
+      - id: u12-ya-reit
+        ar: يا ريت!
+        tr: ya reit!
+        en: Yes, please! (I'd love that)
+        to: any
+        note: On its own it means "if only", so it is a warm yes to an offer.
+      - id: u12-a3mel-eh
+        ar: أعمل إيه؟
+        tr: a3mel eh?
+        en: What should I do?
+        to: any
+      - id: u12-2atta3i-et-tamatem
+        ar: قطعي الطماطم
+        tr: 2atta3i et-tamatem
+        en: Cut the tomatoes (to a woman)
+        to: f
+        forms: [u12-2atta3-et-tamatem]
+      - id: u12-2atta3-et-tamatem
+        ar: قطع الطماطم
+        tr: 2atta3 et-tamatem
+        en: Cut the tomatoes (to a man)
+        to: m
+        forms: [u12-2atta3i-et-tamatem]
+  - title: Where's the knife?
+    phrases:
+      - id: u12-fein-es-sekkeena
+        ar: فين السكينة؟
+        tr: fein es-sekkeena?
+        en: Where's the knife?
+        to: any
+        replies: [u12-fed-dorg]
+      - id: u12-fed-dorg
+        ar: في الدرج
+        tr: fed-dorg
+        en: In the drawer
+        to: any
+      - id: u12-hati-el-7alla
+        ar: هاتي الحلة
+        tr: hati el-7alla
+        en: Pass me the pot (to a woman)
+        to: f
+        forms: [u12-hat-el-7alla]
+      - id: u12-hat-el-7alla
+        ar: هات الحلة
+        tr: hat el-7alla
+        en: Pass me the pot (to a man)
+        to: m
+        forms: [u12-hati-el-7alla]
+      - id: u12-el-mal7-kheles
+        ar: الملح خلص
+        tr: el-mal7 kheles
+        en: We're out of salt
+        to: any
+  - title: How is it made?
+    phrases:
+      - id: u12-betet3emel-ezzay
+        ar: بتتعمل إزاي؟
+        tr: betet3emel ezzay?
+        en: How is it made?
+        to: any
+        note: For a dish that is feminine, like molokheyya or salata. For one like koshari, beyet3emel ezzay?
+      - id: u12-feeha-eh
+        ar: فيها إيه؟
+        tr: feeha eh?
+        en: What's in it?
+        to: any
+        replies: [u12-basal-w-toom]
+      - id: u12-basal-w-toom
+        ar: بصل وتوم
+        tr: basal w toom
+        en: Onion and garlic
+        to: any
+      - id: u12-3allemeeni
+        ar: علميني!
+        tr: 3allemeeni!
+        en: Teach me! (to a woman)
+        to: f
+        forms: [u12-3allemni]
+      - id: u12-3allemni
+        ar: علمني!
+        tr: 3allemni!
+        en: Teach me! (to a man)
+        to: m
+        forms: [u12-3allemeeni]
+  - title: On the stove
+    phrases:
+      - id: u12-7otti-mal7
+        ar: حطي ملح
+        tr: 7otti mal7
+        en: Put in some salt (to a woman)
+        to: f
+        forms: [u12-7ott-mal7]
+      - id: u12-7ott-mal7
+        ar: حط ملح
+        tr: 7ott mal7
+        en: Put in some salt (to a man)
+        to: m
+        forms: [u12-7otti-mal7]
+      - id: u12-shwayya-kaman
+        ar: شوية كمان
+        tr: shwayya kaman
+        en: A little more
+        to: any
+      - id: u12-kefaya-keda
+        ar: كفاية كده
+        tr: kefaya keda
+        en: That's enough
+        to: any
+      - id: u12-el-7alla-sokhna
+        ar: الحلة سخنة!
+        tr: el-7alla sokhna!
+        en: The pot is hot!
+        to: any
+  - title: Taste it
+    phrases:
+      - id: u12-doo2i
+        ar: دوقي!
+        tr: doo2i!
+        en: Taste it! (to a woman)
+        to: f
+        forms: [u12-doo2]
+        replies: [u12-ta3maha-7elw-awi]
+      - id: u12-doo2
+        ar: دوق!
+        tr: doo2!
+        en: Taste it! (to a man)
+        to: m
+        forms: [u12-doo2i]
+        replies: [u12-ta3maha-7elw-awi]
+      - id: u12-ta3maha-7elw-awi
+        ar: طعمها حلو أوي
+        tr: ta3maha 7elw awi
+        en: It tastes so good
+        to: any
+      - id: u12-na2sa-mal7
+        ar: ناقصة ملح
+        tr: na2sa mal7
+        en: It needs salt
+        to: any
+      - id: u12-estawet
+        ar: استوت؟
+        tr: estawet?
+        en: Is it cooked?
+        to: any
+        replies: [u12-lessa-shwayya]
+      - id: u12-lessa-shwayya
+        ar: لسه شوية
+        tr: lessa shwayya
+        en: Not quite yet
+        to: any
+  - title: Setting the table
+    phrases:
+      - id: u12-ne7addar-es-sofra
+        ar: نحضر السفرة؟
+        tr: ne7addar es-sofra?
+        en: Shall we set the table?
+        to: any
+      - id: u12-ana-elli-3amaltaha
+        ar: أنا اللي عملتها!
+        tr: ana elli 3amaltaha!
+        en: I made it myself!
+        to: self
+      - id: u12-haghsel-el-mawa3een
+        ar: هغسل المواعين
+        tr: haghsel el-mawa3een
+        en: I'll wash the dishes
+        to: any
+        replies: [u12-seebeeha]
+      - id: u12-seebeeha
+        ar: سيبيها!
+        tr: seebeeha!
+        en: Leave them! (to a woman)
+        to: f
+        note: A host will say this. Offer again anyway.
+glossary:
+  - ar: أساعدك
+    tr: asa3dek / asa3dak
+    en: I help you (a woman / a man)
+  - ar: يا
+    tr: ya
+    en: "(before a name, when calling someone)"
+  - ar: ريت
+    tr: reit
+    en: "(ya reit: if only, yes please)"
+  - ar: أعمل
+    tr: a3mel
+    en: I do, I make
+  - ar: إيه
+    tr: eh
+    en: what
+  - ar: قطعي
+    tr: 2atta3i
+    en: cut (to a woman)
+  - ar: قطع
+    tr: 2atta3
+    en: cut (to a man)
+  - ar: الطماطم
+    tr: et-tamatem
+    en: the tomatoes
+  - ar: فين
+    tr: fein
+    en: where
+  - ar: السكينة
+    tr: es-sekkeena
+    en: the knife
+  - ar: في
+    tr: fi
+    en: in
+  - ar: الدرج
+    tr: ed-dorg
+    en: the drawer
+  - ar: هاتي
+    tr: hati
+    en: bring, pass me (to a woman)
+  - ar: هات
+    tr: hat
+    en: bring, pass me (to a man)
+  - ar: الحلة
+    tr: el-7alla
+    en: the pot
+  - ar: الملح
+    tr: el-mal7
+    en: the salt
+  - ar: خلص
+    tr: kheles
+    en: ran out, finished
+  - ar: بتتعمل
+    tr: betet3emel
+    en: is made (a feminine thing)
+  - ar: إزاي
+    tr: ezzay
+    en: how
+  - ar: فيها
+    tr: feeha
+    en: in it (a feminine thing)
+  - ar: بصل
+    tr: basal
+    en: onions
+  - ar: وتوم
+    tr: w toom
+    en: and garlic
+  - ar: علميني
+    tr: 3allemeeni
+    en: teach me (to a woman)
+  - ar: علمني
+    tr: 3allemni
+    en: teach me (to a man)
+  - ar: حطي
+    tr: 7otti
+    en: put (to a woman)
+  - ar: حط
+    tr: 7ott
+    en: put (to a man)
+  - ar: ملح
+    tr: mal7
+    en: salt
+  - ar: شوية
+    tr: shwayya
+    en: a little
+  - ar: كمان
+    tr: kaman
+    en: more, too
+  - ar: كفاية
+    tr: kefaya
+    en: enough
+  - ar: كده
+    tr: keda
+    en: like this
+  - ar: سخنة
+    tr: sokhna
+    en: hot (a feminine thing)
+  - ar: دوقي
+    tr: doo2i
+    en: taste (to a woman)
+  - ar: دوق
+    tr: doo2
+    en: taste (to a man)
+  - ar: طعمها
+    tr: ta3maha
+    en: its taste (a feminine thing)
+  - ar: حلو
+    tr: 7elw
+    en: good, sweet
+  - ar: أوي
+    tr: awi
+    en: very, so much
+  - ar: ناقصة
+    tr: na2sa
+    en: missing, short of (a feminine thing)
+  - ar: استوت
+    tr: estawet
+    en: it is cooked (a feminine thing)
+  - ar: لسه
+    tr: lessa
+    en: not yet, still
+  - ar: نحضر
+    tr: ne7addar
+    en: we get ready
+  - ar: السفرة
+    tr: es-sofra
+    en: the table (for a meal)
+  - ar: أنا
+    tr: ana
+    en: I
+  - ar: اللي
+    tr: elli
+    en: the one who
+  - ar: عملتها
+    tr: 3amaltaha
+    en: I made it (a feminine thing)
+  - ar: هغسل
+    tr: haghsel
+    en: I will wash
+  - ar: المواعين
+    tr: el-mawa3een
+    en: the dishes
+  - ar: سيبيها
+    tr: seebeeha
+    en: leave it, leave them (to a woman)
+  - ar: تعالي
+    tr: ta3ali
+    en: come here (to a woman)
+  - ar: حبيبتي
+    tr: 7abibti
+    en: my dear (to a woman)
+  - ar: النهارده
+    tr: en-naharda
+    en: today
+  - ar: هنعمل
+    tr: hane3mel
+    en: we will make
+  - ar: ملوخية
+    tr: molokheyya
+    en: molokhia
+  - ar: الله
+    tr: allah
+    en: God; how lovely!
+  - ar: تاتا
+    tr: Tata
+    en: Tata
+  - ar: التوم
+    tr: et-toom
+    en: the garlic
+  - ar: حاضر
+    tr: 7ader
+    en: of course, will do
+  - ar: خلي
+    tr: khalli
+    en: keep
+  - ar: بالك
+    tr: balek
+    en: "your mind (khalli balek: careful, to a woman)"
+  - ar: الملوخية
+    tr: el-molokheyya
+    en: the molokhia
+  - ar: سهلة
+    tr: sahla
+    en: easy (a feminine thing)
+  - ar: شوربة
+    tr: shorba
+    en: broth, soup
+  - ar: وكزبرة
+    tr: w kozbara
+    en: and coriander
+  - ar: وحطي
+    tr: w 7otti
+    en: and put (to a woman)
+  - ar: بس
+    tr: bas
+    en: only; but
+  - ar: أيوه
+    tr: aywa
+    en: yes
+  - ar: تمام
+    tr: tamam
+    en: perfect, fine
+  - ar: شاطرة
+    tr: shatra
+    en: clever girl! Well done
+  - ar: يلا
+    tr: yalla
+    en: come on
+  - ar: وأنا
+    tr: w ana
+    en: and I
+  - ar: لأ
+    tr: la2
+    en: no
+  - ar: إنتي
+    tr: enti
+    en: you (a woman)
+  - ar: ضيفة
+    tr: deifa
+    en: a guest (a woman)
+dialogue:
+  id: u12-dlg
+  title: Making molokhia with Tata
+  scene: "You're in the kitchen with Tata, and lunch isn't ready yet."
+  lines:
+    - id: l01
+      speaker: tata
+      ar: تعالي يا حبيبتي! النهارده هنعمل ملوخية.
+      tr: ta3ali ya 7abibti! en-naharda hane3mel molokheyya.
+      en: Come here, dear! Today we're making molokhia.
+    - id: l02
+      speaker: me
+      ar: الله! أساعدِك يا تاتا؟
+      tr: allah! asa3dek ya Tata?
+      en: How lovely! Can I help you, Tata?
+      wrong:
+        - ar: الله! أساعدَك يا تاتا؟
+          tr: allah! asa3dak ya Tata?
+        - ar: كفاية كده يا تاتا!
+          tr: kefaya keda ya Tata!
+    - id: l03
+      speaker: tata
+      ar: يا ريت! قطعي التوم.
+      tr: ya reit! 2atta3i et-toom.
+      en: Yes, please! Cut the garlic.
+    - id: l04
+      speaker: me
+      ar: حاضر. فين السكينة؟
+      tr: 7ader. fein es-sekkeena?
+      en: Sure. Where's the knife?
+      wrong:
+        - ar: حاضر. فين المحطة؟
+          tr: 7ader. fein el-ma7atta?
+        - ar: حاضر. الحلة سخنة!
+          tr: 7ader. el-7alla sokhna!
+    - id: l05
+      speaker: tata
+      ar: في الدرج. خلي بالِك!
+      tr: fed-dorg. khalli balek!
+      en: In the drawer. Careful!
+    - id: l06
+      speaker: me
+      ar: الملوخية بتتعمل إزاي؟ علميني!
+      tr: el-molokheyya betet3emel ezzay? 3allemeeni!
+      en: How is molokhia made? Teach me!
+      wrong:
+        - ar: الملوخية بتتعمل إزاي؟ علمني!
+          tr: el-molokheyya betet3emel ezzay? 3allemni!
+        - ar: الملوخية؟ لأ، سيبيها!
+          tr: el-molokheyya? la2, seebeeha!
+    - id: l07
+      speaker: tata
+      ar: سهلة! شوربة وتوم وكزبرة. وحطي ملح، شوية بس.
+      tr: sahla! shorba w toom w kozbara. w 7otti mal7, shwayya bas.
+      en: It's easy! Broth, garlic and coriander. And put in some salt, just a little.
+    - id: l08
+      speaker: me
+      ar: كفاية كده؟
+      tr: kefaya keda?
+      en: Is that enough?
+      wrong:
+        - ar: استوت؟ لسه شوية.
+          tr: estawet? lessa shwayya.
+        - ar: أنا اللي عملتها!
+          tr: ana elli 3amaltaha!
+    - id: l09
+      speaker: tata
+      ar: أيوه، تمام. دوقي!
+      tr: aywa, tamam. doo2i!
+      en: Yes, perfect. Taste it!
+    - id: l10
+      speaker: me
+      ar: طعمها حلو أوي! بس ناقصة ملح.
+      tr: ta3maha 7elw awi! bas na2sa mal7.
+      en: It tastes so good! But it needs salt.
+      wrong:
+        - ar: فين السكينة؟ في الدرج؟
+          tr: fein es-sekkeena? fed-dorg?
+        - ar: هاتي الطماطم، لو سمحتي.
+          tr: hati et-tamatem, law sama7ti.
+    - id: l11
+      speaker: tata
+      ar: شاطرة! يلا نحضر السفرة.
+      tr: shatra! yalla ne7addar es-sofra.
+      en: Clever girl! Come on, let's set the table.
+    - id: l12
+      speaker: me
+      ar: حاضر! وأنا هغسل المواعين.
+      tr: 7ader! w ana haghsel el-mawa3een.
+      en: Sure! And I'll wash the dishes.
+      wrong:
+        - ar: حاضر! خشي يمين.
+          tr: 7ader! khoshshi yemeen.
+        - ar: لأ، الملح خلص.
+          tr: la2, el-mal7 kheles.
+    - id: l13
+      speaker: tata
+      ar: لأ يا حبيبتي، سيبيها! إنتي ضيفة!
+      tr: la2 ya 7abibti, seebeeha! enti deifa!
+      en: No, dear, leave them! You're a guest!
+  questions:
+    - q: What are you making?
+      options:
+        - Koshari
+        - Molokhia
+        - Mahshi
+      answer: 1
+    - q: Where is the knife?
+      options:
+        - In the pot
+        - On the table
+        - In the drawer
+      answer: 2
+    - q: What does the molokhia need?
+      options:
+        - Salt
+        - Garlic
+        - Onions
+      answer: 0
+    - q: Why won't Tata let you wash the dishes?
+      options:
+        - They're already clean
+        - You're a guest
+        - It's getting late
+      answer: 1

@@ -35,7 +35,7 @@ export default defineConfig({
       },
       injectManifest: {
         // Everything, every live audio clip included, so lessons work with no signal.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,json}', 'art/face-*.webp'],
         globIgnores: ['**/node_modules/**/*', ...hiddenClips],
         maximumFileSizeToCacheInBytes: 5_000_000,
       },
