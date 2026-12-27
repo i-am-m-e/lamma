@@ -186,8 +186,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
       {step.kind === 'teach' ? (
         <>
           <PhraseCard key={at} item={step.ids} autoPlay />
-          <div class="bottom-bar">
-            <MainButton label="Got it, next" onClick={() => next()} />
+          <div class="bottom-bar btn-pair">
             <SecondButton
               label="I know this one"
               onClick={() => {
@@ -196,6 +195,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
                 next(more);
               }}
             />
+            <MainButton label="Got it, next" onClick={() => next()} />
           </div>
         </>
       ) : (

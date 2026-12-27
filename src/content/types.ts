@@ -70,6 +70,8 @@ export interface Dialogue {
   id: string;
   unit: number;
   title: string;
+  /** Where she is and what is going on, shown before anyone speaks. */
+  scene?: string;
   lines: DialogueLine[];
   questions: DialogueQuestion[];
 }

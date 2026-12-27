@@ -348,6 +348,7 @@ glossary:
 dialogue:
   id: u6-dlg
   title: An evening chat with Salma
+  scene: "It's the evening, and you and Salma are catching up on your day."
   lines:
     - id: l01
       speaker: salma

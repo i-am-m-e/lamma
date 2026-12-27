@@ -24,7 +24,7 @@ function fakeStorage(raw: string | null): Storage {
 }
 
 test('default settings', () => {
-  expect(defaultProgress().settings).toEqual({ name: '', helper: 'always', speed: 's', sfx: true, typing: true, checking: false, welcomed: false, calm: false, startUnit: 1 });
+  expect(defaultProgress().settings).toEqual({ name: '', helper: 'always', speed: 's', sfx: true, typing: false, typingAsked: false, checking: false, welcomed: false, calm: false, startUnit: 1 });
   expect(defaultProgress().seen).toEqual({});
 });
 
@@ -175,10 +175,29 @@ test('reduce motion: off for saves from before the setting, and turning it on is
   expect(loadProgress(fakeStorage(JSON.stringify({ version: 2, settings: { calm: 'yes' } }))).settings.calm).toBe(false);
 });
 
-test('typing questions: on for saves from before the setting, and a choice to turn them off is kept', () => {
-  expect(loadProgress(fakeStorage(JSON.stringify({ version: 2, settings: { sfx: false } }))).settings.typing).toBe(true);
-  expect(loadProgress(fakeStorage(JSON.stringify({ version: 2, settings: { typing: false } }))).settings.typing).toBe(false);
-  expect(loadProgress(fakeStorage(JSON.stringify({ version: 2, settings: { typing: 'no' } }))).settings.typing).toBe(true);
+describe('typing questions wait until she has settled in', () => {
+  const load = (p: object) => loadProgress(fakeStorage(JSON.stringify({ version: 2, ...p }))).settings;
+  const three = { u1l1: '2026-12-15', u1l2: '2026-12-16', u1l3: '2026-12-17' };
+
+  test('a save from before the offer: off and not asked yet in her first lessons', () => {
+    expect(load({ lessonsDone: { u1l1: '2026-12-15' }, settings: { typing: true } })).toMatchObject({ typing: false, typingAsked: false });
+    expect(load({ settings: { sfx: false } })).toMatchObject({ typing: false, typingAsked: false });
+  });
+
+  test('a save from before the offer: someone further on keeps typing, and is not asked', () => {
+    expect(load({ lessonsDone: three, settings: { typing: true } })).toMatchObject({ typing: true, typingAsked: true });
+  });
+
+  test('a save from before the offer: a choice to turn typing off is kept', () => {
+    expect(load({ lessonsDone: three, settings: { typing: false } })).toMatchObject({ typing: false, typingAsked: true });
+    expect(load({ settings: { typing: false } })).toMatchObject({ typing: false, typingAsked: true });
+  });
+
+  test('once the offer exists, her answer is kept as saved', () => {
+    expect(load({ settings: { typing: true, typingAsked: true } })).toMatchObject({ typing: true, typingAsked: true });
+    expect(load({ lessonsDone: three, settings: { typing: false, typingAsked: false } })).toMatchObject({ typing: false, typingAsked: false });
+    expect(load({ settings: { typing: 'no', typingAsked: true } })).toMatchObject({ typing: false, typingAsked: true });
+  });
 });
 
 describe('review redesign fields', () => {

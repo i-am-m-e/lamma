@@ -429,6 +429,7 @@ glossary:
 dialogue:
   id: u2-dlg
   title: Family photos with Khalto Samia
+  scene: "You're at Khalto Samia's, looking through the family photos together."
   lines:
     - id: l01
       speaker: samia

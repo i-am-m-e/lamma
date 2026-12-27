@@ -2,13 +2,14 @@ import { phraseClip } from '../audio/clips';
 import type { Content, Lesson, Phrase } from '../content/types';
 import type { Day } from '../domain/dates';
 import { DISHES, dishFor, finishedUnits, glassLevel, sugarCubeCount } from '../domain/prizes';
-import type { Progress } from '../domain/progress';
+import { TYPING_AFTER, type Progress } from '../domain/progress';
 import { stageOf } from '../domain/srs';
 import { GLASS_XP, streak } from '../domain/streak';
 import { loadPlace } from '../practice/place';
 import { todaysList, waitingCount } from '../practice/today';
 import { storage } from '../state';
-import { ChevronRight, PlayButton } from './kit';
+import { useApp } from './ctx';
+import { ChevronRight, MainButton, PlayButton, SecondButton } from './kit';
 import { LessonRows } from './LessonRows';
 import { artUrl } from './Prizes';
 import { nextBack } from './Review';
@@ -81,6 +82,8 @@ export function Home({ content, progress, today }: { content: Content; progress:
         reviewLine={reviewLine(content, progress, today, waiting)}
       />
 
+      {offerTyping(progress) && <TypingOffer />}
+
       <AllLessons content={content} progress={progress} next={next} />
 
       {learned.length > 0 && <PhrasesCard content={content} progress={progress} today={today} learned={learned.length} />}
@@ -141,6 +144,29 @@ function TeaCard({ xp, streak, cubes, listed, next, resume, reviewLine }: TeaPro
           listed === 0 && <p class="tea-more">Today's review: {reviewLine}</p>
         )}
       </div>
+    </section>
+  );
+}
+
+const offerTyping = (p: Progress) =>
+  !p.settings.typing && !p.settings.typingAsked && Object.keys(p.lessonsDone).length >= TYPING_AFTER;
+
+/** Asked once, after her first few lessons: typing needs an Arabic keyboard, so it says how to add one. */
+function TypingOffer() {
+  const { update } = useApp();
+  const answer = (typing: boolean) => update((p) => ({ ...p, settings: { ...p.settings, typing, typingAsked: true } }));
+  return (
+    <section class="card typing-offer" aria-labelledby="typing-offer-title">
+      <h2 id="typing-offer-title">Try typing in Arabic?</h2>
+      <p>Typing a word helps you remember it. You'll need an Arabic keyboard on your phone or computer.</p>
+      <p class="typing-how">
+        On an iPhone: Settings → General → Keyboard → Keyboards → Add New Keyboard → Arabic. Then the globe key switches between keyboards.
+      </p>
+      <div class="btn-pair">
+        <SecondButton label="Not now" onClick={() => answer(false)} />
+        <MainButton label="Turn on typing" onClick={() => answer(true)} />
+      </div>
+      <p class="sub">You can change this any time in Settings.</p>
     </section>
   );
 }

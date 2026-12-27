@@ -39,6 +39,7 @@ export function PhraseCard({ item, autoPlay = false, label = 'New phrase' }: { i
       <article class="card phrase-card">
         {speaker && <p class="who">{speaker} says this</p>}
         <Arabic key={phrase.id} text={phrase.ar} tr={phrase.tr} unit={phrase.unit} big />
+        <Hint id="words">Tap any Arabic word to see what it means.</Hint>
         <hr class="divider" />
         <p class="en">{withoutAudience(phrase.en)}</p>
         <AudienceTag to={phrase.to} />
@@ -64,8 +65,6 @@ export function PhraseCard({ item, autoPlay = false, label = 'New phrase' }: { i
           </div>
         </div>
       )}
-
-      <Hint id="words">Tip: tap any Arabic word to see what it means.</Hint>
 
       {progress.settings.checking && (
         <button type="button" class={flagged ? 'flag on' : 'flag'} aria-pressed={flagged} onClick={toggleFlag}>

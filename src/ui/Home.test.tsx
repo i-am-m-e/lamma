@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/preact';
+import { cleanup, fireEvent, screen, within } from '@testing-library/preact';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
@@ -7,6 +7,7 @@ import { defaultProgress, type Progress } from '../domain/progress';
 import { savePlace } from '../practice/place';
 import { lessonSteps } from '../practice/questions';
 import { mulberry32 } from '../practice/rng';
+import { useApp } from './ctx';
 import { greeting, Home } from './Home';
 import { plainUnitYaml, renderWithApp } from './testing';
 
@@ -174,3 +175,42 @@ describe('all lessons', () => {
     expect(card().querySelector('a[href="#/lesson/u1l2"]')!.getAttribute('aria-label')).toBe('Lesson 2: The welcome, up next');
   });
 });
+
+describe('the offer to try typing in Arabic', () => {
+  const after = (n: number, settings: Partial<Progress['settings']> = {}) =>
+    withProgress({
+      lessonsDone: Object.fromEntries(['u1l1', 'u1l2', 'u1l3'].slice(0, n).map((id) => [id, TODAY])),
+      settings: { ...defaultProgress().settings, ...settings },
+    });
+  const offer = () => screen.queryByRole('region', { name: 'Try typing in Arabic?' });
+
+  test('waits until three lessons are done', () => {
+    home(after(2));
+    expect(offer()).toBeNull();
+    cleanup();
+    home(after(3));
+    expect(within(offer()!).getByText(/Add New Keyboard/)).toBeTruthy();
+  });
+
+  test('yes turns typing on; not now leaves it off; neither asks again', () => {
+    for (const [name, typing] of [['Turn on typing', true], ['Not now', false]] as const) {
+      const p = after(3);
+      const app = renderWithApp(<Live />, { content: c, progress: p });
+      fireEvent.click(within(offer()!).getByRole('button', { name }));
+      expect(app.progress().settings).toMatchObject({ typing, typingAsked: true });
+      expect(offer()).toBeNull();
+      cleanup();
+    }
+  });
+
+  test('is not made to someone who already types', () => {
+    home(after(3, { typing: true, typingAsked: true }));
+    expect(offer()).toBeNull();
+  });
+});
+
+/** Home following the app's progress, as it does in the real app. */
+function Live() {
+  const { content, progress } = useApp();
+  return <Home content={content} progress={progress} today={TODAY} />;
+}

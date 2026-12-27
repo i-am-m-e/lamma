@@ -76,9 +76,9 @@ test('"Sounds off" shows only in checking mode, and flags the clip', () => {
 
 test('the tap-a-word tip shows on the first card only', () => {
   const app = renderWithApp(<PhraseCard item={['u1-hamdulillah']} />, { content: c });
-  expect(screen.getByText(/tap any Arabic word/)).toBeTruthy();
+  expect(screen.getByText(/Tap any Arabic word/)).toBeTruthy();
   const seen = app.progress();
   const { unmount } = renderWithApp(<PhraseCard item={['u1-nawwarti']} />, { content: c, progress: seen });
-  expect(screen.getAllByText(/tap any Arabic word/)).toHaveLength(1);
+  expect(screen.getAllByText(/Tap any Arabic word/)).toHaveLength(1);
   unmount();
 });

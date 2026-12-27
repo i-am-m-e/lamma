@@ -45,58 +45,62 @@ export function SufraScreen({ arriving }: { arriving?: string }) {
 
   return (
     <main class="screen sufra with-tabs">
-      <p class="label">
-        Your sufra{' '}
-        <span class="ar" lang="ar" dir="rtl">
-          سفرتك
-        </span>
-      </p>
-      <h1>
-        {won.length} of {places.length} dishes
-      </h1>
-      <p class="sub">{won.length ? 'Each unit you finish puts a dish on the table.' : "Finish a unit's lessons and chat to bring its dish to the table."}</p>
-      <div class="sufra-table">
-        <Bread />
-        <ul class="sufra-places" aria-label="The sufra">
-          {places.map((p, i) => (
-            <li key={p.n} class={`place${p.dish ? ' won' : ''}${p.dish && p.dish.id === arriving ? ' arrive' : ''}`} style={seat(i, places.length)}>
-              {p.dish ? (
-                <button type="button" aria-label={p.dish.name} aria-pressed={pick?.id === p.dish.id} onClick={() => setPick(p.dish)}>
-                  <img src={artUrl(p.dish.id)} alt={p.dish.name} />
-                </button>
-              ) : (
-                <span class="empty-plate">Unit {p.n}</span>
-              )}
-            </li>
-          ))}
+      <div class="sufra-main">
+        <p class="label">
+          Your sufra{' '}
+          <span class="ar" lang="ar" dir="rtl">
+            سفرتك
+          </span>
+        </p>
+        <h1>
+          {won.length} of {places.length} dishes
+        </h1>
+        <p class="sub">{won.length ? 'Each unit you finish puts a dish on the table.' : "Finish a unit's lessons and chat to bring its dish to the table."}</p>
+        <div class="sufra-table">
+          <Bread />
+          <ul class="sufra-places" aria-label="The sufra">
+            {places.map((p, i) => (
+              <li key={p.n} class={`place${p.dish ? ' won' : ''}${p.dish && p.dish.id === arriving ? ' arrive' : ''}`} style={seat(i, places.length)}>
+                {p.dish ? (
+                  <button type="button" aria-label={p.dish.name} aria-pressed={pick?.id === p.dish.id} onClick={() => setPick(p.dish)}>
+                    <img src={artUrl(p.dish.id)} alt={p.dish.name} />
+                  </button>
+                ) : (
+                  <span class="empty-plate">Unit {p.n}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+        {pick && (
+          <section class="dish-detail" aria-label={pick.name}>
+            <h2>
+              {pick.name}{' '}
+              <span class="ar" lang="ar" dir="rtl">
+                {pick.ar}
+              </span>
+            </h2>
+            {pick.about && <p class="sub">{pick.about}</p>}
+            <MasriLine line={pick.line} />
+          </section>
+        )}
+        <ul class="sufra-counts">
+          <li aria-label={plural(plates, 'breakfast plate')}>
+            <img src={artUrl('dish-breakfast')} alt="" width={48} height={48} />
+            <b aria-hidden="true">{plates}</b>
+            <span aria-hidden="true">breakfast {plates === 1 ? 'plate' : 'plates'}</span>
+          </li>
+          <li aria-label={plural(cubes, 'sugar cube')}>
+            <SugarCubes count={3} size={44} />
+            <b aria-hidden="true">{cubes}</b>
+            <span aria-hidden="true">sugar {cubes === 1 ? 'cube' : 'cubes'}</span>
+          </li>
         </ul>
       </div>
-      {pick && (
-        <section class="dish-detail" aria-label={pick.name}>
-          <h2>
-            {pick.name}{' '}
-            <span class="ar" lang="ar" dir="rtl">
-              {pick.ar}
-            </span>
-          </h2>
-          {pick.about && <p class="sub">{pick.about}</p>}
-          <MasriLine line={pick.line} />
-        </section>
-      )}
-      <ul class="sufra-counts">
-        <li aria-label={plural(plates, 'breakfast plate')}>
-          <img src={artUrl('dish-breakfast')} alt="" width={48} height={48} />
-          <b aria-hidden="true">{plates}</b>
-          <span aria-hidden="true">breakfast {plates === 1 ? 'plate' : 'plates'}</span>
-        </li>
-        <li aria-label={plural(cubes, 'sugar cube')}>
-          <SugarCubes count={3} size={44} />
-          <b aria-hidden="true">{cubes}</b>
-          <span aria-hidden="true">sugar {cubes === 1 ? 'cube' : 'cubes'}</span>
-        </li>
-      </ul>
-      <Gallery id="postcards" title="Postcards" items={prizes.filter((x) => x.prize.kind === 'postcard')} />
-      <Gallery id="drinks" title="Drinks" items={prizes.filter((x) => x.prize.kind === 'drink')} />
+      <div>
+        <Gallery id="postcards" title="Postcards" items={prizes.filter((x) => x.prize.kind === 'postcard')} />
+        <Gallery id="drinks" title="Drinks" items={prizes.filter((x) => x.prize.kind === 'drink')} />
+      </div>
     </main>
   );
 }

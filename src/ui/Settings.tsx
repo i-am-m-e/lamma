@@ -37,6 +37,7 @@ export function Settings({ progress, update, today, sync = phoneSync, signOut = 
 
   const set = <K extends keyof S>(key: K, value: S[K]) =>
     update((p) => ({ ...p, settings: { ...p.settings, [key]: value } }));
+  const setTyping = (typing: boolean) => update((p) => ({ ...p, settings: { ...p.settings, typing, typingAsked: true } }));
 
   function exportBackup() {
     const blob = new Blob([exportProgress(progress)], { type: 'application/json' });
@@ -138,10 +139,10 @@ export function Settings({ progress, update, today, sync = phoneSync, signOut = 
         </span>
       </label>
       <label class="choice switch">
-        <input type="checkbox" checked={s.typing} onChange={(e) => set('typing', (e.currentTarget as HTMLInputElement).checked)} />
+        <input type="checkbox" checked={s.typing} onChange={(e) => setTyping((e.currentTarget as HTMLInputElement).checked)} />
         <span>
           Typing questions
-          <small>Type phrases on your Arabic keyboard. Turn off when you can't type.</small>
+          <small>Type phrases on your Arabic keyboard.</small>
         </span>
       </label>
       <label class="choice switch">

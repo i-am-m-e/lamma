@@ -17,6 +17,9 @@ import { Summary } from './Summary';
 /** How long "… is typing" shows before a family line arrives. */
 export const TYPING_MS = 900;
 
+/** How long she has to read the scene before the first person starts typing. */
+export const SCENE_MS = 2500;
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 type Phase = 'chat' | 'questions' | 'done';
@@ -92,6 +95,7 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
       <LessonHeader step={step} total={dlg.lines.length + dlg.questions.length} onQuit={() => (step === 0 ? leave() : setAsking(true))} />
       <p class="label">Chat</p>
       <h1 class="chat-title">{dlg.title}</h1>
+      {phase === 'chat' && dlg.scene && <Scene dlg={dlg} text={dlg.scene} />}
       {phase === 'chat' && (
         <Chat
           dlg={dlg}
@@ -118,6 +122,28 @@ function Avatar({ id, name }: { id: CharacterId; name: string }) {
     <span class={`avatar tone-${tone}`} aria-hidden="true">
       {name.charAt(0)}
     </span>
+  );
+}
+
+/** Where she is, and the faces of everyone who speaks in this chat. */
+function Scene({ dlg, text }: { dlg: Dialogue; text: string }) {
+  const { content } = useApp();
+  const cast = [...new Set(dlg.lines.map((l) => l.speaker))].filter((id) => id !== 'me');
+  return (
+    <section class="scene" aria-label="The scene">
+      <p>{text}</p>
+      <ul class="scene-cast" aria-label="In this chat">
+        {cast.map((id) => {
+          const name = content.cast[id]?.name ?? '';
+          return (
+            <li key={id}>
+              <Avatar id={id} name={name} />
+              <span>{name}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -204,6 +230,7 @@ function Chat({ dlg, rand, onReply, onShown, onDone }: ChatProps) {
     locked.current = true;
     setBusy(true);
     void (async () => {
+      if (turn === 0 && dlg.scene) await sleep(SCENE_MS);
       // Her line, just picked, is heard before the family answers.
       if (turn > 0) await playToEnd(lineClip(dlg.id, lines[at.current - 1].id), speed);
       while (alive && at.current < lines.length && lines[at.current].speaker !== 'me') {

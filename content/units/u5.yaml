@@ -395,6 +395,7 @@ glossary:
 dialogue:
   id: u5-dlg
   title: Playing with Farida and Youssef
+  scene: "Farida and Youssef want you to play with them before bed."
   lines:
     - id: l01
       speaker: farida

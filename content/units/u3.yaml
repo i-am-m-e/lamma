@@ -424,6 +424,7 @@ glossary:
 dialogue:
   id: u3-dlg
   title: At the market with Dina
+  scene: "It's Friday morning, and Dina wants to go to the market before lunch."
   lines:
     - id: l01
       speaker: dina

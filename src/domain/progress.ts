@@ -6,8 +6,10 @@ export interface Settings {
   helper: 'always' | 'tap' | 'off';
   speed: 'n' | 's';
   sfx: boolean;
-  /** Typing questions on the Arabic keyboard; off for times she can't type. */
+  /** Typing questions on the Arabic keyboard; off until she turns them on. */
   typing: boolean;
+  /** She has answered Home's offer to try typing (or chosen in Settings). */
+  typingAsked: boolean;
   /** Shows the tools for checking clips: "Sounds off" and the content check. */
   checking: boolean;
   /** She has seen the welcome screen. */
@@ -44,6 +46,9 @@ export interface Progress {
   plates: Record<string, Day>;
 }
 
+/** Lessons done before Home offers typing: her first ones never need an Arabic keyboard. */
+export const TYPING_AFTER = 3;
+
 export const STORAGE_KEY = 'lamma.v1';
 const KNOWN_VERSIONS: unknown[] = [1, 2];
 
@@ -54,7 +59,7 @@ export function defaultProgress(): Progress {
     dialoguesDone: {},
     cards: {},
     xpByDay: {},
-    settings: { name: '', helper: 'always', speed: 's', sfx: true, typing: true, checking: false, welcomed: false, calm: false, startUnit: 1 },
+    settings: { name: '', helper: 'always', speed: 's', sfx: true, typing: false, typingAsked: false, checking: false, welcomed: false, calm: false, startUnit: 1 },
     flags: {},
     seen: {},
     reviewsByDay: {},
@@ -127,6 +132,17 @@ function splitLessons(done: Record<string, Day>): Record<string, Day> {
   return out;
 }
 
+/**
+ * Typing used to be on from the first lesson. A save from then keeps it for someone past her first
+ * lessons, and keeps a choice to turn it off; anyone earlier is asked once she has settled in.
+ */
+function typingChoice(s: Record<string, unknown>, lessons: number): Pick<Settings, 'typing' | 'typingAsked'> {
+  if (typeof s.typingAsked === 'boolean') return { typing: s.typing === true, typingAsked: s.typingAsked };
+  if (s.typing === false) return { typing: false, typingAsked: true };
+  const settled = lessons >= TYPING_AFTER;
+  return { typing: settled, typingAsked: settled };
+}
+
 /** Keep what is well-formed in a saved object, entry by entry, and fill the rest from defaults. */
 function sanitize(raw: Record<string, unknown>): Progress {
   const d = defaultProgress();
@@ -148,7 +164,7 @@ function sanitize(raw: Record<string, unknown>): Progress {
       // 1.0's slow clips weren't slow, so a 1.0 save starts on the new slow speed once.
       speed: raw.version === 1 ? 's' : pick(s.speed, (x) => x === 'n' || x === 's', d.settings.speed),
       sfx: pick(s.sfx, bool, d.settings.sfx),
-      typing: pick(s.typing, bool, d.settings.typing),
+      ...typingChoice(s, Object.keys(lessonsDone).length),
       checking: pick(s.checking, bool, d.settings.checking),
       welcomed: pick(s.welcomed, bool, Object.keys(lessonsDone).length > 0),
       calm: pick(s.calm, bool, d.settings.calm),
