@@ -14,9 +14,11 @@ import { artUrl } from './Prizes';
 import { nextBack } from './Review';
 import { SugarCubes, TeaGlass } from './TeaGlass';
 
-/** The first lesson not done yet, in unit order. */
+/** The first lesson not done yet, from her starting unit on, then in the units she skipped. */
 export function nextLesson(c: Content, p: Progress): Lesson | null {
-  for (const u of c.units) for (const l of u.lessons) if (!(l.id in p.lessonsDone)) return l;
+  const from = p.settings.startUnit;
+  const order = [...c.units.filter((u) => u.n >= from), ...c.units.filter((u) => u.n < from)];
+  for (const u of order) for (const l of u.lessons) if (!(l.id in p.lessonsDone)) return l;
   return null;
 }
 
@@ -169,6 +171,9 @@ function AllLessons({ content, progress, next }: { content: Content; progress: P
           <LessonRows unit={u} content={content} progress={progress} next={next} />
         </details>
       ))}
+      <a class="text-link" href="#/start/check">
+        Find my starting point
+      </a>
     </section>
   );
 }

@@ -4,6 +4,9 @@
 n: 7
 title: Plans
 titleAr: خطط
+canDo:
+  text: Make plans
+  phrase: u7-hashoofek-bokra
 lessons:
   - title: What will you do tomorrow?
     phrases:

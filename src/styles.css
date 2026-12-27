@@ -1109,27 +1109,50 @@ h2 {
   font-size: 17px;
 }
 
-.steps {
-  display: grid;
-  gap: 10px;
-  margin: 24px 0;
+.step-icon {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Where to start: the three choices, and the can-do checklist with its suggestion kept in view */
+.start h1 {
+  margin: 8px 0 0;
+  font-size: 28px;
+}
+
+.can-dos {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.steps li {
+.can-dos li {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  gap: 12px;
+  border-top: 1px solid var(--line);
 }
 
-.step-icon {
-  background: var(--primary-soft);
-  color: var(--primary);
+.can-dos li:first-child {
+  border-top: 0;
+}
+
+.can-dos .choice {
+  flex: 1;
+  min-height: 64px;
+  padding: 8px 0;
+}
+
+.start-foot {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0 calc(env(safe-area-inset-bottom) + 12px);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.start-foot p {
+  margin: 0 0 8px;
 }
 
 .field small.inline,
@@ -3411,9 +3434,16 @@ input[type='password'] {
   align-items: center;
   gap: 10px;
   min-height: 48px;
+  padding: 6px 0;
   font-size: 15px;
   cursor: pointer;
   list-style: none;
+}
+
+.all-lessons .text-link {
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--line);
+  color: var(--primary);
 }
 
 .all-lessons summary::-webkit-details-marker {

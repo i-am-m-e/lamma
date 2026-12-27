@@ -56,6 +56,14 @@ test('nextLesson skips lessons already done, and is null when all are done', () 
   expect(nextLesson(c, withProgress({ lessonsDone: { u1l1: TODAY, u1l2: TODAY } }))).toBeNull();
 });
 
+test('nextLesson begins at her starting unit, then comes back to the units she skipped', () => {
+  const two = buildContent(castYaml, [miniYaml, plainUnitYaml(2, 3)]);
+  const from2 = { ...defaultProgress().settings, startUnit: 2 };
+  expect(nextLesson(two, withProgress({ settings: from2 }))?.id).toBe('u2l1');
+  expect(nextLesson(two, withProgress({ settings: from2, lessonsDone: { u2l1: TODAY } }))?.id).toBe('u1l1');
+  expect(nextLesson(c, withProgress({ settings: { ...from2, startUnit: 9 } }))?.id).toBe('u1l1');
+});
+
 test('lesson rows: done ones are ticked, the next is marked, each says how many phrases', () => {
   lessons(withProgress({ lessonsDone: { u1l1: TODAY } }));
   const rows = within(screen.getByRole('list', { name: 'Unit 1 lessons' })).getAllByRole('link');

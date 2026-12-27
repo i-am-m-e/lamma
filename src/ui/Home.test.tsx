@@ -160,7 +160,8 @@ describe('all lessons', () => {
     home(defaultProgress(), two);
     const lessons = two.units.flatMap((u) => [...u.lessons.map((l) => `#/lesson/${l.id}`), ...(u.dialogue ? [`#/dialogue/${u.n}`] : [])]);
     expect(lessons.length).toBeGreaterThan(3);
-    expect(hrefs()).toEqual(lessons);
+    expect(hrefs()).toEqual([...lessons, '#/start/check']);
+    expect(within(card()).getByRole('link', { name: 'Find my starting point' })).toBeTruthy();
   });
 
   test('each unit is a closed row saying how many of its lessons are done', () => {

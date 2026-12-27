@@ -3,6 +3,9 @@
 n: 2
 title: The family
 titleAr: العيلة
+canDo:
+  text: Say who's who in the family
+  phrase: u2-meen-da
 lessons:
   - title: Parents and grandparents
     phrases:

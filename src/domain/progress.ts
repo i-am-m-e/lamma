@@ -14,6 +14,8 @@ export interface Settings {
   welcomed: boolean;
   /** Reduce motion: the glass, dishes and cards stay still (as the phone's own setting does). */
   calm: boolean;
+  /** Where she chose to start: next lessons run from this unit on, then come back to earlier ones. */
+  startUnit: number;
 }
 
 export interface Flag {
@@ -52,7 +54,7 @@ export function defaultProgress(): Progress {
     dialoguesDone: {},
     cards: {},
     xpByDay: {},
-    settings: { name: '', helper: 'always', speed: 's', sfx: true, typing: true, checking: false, welcomed: false, calm: false },
+    settings: { name: '', helper: 'always', speed: 's', sfx: true, typing: true, checking: false, welcomed: false, calm: false, startUnit: 1 },
     flags: {},
     seen: {},
     reviewsByDay: {},
@@ -150,6 +152,7 @@ function sanitize(raw: Record<string, unknown>): Progress {
       checking: pick(s.checking, bool, d.settings.checking),
       welcomed: pick(s.welcomed, bool, Object.keys(lessonsDone).length > 0),
       calm: pick(s.calm, bool, d.settings.calm),
+      startUnit: pick(s.startUnit, (x) => isCount(x) && x > 0, d.settings.startUnit),
     },
     seen: entries(raw.seen, (v) => (v === true ? (true as const) : undefined)),
     reviewsByDay: Object.fromEntries(

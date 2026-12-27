@@ -14,6 +14,7 @@ import { PhrasesScreen } from './ui/Phrases';
 import { SufraScreen } from './ui/Sufra';
 import { ReviewScreen } from './ui/Review';
 import { Settings } from './ui/Settings';
+import { StartScreen } from './ui/Start';
 import { TabBar } from './ui/TabBar';
 import { Welcome } from './ui/Welcome';
 import { useCalmClass } from './ui/motion';
@@ -21,6 +22,7 @@ import { useCalmClass } from './ui/motion';
 export type Route =
   | { name: 'home' }
   | { name: 'lessons' }
+  | { name: 'start'; check?: boolean }
   | { name: 'lesson'; id: string }
   | { name: 'review'; all?: boolean }
   | { name: 'dialogue'; unit: number }
@@ -39,6 +41,8 @@ export function parseRoute(hash: string): Route {
       return parts[1] === 'all' ? { name: 'review', all: true } : { name: 'review' };
     case 'lessons':
       return { name: 'lessons' };
+    case 'start':
+      return parts[1] === 'check' ? { name: 'start', check: true } : { name: 'start' };
     case 'dialogue': {
       const unit = Number(parts[1]);
       return Number.isInteger(unit) && unit > 0 ? { name: 'dialogue', unit } : { name: 'home' };
@@ -97,6 +101,8 @@ function Screen({ route }: { route: Route }) {
           <TabBar current="lessons" />
         </>
       );
+    case 'start':
+      return <StartScreen check={route.check} />;
     case 'settings':
       return (
         <>

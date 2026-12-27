@@ -84,6 +84,8 @@ export interface Unit {
   n: number;
   title: string;
   titleAr: string;
+  /** What she can do after this unit, for "Find my starting point", with one of its phrases as a sample. */
+  canDo?: { text: string; phrase: string };
   lessons: Lesson[];
   dialogue?: Dialogue;
   glossary: GlossEntry[];
