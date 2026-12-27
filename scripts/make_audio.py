@@ -196,6 +196,32 @@ def slower(natural: list[tuple[float, float]], slow: list[tuple[float, float]]) 
     return span(slow) >= SLOWER * span(natural)
 
 
+def says_sht(wav: np.ndarray, rate: int, text: str) -> bool:
+    """False if a line with "sht" in it (wa7ashtini) has no "t": a "t" is a short hush right after the hiss.
+
+    Takes the owner heard as fine fall 45 dB or more within 80 ms of a hiss; "wa7ashini" fell 22."""
+    if "شت" not in text:
+        return True
+    size = int(0.01 * rate)
+    n = len(wav) // size
+    frames = np.asarray(wav[: n * size], dtype=np.float32).reshape(n, size) * np.hanning(size)
+    power = np.abs(np.fft.rfft(frames, 1024)) ** 2
+    freq = np.fft.rfftfreq(1024, 1 / rate)
+    db = lambda p: 10 * np.log10(p.sum(axis=1) + 1e-9)  # noqa: E731
+    level = db(power)
+    level = level - level.max()
+    hiss = (db(power[:, (freq > 2500) & (freq < 7500)]) > db(power[:, freq < 1000]) + 6) & (level > -30)
+    run = 0
+    for i, on in enumerate([*hiss, False]):
+        if on:
+            run += 1
+            continue
+        if run >= 6 and i < n and level[i : i + 8].min() < -35:
+            return True
+        run = 0
+    return False
+
+
 def trim(wav: np.ndarray, rate: int, segments: list[tuple[float, float]], drop_strays: bool = False) -> np.ndarray:
     """Cut the silence to short margins; with drop_strays, also cut stray bursts at the end."""
     y = np.asarray(wav, dtype=np.float32)
@@ -234,7 +260,16 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:ge
 GEMINI_STRICT_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 GEMINI_GAP = 7.0  # seconds between requests: ten never fit in a minute (Tier 1 allows 10 a minute)
 LONGEST_WAIT = 120  # seconds; a longer wait means the daily cap
-VOWEL_MARKS = re.compile("[\u064b-\u0652]")  # they trip Gemini's content filter
+VOWEL_MARKS = re.compile("[\u064b-\u0652]")  # a line full of them trips Gemini's content filter
+# ...but one says who the line is for: the short vowel before a last ك, or on a last ت. Without it nourek and
+# nourak are the same letters, and the voice guessed the man's form (heard by the owner, 2026-12-27).
+WHO_MARK = re.compile("[\u064e\u0650](?=[\u064b-\u0652]*ك(?!\\w))|(?<=ت)[\u064e\u0650](?!\\w)")
+
+
+def voice_line(text: str) -> str:
+    """The line as Gemini gets it: no vowel marks, except the ones that say who it's for."""
+    keep = {m.start() for m in WHO_MARK.finditer(text)}
+    return VOWEL_MARKS.sub(lambda m: m[0] if m.start() in keep else "", text)
 
 
 def _post(url: str, headers: dict[str, str], body: bytes) -> tuple[int, dict[str, str], bytes]:
@@ -307,7 +342,7 @@ def _quota_message(error: dict, delay: float | None, message: str) -> str:
 
 
 def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.monotonic) -> Engine:
-    """Gemini TTS as an Engine. Pace comes from the prompt; vowel marks are removed first."""
+    """Gemini TTS as an Engine. Pace comes from the prompt; most vowel marks are removed first."""
     url = GEMINI_URL.format(model=GEMINI_MODEL)
     headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
     last: list[float] = []
@@ -361,7 +396,7 @@ def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.mono
         return _decode(mime, base64.b64decode(audio[-1]["data"]))
 
     def engine(clip: Clip, pace: Pace, strict: bool = False, attempt: int = 1) -> tuple[np.ndarray, int]:
-        line = VOWEL_MARKS.sub("", clip.text)
+        line = voice_line(clip.text)
         if strict:
             return strict_engine(clip, pace, line, attempt)
         prompt = GEMINI_PROMPTS[pace]
@@ -507,9 +542,11 @@ def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=Non
             continue
         wav = np.asarray(wav, dtype=np.float32)
         segs = bursts(wav, rate)
-        if fits(segs, clip.text, pace) and (natural is None or slower(natural, segs)):
+        t_said = says_sht(wav, rate, clip.text)
+        if t_said and fits(segs, clip.text, pace) and (natural is None or slower(natural, segs)):
             return wav, rate, segs
-        log(f"  {clip.clip_id}.{pace} take {take}{' (strict)' if strict else ''}: {span(segs):.2f}s of speech, rejected")
+        why = "" if t_said else ', no "t" after "sh"'
+        log(f"  {clip.clip_id}.{pace} take {take}{' (strict)' if strict else ''}: {span(segs):.2f}s of speech{why}, rejected")
         # after the strict request, the usual prompt; after a far-too-long usual take (likely the
         # instructions read aloud), the strict request
         # (a short line never goes back to the usual prompt: it reads the instructions aloud)
