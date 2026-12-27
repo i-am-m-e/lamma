@@ -496,7 +496,7 @@ def test_gemini_request_body():
     url, headers, body = post.calls[0]
     assert url.endswith("/models/gemini-3.8-flash-tts:generateContent") and KEY not in url
     assert headers["x-goog-api-key"] == KEY
-    assert spoken(post.calls[0]) == GEMINI_PROMPTS["n"] + " إزيك؟"  # vowel marks removed
+    assert spoken(post.calls[0]) == GEMINI_PROMPTS["n"] + " إزيِك؟"  # only the mark that says who it's for
     config = body["generationConfig"]
     assert config["responseModalities"] == ["AUDIO"]
     assert config["speechConfig"]["languageCode"] == "ar-EG"
@@ -514,7 +514,7 @@ def test_gemini_keeps_punctuation_and_quotes():
 def test_gemini_slow_prompt_and_style():
     post = FakePost(gemini_ok(wav_bytes()))
     gemini(post)(Clip("p/x", "إزيِّك؟", "Leda", "el", "a seven-year-old girl"), "s")
-    assert spoken(post.calls[0]) == GEMINI_PROMPTS["s"].rstrip(":") + ". Sound like a seven-year-old girl: إزيك؟"
+    assert spoken(post.calls[0]) == GEMINI_PROMPTS["s"].rstrip(":") + ". Sound like a seven-year-old girl: إزيِك؟"
 
 
 def test_gemini_decodes_wav_and_pcm():
@@ -887,7 +887,7 @@ def test_gemini_strict_request_sends_the_line_alone_with_style_on_the_side():
     [turn] = body["input"]
     assert turn["type"] == "user_input"
     [text] = turn["content"]
-    assert text["type"] == "text" and text["text"] == "إزيك؟"  # the line alone, vowel marks removed
+    assert text["type"] == "text" and text["text"] == "إزيِك؟"  # the line alone, with only the mark that says who it's for
     [meta] = text["annotations"]
     assert meta["type"] == "speech_metadata"
     assert meta["style"] == GEMINI_PROMPTS["n"].rstrip(":") + ". Sound like a seven-year-old girl"
@@ -958,3 +958,42 @@ def test_prompt_wording_is_pinned_so_no_clip_is_remade_by_accident():
     # Changing GEMINI_PROMPTS or ELEVEN_CUES changes every clip's fingerprint: the next run remakes all of
     # them (over 200 lines, several days of Gemini's limit). Change this pin only on purpose.
     assert make_audio.PIPELINE == "v3 gemini-3.8-flash-tts takes=2 wording=d3e10107"
+
+
+# ---------------------------------------------------------------- marks the voice needs, and a dropped "t"
+
+
+def test_only_the_marks_that_say_who_its_for_are_sent():
+    from make_audio import voice_line
+
+    assert voice_line("ده نورِك") == "ده نورِك"  # nourek, not nourak
+    assert voice_line("إزيَّك؟") == "إزيَك؟"
+    assert voice_line("وإنتَ، عامل إيه؟") == "وإنتَ، عامل إيه؟"
+    assert voice_line("يسلّمِك يا سلّمي") == "يسلمِك يا سلمي"
+    assert voice_line("شكراً! نوّرتي! كِتاب") == "شكرا! نورتي! كتاب"
+
+
+def hiss_then(gap, rate=RATE):
+    """A vowel, a "sh" (hiss), then a vowel, with this many seconds of silence before the last vowel."""
+    t = lambda n: np.arange(int(n * rate)) / rate  # noqa: E731
+    vowel = 0.5 * np.sin(2 * np.pi * 220 * t(0.3))
+    noise = np.random.default_rng(1).normal(0, 1, int(0.15 * rate))
+    hiss = np.diff(noise, prepend=0) * 0.15
+    return np.concatenate([vowel, hiss, np.zeros(int(gap * rate)), vowel]).astype(np.float32)
+
+
+def test_a_t_after_sh_leaves_a_gap():
+    from make_audio import says_sht
+
+    assert says_sht(hiss_then(0.07), RATE, "وحشتيني")
+    assert not says_sht(hiss_then(0), RATE, "وحشتيني")
+    assert says_sht(hiss_then(0), RATE, "أهلا")  # no "sht" in the line: nothing to check
+
+
+def test_a_take_that_drops_the_t_is_retried():
+    from make_audio import _gemini_take
+
+    takes = [hiss_then(0), hiss_then(0.07)]
+    clip = Clip("p/u1-x", "وحشتيني", "V", "F")
+    wav, _, _ = _gemini_take(clip, lambda *a, **k: (takes.pop(0), RATE), "n", 2, log=quiet)
+    assert takes == [] and len(wav) == len(hiss_then(0.07))
