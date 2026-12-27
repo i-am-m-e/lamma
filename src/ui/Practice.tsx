@@ -143,7 +143,7 @@ export function StrengthChip({ stage }: { stage: number }) {
 }
 
 const HINTS: Record<Q['kind'], string> = {
-  listen: 'Tip: play it as often as you like. Tap again straight away to hear it slower.',
+  listen: 'Tip: play it as often as you like. Choose Slow to hear it slower.',
   read: 'Tip: tap any Arabic word to see what it means.',
   toArabic: 'Tip: read each choice to the end. Endings change for a woman, a man or a group.',
   whoTo: 'Tip: the ending changes for a woman, a man or a group.',

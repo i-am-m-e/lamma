@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Check, Gauge, Sparkles, User, Users, Volume2, X } from 'lucide-preact';
 import type { Speed } from '../audio/clips';
-import { forgetReplay, playClip, playingClip, watchPlaying } from '../audio/player';
+import { play, playingClip, watchPlaying } from '../audio/player';
 import type { Audience } from '../content/types';
 import { useApp } from './ctx';
 
@@ -85,7 +85,7 @@ interface PlayProps {
   label?: string;
 }
 
-/** A round speaker button; sound bars while its clip plays. A second tap soon after plays it slow. */
+/** A round speaker button; sound bars while its clip plays. Every tap plays at her chosen speed. */
 export function PlayButton({ clip, speed, size = 'big', label = 'Play' }: PlayProps) {
   const { progress } = useApp();
   const playing = usePlaying(clip);
@@ -95,7 +95,7 @@ export function PlayButton({ clip, speed, size = 'big', label = 'Play' }: PlayPr
       class={`play ${size}`}
       data-playing={playing ? '' : undefined}
       aria-label={label}
-      onClick={() => void playClip(clip, speed ?? progress.settings.speed)}
+      onClick={() => void play(clip, speed ?? progress.settings.speed)}
     >
       {playing ? (
         <span class="bars" aria-hidden="true">
@@ -115,10 +115,7 @@ export const SPEED_LABEL: Record<Speed, string> = { n: 'Natural', s: 'Slow' };
 /** Her speed setting, and a setter that saves it: the speed she last chose is used everywhere. */
 export function useSpeed(): [Speed, (s: Speed) => void] {
   const { progress, update } = useApp();
-  const set = (speed: Speed) => {
-    forgetReplay();
-    update((p) => ({ ...p, settings: { ...p.settings, speed } }));
-  };
+  const set = (speed: Speed) => update((p) => ({ ...p, settings: { ...p.settings, speed } }));
   return [progress.settings.speed, set];
 }
 
