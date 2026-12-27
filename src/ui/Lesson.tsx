@@ -17,7 +17,7 @@ import { useApp } from './ctx';
 import { nextLesson } from './Home';
 import { LeaveSheet, LessonHeader, MainButton, SecondButton } from './kit';
 import { PhraseCard } from './PhraseCard';
-import { Feedback, Practice, QuestionView, type Answered, type PracticeResult } from './Practice';
+import { Feedback, Practice, QuestionView, useNudge, type Answered, type PracticeResult } from './Practice';
 import { chime } from './sfx';
 import { Summary, type Chip } from './Summary';
 
@@ -67,6 +67,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
   const [at, setAt] = useState(saved?.at ?? 0);
   const [known, setKnown] = useState<string[]>(saved?.known ?? []);
   const [checked, setChecked] = useState<Answered | null>(null);
+  const nudge = useNudge();
   const [asking, setAsking] = useState(false);
   const [done, setDone] = useState<LessonDone | null>(null);
   const [drill, setDrill] = useState<Q[] | null>(null);
@@ -173,6 +174,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
           before={steps.length}
           place={saved?.practice}
           onPlace={(p) => keep(steps.length, p)}
+          nudge={nudge}
         />
         {sheet}
       </main>
@@ -208,7 +210,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
             onAnswer={(correct) => {
               if (checked) return;
               chime(correct, progress.settings.sfx);
-              setChecked({ q: step.q, correct, missed: [], run: 0, retry: false });
+              setChecked({ q: step.q, correct, missed: [], run: 0, retry: false, nudge: nudge(step.q, correct) });
             }}
           />
           {checked && <Feedback a={checked} onContinue={next} />}

@@ -260,7 +260,7 @@ test('a listening question hides the Arabic until she answers, and Check waits f
   expect(screen.getAllByText(phrase.ar).length).toBeGreaterThan(0);
 });
 
-test('a wrong answer keeps her pick in view and plays the right answer slowly', async () => {
+test('a wrong answer keeps her pick in view and plays the right answer at her speed (slow to begin with)', async () => {
   const steps = lessonSteps(l1, c, mulberry32(8));
   const check = steps[2].kind === 'check' ? steps[2].q : null;
   if (check?.kind !== 'listen') throw new Error('expected a listening question');
@@ -277,6 +277,29 @@ test('a wrong answer keeps her pick in view and plays the right answer slowly', 
   expect(choices[wrong].className).toMatch(/\bwrong\b/);
   expect(choices[check.answer].className).toMatch(/\bright\b/);
   expect(FakeAudio.played.at(-1)).toMatch(new RegExp(`p/${check.phraseId}\\.s\\.mp3$`));
+});
+
+test('a miss in a quick check and one in the practice round add up to a nudge on the Slow button', () => {
+  let seed = 1;
+  const first = () => buildLessonQuestions(l1, c, [], mulberry32(seed), { typing: false })[0];
+  while (!CHOICE_KINDS.includes(first().kind)) seed++;
+  const p = defaultProgress();
+  renderWithApp(<LessonScreen lessonId="u1l1" seed={seed} />, { content: c, progress: { ...p, settings: { ...p.settings, speed: 'n' } } });
+  const nudged = () => screen.getByRole('button', { name: 'Play the answer slowly' }).classList.contains('nudge');
+  let missed = false;
+  for (const step of lessonSteps(l1, c, mulberry32(seed + 1))) {
+    if (step.kind === 'teach') {
+      fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
+      continue;
+    }
+    pick(step.q, missed);
+    if (!missed) expect(nudged()).toBe(false);
+    missed = true;
+    next();
+  }
+  expect(missed).toBe(true);
+  pick(first(), false);
+  expect(nudged()).toBe(true);
 });
 
 test('the first question of each kind shows a one-line tip, once', () => {

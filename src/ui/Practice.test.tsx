@@ -1,5 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/preact';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
@@ -25,6 +25,18 @@ const BUILD: Q = {
   answer: ['ده', 'نورك'],
 };
 const READ: Q = { kind: 'read', phraseId: 'u1-hamdulillah', options: ['Thank God (I\'m fine)', 'Welcome', 'Hi'], answer: 0 };
+
+class FakeAudio extends EventTarget {
+  static played: string[] = [];
+  src = '';
+  play() {
+    FakeAudio.played.push(this.src);
+    return Promise.resolve();
+  }
+  pause() {}
+}
+beforeAll(() => vi.stubGlobal('Audio', FakeAudio));
+afterAll(() => vi.unstubAllGlobals());
 
 let scrolls: unknown[][];
 beforeEach(() => {
@@ -91,6 +103,54 @@ test('each new lesson card opens at the top of the page', () => {
   scrolls = [];
   fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
   expect(scrolls).toContainEqual([0, 0]);
+});
+
+// ---------------------------------------------------------------- a wrong answer's audio
+
+function atSpeed(speed: 'n' | 's') {
+  const p = defaultProgress();
+  return { ...p, settings: { ...p.settings, speed } };
+}
+
+/** Picks a choice on the read question and checks it. */
+function answerRead(right: boolean) {
+  fireEvent.click(within(screen.getByRole('group', { name: 'Choices' })).getAllByRole('button')[right ? 0 : 1]);
+  FakeAudio.played = [];
+  fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+}
+const carryOn = () => fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+const slowButton = () => screen.queryByRole('button', { name: 'Play the answer slowly' });
+const nudged = () => slowButton()!.classList.contains('nudge');
+
+test('after a wrong answer the right one plays at her chosen speed; Slow plays it slowly just once', async () => {
+  const app = renderWithApp(<Practice questions={[READ, READ]} onFinish={() => {}} onQuit={() => {}} />, { content: c, progress: atSpeed('n') });
+  answerRead(false);
+  await Promise.resolve();
+  expect(FakeAudio.played).toEqual([expect.stringMatching(/p\/u1-hamdulillah\.n\.mp3$/)]);
+  fireEvent.click(screen.getByRole('button', { name: 'Play the answer' }));
+  expect(FakeAudio.played.at(-1)).toMatch(/\.n\.mp3$/);
+  fireEvent.click(slowButton()!);
+  expect(FakeAudio.played.at(-1)).toMatch(/\.s\.mp3$/);
+  expect(app.progress().settings.speed).toBe('n');
+});
+
+test('with Slow chosen, the answer plays slowly and needs no second button', async () => {
+  renderWithApp(<Practice questions={[READ, READ]} onFinish={() => {}} onQuit={() => {}} />, { content: c, progress: atSpeed('s') });
+  answerRead(false);
+  await Promise.resolve();
+  expect(FakeAudio.played).toEqual([expect.stringMatching(/\.s\.mp3$/)]);
+  expect(slowButton()).toBeNull();
+});
+
+test('every second miss nudges the Slow button; right answers in between do not reset it', () => {
+  renderWithApp(<Practice questions={[READ, READ, READ, READ, READ]} onFinish={() => {}} onQuit={() => {}} />, { content: c, progress: atSpeed('n') });
+  const seen: boolean[] = [];
+  for (const right of [false, true, false, false, false]) {
+    answerRead(right);
+    if (!right) seen.push(nudged());
+    carryOn();
+  }
+  expect(seen).toEqual([false, true, false, true]);
 });
 
 // ---------------------------------------------------------------- typing
