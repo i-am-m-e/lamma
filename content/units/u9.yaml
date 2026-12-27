@@ -5,6 +5,9 @@
 n: 9
 title: Blessings and their replies
 titleAr: المباركات وردودها
+canDo:
+  text: Give blessings and answer them
+  phrase: u9-allah-yebarek-feeki
 lessons:
   - title: Congratulations!
     phrases:

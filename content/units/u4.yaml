@@ -4,6 +4,9 @@
 n: 4
 title: At the table
 titleAr: على السفرة
+canDo:
+  text: Get through a family meal, and say you're full
+  phrase: u4-shbe3t
 lessons:
   - title: Come and eat
     phrases:

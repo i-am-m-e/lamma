@@ -4,6 +4,9 @@
 n: 3
 title: Numbers
 titleAr: الأرقام
+canDo:
+  text: Count, ask prices and tell the time
+  phrase: u3-es-sa3a-kam
 lessons:
   - title: One to five
     phrases:

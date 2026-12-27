@@ -72,6 +72,7 @@ export function buildContent(castYaml: string, unitYamls: string[], renamedYaml 
       n,
       title: str(raw.title),
       titleAr: str(raw.titleAr),
+      ...(raw.canDo ? { canDo: { text: str(raw.canDo.text), phrase: str(raw.canDo.phrase) } } : {}),
       lessons: [],
       glossary: [],
     };
@@ -209,6 +210,10 @@ export function validateContent(c: Content, clipIndex?: Set<string>): string[] {
   }
 
   for (const unit of c.units) {
+    if (unit.canDo) {
+      if (!unit.canDo.text.trim()) problems.push(`unit ${unit.n}: empty can-do line`);
+      if (c.phrases[unit.canDo.phrase]?.unit !== unit.n) problems.push(`unit ${unit.n}: can-do phrase ${unit.canDo.phrase} is not in the unit`);
+    }
     const d = unit.dialogue;
     if (!d) continue;
     for (const line of d.lines) {

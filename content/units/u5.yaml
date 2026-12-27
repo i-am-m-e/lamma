@@ -4,6 +4,9 @@
 n: 5
 title: Talking with the kids
 titleAr: مع الولاد
+canDo:
+  text: Play and chat with the kids
+  phrase: u5-yalla-nel3ab
 lessons:
   - title: Come here!
     phrases:

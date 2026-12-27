@@ -24,7 +24,7 @@ function fakeStorage(raw: string | null): Storage {
 }
 
 test('default settings', () => {
-  expect(defaultProgress().settings).toEqual({ name: '', helper: 'always', speed: 's', sfx: true, typing: true, checking: false, welcomed: false, calm: false });
+  expect(defaultProgress().settings).toEqual({ name: '', helper: 'always', speed: 's', sfx: true, typing: true, checking: false, welcomed: false, calm: false, startUnit: 1 });
   expect(defaultProgress().seen).toEqual({});
 });
 
@@ -242,3 +242,12 @@ function addDaysFrom(day: string, n: number): string {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
+
+test('the starting unit is kept, and anything but a whole number from 1 falls back to 1', () => {
+  const saved = (startUnit: unknown) => {
+    const p = defaultProgress();
+    return loadProgress(fakeStorage(JSON.stringify({ ...p, settings: { ...p.settings, startUnit } }))).settings.startUnit;
+  };
+  expect(saved(3)).toBe(3);
+  for (const bad of [0, -1, 2.5, '3', undefined]) expect(saved(bad)).toBe(1);
+});

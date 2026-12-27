@@ -4,6 +4,9 @@
 n: 6
 title: What did you do?
 titleAr: عملتي إيه؟
+canDo:
+  text: Talk about what you did
+  phrase: u6-ro7ti-fein
 lessons:
   - title: What did you do today?
     phrases:

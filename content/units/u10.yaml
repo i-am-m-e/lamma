@@ -4,6 +4,9 @@
 n: 10
 title: Calls with Tata
 titleAr: مكالمة مع تاتا
+canDo:
+  text: Chat on a phone or video call
+  phrase: u10-sam3ani
 lessons:
   - title: Can you hear me?
     phrases:

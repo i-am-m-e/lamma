@@ -14,19 +14,19 @@ afterEach(() => {
   location.hash = '';
 });
 
-test('first open: the welcome explains the three steps and Start opens lesson 1', () => {
+test('first open: the welcome says what Lamma is for, and Ready goes to the starting choices', () => {
   const app = renderWithApp(<Welcome />, { content: c });
-  for (const step of ['Hear it', 'Practise it', 'Review it']) expect(screen.getByText(step)).toBeTruthy();
+  expect(screen.getByText(/so you can join in at the table/)).toBeTruthy();
   fireEvent.input(screen.getByLabelText(/What should we call you/), { target: { value: ' Sam ' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Start the first lesson' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Ready to start? Yalla!' }));
   expect(app.progress().settings.welcomed).toBe(true);
   expect(app.progress().settings.name).toBe('Sam');
-  expect(location.hash).toBe('#/lesson/u1l1');
+  expect(location.hash).toBe('#/start');
 });
 
 test('the name is optional', () => {
   const app = renderWithApp(<Welcome />, { content: c });
-  fireEvent.click(screen.getByRole('button', { name: 'Start the first lesson' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Ready to start? Yalla!' }));
   expect(app.progress().settings.welcomed).toBe(true);
   expect(app.progress().settings.name).toBe('');
 });

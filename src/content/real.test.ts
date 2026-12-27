@@ -52,6 +52,10 @@ describe('what is live on the site', () => {
     expect(validateContent(live)).toEqual([]);
   });
 
+  test('every unit has a can-do line for the starting-point checklist', () => {
+    expect(units.filter((u) => !u.canDo).map((u) => u.n)).toEqual([]);
+  });
+
   test('every live phrase and dialogue line has both audio files', () => {
     expect(validateContent(live, clipsOnDisk()).filter((p) => p.startsWith('missing audio'))).toEqual([]);
   });

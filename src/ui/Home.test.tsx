@@ -150,3 +150,27 @@ test('review everything: any time she has learned phrases, even with nothing due
   home(defaultProgress());
   expect(screen.queryByRole('link', { name: /Review everything/ })).toBeNull();
 });
+
+describe('all lessons', () => {
+  const two = buildContent(castYaml, [miniYaml, plainUnitYaml(2, 3)]);
+  const card = () => screen.getByRole('region', { name: 'All lessons' });
+  const hrefs = () => [...card().querySelectorAll('a')].map((a) => a.getAttribute('href'));
+
+  test('every lesson and chat of every unit opens from Home, even before she has started', () => {
+    home(defaultProgress(), two);
+    const lessons = two.units.flatMap((u) => [...u.lessons.map((l) => `#/lesson/${l.id}`), ...(u.dialogue ? [`#/dialogue/${u.n}`] : [])]);
+    expect(lessons.length).toBeGreaterThan(3);
+    expect(hrefs()).toEqual([...lessons, '#/start/check']);
+    expect(within(card()).getByRole('link', { name: 'Find my starting point' })).toBeTruthy();
+  });
+
+  test('each unit is a closed row saying how many of its lessons are done', () => {
+    home(withProgress({ lessonsDone: { u1l1: TODAY } }), two);
+    expect(within(card()).getByText('1 of 3 done')).toBeTruthy();
+    const units = [...card().querySelectorAll('details')];
+    expect(units.map((d) => d.open)).toEqual([false, false]);
+    expect(units.map((d) => d.querySelector('summary')!.textContent)).toEqual(['Unit 1 · The greeting round1/2', 'Unit 2 · Many words0/1']);
+    expect(card().querySelector('a[href="#/lesson/u1l1"]')!.getAttribute('aria-label')).toBe('Lesson 1: Arriving, done');
+    expect(card().querySelector('a[href="#/lesson/u1l2"]')!.getAttribute('aria-label')).toBe('Lesson 2: The welcome, up next');
+  });
+});

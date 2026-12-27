@@ -5,6 +5,9 @@
 n: 1
 title: The greeting round
 titleAr: السلام والكلام
+canDo:
+  text: Greet people and say goodbye
+  phrase: u1-ezzayek
 lessons:
   - title: Arriving
     phrases:

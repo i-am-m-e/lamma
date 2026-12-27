@@ -8,14 +8,17 @@ import { GLASS_XP, streak } from '../domain/streak';
 import { loadPlace } from '../practice/place';
 import { todaysList, waitingCount } from '../practice/today';
 import { storage } from '../state';
-import { PlayButton } from './kit';
+import { ChevronRight, PlayButton } from './kit';
+import { LessonRows } from './LessonRows';
 import { artUrl } from './Prizes';
 import { nextBack } from './Review';
 import { SugarCubes, TeaGlass } from './TeaGlass';
 
-/** The first lesson not done yet, in unit order. */
+/** The first lesson not done yet, from her starting unit on, then in the units she skipped. */
 export function nextLesson(c: Content, p: Progress): Lesson | null {
-  for (const u of c.units) for (const l of u.lessons) if (!(l.id in p.lessonsDone)) return l;
+  const from = p.settings.startUnit;
+  const order = [...c.units.filter((u) => u.n >= from), ...c.units.filter((u) => u.n < from)];
+  for (const u of order) for (const l of u.lessons) if (!(l.id in p.lessonsDone)) return l;
   return null;
 }
 
@@ -30,7 +33,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /**
  * Today (design note): the review first, inside today's tea card; then how strong her phrases
- * are, today's phrase and the sufra. The lessons themselves live on the Lessons tab.
+ * are, today's phrase and the sufra. Every lesson opens from here too, unit by unit.
  */
 export function Home({ content, progress, today }: { content: Content; progress: Progress; today: Day }) {
   const next = nextLesson(content, progress);
@@ -77,6 +80,8 @@ export function Home({ content, progress, today }: { content: Content; progress:
         resume={next ? loadPlace(storage(), next.id, content) !== null : false}
         reviewLine={reviewLine(content, progress, today, waiting)}
       />
+
+      <AllLessons content={content} progress={progress} next={next} />
 
       {learned.length > 0 && <PhrasesCard content={content} progress={progress} today={today} learned={learned.length} />}
 
@@ -136,6 +141,39 @@ function TeaCard({ xp, streak, cubes, listed, next, resume, reviewLine }: TeaPro
           listed === 0 && <p class="tea-more">Today's review: {reviewLine}</p>
         )}
       </div>
+    </section>
+  );
+}
+
+/** Every unit, closed to one row each so Home stays short; a tap shows its lessons and chat. */
+function AllLessons({ content, progress, next }: { content: Content; progress: Progress; next: Lesson | null }) {
+  const done = (ls: Lesson[]) => ls.filter((l) => l.id in progress.lessonsDone).length;
+  const all = content.units.flatMap((u) => u.lessons);
+  return (
+    <section class="card all-lessons" aria-labelledby="all-lessons-title">
+      <div class="card-head">
+        <h2 id="all-lessons-title">All lessons</h2>
+        <span class="sub">
+          {done(all)} of {all.length} done
+        </span>
+      </div>
+      {content.units.map((u) => (
+        <details key={u.n}>
+          <summary>
+            <span class="unit-name">
+              Unit {u.n} · {u.title}
+            </span>
+            <span class="unit-count">
+              {done(u.lessons)}/{u.lessons.length}
+            </span>
+            <ChevronRight aria-hidden="true" />
+          </summary>
+          <LessonRows unit={u} content={content} progress={progress} next={next} />
+        </details>
+      ))}
+      <a class="text-link" href="#/start/check">
+        Find my starting point
+      </a>
     </section>
   );
 }

@@ -4,6 +4,9 @@
 n: 8
 title: Feelings and opinions
 titleAr: مشاعر وآراء
+canDo:
+  text: Say how you feel and what you think
+  phrase: u8-ra2yek-eh
 lessons:
   - title: What's wrong?
     phrases:
