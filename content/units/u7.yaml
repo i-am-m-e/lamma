@@ -349,6 +349,7 @@ glossary:
 dialogue:
   id: u7-dlg
   title: Plans with Khalto Samia
+  scene: "You're making plans with Khalto Samia for tomorrow and for Friday."
   lines:
     - id: l01
       speaker: samia

@@ -409,6 +409,7 @@ glossary:
 dialogue:
   id: u4-dlg
   title: Molokhia at Khalto Samia's
+  scene: "You're having lunch at Khalto Samia's. She won't let you leave hungry."
   lines:
     - id: l01
       speaker: samia

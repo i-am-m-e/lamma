@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
@@ -90,7 +90,7 @@ function next() {
 }
 
 test('a perfect first lesson: marked done, a card per phrase due in 2 days, and the full XP', () => {
-  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7), { typing: false });
   const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
   learn();
   qs.forEach((q, i) => {
@@ -110,7 +110,7 @@ test('a perfect first lesson: marked done, a card per phrase due in 2 days, and 
 });
 
 test('"I know this one" on a new card starts that phrase with a long gap; the others start as usual, and a lesson left partway keeps it', () => {
-  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7), { typing: false });
   const first = teachingItems(l1, c)[0].filter((id) => l1.phraseIds.includes(id));
   const one = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
   fireEvent.click(screen.getByRole('button', { name: 'I know this one' }));
@@ -129,8 +129,8 @@ test('"I know this one" on a new card starts that phrase with a long gap; the ot
 
 test('a wrong answer shows the right one, and the question comes back at the end marked "Again"', () => {
   let seed = 1;
-  while (!CHOICE_KINDS.includes(buildLessonQuestions(l1, c, [], mulberry32(seed))[0].kind)) seed++;
-  const qs = buildLessonQuestions(l1, c, [], mulberry32(seed));
+  while (!CHOICE_KINDS.includes(buildLessonQuestions(l1, c, [], mulberry32(seed), { typing: false })[0].kind)) seed++;
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(seed), { typing: false });
   const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={seed} />, { content: c });
   learn();
 
@@ -161,7 +161,7 @@ test('a lesson mixes in phrases she knows (due ones first) and grades them too',
     },
   };
   const known = ['u1-ezzayak', 'u1-hamdulillah', 'u1-ezzayek'];
-  const qs = buildLessonQuestions(l2, c, known, mulberry32(5));
+  const qs = buildLessonQuestions(l2, c, known, mulberry32(5), { typing: false });
   const app = renderWithApp(<LessonScreen lessonId="u1l2" seed={5} />, { content: c, progress });
   learn();
   for (const q of qs) {
@@ -195,7 +195,7 @@ test('the summary shows the perfect bonus only when there were no mistakes', () 
 });
 
 test('a lesson finished after midnight credits the day it finished', () => {
-  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7), { typing: false });
   let day = TODAY;
   const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c, now: () => day });
   learn();
@@ -290,8 +290,8 @@ test('the first question of each kind shows a one-line tip, once', () => {
 /** Runs lesson 1 with the first question missed once. */
 function lessonWithOneMiss() {
   let seed = 1;
-  while (!CHOICE_KINDS.includes(buildLessonQuestions(l1, c, [], mulberry32(seed))[0].kind)) seed++;
-  const qs = buildLessonQuestions(l1, c, [], mulberry32(seed));
+  while (!CHOICE_KINDS.includes(buildLessonQuestions(l1, c, [], mulberry32(seed), { typing: false })[0].kind)) seed++;
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(seed), { typing: false });
   const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={seed} />, { content: c });
   learn();
   pick(qs[0], false);
@@ -351,7 +351,7 @@ test('leaving partway and opening the lesson again carries on from the same card
 });
 
 test('answers in the practice round survive leaving: same questions, and mistakes and runs still count', () => {
-  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7), { typing: false });
   const first = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
   learn();
   pick(qs[0], false);
@@ -383,7 +383,7 @@ test('a lesson left on its first card, with nothing done, keeps no place', () =>
 });
 
 test('closed after the last answer but before Continue: reopening finishes the lesson', () => {
-  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7), { typing: false });
   const first = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c });
   learn();
   for (const [i, q] of qs.entries()) {
@@ -399,7 +399,7 @@ test('closed after the last answer but before Continue: reopening finishes the l
 
 test('a lesson that makes a 7-day streak shows the new achievement', () => {
   const week = Object.fromEntries(['2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'].map((d) => [d, 25]));
-  const qs = buildLessonQuestions(l1, c, [], mulberry32(7));
+  const qs = buildLessonQuestions(l1, c, [], mulberry32(7), { typing: false });
   const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c, progress: { ...defaultProgress(), xpByDay: week } });
   learn();
   for (const q of qs) {
@@ -411,4 +411,19 @@ test('a lesson that makes a 7-day streak shows the new achievement', () => {
   expect(screen.getByRole('heading', { name: 'A postcard from Alexandria' })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Keep it' }).getAttribute('href')).toBe('#/lesson/u1l2');
   expect(app.progress().badges.week).toBe(TODAY);
+});
+
+test('a lesson asks her to type only once she has turned typing on', () => {
+  const kinds = (typing: boolean) => {
+    const progress = defaultProgress();
+    progress.settings.typing = typing;
+    renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c, progress });
+    fireEvent.click(screen.getByRole('button', { name: 'Got it, next' }));
+    const kinds = loadPlace(localStorage, 'u1l1', c)!.questions.map((q) => q.kind);
+    cleanup();
+    localStorage.clear();
+    return kinds;
+  };
+  expect(kinds(false)).not.toContain('type');
+  expect(kinds(true)).toContain('type');
 });

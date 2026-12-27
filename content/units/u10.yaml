@@ -365,6 +365,7 @@ glossary:
 dialogue:
   id: u10-dlg
   title: A video call with Tata
+  scene: "You're on a video call with Tata, and the connection isn't great."
   lines:
     - id: l01
       speaker: tata

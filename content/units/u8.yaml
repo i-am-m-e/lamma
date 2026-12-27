@@ -298,6 +298,7 @@ glossary:
 dialogue:
   id: u8-dlg
   title: Hawawshi with Mai
+  scene: "You're out with Mai, and you're getting hungry."
   lines:
     - id: l01
       speaker: mai

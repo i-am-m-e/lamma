@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { expect, test, vi } from 'vitest';
 import { defaultProgress, exportProgress, type Progress } from '../domain/progress';
 import type { Sync, SyncState, UseCodeResult } from '../sync/sync';
@@ -83,12 +83,16 @@ test('there is no speaking practice setting yet', () => {
   expect(screen.queryByText(/Speaking/)).toBeNull();
 });
 
-test('typing questions can be turned off and on', () => {
+test('typing questions can be turned on and off, and choosing here answers the offer on Home', () => {
   const { now } = setup();
-  const box = screen.getByLabelText(/Typing questions/) as HTMLInputElement;
-  expect(box.checked).toBe(true);
+  const box = screen.getByRole('checkbox', { name: /Typing questions/ }) as HTMLInputElement;
+  expect(box.checked).toBe(false);
   fireEvent.click(box);
-  expect(now().settings.typing).toBe(false);
+  expect(now().settings).toMatchObject({ typing: true, typingAsked: true });
+  cleanup();
+  const later = setup(now());
+  fireEvent.click(screen.getByRole('checkbox', { name: /Typing questions/ }));
+  expect(later.now().settings).toMatchObject({ typing: false, typingAsked: true });
 });
 
 test('reduce motion can be turned on, to keep the glass, dishes and cards still', () => {

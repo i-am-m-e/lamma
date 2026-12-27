@@ -522,6 +522,7 @@ glossary:
 dialogue:
   id: u1-dlg
   title: Lunch at Tata's
+  scene: "You've just arrived at Tata's, and lunch is nearly ready. Hany and Farida are here too."
   lines:
     - id: l01
       speaker: tata

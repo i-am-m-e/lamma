@@ -5,7 +5,7 @@ import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
 import { defaultProgress } from '../domain/progress';
 import { DIALOGUE_XP } from '../domain/streak';
-import { DialogueScreen, TYPING_MS } from './Dialogue';
+import { DialogueScreen, SCENE_MS, TYPING_MS } from './Dialogue';
 import { renderWithApp } from './testing';
 
 /** Plays instantly: each clip "ends" right after it starts. */
@@ -167,4 +167,18 @@ test('the chat that finishes a unit and fills the glass: the full glass, then th
   expect(screen.getByRole('heading', { name: 'A new dish for your sufra!' })).toBeTruthy();
   expect(screen.getByRole('img', { name: 'Koshari' })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Put it on the table' }).getAttribute('href')).toBe('#/sufra/dish-koshari');
+});
+
+test('a chat opens with its scene and who is there, before anyone speaks', async () => {
+  const set = structuredClone(longer);
+  set.units[0].dialogue!.scene = "You've just arrived at Tata's.";
+  renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: set });
+  const scene = screen.getByRole('region', { name: 'The scene' });
+  expect(within(scene).getByText("You've just arrived at Tata's.")).toBeTruthy();
+  expect(within(within(scene).getByRole('list', { name: 'In this chat' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['TTata']);
+  expect(screen.queryByRole('status', { name: 'Tata is typing' })).toBeNull();
+  await wait(SCENE_MS + 10);
+  expect(screen.getByRole('status', { name: 'Tata is typing' })).toBeTruthy();
+  await wait();
+  expect(within(chat()).getByText("You've brightened the place!")).toBeTruthy();
 });

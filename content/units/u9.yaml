@@ -321,6 +321,7 @@ glossary:
 dialogue:
   id: u9-dlg
   title: Eid morning at Tata's
+  scene: "It's Eid morning at Tata's. Youssef and Khalto Samia are here too."
   lines:
     - id: l01
       speaker: tata

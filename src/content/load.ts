@@ -110,6 +110,7 @@ export function buildContent(castYaml: string, unitYamls: string[], renamedYaml 
         id: str(d.id),
         unit: n,
         title: str(d.title),
+        ...(d.scene ? { scene: str(d.scene) } : {}),
         lines: (list(d.lines) as any[]).map((l) => ({
           id: str(l?.id),
           speaker: str(l?.speaker) as CharacterId,

@@ -105,6 +105,7 @@ describe('units 1–10 content', () => {
     for (const u of units) {
       const d = u.dialogue!;
       expect(d, `unit ${u.n}`).toBeDefined();
+      expect(d.scene, `unit ${u.n} scene`).toMatch(/^[A-Z].{20,120}\.$/);
       expect(d.lines.length).toBeGreaterThanOrEqual(10);
       expect(d.lines.length).toBeLessThanOrEqual(14);
       const mine = d.lines.filter((l) => l.speaker === 'me');
@@ -137,7 +138,7 @@ describe('units 1–10 content', () => {
     const texts: string[] = [];
     for (const p of Object.values(content.phrases)) texts.push(p.en, p.tr, p.note ?? '');
     for (const u of units) {
-      texts.push(u.title, u.dialogue!.title);
+      texts.push(u.title, u.dialogue!.title, u.dialogue!.scene ?? '');
       for (const l of u.dialogue!.lines) texts.push(l.en, l.tr, ...(l.wrong ?? []).map((w) => w.tr));
       for (const q of u.dialogue!.questions) texts.push(q.q, ...q.options);
       for (const g of u.glossary) texts.push(g.en, g.tr);

@@ -43,9 +43,11 @@ export function LessonsScreen() {
       ) : (
         <p class="all-done">Every lesson is done. Mabrook!</p>
       )}
-      {content.units.map((u) => (
-        <UnitSection key={u.n} unit={u} content={content} progress={progress} next={next} earned={earned} />
-      ))}
+      <div class="units">
+        {content.units.map((u) => (
+          <UnitSection key={u.n} unit={u} content={content} progress={progress} next={next} earned={earned} />
+        ))}
+      </div>
     </main>
   );
 }
