@@ -1,6 +1,7 @@
 /**
  * POST /v1/report {page, message, details, replyTo?}: passes a problem report to the owner's Google
  * script (worker/google/report-mail.gs), which emails it. The report itself is never stored here.
+ * Feedback comes the same way, as {kind: 'feedback', message, details, replyTo?}.
  *   204 sent · 400 · 413 · 429 too many today · 502 {"error":"unsent"} · 503 {"error":"off"} until it is set up
  */
 import { isEmail } from '../../src/email';
@@ -31,17 +32,18 @@ export async function report(request: Request, env: ReportEnv, now: number): Pro
 
   const body = await readJson(request);
   if (body === 'big') return answer(413);
+  const feedback = body?.kind === 'feedback';
   const page = text(body?.page, 200);
   const message = text(body?.message, 2000);
   const details = text(body?.details, 4000);
-  if (!body || !page || !message || !details) return invalid();
+  if (!body || !message || !details || !(feedback || (page && body.kind === undefined))) return invalid();
   const replyTo = body.replyTo === undefined ? null : text(body.replyTo, 254);
   if (body.replyTo !== undefined && !(replyTo && isEmail(replyTo))) return invalid();
 
   await limits.count(mine, now, 'report');
   await limits.count('reports', now, 'reports');
   const sent = await pass(env.REPORT_URL, {
-    subject: `Lamma problem: ${page.replace(/\s+/g, ' ')}`,
+    subject: feedback ? 'Lamma feedback' : `Lamma problem: ${page!.replace(/\s+/g, ' ')}`,
     body: `${message}\n\n${replyTo ? `Reply to: ${replyTo}` : 'No reply address was given.'}\n\n${details}`,
     ...(replyTo ? { replyTo } : {}),
   });

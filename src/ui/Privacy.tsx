@@ -27,8 +27,8 @@ export function PrivacyScreen() {
           app's key, locked). Lamma never sees your password.
         </li>
         <li>
-          To stop people guessing passwords or flooding the mailbox, Lamma counts sign-ups, username checks, wrong tries and
-          problem reports by internet address and username. Addresses are deleted within two days, and usernames after 30 days.
+          To stop people guessing passwords or flooding the mailbox, Lamma counts sign-ups, username checks, wrong tries,
+          problem reports and feedback by internet address and username. Addresses are deleted within two days, and usernames after 30 days.
         </li>
       </ul>
       <p>
@@ -39,7 +39,7 @@ export function PrivacyScreen() {
       <ul>
         <li>Cloudflare stores the online copy and the accounts. Its computers may be outside your country.</li>
         <li>
-          Problem reports go through Cloudflare, which doesn't keep them, to a Google mailbox. Only the person who runs Lamma
+          Problem reports and feedback go through Cloudflare, which doesn't keep them, to a Google mailbox. Only the person who runs Lamma
           reads them.
         </li>
         <li>GitHub hosts the app, and keeps visitors' internet addresses for security.</li>
@@ -54,7 +54,7 @@ export function PrivacyScreen() {
         <li>With an account: Settings, then Delete account.</li>
         <li>Without one: Settings, then Delete my online copy.</li>
         <li>On this phone: Settings, then Reset progress. Or remove the app and its website data.</li>
-        <li>A problem report you sent: write to the address below.</li>
+        <li>A problem report or feedback you sent: write to the address below.</li>
       </ul>
       <p>Deleting takes about a minute. Cloudflare can restore account records for up to 7 days; after that they're gone.</p>
       <a class="btn" href="#/settings">
@@ -69,6 +69,7 @@ export function PrivacyScreen() {
           Report a problem sends what you write, with the page, the words showing, your device and Lamma's version. Your name
           and username aren't sent, and your email address only if you add it. Nothing goes until you tap Send.
         </li>
+        <li>Share feedback, in Settings, works the same way. It sends what you write, your device and Lamma's version.</li>
         <li>
           Questions or problems? Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
         </li>

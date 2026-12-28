@@ -5,6 +5,7 @@ import { phoneAccount } from '../account';
 import { sync as phoneSync } from '../sync';
 import type { Sync } from '../sync/sync';
 import { ProgressCode } from './ProgressCode';
+import { ShareFeedback } from './Report';
 import { clearPlace } from '../practice/place';
 import { storage } from '../state';
 
@@ -193,6 +194,7 @@ export function Settings({ progress, update, today, sync = phoneSync, signOut = 
       <section class="field">
         <h2>About Lamma</h2>
         <small>The voices are computer-made (AI), so a word may sound a little off now and then.</small>
+        <ShareFeedback />
         <a class="btn quiet" href="#/privacy">
           Privacy
         </a>

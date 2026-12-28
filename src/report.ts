@@ -9,6 +9,9 @@ declare const __BUILD__: string;
 /** "Report a problem" on every page, for the first outside testers. Turn it off here after the trial. */
 export const REPORTS_ON = true;
 
+/** "Share feedback" in Settings. It has its own switch, so either can go without the other. */
+export const FEEDBACK_ON = true;
+
 /** The address made for Lamma. It is also in the privacy note. */
 export const CONTACT = 'endless.prairie.skies@gmail.com';
 
@@ -99,6 +102,9 @@ export function deviceName(ua: string, installed: boolean, width: number, height
   return [device, browser?.join(' '), installed && 'home-screen app', `${width} × ${height}`].filter(Boolean).join(', ');
 }
 
+/** What goes with feedback: only this. */
+export const feedbackText = (device: string): string => `Device: ${device}\nLamma version: ${VERSION}`;
+
 /** The details, as plain text. */
 export function reportText(r: Report): string {
   return [
@@ -121,15 +127,15 @@ export const MOST_WORDS = 2000;
 /** wait: too many reports today. unsent: anything else that kept it from going. */
 export type Sending = 'sent' | 'wait' | 'unsent';
 
-/** Sends a report through the store (worker/src/report.ts), which emails it. No name, username or sign-in goes with it. */
-export async function sendReport(url: string, r: Report, message: string, replyTo: string): Promise<Sending> {
+/** Through the store (worker/src/report.ts), which emails it. No name, username or sign-in goes with it. */
+async function send(url: string, what: { kind?: 'feedback'; page?: string; message: string; details: string }, replyTo: string): Promise<Sending> {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), 15_000);
   try {
     const res = await fetch(`${url}/v1/report`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ page: shortPage(r), message, details: reportText(r), ...(replyTo ? { replyTo } : {}) }),
+      body: JSON.stringify({ ...what, ...(replyTo ? { replyTo } : {}) }),
       signal: abort.signal,
     });
     return res.ok ? 'sent' : res.status === 429 ? 'wait' : 'unsent';
@@ -140,9 +146,20 @@ export async function sendReport(url: string, r: Report, message: string, replyT
   }
 }
 
+export const sendReport = (url: string, r: Report, message: string, replyTo: string) =>
+  send(url, { page: shortPage(r), message, details: reportText(r) }, replyTo);
+
+export const sendFeedback = (url: string, details: string, message: string, replyTo: string) =>
+  send(url, { kind: 'feedback', message, details }, replyTo);
+
+const mailTo = (subject: string, body: string) =>
+  `mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`;
+
 /** Opens her own email app with everything filled in, and what went wrong if she has written it. */
-export function reportMail(r: Report, message = ''): string {
-  const subject = `Lamma problem: ${shortPage(r)}`;
-  const body = `${message || 'What went wrong?\n\n'}\n\nThese details help find it. You can delete any of them.\n${reportText(r)}`;
-  return `mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`;
-}
+export const reportMail = (r: Report, message = ''): string =>
+  mailTo(
+    `Lamma problem: ${shortPage(r)}`,
+    `${message || 'What went wrong?\n\n'}\n\nThese details help find it. You can delete any of them.\n${reportText(r)}`,
+  );
+
+export const feedbackMail = (details: string, message = ''): string => mailTo('Lamma feedback', `${message}\n\n${details}`);

@@ -170,6 +170,43 @@ test('when it can\'t be sent and there is no email app, it can be copied, words 
   expect(screen.getByRole('status').textContent).toContain(CONTACT);
 });
 
+test('Share feedback in Settings sends her words, her device and the version, and nothing about the page', async () => {
+  open('#/settings');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Share feedback' }));
+  const box = screen.getByRole('dialog', { name: 'Share feedback' });
+  expect(sendButton().disabled).toBe(true);
+  type(screen.getByRole('textbox', { name: 'What would you like to say?' }), ' I love the riddles. ');
+  const shown = box.querySelector('details pre')!.textContent!;
+  fireEvent.click(sendButton());
+  await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Thank you/));
+  expect(sent()).toEqual([{ kind: 'feedback', message: 'I love the riddles.', details: shown }]);
+  expect(shown).toMatch(/^Device: .+\nLamma version: .+$/);
+  expect(JSON.stringify(sent())).not.toMatch(/Zanzibar|secretuser|settings/i);
+  fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('feedback that can\'t be sent stays, and goes into her own email', async () => {
+  answer = () => Promise.reject(new Error('offline'));
+  open('#/settings');
+  fireEvent.click(screen.getByRole('button', { name: 'Share feedback' }));
+  type(screen.getByRole('textbox', { name: 'What would you like to say?' }), 'More riddles please.');
+  type(address(), 'mai@example.com');
+  fireEvent.click(sendButton());
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/couldn't be sent/));
+  expect(sent()[0].replyTo).toBe('mai@example.com');
+  expect(mail()).toMatch(new RegExp(`^mailto:${CONTACT}\\?subject=Lamma feedback&body=More riddles please\\.`));
+  expect(mail()).not.toMatch(/problem|Page:/);
+});
+
+test('Report a problem in Settings still opens its own box', () => {
+  open('#/settings');
+  fireEvent.click(button());
+  expect(screen.getByRole('dialog', { name: 'Report a problem' })).toBeTruthy();
+  expect(screen.getAllByRole('dialog')).toHaveLength(1);
+});
+
 test('going to another page closes the box, so it never describes the page before', async () => {
   open('#/lessons');
   fireEvent.click(button());

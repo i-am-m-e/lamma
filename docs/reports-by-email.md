@@ -4,6 +4,8 @@
 for Lamma. The script emails it to that account. The server keeps no copy. It allows 10 reports a day from one internet
 address and 80 a day in all; Google allows 100 emails a day.
 
+"Share feedback" in Settings goes the same way and arrives as "Lamma feedback". The two share those limits.
+
 If anything on the way fails, the learner keeps what they wrote and can send it from their own email.
 
 ## Setting it up (once, on a computer)
@@ -29,7 +31,7 @@ Paste the address when it asks. Don't put it anywhere else: whoever has it could
 ## Later
 
 - **Turn it off:** `npx wrangler secret delete REPORT_URL`. The form then offers the learner's own email. To hide the button,
-  set `REPORTS_ON` to `false` in `src/report.ts`.
+  set `REPORTS_ON` to `false` in `src/report.ts`; for Share feedback, `FEEDBACK_ON`.
 - **Change the script:** paste the new version and save, then **Deploy**, **Manage deployments**, edit the one that is there
   and choose a new version, so the address stays the same.
 - **If the address gets out:** archive the deployment, make a new one, and do step 4 again.

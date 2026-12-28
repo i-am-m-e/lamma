@@ -22,6 +22,12 @@ test('it says what Report a problem sends, where it goes, and that nothing goes 
   expect(screen.getByText(/go through Cloudflare/).textContent).toMatch(/Google mailbox/);
 });
 
+test('it says what Share feedback sends', () => {
+  render(<PrivacyScreen />);
+  const item = screen.getByText(/^Share feedback/).textContent!;
+  for (const fact of [/what you write/, /device/, /version/]) expect(item).toMatch(fact);
+});
+
 test('questions go to the address made for Lamma, and no other', () => {
   render(<PrivacyScreen />);
   const link = screen.getByRole('link', { name: 'endless.prairie.skies@gmail.com' });
