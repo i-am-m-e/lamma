@@ -1194,6 +1194,20 @@ small.inline {
   color: var(--muted);
 }
 
+/* Clear of the ring around a field being typed in. */
+.account .field > small,
+.field-note {
+  margin-top: 14px;
+}
+
+.field small.name-free {
+  color: var(--ok-ink);
+}
+
+.field small.name-taken {
+  color: var(--bad);
+}
+
 input[type='text'],
 input[type='password'] {
   width: 100%;

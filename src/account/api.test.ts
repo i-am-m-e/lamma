@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { deleteAccount, resetPassword, signIn, signOut, signUp, type ApiDeps } from './api';
+import { checkName, deleteAccount, resetPassword, signIn, signOut, signUp, type ApiDeps } from './api';
 import { passwordKey } from './keys';
 
 const URL = 'https://store.example';
@@ -37,6 +37,32 @@ describe('making an account', () => {
     expect(await signUp(deps(400, { error: 'name' }).d, input)).toEqual({ ok: false, error: 'name' });
     expect(await signUp(deps(400, { error: 'invalid' }).d, input)).toEqual({ ok: false, error: 'invalid' });
     expect(await signUp(deps(429, { error: 'wait', retryAfter: 240 }).d, input)).toEqual({ ok: false, error: 'wait', waitS: 240 });
+  });
+});
+
+describe('checking a username', () => {
+  test('asks the store with the name in lower case, and gives its answer', async () => {
+    const { d, fetch, sent } = deps(200, { name: 'taken' });
+    expect(await checkName(d, ' Dina_K ')).toBe('taken');
+    expect(fetch.mock.calls[0][0]).toBe(`${URL}/v1/account/check`); // the name is never in the address
+    expect(sent()).toEqual({ username: 'dina_k' });
+    expect(await checkName(deps(200, { name: 'free' }).d, 'dina_k')).toBe('free');
+    expect(await checkName(deps(200, { name: 'refused' }).d, 'dina_k')).toBe('refused');
+  });
+
+  test('anything else is "unknown", so signing up decides', async () => {
+    const offline: ApiDeps = { url: URL, fetch: async () => Promise.reject(new TypeError('Failed to fetch')) };
+    expect(await checkName(offline, 'dina_k')).toBe('unknown');
+    expect(await checkName(deps(429, { error: 'wait', retryAfter: 60 }).d, 'dina_k')).toBe('unknown');
+    expect(await checkName(deps(404).d, 'dina_k')).toBe('unknown'); // a store from before this check
+    expect(await checkName(deps(200, { name: 'odd' }).d, 'dina_k')).toBe('unknown');
+  });
+
+  test('a name that is not finished, or has a swear word, is never sent', async () => {
+    const { d, fetch } = deps(200, { name: 'free' });
+    expect(await checkName(d, 'ab')).toBe('unknown');
+    expect(await checkName(d, 'sh1t_head')).toBe('refused');
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 

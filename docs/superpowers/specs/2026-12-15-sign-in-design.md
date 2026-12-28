@@ -71,8 +71,8 @@ friends the owner shows Lamma to. The progress code stays for anyone who doesn't
     side accepted, the same step never twice. The secret is stored encrypted with AES-GCM under a
     second Worker secret. It is asked for only when resetting a forgotten password.
   - *Forgot password:* username + recovery code or authenticator code + new password. The password
-    is replaced and every phone is signed out. Losing both the password and the recovery method
-    means the account can't be recovered. The progress on the phone stays and can start a new
+    is replaced and every phone is signed out. Someone who loses both the password and the recovery
+    method needs a code from the owner (docs/reset-codes.md). The progress on the phone stays and can start a new
     account.
 - **Guess limits** (in D1, so counts are exact):
   - Sign-in per username: 5 wrong tries free, then a wait of 1 minute before the next, doubling with
@@ -80,6 +80,7 @@ friends the owner shows Lamma to. The progress code stays for anyone who doesn't
   - Reset per username (recovery code or authenticator): 5 wrong tries free, then doubling waits up
     to 24 hours. That keeps a 6-digit code out of reach: about one try a day after the first few.
   - Per address: 20 wrong tries an hour across all usernames, and 10 sign-ups a day.
+    Username checks have their own count: 60 an hour.
   - Messages: "Wrong username or password." and "Too many tries. Try again in 4 minutes." A
     stranger can make the real owner wait, which is the price of the limits on a small app.
 - **Sessions.** 32 random bytes. The phone keeps the token in localStorage (`lamma.account`:
@@ -92,6 +93,9 @@ friends the owner shows Lamma to. The progress code stays for anyone who doesn't
   - Sign-in on a phone with progress of its own: that progress stays saved under the phone's code
     (as with "Use a code"), then the account's progress loads. The name stays on the phone.
 - **Worker API** (JSON; the same CORS origins, adding `POST` and the `authorization` header):
+  - `POST /v1/account/check` with a username: `free`, `taken` or `refused` (a swear word). The sign-up
+    screen asks half a second after typing stops, so a taken name shows before a password is typed.
+    It only looks: sign-up still decides. No answer (offline, or over the limit) shows nothing.
   - `POST /v1/account/signup` with username, password key, recovery (`code`, or `totp` with secret
     and current code), progress and the code to retire. Returns a token and, for `code`, the
     recovery code.

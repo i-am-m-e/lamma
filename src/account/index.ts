@@ -12,6 +12,7 @@ import { newTotpSecret } from './keys';
 const deps: api.ApiDeps = { url: SYNC_URL, fetch: (input, init) => fetch(input, init) };
 
 export const phoneAccount: api.AccountActions = {
+  checkName: (username) => api.checkName(deps, username),
   signUp: (input) => sync.signUp((own) => api.signUp(deps, { ...input, ...own })),
   signIn: (username, password) => sync.signIn(() => api.signIn(deps, username, password)),
   reset: (username, recovery, password) => sync.signIn(() => api.resetPassword(deps, username, recovery, password)),
