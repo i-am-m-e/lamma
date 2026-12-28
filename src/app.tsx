@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { followPages } from './back';
 import { content } from './content';
 import { localDay } from './domain/dates';
 import type { Progress } from './domain/progress';
@@ -99,14 +100,20 @@ export function needsWelcome(route: Route, p: Progress): boolean {
 
 function useRoute(): Route {
   const [route, setRoute] = useState(() => parseRoute(location.hash));
-  useEffect(() => {
-    const onHash = () => {
-      setRoute(parseRoute(location.hash));
-      window.scrollTo(0, 0);
-    };
-    addEventListener('hashchange', onHash);
-    return () => removeEventListener('hashchange', onHash);
-  }, []);
+  const scrollTo = useRef<number | null>(null);
+  useEffect(
+    () =>
+      followPages((y) => {
+        scrollTo.current = y;
+        setRoute(parseRoute(location.hash));
+      }),
+    [],
+  );
+  // Once the new page is there to scroll.
+  useLayoutEffect(() => {
+    if (scrollTo.current !== null) window.scrollTo(0, scrollTo.current);
+    scrollTo.current = null;
+  }, [route]);
   return route;
 }
 

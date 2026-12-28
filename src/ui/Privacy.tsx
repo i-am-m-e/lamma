@@ -1,18 +1,11 @@
 import { CONTACT } from '../report';
+import { BackBar } from './kit';
 
 /** The privacy note (`#/privacy`), linked from the welcome and Settings. Keep it true: it says what the code does. */
 export function PrivacyScreen() {
-  function back(e: Event) {
-    if (history.length < 2) return; // opened by its address: the link goes to Today
-    e.preventDefault();
-    history.back();
-  }
-
   return (
     <main class="screen privacy">
-      <a class="back" href="#/" onClick={back}>
-        ← Back
-      </a>
+      <BackBar />
       <h1>Privacy</h1>
       <p class="lead">Lamma is a small, free app run by one person. It has no ads and no tracking, and nothing is sold.</p>
 

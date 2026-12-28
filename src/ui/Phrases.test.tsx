@@ -39,7 +39,7 @@ test("a unit's phrases, by lesson, each with its strength, a play button and a t
   renderWithApp(<PhrasesScreen unit={1} />, { content: c, progress, today: TODAY });
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Unit 1 · The greeting round');
   expect(screen.getByText('1/6 strong')).toBeTruthy();
-  expect(screen.getByRole('link', { name: '← Home' }).getAttribute('href')).toBe('#/');
+  expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('#/');
   const arriving = screen.getByRole('region', { name: 'Arriving' });
   expect(within(arriving).getAllByRole('listitem')).toHaveLength(4);
   const row = (en: string | RegExp) => screen.getByText(en).closest('li') as HTMLElement;

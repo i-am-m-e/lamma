@@ -4,7 +4,7 @@ import { recorded } from '../audio/recorded';
 import type { Fazzoura } from '../content/types';
 import { openedFazzouras, shuffledOptions, todaysFazzoura } from '../practice/fazzoura';
 import { useApp } from './ctx';
-import { AnswerOption, AudienceTag, ChevronRight, MainButton, PlayButton, SecondButton, SlowButton } from './kit';
+import { AnswerOption, AudienceTag, BackBar, ChevronRight, MainButton, PlayButton, SecondButton, SlowButton } from './kit';
 import { TabBar } from './TabBar';
 
 /** The daily fazzoura (`#/fazzoura/today`), and the ones she has opened (`#/fazzoura`). No XP, no score. */
@@ -27,9 +27,7 @@ function Riddle({ fazzoura: f, opened }: { fazzoura: Fazzoura; opened: boolean }
 
   return (
     <main class="screen fazzoura" data-about={`f/${f.id}`}>
-      <a class="back" href="#/fazzoura">
-        ← All fazzouras
-      </a>
+      <BackBar />
       <p class="label">Today's fazzoura · {f.topic}</p>
       <h1>{f.ask}</h1>
       {opened ? (
@@ -162,9 +160,7 @@ function Collection() {
   return (
     <>
       <main class="screen with-tabs fazzoura">
-        <a class="back" href="#/lessons">
-          ← Lessons
-        </a>
+        <BackBar />
         <h1>Fazzoura of the day</h1>
         <p class="lead">A fazzoura is a riddle. Here's one a day, about the things every Egyptian knows.</p>
         {current && !current.opened ? (

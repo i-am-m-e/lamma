@@ -16,7 +16,7 @@ import { mulberry32 } from '../practice/rng';
 import { countReviews, everyLearned, ROUND_SIZE, roundsOf, todaysList, waitingCount } from '../practice/today';
 import { NewBadges } from './Badges';
 import { useApp } from './ctx';
-import { LeaveSheet, LessonHeader, MainButton, RotateCcw } from './kit';
+import { BackBar, LeaveSheet, LessonHeader, MainButton, RotateCcw } from './kit';
 import { PhraseCard } from './PhraseCard';
 import { Practice, type PracticeResult } from './Practice';
 import { TabBar } from './TabBar';
@@ -314,6 +314,7 @@ function NothingToReview({ content, progress, today }: { content: Content; progr
   const waiting = waitingCount(content, progress, today);
   return (
     <main class="screen with-tabs">
+      <BackBar />
       <h1>Review</h1>
       <section class="card empty-card">
         <div class="empty-icon" aria-hidden="true">

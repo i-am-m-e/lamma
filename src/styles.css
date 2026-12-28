@@ -111,12 +111,36 @@ h2 {
     calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 20px);
 }
 
+/* Back, in the same place on every page, and still there further down a long one. */
+.back-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: calc(-1 * (env(safe-area-inset-top) + 12px)) -20px 8px;
+  padding: calc(env(safe-area-inset-top) + 12px) 20px 4px;
+  background: var(--bg);
+}
+
 .back {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 44px;
+  padding: 0 18px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--primary);
   text-decoration: none;
   font-weight: 700;
+}
+
+.back svg {
+  width: 20px;
+  height: 20px;
 }
 
 /* Buttons and links that look like buttons */
@@ -426,12 +450,6 @@ h2 {
 .report-flag svg {
   width: 20px;
   height: 20px;
-}
-
-.back-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
 }
 
 .report-end {
@@ -2770,13 +2788,6 @@ main.check {
 }
 
 /* Accounts: Make an account, Sign in, Forgot password */
-.back-link {
-  display: inline-block;
-  padding: 12px 0;
-  color: var(--primary);
-  font-weight: 600;
-}
-
 .account form {
   display: grid;
   gap: 4px;
@@ -4829,11 +4840,6 @@ main.check {
 
 .cook-dish {
   text-align: center;
-}
-
-.cook-dish .back {
-  display: block;
-  text-align: start;
 }
 
 .cook-dish h1 .ar {

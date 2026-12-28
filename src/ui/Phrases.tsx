@@ -1,22 +1,17 @@
 import { phraseClip } from '../audio/clips';
 import { isTricky, stageOf } from '../domain/srs';
 import { useApp } from './ctx';
-import { PlayButton } from './kit';
+import { BackBar, PlayButton } from './kit';
 import { Pips } from './Pips';
 
 /** My phrases (design 6.6): one unit's phrases by lesson, with how strong each is. Read-only. */
 export function PhrasesScreen({ unit: n }: { unit: number }) {
   const { content, progress, today } = useApp();
   const unit = content.units.find((u) => u.n === n);
-  const back = (
-    <a class="back" href="#/">
-      ← Home
-    </a>
-  );
   if (!unit) {
     return (
       <main class="screen phrases">
-        {back}
+        <BackBar />
         <p>Sorry, we couldn't find that unit.</p>
       </main>
     );
@@ -25,7 +20,7 @@ export function PhrasesScreen({ unit: n }: { unit: number }) {
   const strong = all.filter((p) => stageOf(progress.cards[p.id]) >= 3).length;
   return (
     <main class="screen phrases">
-      {back}
+      <BackBar />
       <h1>
         Unit {unit.n} · {unit.title}
       </h1>

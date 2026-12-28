@@ -16,7 +16,7 @@ import { storage } from '../state';
 import { withoutAudience } from './audience';
 import { useApp } from './ctx';
 import { nextLesson } from './Home';
-import { LeaveSheet, LessonHeader, MainButton, SecondButton } from './kit';
+import { BackBar, LeaveSheet, LessonHeader, MainButton, SecondButton } from './kit';
 import { PhraseCard } from './PhraseCard';
 import { Feedback, Practice, QuestionView, useNudge, type Answered, type PracticeResult } from './Practice';
 import { chime } from './sfx';
@@ -77,9 +77,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
   if (!lesson) {
     return (
       <main class="screen">
-        <a class="back" href="#/">
-          ← Home
-        </a>
+        <BackBar />
         <p>Sorry, we couldn't find that lesson.</p>
       </main>
     );

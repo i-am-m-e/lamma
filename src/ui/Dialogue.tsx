@@ -9,7 +9,7 @@ import { DIALOGUE_XP, streak } from '../domain/streak';
 import { mulberry32, shuffle } from '../practice/rng';
 import { Arabic } from './Arabic';
 import { useApp } from './ctx';
-import { AnswerOption, LeaveSheet, LessonHeader, MainButton, PlayButton } from './kit';
+import { AnswerOption, BackBar, LeaveSheet, LessonHeader, MainButton, PlayButton } from './kit';
 import { praise } from './Practice';
 import { Avatar } from './Avatar';
 import { chime } from './sfx';
@@ -44,9 +44,7 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
   if (!dlg) {
     return (
       <main class="screen">
-        <a class="back" href="#/">
-          ← Home
-        </a>
+        <BackBar />
         <p>Sorry, we couldn't find that conversation.</p>
       </main>
     );

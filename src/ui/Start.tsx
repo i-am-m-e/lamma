@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { phraseClip } from '../audio/clips';
 import type { Unit } from '../content/types';
 import { useApp } from './ctx';
-import { BookOpen, ChevronRight, MainButton, MessageCircle, PlayButton, Sparkles } from './kit';
+import { BackBar, BookOpen, ChevronRight, MainButton, MessageCircle, PlayButton, Sparkles } from './kit';
 
 /** Where to start (design note, 2026-12-27): the three choices, or the can-do checklist. */
 export function StartScreen({ check = false }: { check?: boolean }) {
@@ -29,9 +29,7 @@ function Choices() {
   );
   return (
     <main class="screen start">
-      <a class="back" href="#/">
-        ← Home
-      </a>
+      <BackBar />
       <h1>Where would you like to start?</h1>
       <p class="lead">Nothing is locked, so you can change your mind any time.</p>
       <ul class="rows">
@@ -71,9 +69,7 @@ function Checklist() {
 
   return (
     <main class="screen start">
-      <a class="back" href="#/start">
-        ← Back
-      </a>
+      <BackBar />
       <h1>What can you already do in Arabic?</h1>
       <p class="lead">Tick what feels easy. Tap a speaker to hear an example.</p>
       <ul class="can-dos">

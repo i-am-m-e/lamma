@@ -2,10 +2,11 @@
 // button, the speed switch, the lesson header, answer options and audience tags.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { Check, Flag, Gauge, Sparkles, User, Users, Volume2, X } from 'lucide-preact';
+import { ArrowLeft, Check, Flag, Gauge, Sparkles, User, Users, Volume2, X } from 'lucide-preact';
 import type { Speed } from '../audio/clips';
 import { play, playingClip, watchPlaying } from '../audio/player';
 import type { Audience } from '../content/types';
+import { goBack, up } from '../back';
 import { askToReport, REPORTS_ON } from '../report';
 import { useApp } from './ctx';
 
@@ -193,6 +194,19 @@ export function ReportFlag({ step }: { step?: string }) {
     <button type="button" class="icon-btn report-flag" aria-label="Report a problem" onClick={() => askToReport(step)}>
       <Flag aria-hidden="true" />
     </button>
+  );
+}
+
+/** Back, at the top of every page that isn't one of the four main ones. It stays in reach on a long page. */
+export function BackBar({ children }: { children?: ComponentChildren }) {
+  return (
+    <div class="back-bar">
+      <a class="back" href={up(location.hash)} onClick={goBack}>
+        <ArrowLeft aria-hidden="true" />
+        Back
+      </a>
+      {children}
+    </div>
   );
 }
 

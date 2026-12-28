@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { stopAudio } from '../audio/player';
 import { COOKBOOK, COOK_STEPS, cookedCount, markCooked, newStep, type CookDish, type CookStep } from '../domain/cookbook';
 import { useApp } from './ctx';
-import { ChevronRight, MainButton, PlayButton, SecondButton, Sparkles } from './kit';
+import { BackBar, ChevronRight, MainButton, PlayButton, SecondButton, Sparkles } from './kit';
 import { artUrl, dayLabel, MasriLine } from './Prizes';
 import { chime } from './sfx';
 import { TabBar } from './TabBar';
@@ -22,9 +22,7 @@ function Menu() {
   return (
     <>
       <main class="screen with-tabs cookbook">
-        <a class="back" href="#/sufra">
-          ← Sufra
-        </a>
+        <BackBar />
         <p class="label">Cookbook</p>
         <h1>
           {count} of {COOKBOOK.length} cooked
@@ -79,9 +77,7 @@ function Dish({ dish: { id, prize, recipe } }: { dish: CookDish }) {
   return (
     <>
       <main class="screen with-tabs cookbook cook-dish">
-        <a class="back" href="#/cookbook">
-          ← Cookbook
-        </a>
+        <BackBar />
         <img class="cook-hero" src={artUrl(prize.id)} alt="" width={384} height={384} />
         <h1>
           {prize.name}{' '}

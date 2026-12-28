@@ -3,7 +3,7 @@ import type { GroupChat, GroupMessage, GroupQuestion } from '../content/types';
 import { mulberry32, shuffle } from '../practice/rng';
 import { Avatar } from './Avatar';
 import { useApp } from './ctx';
-import { AnswerOption, ChevronRight, MainButton, ReportFlag, SecondButton } from './kit';
+import { AnswerOption, BackBar, ChevronRight, MainButton, ReportFlag, SecondButton } from './kit';
 import { praise } from './Practice';
 import { chime } from './sfx';
 import { TabBar } from './TabBar';
@@ -20,9 +20,7 @@ function Menu() {
   return (
     <>
       <main class="screen with-tabs group-chats">
-        <a class="back" href="#/spelling">
-          ← Spelling
-        </a>
+        <BackBar />
         <h1>Group chats</h1>
         <p class="lead">Read the family's messages the way people really type them: no vowel marks, loose spelling and plenty of teasing.</p>
         <ul class="rows">
@@ -96,12 +94,9 @@ function Chat({ chat, seed }: { chat: GroupChat; seed?: number }) {
 
   return (
     <main class="screen dialogue group-chats lesson">
-      <div class="back-row">
-        <a class="back" href="#/chats">
-          ← Group chats
-        </a>
+      <BackBar>
         <ReportFlag />
-      </div>
+      </BackBar>
       <h1 class="chat-title">{chat.title}</h1>
       {asking ? (
         <Questions questions={chat.questions} seed={seed} onDone={finish} />
