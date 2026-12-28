@@ -1,7 +1,7 @@
 # "Long or short?" words: how each is written, then the wrong spelling shown beside it.
 # The wrong one leaves out the letter for a long vowel, or adds a letter for a short one (ا و ي only).
 # Every word is in a recorded phrase. Left out: words whose wrong spelling is a real word (رخيص / رخص)
-# or one people do write (بحبك / باحبك). First draft, waiting for a native check.
+# or one people do write (بحبك / باحبك). Looked over by the app's owner, 27 Dec 2026.
 
 long:
   # oo, or o held long
