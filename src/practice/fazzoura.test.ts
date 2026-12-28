@@ -22,6 +22,17 @@ test('there are twenty, each with a question, three choices, a story and a line 
   }
 });
 
+test('the ones with a video say what it is, whether to listen or watch, and have a YouTube id', () => {
+  const videos = content.fazzouras.flatMap((f) => f.videos);
+  expect(videos.filter((v) => v.verb === 'Listen')).toHaveLength(5);
+  expect(videos.filter((v) => v.verb === 'Watch')).toHaveLength(8);
+  for (const v of videos) {
+    expect(v.title, v.youtube).toBeTruthy();
+    expect(v.youtube, v.title).toMatch(/^[\w-]{11}$/);
+  }
+  expect(new Set(videos.map((v) => v.youtube)).size).toBe(videos.length);
+});
+
 test("today's waits until she has done something today", () => {
   expect(todaysFazzoura(content, withDays({}, 0), TODAY)).toBeNull();
   expect(todaysFazzoura(content, withDays({}), TODAY)).toEqual({ fazzoura: first, opened: false });

@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { stopAudio } from '../audio/player';
 import { recorded } from '../audio/recorded';
 import type { Fazzoura } from '../content/types';
 import { openedFazzouras, shuffledOptions, todaysFazzoura } from '../practice/fazzoura';
@@ -73,6 +74,7 @@ function Answer({ fazzoura: f }: { fazzoura: Fazzoura }) {
       >
         Learn more: {f.source.name} <span aria-hidden="true">↗</span>
       </a>
+      {f.videos.length > 0 && <Videos videos={f.videos} />}
       <div class="fazzoura-say">
         <p class="label">Try it on the family</p>
         <p class="ar" lang="ar" dir="rtl">
@@ -89,6 +91,43 @@ function Answer({ fazzoura: f }: { fazzoura: Fazzoura }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** YouTube's own player, so nothing is copied into the app. Nothing loads from YouTube until she taps; one plays at a time. */
+function Videos({ videos }: { videos: Fazzoura['videos'] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  return (
+    <div class="fazzoura-video">
+      {videos.map((v) =>
+        v.youtube === open ? (
+          <div key={v.youtube}>
+            <iframe
+              title={v.title}
+              src={`https://www.youtube-nocookie.com/embed/${v.youtube}?autoplay=1&playsinline=1&rel=0`}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              referrerpolicy="strict-origin-when-cross-origin"
+            />
+            <a href={`https://www.youtube.com/watch?v=${v.youtube}`} target="_blank" rel="noopener noreferrer">
+              Open in YouTube
+            </a>
+          </div>
+        ) : (
+          <button
+            key={v.youtube}
+            type="button"
+            class="btn-second"
+            onClick={() => {
+              stopAudio();
+              setOpen(v.youtube);
+            }}
+          >
+            <span aria-hidden="true">▶</span> {v.verb}: {v.title}
+          </button>
+        ),
+      )}
+      {open === null && <small>Plays from YouTube, so it needs internet.</small>}
     </div>
   );
 }

@@ -17,3 +17,6 @@ remembering to open); a daily riddle (chosen by the owner, 27 Dec 2026). The col
 **Not yet:** sound for the lines to try. They get recorded once the wording is approved.
 
 Sound: `scripts/make_audio.py` records each `say` line as `f/<id>`, before the units. The play buttons show once a line is recorded.
+
+Videos: famous songs, plays and films are under copyright, so they play through YouTube's own player, from the owner's
+channel (artist, label or broadcaster), and load only on a tap. No song or video file goes in the repo.

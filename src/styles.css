@@ -4523,3 +4523,34 @@ main.check {
   gap: 14px;
   margin-top: 14px;
 }
+
+.fazzoura-video {
+  margin: 10px 0 16px;
+}
+
+.fazzoura-video .btn-second + .btn-second {
+  margin-top: 10px;
+}
+
+.fazzoura-video small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+/* YouTube asks for at least 200px each way. */
+.fazzoura-video iframe {
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink);
+}
+
+.fazzoura-video a {
+  display: inline-block;
+  padding: 12px 0 4px;
+  color: var(--primary);
+}
