@@ -39,7 +39,7 @@ const RECIPES: Record<string, CookDish['recipe']> = {
   kahk: amira('kahk-eid-cookies-pistachios'),
 };
 
-/** Dishes that aren't on the sufra. Their lines are first drafts, waiting for a native check. */
+/** Dishes that aren't on the sufra. Their lines were checked by a native speaker on 27 Dec 2026. */
 const MORE: Prize[] = [
   prize('dish', 'shorbet-ads', "Shorbet 'ads", 'شوربة عدس', ['شوربة عدس في البرد!', 'shorbet 3ads fel-bard!', 'Lentil soup for the cold!'], 'Smooth golden lentil soup with cumin and lemon: what everyone wants on a cold night.'),
   prize('dish', 'bamya', 'Bamya', 'بامية', ['البامية دي تحفة!', 'el-bamya di to7fa!', 'This bamya is amazing!'], 'Little okra pods and meat in tomato sauce, spooned over rice.'),
