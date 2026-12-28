@@ -6,6 +6,7 @@ import { subjectIds, withoutTyping, type Q } from '../practice/questions';
 import type { PracticePlace } from '../practice/place';
 import type { SpellQ } from '../practice/spelling';
 import { Session } from '../practice/session';
+import { aboutQuestion } from '../report';
 import { useApp } from './ctx';
 import { Hint, LessonHeader, MainButton, PlayButton, SecondButton, SlowButton } from './kit';
 import { Build } from './questions/Build';
@@ -142,7 +143,7 @@ export function Practice({ questions, encore, onFinish, onQuit, before = 0, plac
   const retry = answered ? answered.retry : session.isRetry();
 
   return (
-    <div class="practice">
+    <div class="practice" data-about={aboutQuestion(q)}>
       <LessonHeader step={before + count} total={before + total} onQuit={onQuit} />
       {retry && <span class="again">Again</span>}
       {stageOf && q.kind !== 'match' && <StrengthChip stage={stageOf(subjectIds(q)[0])} />}

@@ -34,7 +34,7 @@ export function PhraseCard({ item, autoPlay = false, label = 'New phrase' }: { i
     update((p) => ({ ...p, flags: { ...p.flags, [clip]: { ...p.flags[clip], soundsOff: !flagged } } }));
 
   return (
-    <section class="teach" aria-label={label}>
+    <section class="teach" aria-label={label} data-about={clip}>
       <p class="label">{forms.length > 1 ? `${label} · ${forms.length} ways to say it` : label}</p>
       <article class="card phrase-card">
         {speaker && <p class="who">{speaker} says this</p>}
