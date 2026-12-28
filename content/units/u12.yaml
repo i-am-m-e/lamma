@@ -509,8 +509,8 @@ dialogue:
       tr: 7ader! w ana haghsel el-mawa3een.
       en: Sure! And I'll wash the dishes.
       wrong:
-        - ar: حاضر! لفي يمين.
-          tr: 7ader! leffi yemeen.
+        - ar: حاضر! ادخلي يمين.
+          tr: 7ader! edkholi yemeen.
         - ar: لأ، الملح خلص.
           tr: la2, el-mal7 kheles.
     - id: l13
