@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { phraseClip } from '../audio/clips';
-import { play } from '../audio/player';
+import { play, stopAudio } from '../audio/player';
 import type { Phrase } from '../content/types';
 import { subjectIds, withoutTyping, type Q } from '../practice/questions';
 import type { PracticePlace } from '../practice/place';
@@ -57,6 +57,8 @@ interface Props {
   encore?: Q[];
   onFinish: (r: PracticeResult) => void;
   onQuit: () => void;
+  /** Goes back from the first question, when something came before this round. */
+  onBack?: () => void;
   /** Steps already done before this round, so the progress bar runs on from them. */
   before?: number;
   /** Carry on a round left partway. */
@@ -72,12 +74,15 @@ interface Props {
 }
 
 /** Runs questions one at a time with feedback; a wrong one comes back once at the end. */
-export function Practice({ questions, encore, onFinish, onQuit, before = 0, place, onPlace, stageOf, rate = false, nudge: shared }: Props) {
+export function Practice({ questions, encore, onFinish, onQuit, onBack, before = 0, place, onPlace, stageOf, rate = false, nudge: shared }: Props) {
   const { content, progress } = useApp();
   const [session] = useState(() => (place ? Session.restore(place) : new Session(questions, encore)));
   const [answered, setAnswered] = useState<Answered | null>(null);
   const [step, setStep] = useState(0);
   const [count, setCount] = useState(place?.count ?? 0);
+  // Questions answered on this visit stay on the page, hidden, so going back shows each just as she left it.
+  const [past, setPast] = useState<{ key: number; a: Answered }[]>([]);
+  const [look, setLook] = useState<number | null>(null);
   const firstWrong = useRef(place?.firstWrong ?? 0);
   const finished = useRef(false);
   const own = useNudge();
@@ -134,21 +139,50 @@ export function Practice({ questions, encore, onFinish, onQuit, before = 0, plac
 
   function next() {
     window.scrollTo(0, 0);
+    if (answered) setPast([...past, { key: step, a: answered }]);
     setAnswered(null);
     setStep(step + 1);
     if (session.done()) finish();
   }
 
+  /** Show an earlier question, or the one she is on. Looking changes nothing: answers and score stay as they are. */
+  function show(i: number) {
+    stopAudio();
+    window.scrollTo(0, 0);
+    setLook(i < past.length ? i : null);
+  }
+
+  const live = { key: step, q, a: answered };
+  const views = [...past.map(({ key, a }) => ({ key, q: a.q, a })), live];
+  const at = look ?? past.length;
+  const shown = views[at];
+  const looking = shown !== live;
+  const done = looking ? (place?.count ?? 0) + at + 1 : count;
   const total = count + session.remaining();
-  const retry = answered ? answered.retry : session.isRetry();
+  const retry = shown.a ? shown.a.retry : session.isRetry();
 
   return (
-    <div class="practice" data-about={aboutQuestion(q)}>
-      <LessonHeader step={before + count} total={before + total} onQuit={onQuit} />
+    <div class="practice" data-about={aboutQuestion(shown.q)}>
+      <LessonHeader step={before + done} total={before + total} onQuit={onQuit} onBack={at > 0 ? () => show(at - 1) : onBack} />
       {retry && <span class="again">Again</span>}
-      {stageOf && q.kind !== 'match' && <StrengthChip stage={stageOf(subjectIds(q)[0])} />}
-      <QuestionView key={step} q={q} answered={answered !== null} onAnswer={answer} onTapInstead={tapInstead} />
-      {answered && <Feedback a={answered} onContinue={next} onEasy={rate && answered.correct && !answered.retry && subjectIds(answered.q).length === 1 ? knewItEasily : undefined} />}
+      {stageOf && shown.q.kind !== 'match' && <StrengthChip stage={stageOf(subjectIds(shown.q)[0])} />}
+      {views.map((v) => (
+        <div key={v.key} hidden={v !== shown}>
+          <QuestionView q={v.q} answered={v.a !== null} onAnswer={v === live ? answer : () => {}} onTapInstead={tapInstead} />
+        </div>
+      ))}
+      {looking && shown.a ? (
+        <Feedback key={shown.key} a={{ ...shown.a, nudge: false }} onContinue={() => show(at + 1)} />
+      ) : (
+        answered && (
+          <Feedback
+            key={step}
+            a={answered}
+            onContinue={next}
+            onEasy={rate && answered.correct && !answered.retry && subjectIds(answered.q).length === 1 ? knewItEasily : undefined}
+          />
+        )
+      )}
     </div>
   );
 }

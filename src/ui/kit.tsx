@@ -2,10 +2,11 @@
 // button, the speed switch, the lesson header, answer options and audience tags.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { Check, Flag, Gauge, Sparkles, User, Users, Volume2, X } from 'lucide-preact';
+import { ArrowLeft, Check, Flag, Gauge, Sparkles, User, Users, Volume2, X } from 'lucide-preact';
 import type { Speed } from '../audio/clips';
 import { play, playingClip, watchPlaying } from '../audio/player';
 import type { Audience } from '../content/types';
+import { goBack, up } from '../back';
 import { askToReport, REPORTS_ON } from '../report';
 import { useApp } from './ctx';
 
@@ -196,13 +197,31 @@ export function ReportFlag({ step }: { step?: string }) {
   );
 }
 
-/** Close button, progress track and "3/8" count at the top of a lesson, review or chat. */
-export function LessonHeader({ step, total, onQuit }: { step: number; total: number; onQuit: () => void }) {
+/** Back, at the top of every page that isn't one of the four main ones. It stays in reach on a long page. */
+export function BackBar({ children }: { children?: ComponentChildren }) {
+  return (
+    <div class="back-bar">
+      <a class="back" href={up(location.hash)} onClick={goBack}>
+        <ArrowLeft aria-hidden="true" />
+        Back
+      </a>
+      {children}
+    </div>
+  );
+}
+
+/** Close button, progress track and "3/8" count at the top of a lesson, review or chat. `onBack` goes to the step before. */
+export function LessonHeader({ step, total, onQuit, onBack }: { step: number; total: number; onQuit: () => void; onBack?: () => void }) {
   return (
     <header class="lesson-head">
       <button type="button" class="icon-btn" aria-label="Leave" onClick={onQuit}>
         <X aria-hidden="true" />
       </button>
+      {onBack && (
+        <button type="button" class="icon-btn" aria-label="Back" onClick={onBack}>
+          <ArrowLeft aria-hidden="true" />
+        </button>
+      )}
       <div class="track" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={step}>
         <div class="track-fill" style={{ width: `${total ? (Math.min(step, total) / total) * 100 : 0}%` }} />
       </div>

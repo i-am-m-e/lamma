@@ -5,7 +5,7 @@ import { plainEnglish, type SpellQ } from '../practice/spelling';
 import { buildGrammar } from '../practice/grammar';
 import { mulberry32 } from '../practice/rng';
 import { useApp } from './ctx';
-import { Check, ChevronRight, LeaveSheet, MainButton, PlayButton, SecondButton } from './kit';
+import { BackBar, Check, ChevronRight, LeaveSheet, MainButton, PlayButton, SecondButton } from './kit';
 import { Practice, type PracticeResult } from './Practice';
 import { WithLetters } from './questions/Spell';
 import { TabBar } from './TabBar';
@@ -24,9 +24,7 @@ function Menu() {
   return (
     <>
       <main class="screen with-tabs spelling">
-        <a class="back" href="#/lessons">
-          ← Lessons
-        </a>
+        <BackBar />
         <h1>How Arabic works</h1>
         <p class="lead">Short reads on why words look and sound the way they do.</p>
         <ul class="rows">
@@ -109,9 +107,7 @@ function Topic({ topic, seed }: { topic: GrammarTopic; seed?: number }) {
   return (
     <>
       <main class="screen with-tabs spelling grammar">
-        <a class="back" href="#/grammar">
-          ← How Arabic works
-        </a>
+        <BackBar />
         <h1>{topic.title}</h1>
         <p class="lead">
           <WithLetters text={topic.lead} />

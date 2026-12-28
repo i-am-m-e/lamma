@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { mulberry32 } from '../practice/rng';
 import { buildSpelling, hardest, scoreSpelling, SKILL_LETTERS, SPELL_KINDS, type SpellKind, type SpellQ } from '../practice/spelling';
 import { useApp } from './ctx';
-import { ChevronRight, LeaveSheet, MainButton, PlayButton, SecondButton } from './kit';
+import { BackBar, ChevronRight, LeaveSheet, MainButton, PlayButton, SecondButton } from './kit';
 import { Practice, type PracticeResult } from './Practice';
 import { TabBar } from './TabBar';
 
@@ -22,9 +22,7 @@ function Menu() {
   return (
     <>
       <main class="screen with-tabs spelling">
-        <a class="back" href="#/lessons">
-          ← Lessons
-        </a>
+        <BackBar />
         <h1>Spelling</h1>
         <p class="lead">Ten quick questions at a time, with words from the lessons.</p>
         <ul class="rows">

@@ -5,6 +5,7 @@ import { phoneAccount } from '../../account';
 import { nameAllowed } from '../../account/names';
 import { checkUsername, otpauthUrl, passwordProblem, type PasswordProblem } from '../../account/keys';
 import { qrModules, qrPath } from '../../account/qr';
+import { BackBar } from '../kit';
 
 interface ScreenProps {
   actions?: AccountActions;
@@ -85,9 +86,7 @@ const value = (e: Event) => (e.currentTarget as HTMLInputElement).value;
 function Header({ title }: { title: string }) {
   return (
     <>
-      <a class="back-link" href="#/settings">
-        ‹ Settings
-      </a>
+      <BackBar />
       <h1>{title}</h1>
     </>
   );

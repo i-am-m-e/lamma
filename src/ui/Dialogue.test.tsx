@@ -152,7 +152,7 @@ test('questions follow the chat, then it is marked done with its XP', async () =
 test('an unknown unit says so and offers the way home', () => {
   renderWithApp(<DialogueScreen unit={9} />, { content: c });
   expect(screen.getByText(/couldn't find that conversation/)).toBeTruthy();
-  expect(screen.getByRole('link', { name: /Home/ }).getAttribute('href')).toBe('#/');
+  expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('#/');
 });
 
 test('the chat that finishes a unit and fills the glass: the full glass, then the new dish, then the sufra', async () => {

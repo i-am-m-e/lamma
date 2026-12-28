@@ -5,6 +5,7 @@ import type { SpellWord } from '../content/types';
 import type { Flag } from '../domain/progress';
 import { useApp } from './ctx';
 import { checkItems, notesText, spellKey, type CheckItem } from './notes';
+import { BackBar } from './kit';
 
 /** Every phrase and line, to listen to and flag: for checking the Arabic and the audio. */
 export function ContentCheck() {
@@ -35,9 +36,7 @@ export function ContentCheck() {
 
   return (
     <main class="screen check">
-      <a class="back" href="#/settings">
-        ← Settings
-      </a>
+      <BackBar />
       <h1>Content check</h1>
       <p class="hint">
         Listen to each phrase and line. Flag anything that's off, add a note if it helps, then copy your notes and send them
