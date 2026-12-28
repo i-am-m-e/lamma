@@ -222,6 +222,92 @@ def says_sht(wav: np.ndarray, rate: int, text: str) -> bool:
     return False
 
 
+# Said to a woman a word ends in -ek, to a man in -ak: "e" is a closed mouth (a low first resonance, F1), "a" an
+# open one. In Lamma's own clips every sure "e" before a k, t, s or sh was under 565 Hz and every sure "a" over
+# 475 (2026-12-27), so each limit leaves the other vowel's whole range alone.
+EK_TOP, AK_BOTTOM = 600.0, 470.0
+LAST_WHO = re.compile("([\u064e\u0650])[\u064b-\u0652]*ك\\W*$")
+VOWEL_RATE = 11000  # formants are looked for below half of this
+
+
+def says_who(wav: np.ndarray, rate: int, text: str) -> bool:
+    """False if the line's last word ends in -ek or -ak and the take says the other one.
+
+    Only the last word can be found for sure, so a line that says who it's for earlier on always passes."""
+    who = LAST_WHO.search(text)
+    heard = last_vowel(wav, rate) if who else None
+    if heard is None:
+        return True
+    f1, f2 = heard
+    return f1 <= EK_TOP if who[1] == "\u0650" else not (f1 < AK_BOTTOM and f2 > 1500)  # low F2 too is an "o" or "oo"
+
+
+def last_vowel(wav: np.ndarray, rate: int) -> tuple[float, float] | None:
+    """The first two resonances (Hz) of the last vowel, at its loudest; None if there isn't one to measure."""
+    y = _lower_rate(np.asarray(wav, dtype=np.float64), rate, VOWEL_RATE)
+    size, hop = int(0.03 * VOWEL_RATE), int(0.005 * VOWEL_RATE)
+    whole = np.sqrt(np.mean(y**2)) if len(y) else 0.0
+    if len(y) < size or whole < 1e-5:
+        return None
+    frames = [y[i : i + size] for i in range(0, len(y) - size, hop)]
+    level = 20 * np.log10(np.array([np.sqrt(np.mean(x**2)) for x in frames]) / whole + 1e-6)
+    level = np.convolve(level, np.ones(5) / 5, "same")
+    voiced = [_is_voiced(x) for x in frames]
+    runs: list[tuple[int, int]] = []
+    start = None
+    for i, on in enumerate([*((level > -20) & voiced), False]):
+        if on and start is None:
+            start = i
+        elif not on and start is not None:
+            if i - start >= 6:
+                runs.append((start, i))
+            start = None
+    if not runs:
+        return None
+    a, b = runs[-1]
+    # the last loud peak: the vowel itself, not an n or m beside it
+    peak = next(
+        (i for i in range(b - 1, a - 1, -1) if level[i] >= level[max(a, i - 6) : min(b, i + 7)].max() and level[i] > level[a:b].max() - 9),
+        None,
+    )
+    if peak is None:
+        return None
+    lo = hi = peak
+    while lo > a and level[lo - 1] > level[peak] - 3 and peak - lo < 10:
+        lo -= 1
+    while hi < b - 1 and level[hi + 1] > level[peak] - 3 and hi - peak < 10:
+        hi += 1
+    found = [f for f in (_resonances(x) for x in frames[lo : hi + 1]) if len(f) > 1]
+    if len(found) < 3:
+        return None
+    return float(np.median([f[0] for f in found])), float(np.median([f[1] for f in found]))
+
+
+def _lower_rate(y: np.ndarray, rate: int, to: int) -> np.ndarray:
+    if rate <= to or not len(y):
+        return y
+    n = int(len(y) * to / rate)
+    return np.fft.irfft(np.fft.rfft(y)[: n // 2 + 1], n) * n / len(y)
+
+
+def _is_voiced(x: np.ndarray) -> bool:
+    ac = np.correlate(x, x, "full")[len(x) - 1 :]
+    return bool(ac[VOWEL_RATE // 400 : VOWEL_RATE // 80].max() > 0.45 * ac[0] > 0)
+
+
+def _resonances(x: np.ndarray, order: int = 10) -> list[float]:
+    """The peaks of the voice's spectrum, by linear prediction, lowest first."""
+    x = np.append(x[0], x[1:] - 0.97 * x[:-1]) * np.hamming(len(x))
+    ac = np.correlate(x, x, "full")[len(x) - 1 : len(x) + order]
+    if ac[0] <= 0:
+        return []
+    grid = ac[np.abs(np.subtract.outer(np.arange(order), np.arange(order)))] + np.eye(order) * ac[0] * 1e-6
+    roots = np.roots(np.append(1.0, np.linalg.solve(grid, -ac[1:])))
+    roots = roots[roots.imag > 0]
+    freq, width = np.angle(roots) * VOWEL_RATE / (2 * np.pi), -np.log(np.abs(roots)) * VOWEL_RATE / np.pi
+    return sorted(float(f) for f in freq[(width < 600) & (freq > 200)])
+
+
 def trim(wav: np.ndarray, rate: int, segments: list[tuple[float, float]], drop_strays: bool = False) -> np.ndarray:
     """Cut the silence to short margins; with drop_strays, also cut stray bursts at the end."""
     y = np.asarray(wav, dtype=np.float32)
@@ -270,6 +356,16 @@ def voice_line(text: str) -> str:
     """The line as Gemini gets it: no vowel marks, except the ones that say who it's for."""
     keep = {m.start() for m in WHO_MARK.finditer(text)}
     return VOWEL_MARKS.sub(lambda m: m[0] if m.start() in keep else "", text)
+
+
+def who_style(text: str, attempt: int) -> str:
+    """For the strict request's style, which isn't read aloud: who the line is said to, from its vowel marks.
+    A second attempt also spells out the ending."""
+    marks = {m[0] for m in WHO_MARK.finditer(text)}
+    if len(marks) != 1:
+        return ""
+    who, end = ("a woman", "-ek") if marks == {"\u0650"} else ("a man", "-ak")
+    return f", talking to {who}" + (f', so the last word ends in "{end}"' if attempt > 1 and LAST_WHO.search(text) else "")
 
 
 def _post(url: str, headers: dict[str, str], body: bytes) -> tuple[int, dict[str, str], bytes]:
@@ -375,6 +471,7 @@ def gemini_voice(key: str, post: Post = _post, sleep=time.sleep, clock=time.mono
             line = " <short pause> ".join(line.split())
         else:
             style = GEMINI_PROMPTS[pace].rstrip(":") + (f". Sound like {clip.style}" if clip.style else "")
+        style += who_style(clip.text, attempt)
         text = {"type": "text", "text": line, "annotations": [{"type": "speech_metadata", "style": style}]}
         body = {
             "model": GEMINI_MODEL,
@@ -543,14 +640,16 @@ def _gemini_take(clip: Clip, gemini: Engine, pace: Pace, takes: int, natural=Non
         wav = np.asarray(wav, dtype=np.float32)
         segs = bursts(wav, rate)
         t_said = says_sht(wav, rate, clip.text)
-        if t_said and fits(segs, clip.text, pace) and (natural is None or slower(natural, segs)):
+        who_said = says_who(wav, rate, clip.text)
+        if t_said and who_said and fits(segs, clip.text, pace) and (natural is None or slower(natural, segs)):
             return wav, rate, segs
-        why = "" if t_said else ', no "t" after "sh"'
+        why = ("" if t_said else ', no "t" after "sh"') + ("" if who_said else ", ending said for the wrong person")
         log(f"  {clip.clip_id}.{pace} take {take}{' (strict)' if strict else ''}: {span(segs):.2f}s of speech{why}, rejected")
         # after the strict request, the usual prompt; after a far-too-long usual take (likely the
         # instructions read aloud), the strict request
         # (a short line never goes back to the usual prompt: it reads the instructions aloud)
-        strict = short or (not strict and too_long(segs, clip.text, pace))
+        # (and after a wrong ending, the strict request, which can say who the line is for)
+        strict = short or (not strict and (too_long(segs, clip.text, pace) or not who_said))
         if rejected is not None:
             path = rejected / f"{clip.clip_id}.{pace}.take{take}.wav"
             path.parent.mkdir(parents=True, exist_ok=True)

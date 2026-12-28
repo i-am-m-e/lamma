@@ -890,7 +890,7 @@ def test_gemini_strict_request_sends_the_line_alone_with_style_on_the_side():
     assert text["type"] == "text" and text["text"] == "إزيِك؟"  # the line alone, with only the mark that says who it's for
     [meta] = text["annotations"]
     assert meta["type"] == "speech_metadata"
-    assert meta["style"] == GEMINI_PROMPTS["n"].rstrip(":") + ". Sound like a seven-year-old girl"
+    assert meta["style"] == GEMINI_PROMPTS["n"].rstrip(":") + ". Sound like a seven-year-old girl, talking to a woman"
     assert body["response_format"] == {"type": "audio"}
     assert body["generation_config"]["speech_config"] == [{"voice": "Leda"}]
     assert rate == 24000 and len(wav) == int(0.6 * 24000)
@@ -997,3 +997,64 @@ def test_a_take_that_drops_the_t_is_retried():
     clip = Clip("p/u1-x", "وحشتيني", "V", "F")
     wav, _, _ = _gemini_take(clip, lambda *a, **k: (takes.pop(0), RATE), "n", 2, log=quiet)
     assert takes == [] and len(wav) == len(hiss_then(0.07))
+
+
+def vowel(f1, f2, rate=24000, pitch=200):
+    """0.35 s of a made-up voice: a buzz at `pitch` through two resonances, which is what tells vowels apart."""
+    n = int(0.35 * rate)
+    y = np.zeros(n)
+    y[:: rate // pitch] = 1.0
+    for f, width in ((f1, 80), (f2, 120), (3400, 200)):
+        r = np.exp(-np.pi * width / rate)
+        a1, a2 = -2 * r * np.cos(2 * np.pi * f / rate), r * r
+        out = np.zeros(n)
+        for i in range(n):
+            out[i] = y[i] - a1 * (out[i - 1] if i else 0) - a2 * (out[i - 2] if i > 1 else 0)
+        y = out
+    quiet_ = np.zeros(int(0.2 * rate))
+    return np.concatenate([quiet_, 0.5 * y / np.abs(y).max(), quiet_]).astype(np.float32)
+
+
+EK, AK = vowel(430, 2400), vowel(850, 1900)
+
+
+def test_the_last_vowel_says_who_a_line_is_for():
+    from make_audio import says_who
+
+    assert says_who(EK, 24000, "ده نورِك") and not says_who(AK, 24000, "ده نورِك")  # nourek
+    assert says_who(AK, 24000, "ده نورَك!") and not says_who(EK, 24000, "ده نورَك!")  # nourak
+    assert says_who(EK, 24000, "إزيِّك؟") and not says_who(AK, 24000, "إزيِّك؟")
+
+
+def test_a_line_whose_last_word_does_not_say_who_is_not_judged():
+    from make_audio import says_who
+
+    for line in ("هكلمِك تاني", "أهلا", "وإنتَ كمان", "ربنا يخليك"):
+        assert says_who(AK, 24000, line) and says_who(EK, 24000, line)
+    assert says_who(np.zeros(24000, dtype=np.float32), 24000, "ده نورِك")  # nothing to measure
+
+
+def test_a_take_with_the_wrong_ending_is_retried_with_the_strict_request():
+    from make_audio import _gemini_take
+
+    takes, asked = [AK, EK], []
+
+    def engine(clip, pace, strict=False, attempt=1):
+        asked.append(strict)
+        return takes.pop(0), 24000
+
+    clip = Clip("p/u1-x", "كلمة وكلمة وكلمة ده نورِك", "V", "F")
+    assert isinstance(_gemini_take(clip, engine, "n", 2, log=quiet), tuple)
+    assert takes == [] and asked == [False, True]
+
+
+def test_the_strict_request_says_who_is_spoken_to():
+    from make_audio import who_style
+
+    assert who_style("ده نورِك", 1) == ", talking to a woman"
+    assert who_style("ده نورَك", 1) == ", talking to a man"
+    assert who_style("وإنتَ كمان", 2) == ", talking to a man"
+    assert who_style("ده نورِك", 2) == ', talking to a woman, so the last word ends in "-ek"'
+    assert who_style("ده نورَك", 2) == ', talking to a man, so the last word ends in "-ak"'
+    assert who_style("أهلا", 1) == ""
+    assert who_style("إزيِّك؟ وإنتَ؟", 1) == ""  # both in one line: say nothing
