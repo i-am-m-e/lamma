@@ -1,6 +1,7 @@
 # The daily fazzoura (riddle): Egyptian pop culture, food, football and holidays, in the order they come up.
 # The first option is the right one here; the app shuffles them. `say` is a line to try on the family.
 # `source` is where the fact was checked (27 Dec 2026) and where "Learn more" goes. Looked over by the app's owner, 27 Dec 2026.
+# `video` plays through YouTube's own player, from the owner's channel (artist, label, broadcaster). Never copy one into the app.
 
 - id: omm-kolsoom
   topic: Music
@@ -11,6 +12,7 @@
     listen. Egyptians call her "the Lady", es-sett.
   say: { ar: "بتحبي أم كلثوم؟", tr: "bet7ebbi Omm Kolsoom?", en: "Do you like Umm Kulthum?", to: f }
   source: { name: NPR, url: "https://www.npr.org/2008/05/11/90326836/umm-kulthum-the-voice-of-egypt" }
+  video: { verb: Listen, title: Alf Leila wa Leila, youtube: "8bCC3EMUifo" }
 
 - id: madraset-el-moshaghbeen
   topic: Theatre
@@ -21,6 +23,7 @@
     young Adel Imam, and families still quote it.
   say: { ar: "شفتي مدرسة المشاغبين؟", tr: "shofti Madraset el-Moshaghbeen?", en: "Have you seen Madraset el-Moshaghbeen?", to: f }
   source: { name: The National, url: "https://www.thenationalnews.com/arts-culture/film-tv/2024/04/05/madraset-el-moshaghbeen-review" }
+  video: { verb: Watch, title: "The logic lesson", youtube: "A461XgvOba4" }
 
 - id: koshari
   topic: Food
@@ -41,6 +44,7 @@
     and the stars were Nelly and Sherihan. One riddle is a fazzoura, like this one.
   say: { ar: "فاكرة الفوازير؟", tr: "fakra el-fawazeer?", en: "Do you remember the fawazeer?", to: f }
   source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/Fawazeer_Ramadan" }
+  video: { verb: Watch, title: "Nelly's opening song, 1990", youtube: "MwKku1b_WJ8" }
 
 - id: sham-en-nessim
   topic: Holidays
@@ -70,6 +74,7 @@
     probably sing the song. The singer, Mounir, is Nubian too.
   say: { ar: "فاكر بكار؟", tr: "faker Bakkar?", en: "Do you remember Bakkar?", to: m }
   source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/Bakkar" }
+  video: { verb: Watch, title: "The Bakkar song", youtube: "_u4TQQILMY0" }
 
 - id: ahly-zamalek
   topic: Football
@@ -100,6 +105,7 @@
     and Egyptians still talk about the two of them.
   say: { ar: "عمر الشريف كان قمر!", tr: "3omar esh-Sherif kan 2amar!", en: "Omar Sharif was so handsome! (a moon)", to: any }
   source: { name: Egyptian Streets, url: "https://egyptianstreets.com/2018/12/24/omar-sharif-and-faten-hamama-egyptian-cinemas-iconic-love-story/" }
+  video: { verb: Watch, title: "Omar Sharif and Faten Hamama", youtube: "DkPFAPLPKAA" }
 
 - id: abdel-halim
   topic: Music
@@ -110,6 +116,7 @@
     still read the grounds in your cup after coffee.
   say: { ar: "ممكن تقريلي الفنجان؟", tr: "momken te2reeli el-fengan?", en: "Can you read my cup?", to: f }
   source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/Qareat_El_Fengan" }
+  video: { verb: Listen, title: Qare2et el-Fengan, youtube: "gHCGzsefZJU" }
 
 - id: mahfouz
   topic: Books
@@ -130,6 +137,7 @@
     the job now, but some streets still have one.
   say: { ar: "هنتسحر سوا؟", tr: "hanetsa77ar sawa?", en: "Shall we have so7oor together?", to: any }
   source: { name: Ahram Online, url: "https://english.ahram.org.eg/News/543644.aspx" }
+  video: { verb: Listen, title: "Es7a ya Nayem", youtube: "6y0-NVMffAc" }
 
 - id: ismail-yassin
   topic: Film
@@ -140,6 +148,7 @@
     huge grin, and his old black-and-white films are still on TV.
   say: { ar: "نتفرج على إسماعيل ياسين؟", tr: "netfarrag 3ala Isma3eel Yaseen?", en: "Shall we watch Ismail Yassin?", to: any }
   source: { name: Ahram Online, url: "https://english.ahram.org.eg/News/269422.aspx" }
+  video: { verb: Watch, title: "Ismail Yassin in the Army", youtube: "E46L0-6IUVU" }
 
 - id: afcon
   topic: Football
@@ -149,6 +158,7 @@
     Seven times, and three of those were in a row: 2006, 2008 and 2010. Cameroon is next, with five.
   say: { ar: "هنشجع مصر سوا!", tr: "hanshagga3 Masr sawa!", en: "We'll cheer for Egypt together!", to: any }
   source: { name: CAF, url: "https://www.cafonline.com/afcon2025/news/seven-titles-later-egypt-return-to-afcon-as-history-s-benchmark-and-present-contenders/" }
+  video: { verb: Watch, title: "Egypt win the 2010 final", youtube: "9DpgwXZn5MY" }
 
 - id: dalida
   topic: Music
@@ -159,6 +169,7 @@
     from home cry.
   say: { ar: "تعرفي أغنية حلوة يا بلدي؟", tr: "te3rafi oghneyet 7elwa ya Baladi?", en: "Do you know the song 7elwa ya Baladi?", to: f }
   source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/Dalida" }
+  video: { verb: Listen, title: 7elwa ya Baladi, youtube: "ktT3yI9YCRM" }
 
 - id: el-leila-el-kebira
   topic: Theatre
@@ -169,6 +180,7 @@
     singing. Salah Jahin wrote the words and Sayed Mekawy the music.
   say: { ar: "رحتي مولد قبل كده؟", tr: "ro7ti mooled 2abl keda?", en: "Have you ever been to a moulid?", to: f }
   source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/El_Leila_El_Kebira" }
+  video: { verb: Listen, title: El-Leila el-Kebira, youtube: "BNtX-EsP-tM" }
 
 - id: masri
   topic: Words

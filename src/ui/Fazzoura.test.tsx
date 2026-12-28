@@ -50,6 +50,25 @@ test('the line to say has play buttons once it is recorded, and none before', ()
   }
 });
 
+test('a video loads nothing from YouTube until she taps it, then plays in the card', () => {
+  const { container } = show(<FazzouraScreen today />, { fazzouras: { [first.id]: TODAY } });
+  expect(container.querySelector('iframe')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: `Listen: ${first.video!.title}` }));
+  const player = screen.getByTitle(first.video!.title) as HTMLIFrameElement;
+  expect(player.src).toBe(`https://www.youtube-nocookie.com/embed/${first.video!.youtube}?autoplay=1&playsinline=1&rel=0`);
+  expect(player.getAttribute('allow')).toContain('autoplay');
+  expect(screen.getByRole('link', { name: 'Open in YouTube' }).getAttribute('href')).toBe(
+    `https://www.youtube.com/watch?v=${first.video!.youtube}`,
+  );
+});
+
+test('a riddle without a video has no Listen or Watch button', () => {
+  const plain = content.fazzouras.find((f) => !f.video)!;
+  show(<FazzouraScreen today />, { fazzouras: { [plain.id]: TODAY } });
+  expect(screen.getByText(plain.story)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /^(Listen|Watch)/ })).toBeNull();
+});
+
 test('a wrong guess is gentle, still opens it, and counts nothing', () => {
   const app = show(<FazzouraScreen today />);
   fireEvent.click(screen.getByRole('button', { name: first.options[1] }));

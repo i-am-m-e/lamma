@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { stopAudio } from '../audio/player';
 import { recorded } from '../audio/recorded';
 import type { Fazzoura } from '../content/types';
 import { openedFazzouras, shuffledOptions, todaysFazzoura } from '../practice/fazzoura';
@@ -73,6 +74,7 @@ function Answer({ fazzoura: f }: { fazzoura: Fazzoura }) {
       >
         Learn more: {f.source.name} <span aria-hidden="true">↗</span>
       </a>
+      {f.video && <Video video={f.video} />}
       <div class="fazzoura-say">
         <p class="label">Try it on the family</p>
         <p class="ar" lang="ar" dir="rtl">
@@ -89,6 +91,41 @@ function Answer({ fazzoura: f }: { fazzoura: Fazzoura }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** YouTube's own player, so nothing is copied into the app. Nothing loads from YouTube until she taps. */
+function Video({ video }: { video: NonNullable<Fazzoura['video']> }) {
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return (
+      <div class="fazzoura-video">
+        <button
+          type="button"
+          class="btn-second"
+          onClick={() => {
+            stopAudio();
+            setOpen(true);
+          }}
+        >
+          <span aria-hidden="true">▶</span> {video.verb}: {video.title}
+        </button>
+        <small>Plays from YouTube, so it needs internet.</small>
+      </div>
+    );
+  }
+  return (
+    <div class="fazzoura-video">
+      <iframe
+        title={video.title}
+        src={`https://www.youtube-nocookie.com/embed/${video.youtube}?autoplay=1&playsinline=1&rel=0`}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        referrerpolicy="strict-origin-when-cross-origin"
+      />
+      <a href={`https://www.youtube.com/watch?v=${video.youtube}`} target="_blank" rel="noopener noreferrer">
+        Open in YouTube
+      </a>
     </div>
   );
 }

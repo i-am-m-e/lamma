@@ -119,6 +119,8 @@ export interface Fazzoura {
   say: { ar: string; tr: string; en: string; to: Audience };
   /** Where to read more. */
   source: { name: string; url: string };
+  /** A song or a scene, played through YouTube's own player. */
+  video?: { verb: 'Listen' | 'Watch'; title: string; youtube: string };
 }
 
 export interface SpellWord {
