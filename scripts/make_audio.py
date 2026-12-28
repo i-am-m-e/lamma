@@ -574,7 +574,7 @@ def plan_clips(content_dir: Path) -> list[Clip]:
 
 
 def _plan(content_dir: Path) -> list[tuple[str, Clip]]:
-    """(character id, clip) for every clip, in content order."""
+    """(character id, clip) for every clip: the fazzoura lines first (the app shows them already), then the units."""
     cast = _yaml(content_dir / "cast.yaml")
 
     def voice(character: str) -> dict[str, str]:
@@ -582,6 +582,9 @@ def _plan(content_dir: Path) -> list[tuple[str, Clip]]:
         return {"voice": str(c["voice"]), "fallback": str(c.get("fallback") or ""), "style": str(c.get("style") or "")}
 
     clips: list[tuple[str, Clip]] = []
+    riddles = content_dir / "fazzouras.yaml"
+    for f in _yaml(riddles) if riddles.exists() else []:
+        clips.append(("me", Clip(f"f/{f['id']}", str(f["say"].get("voiceText") or f["say"]["ar"]), **voice("me"))))
     for unit_file in sorted((content_dir / "units").glob("*.yaml")):
         unit = _yaml(unit_file)
         for lesson in unit.get("lessons") or []:

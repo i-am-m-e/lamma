@@ -1,8 +1,9 @@
 import { useState } from 'preact/hooks';
+import { recorded } from '../audio/recorded';
 import type { Fazzoura } from '../content/types';
 import { openedFazzouras, shuffledOptions, todaysFazzoura } from '../practice/fazzoura';
 import { useApp } from './ctx';
-import { AnswerOption, AudienceTag, ChevronRight, MainButton, SecondButton } from './kit';
+import { AnswerOption, AudienceTag, ChevronRight, MainButton, PlayButton, SecondButton, SlowButton } from './kit';
 import { TabBar } from './TabBar';
 
 /** The daily fazzoura (`#/fazzoura/today`), and the ones she has opened (`#/fazzoura`). No XP, no score. */
@@ -58,6 +59,7 @@ function Riddle({ fazzoura: f, opened }: { fazzoura: Fazzoura; opened: boolean }
 }
 
 function Answer({ fazzoura: f }: { fazzoura: Fazzoura }) {
+  const clip = `f/${f.id}`;
   return (
     <div class="card fazzoura-answer">
       <h2>{f.options[0]}</h2>
@@ -80,6 +82,12 @@ function Answer({ fazzoura: f }: { fazzoura: Fazzoura }) {
           <b>{f.say.tr}</b> · {f.say.en}
         </p>
         {f.say.to !== 'any' && <AudienceTag to={f.say.to} />}
+        {recorded.has(clip) && (
+          <div class="fazzoura-play">
+            <PlayButton clip={clip} label={`Play ${f.say.tr}`} />
+            <SlowButton clip={clip} label={`Play ${f.say.tr} slowly`} />
+          </div>
+        )}
       </div>
     </div>
   );

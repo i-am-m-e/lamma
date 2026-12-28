@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { configDefaults, defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -10,7 +10,15 @@ const hiddenClips = readdirSync(new URL('./content/units', import.meta.url))
   .filter((n) => n > LIVE_THROUGH)
   .flatMap((n) => [`audio/p/u${n}-*.mp3`, `audio/d/u${n}-dlg/*.mp3`]);
 
+/** The fazzoura lines recorded so far, at both speeds, as clip ids. */
+const fazzouraDir = new URL('./public/audio/f', import.meta.url);
+const fazzouraFiles = new Set(existsSync(fazzouraDir) ? readdirSync(fazzouraDir) : []);
+const fazzouraClips = [...fazzouraFiles]
+  .filter((name) => name.endsWith('.n.mp3') && fazzouraFiles.has(name.replace(/\.n\.mp3$/, '.s.mp3')))
+  .map((name) => `f/${name.replace(/\.n\.mp3$/, '')}`);
+
 export default defineConfig({
+  define: { __FAZZOURA_CLIPS__: JSON.stringify(fazzouraClips) },
   base: '/lamma/',
   plugins: [
     preact(),

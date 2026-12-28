@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { recorded } from './audio/recorded';
 import { content } from './content';
 import { lineClipId, phraseClipId } from './content/load';
 
@@ -10,6 +11,7 @@ const read = (f: string) => readFileSync(join(dist, f), 'utf8');
 
 const clipIds = [
   ...Object.keys(content.phrases).map(phraseClipId),
+  ...recorded,
   ...content.units.flatMap((u) => (u.dialogue ? u.dialogue.lines.map((l) => lineClipId(u.dialogue!.id, l.id)) : [])),
 ];
 
