@@ -1,6 +1,6 @@
 # Unit 11: taxis, directions and running late, ending with a call to Karim when she is lost. Same rules as u1.yaml: block style, and a vowel
 # mark (kasra for a woman, fatha for a man) wherever the two forms are otherwise spelled alike.
-# Every Masri line here is a first draft, waiting for a native check.
+# Looked over by the app's owner, 27 Dec 2026, with their changes made.
 n: 11
 title: Getting around
 titleAr: مشاوير
@@ -21,11 +21,12 @@ lessons:
         en: I want to go downtown (a woman says this)
         to: any
         note: A man says 3ayez aroo7. Swap in any place after aroo7.
-      - id: u11-bekam-le7add-henak
-        ar: بكام لحد هناك؟
-        tr: bekam le7add henak?
-        en: How much to get there?
+      - id: u11-el-meshwar-bekam
+        ar: المشوار بكام؟
+        tr: el-meshwar bekam?
+        en: How much is the ride?
         to: any
+        note: A meshwar is any trip or errand.
       - id: u11-shaghghal-el-3addad
         ar: شغل العداد، لو سمحت
         tr: shaghghal el-3addad, law sama7t
@@ -55,7 +56,7 @@ lessons:
         en: Is it near here?
         to: any
         replies: [u11-la2-be3eed-shwayya]
-        note: 2orayyeb means near in place as well as soon in time.
+        note: It matches the place. Say 2orayyeba for a feminine one, like el-ma7atta. It can also mean soon.
       - id: u11-la2-be3eed-shwayya
         ar: لأ، بعيد شوية
         tr: la2, be3eed shwayya
@@ -179,10 +180,15 @@ lessons:
         en: I'm waiting for you (a woman, to a man)
         to: m
         forms: [u11-ana-mestanneyyaki]
-      - id: u11-ana-ta7t-el-beit
-        ar: أنا تحت البيت
-        tr: ana ta7t el-beit
-        en: I'm downstairs, outside the building
+      - id: u11-ana-ta7t
+        ar: أنا تحت
+        tr: ana ta7t
+        en: I'm downstairs
+        to: self
+      - id: u11-ana-2oddam-el-3emara
+        ar: أنا قدام العمارة
+        tr: ana 2oddam el-3emara
+        en: I'm in front of the building
         to: self
 glossary:
   - ar: فاضي
@@ -203,12 +209,9 @@ glossary:
   - ar: بكام
     tr: bekam
     en: for how much
-  - ar: لحد
-    tr: le7add
-    en: up to, as far as
-  - ar: هناك
-    tr: henak
-    en: there
+  - ar: المشوار
+    tr: el-meshwar
+    en: the trip, the ride
   - ar: شغل
     tr: shaghghal
     en: turn on (to a man)
@@ -344,6 +347,12 @@ glossary:
   - ar: مستنياك
     tr: mestanneyyak
     en: waiting for you (a woman, to a man)
+  - ar: العمارة
+    tr: el-3emara
+    en: the building (of flats)
+  - ar: قدام
+    tr: 2oddam
+    en: in front of
   - ar: تحت
     tr: ta7t
     en: under, downstairs
@@ -438,8 +447,8 @@ dialogue:
       tr: ma3lesh ya Karim, ana toht!
       en: Sorry, Karim, I'm lost!
       wrong:
-        - ar: وصلت! أنا تحت البيت.
-          tr: weselt! ana ta7t el-beit.
+        - ar: وصلت! أنا تحت.
+          tr: weselt! ana ta7t.
         - ar: خلي الباقي عشانَك!
           tr: khalli el-ba2i 3ashanak!
     - id: l03
@@ -494,8 +503,8 @@ dialogue:
       en: Sure, I've sent it!
     - id: l10
       speaker: me
-      ar: شكرا يا كريم! وصلت، أنا تحت البيت!
-      tr: shokran ya Karim! weselt, ana ta7t el-beit!
+      ar: شكرا يا كريم! وصلت، أنا تحت!
+      tr: shokran ya Karim! weselt, ana ta7t!
       en: Thanks, Karim! I'm here, I'm downstairs!
       wrong:
         - ar: شكرا يا كريم! أنا تهت!

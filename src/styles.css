@@ -4517,6 +4517,11 @@ main.check {
   font-weight: 600;
 }
 
+.fazzoura-recipe {
+  display: block;
+  padding-top: 8px;
+}
+
 .fazzoura-play {
   display: flex;
   align-items: center;

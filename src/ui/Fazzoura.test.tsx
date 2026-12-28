@@ -115,3 +115,14 @@ test('the link is there only while one is waiting', () => {
   show(<FazzouraLink />, { fazzouras: { [first.id]: TODAY } });
   expect(screen.queryByRole('link')).toBeNull();
 });
+
+test('a food riddle links to a recipe; the others have none', () => {
+  const food = content.fazzouras.filter((f) => f.recipe);
+  expect(food.map((f) => f.id)).toEqual(['koshari', 'molokheyya']); // never feseekh: made at home it can cause botulism
+  show(<FazzouraScreen />, { fazzouras: { [food[0].id]: TODAY, [first.id]: TODAY } });
+  const links = screen.getAllByRole('link', { name: /recipe/ });
+  expect(links).toHaveLength(1);
+  expect(links[0].textContent).toContain(`Make it at home: ${food[0].recipe!.name}`);
+  expect(links[0].getAttribute('href')).toBe(food[0].recipe!.url);
+  expect(links[0].getAttribute('target')).toBe('_blank');
+});

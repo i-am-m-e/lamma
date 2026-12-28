@@ -74,6 +74,17 @@ function Answer({ fazzoura: f }: { fazzoura: Fazzoura }) {
       >
         Learn more: {f.source.name} <span aria-hidden="true">↗</span>
       </a>
+      {f.recipe && (
+        <a
+          class="fazzoura-more fazzoura-recipe"
+          href={f.recipe.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Make it at home: recipe from ${f.recipe.name}, opens a new page`}
+        >
+          Make it at home: {f.recipe.name} <span aria-hidden="true">↗</span>
+        </a>
+      )}
       {f.videos.length > 0 && <Videos videos={f.videos} />}
       <div class="fazzoura-say">
         <p class="label">Try it on the family</p>
