@@ -5,10 +5,12 @@
  *
  *   GET /v1/progress/<code>  → 200 {"progress": …, "savedAt": …}, 404, or 410 once the code is retired
  *   PUT /v1/progress/<code>  → 204, or 410 once the code is retired
+ *   DELETE /v1/progress/<code>  → 204: the copy is gone, and the code answers 410 from then on
  *   /v1/account/…            → see accounts.ts
  */
 import { account, type AccountEnv } from './accounts';
-import { isRetired, readBody, validSave } from './save';
+import { tidy } from './limits';
+import { closed, DELETED, readBody, validSave } from './save';
 
 export type { KV } from './accounts';
 export type Env = AccountEnv;
@@ -17,20 +19,30 @@ const ORIGINS = ['https://i-am-m-e.github.io', 'http://localhost:5173', 'http://
 const PATH = /^\/v1\/progress\/([^/]+)$/;
 const ACCOUNT = /^\/v1\/account\/(check|signup|signin|reset|signout|delete|progress)$/;
 const CODE = /^[a-z]+-[a-z]+-[a-z]+-\d{4}$/;
-const RETIRED_ANSWER = JSON.stringify({ error: 'retired' });
 
 function headers(origin: string | null): Headers {
   const h = new Headers({ 'cache-control': 'no-store', vary: 'Origin' });
   if (origin && ORIGINS.includes(origin)) {
     h.set('access-control-allow-origin', origin);
-    h.set('access-control-allow-methods', 'GET, PUT, POST, OPTIONS');
+    h.set('access-control-allow-methods', 'GET, PUT, POST, DELETE, OPTIONS');
     h.set('access-control-allow-headers', 'content-type, authorization');
     h.set('access-control-max-age', '86400');
   }
   return h;
 }
 
+/** Every request gets an answer the app can read, even when Cloudflare refuses the work behind it. */
 export async function handle(request: Request, env: Env, nowMs: number): Promise<Response> {
+  try {
+    return await respond(request, env, nowMs);
+  } catch {
+    const h = headers(request.headers.get('origin'));
+    h.set('content-type', 'application/json');
+    return new Response(JSON.stringify({ error: 'busy' }), { status: 503, headers: h });
+  }
+}
+
+async function respond(request: Request, env: Env, nowMs: number): Promise<Response> {
   const h = headers(request.headers.get('origin'));
   const reply = (status: number, body: string | null = null) => {
     if (body !== null) h.set('content-type', 'application/json');
@@ -51,13 +63,20 @@ export async function handle(request: Request, env: Env, nowMs: number): Promise
   const match = PATH.exec(path);
   if (!match) return reply(404);
   if (request.method === 'OPTIONS') return reply(204);
-  if (request.method !== 'GET' && request.method !== 'PUT') return reply(405);
+  if (request.method !== 'GET' && request.method !== 'PUT' && request.method !== 'DELETE') return reply(405);
   const code = match[1];
   if (!CODE.test(code)) return reply(400);
 
   const saved = await env.PROGRESS.get(code);
-  // A retired code's progress now belongs to an account: never hand it out or write it again.
-  if (saved !== null && isRetired(saved)) return reply(410, RETIRED_ANSWER);
+  const end = saved === null ? null : closed(saved);
+  if (request.method === 'DELETE') {
+    if (end === 'retired') return reply(410, JSON.stringify({ error: end }));
+    // A marker stays in its place, so another phone still using the code can't bring the copy back.
+    if (saved !== null && end === null) await env.PROGRESS.put(code, DELETED);
+    return reply(204);
+  }
+  // Its progress now belongs to an account, or was deleted: never hand it out or write it again.
+  if (end) return reply(410, JSON.stringify({ error: end }));
   if (request.method === 'GET') return saved === null ? reply(404) : reply(200, saved);
 
   const raw = await readBody(request);
@@ -70,4 +89,6 @@ export async function handle(request: Request, env: Env, nowMs: number): Promise
 
 export default {
   fetch: (request: Request, env: Env): Promise<Response> => handle(request, env, Date.now()),
+  /** Once a day: see [triggers] in wrangler.toml. */
+  scheduled: (event: { scheduledTime: number }, env: Env): Promise<void> => tidy(env.DB, Math.floor(event.scheduledTime / 1000)),
 };

@@ -55,6 +55,8 @@ const answer = (status: number, body?: unknown): Answer => ({ status, body });
 const invalid = () => answer(400, { error: 'invalid' });
 const wrong = () => answer(401, { error: 'wrong' });
 const signedOut = () => answer(401, { error: 'signed-out' });
+/** Something is refusing work, most likely a daily limit of Cloudflare's free plan. */
+const busy = () => answer(503, { error: 'busy' });
 const waitFor = (seconds: number) => answer(429, { error: 'wait', retryAfter: seconds });
 
 const address = (request: Request) => request.headers.get('cf-connecting-ip') ?? 'unknown';
@@ -112,8 +114,7 @@ async function check(request: Request, env: AccountEnv, now: number): Promise<An
   if (!USERNAME.test(username)) return invalid();
   if (!nameAllowed(username)) return answer(200, { name: 'refused' });
   await limits.count(checkKey, now, 'check');
-  const found = await env.DB.prepare('SELECT 1 AS found FROM accounts WHERE username = ?1').bind(username).first<{ found: number }>();
-  return answer(200, { name: found ? 'taken' : 'free' });
+  return answer(200, { name: (await nameTaken(env.DB, username)) ? 'taken' : 'free' });
 }
 
 async function signup(request: Request, env: AccountEnv, now: number): Promise<Answer> {
@@ -136,15 +137,15 @@ async function signup(request: Request, env: AccountEnv, now: number): Promise<A
   const retire = typeof body.code === 'string' && PROGRESS_CODE.test(body.code) ? body.code : null;
 
   const salt = newSalt();
-  const row = {
+  const row: NewAccount = {
     id: toBase64url(randomBytes(16)),
     salt,
     hash: await hashPassword(body.key, salt, env.PEPPER),
     kind: '',
-    recoverySalt: null as string | null,
-    recoveryHash: null as string | null,
-    sealed: null as string | null,
-    lastStep: null as number | null,
+    recoverySalt: null,
+    recoveryHash: null,
+    sealed: null,
+    lastStep: null,
   };
   let recoveryCode: string | undefined;
   const recovery = body.recovery;
@@ -164,19 +165,53 @@ async function signup(request: Request, env: AccountEnv, now: number): Promise<A
   }
 
   await limits.count(signupKey, now, 'signup');
-  const inserted = await env.DB.prepare(
+  if (await nameTaken(env.DB, username)) return answer(409, { error: 'taken' });
+
+  // All or nothing. The progress goes first, since saves are what a full day's limit refuses; if any
+  // later step fails, the earlier ones are undone, so the name and the old code are as they were.
+  let made = false;
+  try {
+    if (save) await env.PROGRESS.put(`acct:${row.id}`, save);
+    made = await insertAccount(env.DB, row, username, now);
+    if (!made) {
+      if (save) await env.PROGRESS.delete(`acct:${row.id}`);
+      return answer(409, { error: 'taken' });
+    }
+    const token = await startSession(env.DB, row.id, now);
+    // Only once the account holds the progress: from now on that code answers 410.
+    if (retire) await env.PROGRESS.put(retire, RETIRED);
+    return answer(201, { username, token, ...(recoveryCode ? { recoveryCode } : {}) });
+  } catch {
+    if (made) {
+      await env.DB.prepare('DELETE FROM sessions WHERE account_id = ?1').bind(row.id).run();
+      await env.DB.prepare('DELETE FROM accounts WHERE id = ?1').bind(row.id).run();
+    }
+    if (save) await env.PROGRESS.delete(`acct:${row.id}`);
+    return busy();
+  }
+}
+
+const nameTaken = async (db: D1, username: string) =>
+  (await db.prepare('SELECT 1 AS found FROM accounts WHERE username = ?1').bind(username).first<{ found: number }>()) !== null;
+
+interface NewAccount {
+  id: string;
+  salt: string;
+  hash: string;
+  kind: string;
+  recoverySalt: string | null;
+  recoveryHash: string | null;
+  sealed: string | null;
+  lastStep: number | null;
+}
+
+/** False when someone else took the name in the meantime. */
+async function insertAccount(db: D1, row: NewAccount, username: string, now: number): Promise<boolean> {
+  const inserted = await db.prepare(
     `INSERT INTO accounts (id, username, hash_version, salt, password_hash, recovery_kind, recovery_salt, recovery_hash, totp_sealed, totp_last_step, created_at)
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11) ON CONFLICT DO NOTHING`,
-  )
-    .bind(row.id, username, HASH_VERSION, row.salt, row.hash, row.kind, row.recoverySalt, row.recoveryHash, row.sealed, row.lastStep, now)
-    .run();
-  if (inserted.meta.changes !== 1) return answer(409, { error: 'taken' });
-
-  const token = await startSession(env.DB, row.id, now);
-  if (save) await env.PROGRESS.put(`acct:${row.id}`, save);
-  // Only once the account holds the progress: from now on that code answers 410.
-  if (retire) await env.PROGRESS.put(retire, RETIRED);
-  return answer(201, { username, token, ...(recoveryCode ? { recoveryCode } : {}) });
+  ).bind(row.id, username, HASH_VERSION, row.salt, row.hash, row.kind, row.recoverySalt, row.recoveryHash, row.sealed, row.lastStep, now).run();
+  return inserted.meta.changes === 1;
 }
 
 async function signin(request: Request, env: AccountEnv, now: number): Promise<Answer> {
