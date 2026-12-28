@@ -16,6 +16,7 @@ import { Home } from './ui/Home';
 import { LessonScreen } from './ui/Lesson';
 import { LessonsScreen } from './ui/Lessons';
 import { PhrasesScreen } from './ui/Phrases';
+import { PrivacyScreen } from './ui/Privacy';
 import { SufraScreen } from './ui/Sufra';
 import { ReviewScreen } from './ui/Review';
 import { Settings } from './ui/Settings';
@@ -40,6 +41,7 @@ export type Route =
   | { name: 'chats'; id?: string }
   | { name: 'fazzoura'; today?: boolean }
   | { name: 'settings' }
+  | { name: 'privacy' }
   | { name: 'account'; screen: AccountScreenName }
   | { name: 'check' };
 
@@ -78,6 +80,8 @@ export function parseRoute(hash: string): Route {
       return parts[1] === 'today' ? { name: 'fazzoura', today: true } : { name: 'fazzoura' };
     case 'settings':
       return { name: 'settings' };
+    case 'privacy':
+      return { name: 'privacy' };
     case 'account':
       return parts[1] === 'new' || parts[1] === 'signin' || parts[1] === 'forgot' || parts[1] === 'delete' ? { name: 'account', screen: parts[1] } : { name: 'home' };
     case 'check':
@@ -165,6 +169,8 @@ function Screen({ route }: { route: Route }) {
       return <GroupChatsScreen id={route.id} />;
     case 'fazzoura':
       return <FazzouraScreen today={route.today} />;
+    case 'privacy':
+      return <PrivacyScreen />;
     case 'check':
       return <ContentCheck />;
   }

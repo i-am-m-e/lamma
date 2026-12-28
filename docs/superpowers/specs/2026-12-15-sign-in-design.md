@@ -122,3 +122,11 @@ others who try Lamma. The progress code stays for anyone who doesn't want an acc
 
 The exact common-password list, where the screens sit in the router, how the QR is drawn (a small
 QR library needs the owner's OK to download), and the wording of the small print.
+
+## Added for the first outside testers (27 Dec 2026)
+
+- **Sign-up is all or nothing.** The progress is saved first; if any step fails, the earlier ones are undone and the
+  answer is 503 `busy`. Every other failure inside the server also answers 503, which the app words as "try again later".
+- **A daily tidy** (`[triggers]` in `worker/wrangler.toml`) deletes guess counts by internet address after a day, by
+  username after 30 quiet days, and sign-ins unused for a year.
+- **Deleting an account** leaves the progress on the phone only. Saving online stays off until it is turned on in Settings.

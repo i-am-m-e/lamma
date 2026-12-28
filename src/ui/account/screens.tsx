@@ -63,6 +63,8 @@ function failureText(f: Failure, context: 'signup' | 'signin' | 'reset' | 'delet
       return waitText(f.waitS ?? 60);
     case 'totp':
       return "That code didn't match. Type the newest code from the app.";
+    case 'busy':
+      return "Lamma can't do that right now. Nothing has changed, so please try again later.";
     case 'offline':
       return "Couldn't reach the internet. Try again when you're connected.";
     default:
@@ -507,7 +509,7 @@ export function DeleteAccount({ actions = phoneAccount, onDone = toSettings }: S
       {done ? (
         <>
           <p class="msg ok" role="status">
-            Your account is deleted. Your progress is still on this phone, saved under a new progress code.
+            Your account is deleted. Your progress is only on this phone now. To save it online again, go to Settings.
           </p>
           <button type="button" class="btn-main" onClick={onDone}>
             Done
@@ -519,7 +521,7 @@ export function DeleteAccount({ actions = phoneAccount, onDone = toSettings }: S
             This deletes your username, your password and the progress saved in your account, and signs out every phone. It can't
             be undone, and someone else could take the username.
           </p>
-          <p>Your progress stays on this phone, saved under a new progress code.</p>
+          <p>Your progress stays on this phone, and is no longer saved online.</p>
           <PasswordField id="password" label="Password" text={password} onText={setPassword} autocomplete="current-password" />
           <Alert text={error} />
           <button type="submit" class="btn danger" disabled={busy || !password}>

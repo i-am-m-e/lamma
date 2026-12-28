@@ -2682,6 +2682,31 @@ main.check {
   text-align: center;
 }
 
+.welcome-small {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.welcome-small a {
+  display: inline-block;
+  padding: 12px 4px;
+  color: var(--primary);
+}
+
+.privacy h2 {
+  margin: 28px 0 8px;
+  font-size: 20px;
+}
+
+.privacy ul {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding-inline-start: 20px;
+}
+
 /* Accounts: Make an account, Sign in, Forgot password */
 .back-link {
   display: inline-block;
@@ -4574,6 +4599,11 @@ main.check {
   color: var(--primary);
 }
 
+.fazzoura-video small a {
+  display: inline;
+  padding: 0;
+}
+
 .group-chats h2 {
   margin: 24px 0 10px;
   font-size: 20px;
@@ -4792,8 +4822,14 @@ main.check {
 .delete-account {
   display: block;
   padding: 12px 0;
+  border: 0;
+  background: none;
   color: var(--bad);
+  font: inherit;
   font-size: 15px;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .account .btn.danger {

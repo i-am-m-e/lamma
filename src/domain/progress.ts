@@ -51,6 +51,8 @@ export interface Progress {
   fazzouras: Record<string, Day>;
   /** Cookbook dishes she has cooked, with the first day. */
   cooked: Record<string, Day>;
+  /** When she last reset her progress (ISO time). What came before it is never merged back in. */
+  resetAt?: string;
 }
 
 /** Lessons done before Home offers typing: her first ones never need an Arabic keyboard. */
@@ -76,6 +78,11 @@ export function defaultProgress(): Progress {
     fazzouras: {},
     cooked: {},
   };
+}
+
+/** Everything learned is erased; the settings stay. */
+export function resetProgress(p: Progress, nowIso: string): Progress {
+  return { ...defaultProgress(), settings: p.settings, resetAt: nowIso };
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -194,6 +201,7 @@ function sanitize(raw: Record<string, unknown>): Progress {
     spelling: entries(raw.spelling, spellScore),
     fazzouras: entries(raw.fazzouras, day),
     cooked: entries(raw.cooked, day),
+    ...(typeof raw.resetAt === 'string' && !Number.isNaN(Date.parse(raw.resetAt)) ? { resetAt: raw.resetAt } : {}),
   };
 }
 

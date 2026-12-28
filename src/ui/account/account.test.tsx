@@ -392,7 +392,9 @@ describe('deleting an account', () => {
     type('Password', 'old password');
     expect(button.disabled).toBe(false);
     fireEvent.click(button);
-    expect((await screen.findByRole('status')).textContent).toMatch(/Your account is deleted/);
+    expect((await screen.findByRole('status')).textContent).toBe(
+      'Your account is deleted. Your progress is only on this phone now. To save it online again, go to Settings.',
+    );
     expect(a.deleteAccount).toHaveBeenCalledWith('old password');
     press('Done');
     expect(onDone).toHaveBeenCalled();
@@ -402,6 +404,7 @@ describe('deleting an account', () => {
     ['wrong', 'Wrong password.'],
     ['signed-out', 'Please sign in again first, then delete your account.'],
     ['offline', "Couldn't reach the internet. Try again when you're connected."],
+    ['busy', "Lamma can't do that right now. Nothing has changed, so please try again later."],
   ] as const)('%s is explained', async (error, text) => {
     const a = actions();
     a.deleteAccount = vi.fn(async () => fail(error));

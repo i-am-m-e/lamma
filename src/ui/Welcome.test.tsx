@@ -24,6 +24,12 @@ test('first open: the welcome says what Lamma is for, and Ready goes to the star
   expect(location.hash).toBe('#/start');
 });
 
+test('it says the voices are computer-made, and links to the privacy note', () => {
+  renderWithApp(<Welcome />, { content: c });
+  expect(screen.getByText(/voices are computer-made/)).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Privacy' }).getAttribute('href')).toBe('#/privacy');
+});
+
 test('the name is optional', () => {
   const app = renderWithApp(<Welcome />, { content: c });
   fireEvent.click(screen.getByRole('button', { name: 'Ready to start? Yalla!' }));

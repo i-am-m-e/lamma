@@ -70,3 +70,12 @@ visit, and it never reaches a second device.
 ## Left to the builder
 
 Exact copy beyond the lines above, the word list, the delay before sending, layout of the section.
+
+## Added for the first outside testers (27 Dec 2026)
+
+- **Delete my online copy** (Settings): `DELETE /v1/progress/<code>` empties the copy and leaves only a marker, so the code
+  answers 410 `deleted` and another phone can't bring it back. Phones on that code keep their progress and stop saving
+  online until it is turned on again, under a new code.
+- **Reset progress** now records when it happened (`resetAt`). In a merge, the copy reset later wins whole, so what was
+  erased doesn't come back from the online copy. Signing in never uses this: two learners' copies are combined.
+- The privacy note (`#/privacy`) says all of this in plain words. Change it whenever this changes.
