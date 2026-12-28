@@ -4528,6 +4528,10 @@ main.check {
   margin: 10px 0 16px;
 }
 
+.fazzoura-video .btn-second + .btn-second {
+  margin-top: 10px;
+}
+
 .fazzoura-video small {
   display: block;
   margin-top: 8px;

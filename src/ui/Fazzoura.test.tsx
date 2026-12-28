@@ -53,17 +53,28 @@ test('the line to say has play buttons once it is recorded, and none before', ()
 test('a video loads nothing from YouTube until she taps it, then plays in the card', () => {
   const { container } = show(<FazzouraScreen today />, { fazzouras: { [first.id]: TODAY } });
   expect(container.querySelector('iframe')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: `Listen: ${first.video!.title}` }));
-  const player = screen.getByTitle(first.video!.title) as HTMLIFrameElement;
-  expect(player.src).toBe(`https://www.youtube-nocookie.com/embed/${first.video!.youtube}?autoplay=1&playsinline=1&rel=0`);
+  fireEvent.click(screen.getByRole('button', { name: `Listen: ${first.videos[0].title}` }));
+  const player = screen.getByTitle(first.videos[0].title) as HTMLIFrameElement;
+  expect(player.src).toBe(`https://www.youtube-nocookie.com/embed/${first.videos[0].youtube}?autoplay=1&playsinline=1&rel=0`);
   expect(player.getAttribute('allow')).toContain('autoplay');
   expect(screen.getByRole('link', { name: 'Open in YouTube' }).getAttribute('href')).toBe(
-    `https://www.youtube.com/watch?v=${first.video!.youtube}`,
+    `https://www.youtube.com/watch?v=${first.videos[0].youtube}`,
   );
 });
 
+test('the derby has a win for each team, and starting one closes the other', () => {
+  const derby = content.fazzouras.find((f) => f.id === 'ahly-zamalek')!;
+  const { container } = show(<FazzouraScreen today />, { fazzouras: { [derby.id]: TODAY } });
+  fireEvent.click(screen.getByRole('button', { name: 'Watch: Ahly win, 2020' }));
+  expect(screen.getByTitle('Ahly win, 2020')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Watch: Zamalek win, 2024' }));
+  expect(screen.getByTitle('Zamalek win, 2024')).toBeTruthy();
+  expect(container.querySelectorAll('iframe')).toHaveLength(1);
+  expect(screen.getByRole('button', { name: 'Watch: Ahly win, 2020' })).toBeTruthy();
+});
+
 test('a riddle without a video has no Listen or Watch button', () => {
-  const plain = content.fazzouras.find((f) => !f.video)!;
+  const plain = content.fazzouras.find((f) => !f.videos.length)!;
   show(<FazzouraScreen today />, { fazzouras: { [plain.id]: TODAY } });
   expect(screen.getByText(plain.story)).toBeTruthy();
   expect(screen.queryByRole('button', { name: /^(Listen|Watch)/ })).toBeNull();
