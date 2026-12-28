@@ -8,6 +8,9 @@ import { MainButton } from './kit';
 import { isCalm, useCountUp } from './motion';
 import { SugarCubes, TeaGlass } from './TeaGlass';
 
+/** "27 December". */
+export const dayLabel = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+
 /** A prize picture's address (public/art). */
 export const artUrl = (id: string) => `${import.meta.env.BASE_URL}art/${id}.webp`;
 

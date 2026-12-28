@@ -7,6 +7,7 @@ import { useProgress } from './state';
 import { AccountScreen, type AccountScreenName } from './ui/account/screens';
 import { ContentCheck } from './ui/ContentCheck';
 import { AppCtx } from './ui/ctx';
+import { CookbookScreen } from './ui/Cookbook';
 import { DialogueScreen } from './ui/Dialogue';
 import { FazzouraScreen } from './ui/Fazzoura';
 import { GrammarScreen } from './ui/Grammar';
@@ -33,6 +34,7 @@ export type Route =
   | { name: 'dialogue'; unit: number }
   | { name: 'phrases'; unit: number }
   | { name: 'sufra'; arriving?: string }
+  | { name: 'cookbook'; dish?: string }
   | { name: 'spelling'; kind?: SpellKind }
   | { name: 'grammar'; topic?: string }
   | { name: 'chats'; id?: string }
@@ -62,6 +64,8 @@ export function parseRoute(hash: string): Route {
     }
     case 'sufra':
       return parts[1] ? { name: 'sufra', arriving: decodeURIComponent(parts[1]) } : { name: 'sufra' };
+    case 'cookbook':
+      return parts[1] ? { name: 'cookbook', dish: decodeURIComponent(parts[1]) } : { name: 'cookbook' };
     case 'spelling': {
       const kind = SPELL_KINDS.find((k) => k === parts[1]);
       return kind ? { name: 'spelling', kind } : { name: 'spelling' };
@@ -151,6 +155,8 @@ function Screen({ route }: { route: Route }) {
           <TabBar current="sufra" />
         </>
       );
+    case 'cookbook':
+      return <CookbookScreen dish={route.dish} />;
     case 'spelling':
       return <SpellingScreen kind={route.kind} />;
     case 'grammar':

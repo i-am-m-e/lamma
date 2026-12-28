@@ -2,10 +2,10 @@ import { useState } from 'preact/hooks';
 import { badgeList, type Badge } from '../domain/badges';
 import { badgePrize, dishFor, finishedUnits, platesOf, sugarCubeCount, tablePlaces, type Prize } from '../domain/prizes';
 import { useApp } from './ctx';
-import { artUrl, MasriLine, PrizeCard } from './Prizes';
+import { CookbookLink } from './Cookbook';
+import { artUrl, dayLabel, MasriLine, PrizeCard } from './Prizes';
 import { SugarCubes } from './TeaGlass';
 
-const dayLabel = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** Where each place sits round the table, in % of the table (design note: ten places on a ring). */
@@ -82,8 +82,12 @@ export function SufraScreen({ arriving }: { arriving?: string }) {
             </h2>
             {pick.about && <p class="sub">{pick.about}</p>}
             <MasriLine line={pick.line} />
+            <a class="dish-cook" href={`#/cookbook/${pick.id.replace(/^dish-/, '')}`}>
+              Cook it at home
+            </a>
           </section>
         )}
+        <CookbookLink />
         <ul class="sufra-counts">
           <li aria-label={plural(plates, 'breakfast plate')}>
             <img src={artUrl('dish-breakfast')} alt="" width={48} height={48} />

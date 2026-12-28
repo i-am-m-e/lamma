@@ -32,6 +32,11 @@ describe('mergeProgress: two copies of the same learner', () => {
     expect(m.plates).toEqual({ u1l1: '2026-12-10', u1l2: '2026-12-12' });
   });
 
+  test('dishes cooked on either copy are kept, each with its earlier day', () => {
+    const m = mergeProgress(make({ cooked: { koshari: '2026-12-14' } }), make({ cooked: { koshari: '2026-12-10', ful: '2026-12-12' } }));
+    expect(m.cooked).toEqual({ koshari: '2026-12-10', ful: '2026-12-12' });
+  });
+
   test('fazzouras opened on either copy are kept, each with its earlier day', () => {
     const m = mergeProgress(make({ fazzouras: { koshari: '2026-12-14' } }), make({ fazzouras: { koshari: '2026-12-10', bakkar: '2026-12-12' } }));
     expect(m.fazzouras).toEqual({ koshari: '2026-12-10', bakkar: '2026-12-12' });
