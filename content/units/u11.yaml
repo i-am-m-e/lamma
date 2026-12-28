@@ -69,30 +69,30 @@ lessons:
         en: Straight ahead
         to: any
         note: It also means right away.
-      - id: u11-leffi-yemeen
-        ar: لفي يمين
-        tr: leffi yemeen
+      - id: u11-edkholi-yemeen
+        ar: ادخلي يمين
+        tr: edkholi yemeen
         en: Turn right (to a woman)
         to: f
-        forms: [u11-leff-yemeen]
-      - id: u11-leff-yemeen
-        ar: لف يمين
-        tr: leff yemeen
+        forms: [u11-edkhol-yemeen]
+      - id: u11-edkhol-yemeen
+        ar: ادخل يمين
+        tr: edkhol yemeen
         en: Turn right (to a man)
         to: m
-        forms: [u11-leffi-yemeen]
-      - id: u11-leffi-shemal
-        ar: لفي شمال
-        tr: leffi shemal
+        forms: [u11-edkholi-yemeen]
+      - id: u11-edkholi-shemal
+        ar: ادخلي شمال
+        tr: edkholi shemal
         en: Turn left (to a woman)
         to: f
-        forms: [u11-leff-shemal]
-      - id: u11-leff-shemal
-        ar: لف شمال
-        tr: leff shemal
+        forms: [u11-edkhol-shemal]
+      - id: u11-edkhol-shemal
+        ar: ادخل شمال
+        tr: edkhol shemal
         en: Turn left (to a man)
         to: m
-        forms: [u11-leffi-shemal]
+        forms: [u11-edkholi-shemal]
       - id: u11-fi-akher-esh-share3
         ar: في آخر الشارع
         tr: fi akher esh-share3
@@ -263,12 +263,12 @@ glossary:
   - ar: طول
     tr: tool
     en: "length (3ala tool: straight ahead)"
-  - ar: لفي
-    tr: leffi
-    en: turn (to a woman)
-  - ar: لف
-    tr: leff
-    en: turn (to a man)
+  - ar: ادخلي
+    tr: edkholi
+    en: go in, turn (to a woman)
+  - ar: ادخل
+    tr: edkhol
+    en: go in, turn (to a man)
   - ar: يمين
     tr: yemeen
     en: right
@@ -459,8 +459,8 @@ dialogue:
           tr: la2, be3eed shwayya.
     - id: l05
       speaker: karim
-      ar: تمام! امشي على طول، وبعدين لفي يمين.
-      tr: tamam! emshi 3ala tool, w ba3dein leffi yemeen.
+      ar: تمام! امشي على طول، وبعدين ادخلي يمين.
+      tr: tamam! emshi 3ala tool, w ba3dein edkholi yemeen.
       en: Great! Go straight ahead, and then turn right.
     - id: l06
       speaker: me
