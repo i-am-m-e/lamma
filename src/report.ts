@@ -79,7 +79,7 @@ export function aboutOnScreen(root: ParentNode, height: number): string[] {
   const ids = [...root.querySelectorAll<HTMLElement>('[data-about]')]
     .filter((el) => {
       const r = el.getBoundingClientRect();
-      return r.bottom >= 0 && r.top <= height;
+      return !el.closest('[hidden]') && r.bottom >= 0 && r.top <= height;
     })
     .flatMap((el) => el.dataset.about!.split(' ').filter(Boolean));
   return [...new Set(ids)].slice(0, MOST);

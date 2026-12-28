@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { stopAudio } from '../audio/player';
 import type { Content } from '../content/types';
 import { addDays, type Day } from '../domain/dates';
 import { awardBadges, earnedBadges } from '../domain/badges';
@@ -96,6 +97,8 @@ export function ReviewScreen({ seed, all = false }: { seed?: number; all?: boole
   const [won, setWon] = useState<string[]>([]);
   const [tally, setTally] = useState<Tally>(EMPTY);
   const [asking, setAsking] = useState(false);
+  /** The tricky card she has gone back to; null on the step she is up to. */
+  const [look, setLook] = useState<number | null>(null);
 
   if (!round) return <NothingToReview content={content} progress={progress} today={today} />;
 
@@ -273,36 +276,53 @@ export function ReviewScreen({ seed, all = false }: { seed?: number; all?: boole
     />
   );
 
-  if (phase.kind === 'teach') {
-    const total = round.tricky.length + round.questions.length + round.encore.length;
-    const id = round.tricky[phase.at];
-    return (
-      <main class="screen lesson">
-        <LessonHeader step={phase.at} total={total} onQuit={() => setAsking(true)} />
-        <PhraseCard key={id} item={[id]} autoPlay label="Tricky one · a quick look first" />
-        <div class="bottom-bar">
-          <MainButton
-            label="Got it, next"
-            onClick={() => setPhase(phase.at + 1 < round.tricky.length ? { kind: 'teach', at: phase.at + 1 } : { kind: 'ask' })}
-          />
-        </div>
-        {sheet}
-      </main>
-    );
-  }
+  const cards = round.tricky;
+  const at = phase.kind === 'teach' ? phase.at : cards.length;
+  const shown = look ?? at;
+  const show = (i: number) => {
+    stopAudio();
+    window.scrollTo(0, 0);
+    setLook(i < at ? i : null);
+  };
+  const onBack = shown > 0 ? () => show(shown - 1) : undefined;
 
   return (
     <main class="screen lesson">
-      <Practice
-        key={n}
-        questions={round.questions}
-        encore={round.encore}
-        before={round.tricky.length}
-        onFinish={finishRound}
-        onQuit={() => setAsking(true)}
-        stageOf={(id) => stageOf(progress.cards[id])}
-        rate
-      />
+      {shown < cards.length && (
+        <>
+          <LessonHeader
+            step={shown}
+            total={cards.length + round.questions.length + round.encore.length}
+            onQuit={() => setAsking(true)}
+            onBack={onBack}
+          />
+          <PhraseCard key={cards[shown]} item={[cards[shown]]} autoPlay label="Tricky one · a quick look first" />
+          <div class="bottom-bar">
+            <MainButton
+              label="Got it, next"
+              onClick={() => {
+                if (look !== null) show(look + 1);
+                else setPhase(at + 1 < cards.length ? { kind: 'teach', at: at + 1 } : { kind: 'ask' });
+              }}
+            />
+          </div>
+        </>
+      )}
+      {phase.kind === 'ask' && (
+        <div hidden={look !== null}>
+          <Practice
+            key={n}
+            questions={round.questions}
+            encore={round.encore}
+            before={cards.length}
+            onFinish={finishRound}
+            onQuit={() => setAsking(true)}
+            onBack={onBack}
+            stageOf={(id) => stageOf(progress.cards[id])}
+            rate
+          />
+        </div>
+      )}
       {sheet}
     </main>
   );

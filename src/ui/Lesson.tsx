@@ -1,4 +1,5 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
+import { stopAudio } from '../audio/player';
 import { teachingItems } from '../content/load';
 import type { Content, Lesson } from '../content/types';
 import { awardBadges, earnedBadges } from '../domain/badges';
@@ -9,7 +10,7 @@ import { addXp, type Progress } from '../domain/progress';
 import { dueIds, grade, introduce, type Card } from '../domain/srs';
 import type { Day } from '../domain/dates';
 import { buildLessonQuestions, buildReviewQuestions, lessonSteps, type Q, type Step } from '../practice/questions';
-import { clearPlace, loadPlace, savePlace, type PracticePlace } from '../practice/place';
+import { clearPlace, loadPlace, savePlace } from '../practice/place';
 import { mulberry32 } from '../practice/rng';
 import { aboutQuestion } from '../report';
 import { storage } from '../state';
@@ -68,7 +69,11 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
   const [steps] = useState<Step[]>(() => saved?.steps ?? (lesson ? lessonSteps(lesson, content, mulberry32(base + 1)) : []));
   const [at, setAt] = useState(saved?.at ?? 0);
   const [known, setKnown] = useState<string[]>(saved?.known ?? []);
-  const [checked, setChecked] = useState<Answered | null>(null);
+  // Quick checks answered on this visit, by step: each stays on the page, hidden, so going back shows it as she left it.
+  const [checked, setChecked] = useState<Record<number, Answered>>({});
+  /** The step she has gone back to; null on the one she is up to. */
+  const [look, setLook] = useState<number | null>(null);
+  const practice = useRef(saved?.practice);
   const nudge = useNudge();
   const [asking, setAsking] = useState(false);
   const [done, setDone] = useState<LessonDone | null>(null);
@@ -90,8 +95,8 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
   const sheet = asking && (
     <LeaveSheet what="lesson" body="You can pick up where you left off." onStay={() => setAsking(false)} onLeave={leave} />
   );
-  const keep = (stepsDone: number, practice?: PracticePlace, knownIds = known) =>
-    savePlace(storage(), lesson.id, { v: 1, steps, questions, at: stepsDone, practice, known: knownIds });
+  const keep = (stepsDone: number, knownIds = known) =>
+    savePlace(storage(), lesson.id, { v: 1, steps, questions, at: stepsDone, practice: practice.current, known: knownIds });
 
   function finish(r: PracticeResult) {
     clearPlace(storage(), lesson!.id);
@@ -157,65 +162,86 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
     );
   }
 
-  const next = (knownIds = known) => {
+  const shown = look ?? at;
+  /** Cards can always be seen again; a quick check only once it was answered here. */
+  const seen = (i: number) => steps[i].kind === 'teach' || i in checked;
+  const show = (i: number | null) => {
+    stopAudio();
     window.scrollTo(0, 0);
-    setChecked(null);
-    setAt(at + 1);
-    keep(at + 1, undefined, knownIds);
+    setLook(i);
   };
 
-  const step = steps[at];
-  if (!step) {
-    return (
-      <main class="screen lesson">
-        <Practice
-          questions={questions}
-          onFinish={finish}
-          onQuit={quit}
-          before={steps.length}
-          place={saved?.practice}
-          onPlace={(p) => keep(steps.length, p)}
-          nudge={nudge}
-        />
-        {sheet}
-      </main>
-    );
-  }
+  /** On to the next step: back towards the one she is up to, or a new one. */
+  const next = (knownIds = known) => {
+    if (look !== null) {
+      keep(at, knownIds);
+      const ahead = steps.findIndex((_, i) => i > look && i < at && seen(i));
+      return show(ahead < 0 ? null : ahead);
+    }
+    window.scrollTo(0, 0);
+    setAt(at + 1);
+    keep(at + 1, knownIds);
+  };
+  const learned = (ids: string[], already: boolean) => {
+    const rest = known.filter((id) => !ids.includes(id));
+    const all = already ? [...rest, ...ids] : rest;
+    setKnown(all);
+    next(all);
+  };
 
-  const total = steps.length + questions.length;
+  let before = shown - 1;
+  while (before >= 0 && !seen(before)) before--;
+  const onBack = before < 0 ? undefined : () => show(before);
+  const step = steps[shown];
   return (
     <main class="screen lesson">
-      <LessonHeader step={at} total={total} onQuit={quit} />
-      {step.kind === 'teach' ? (
+      {step && <LessonHeader step={shown} total={steps.length + questions.length} onQuit={quit} onBack={onBack} />}
+      {step?.kind === 'teach' && (
         <>
-          <PhraseCard key={at} item={step.ids} autoPlay />
+          <PhraseCard key={shown} item={step.ids} autoPlay />
           <div class="bottom-bar btn-pair">
-            <SecondButton
-              label="I know this one"
-              onClick={() => {
-                const more = [...known, ...step.ids.filter((id) => !known.includes(id))];
-                setKnown(more);
-                next(more);
-              }}
-            />
-            <MainButton label="Got it, next" onClick={() => next()} />
+            <SecondButton label="I know this one" onClick={() => learned(step.ids, true)} />
+            <MainButton label="Got it, next" onClick={() => learned(step.ids, false)} />
           </div>
         </>
-      ) : (
-        <section class="quick" aria-label="Quick check" data-about={aboutQuestion(step.q)}>
-          <p class="label">Quick check</p>
-          <QuestionView
-            key={at}
-            q={step.q}
-            answered={checked !== null}
-            onAnswer={(correct) => {
-              if (checked) return;
-              chime(correct, progress.settings.sfx);
-              setChecked({ q: step.q, correct, missed: [], run: 0, retry: false, nudge: nudge(step.q, correct) });
+      )}
+      {steps.slice(0, at + 1).map((s, i) => {
+        if (s.kind !== 'check' || (i !== at && !seen(i))) return null;
+        const a = checked[i];
+        return (
+          <div key={`check ${i}`} hidden={i !== shown}>
+            <section class="quick" aria-label="Quick check" data-about={aboutQuestion(s.q)}>
+              <p class="label">Quick check</p>
+              <QuestionView
+                q={s.q}
+                answered={a !== undefined}
+                onAnswer={(correct) => {
+                  if (a) return;
+                  chime(correct, progress.settings.sfx);
+                  setChecked({ ...checked, [i]: { q: s.q, correct, missed: [], run: 0, retry: false, nudge: nudge(s.q, correct) } });
+                }}
+              />
+              {a && i === shown && <Feedback a={look === null ? a : { ...a, nudge: false }} onContinue={() => next()} />}
+            </section>
+          </div>
+        );
+      })}
+      {at >= steps.length && (
+        <div hidden={look !== null}>
+          <Practice
+            questions={questions}
+            onFinish={finish}
+            onQuit={quit}
+            onBack={onBack}
+            before={steps.length}
+            place={saved?.practice}
+            onPlace={(p) => {
+              practice.current = p;
+              keep(steps.length);
             }}
+            nudge={nudge}
           />
-          {checked && <Feedback a={checked} onContinue={next} />}
-        </section>
+        </div>
       )}
       {sheet}
     </main>

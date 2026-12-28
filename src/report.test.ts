@@ -50,6 +50,10 @@ test('only what is showing is listed, once each, and never more than four', () =
   at('p/c', 120);
   at('p/d', 180);
   at('p/e', 240);
+  const hidden = document.createElement('div'); // an earlier question, kept but not showing
+  hidden.hidden = true;
+  hidden.innerHTML = '<i data-about="p/hidden"></i>';
+  root.prepend(hidden);
   expect(aboutOnScreen(root, 700)).toEqual(['p/a', 'p/b', 'p/c', 'p/d']);
   expect(aboutOnScreen(root, 100)).toEqual(['p/a', 'p/b']);
 });
