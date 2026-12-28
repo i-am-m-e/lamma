@@ -8,12 +8,16 @@ import {
   CONTACT,
   describeItem,
   deviceName,
+  FEEDBACK_ON,
+  feedbackMail,
+  feedbackText,
   MOST_WORDS,
   pageName,
   REPORT_EVENT,
   reportMail,
   REPORTS_ON,
   reportText,
+  sendFeedback,
   sendReport,
   VERSION,
   type Report,
@@ -22,6 +26,9 @@ import {
 import { SYNC_URL } from '../sync/config';
 import { useApp } from './ctx';
 import { MainButton, SecondButton } from './kit';
+
+const thisDevice = () =>
+  deviceName(navigator.userAgent, globalThis.matchMedia?.('(display-mode: standalone)').matches ?? false, innerWidth, innerHeight);
 
 /** The quiet button at the end of every other page, and the box either one opens. */
 export function ReportProblem({ route }: { route: Route }) {
@@ -35,7 +42,7 @@ export function ReportProblem({ route }: { route: Route }) {
         page: pageName(route, location.hash, content),
         step: (e as CustomEvent<string | undefined>).detail ?? undefined,
         items: aboutOnScreen(document, innerHeight).map((id) => describeItem(id, content)),
-        device: deviceName(navigator.userAgent, globalThis.matchMedia?.('(display-mode: standalone)').matches ?? false, innerWidth, innerHeight),
+        device: thisDevice(),
         version: VERSION,
       });
     addEventListener(REPORT_EVENT, open);
@@ -51,12 +58,59 @@ export function ReportProblem({ route }: { route: Route }) {
           Report a problem
         </button>
       </div>
-      {report && <ReportSheet report={report} onClose={() => setReport(null)} />}
+      {report && (
+        <MessageSheet
+          title="Report a problem"
+          ask="What went wrong?"
+          also="Also sent: page, words showing, device"
+          details={reportText(report)}
+          send={(message, replyTo) => sendReport(SYNC_URL, report, message, replyTo)}
+          mail={(message) => reportMail(report, message)}
+          onClose={() => setReport(null)}
+        />
+      )}
     </>
   );
 }
 
-function ReportSheet({ report, onClose }: { report: Report; onClose: () => void }) {
+/** "Share feedback" in Settings: the same box, without the page. */
+export function ShareFeedback() {
+  const [details, setDetails] = useState<string | null>(null);
+  if (!FEEDBACK_ON) return null;
+  return (
+    <>
+      <button type="button" class="btn quiet" onClick={() => setDetails(feedbackText(thisDevice()))}>
+        Share feedback
+      </button>
+      {details && (
+        <MessageSheet
+          title="Share feedback"
+          ask="What would you like to say?"
+          also="Also sent: your device and Lamma's version"
+          details={details}
+          send={(message, replyTo) => sendFeedback(SYNC_URL, details, message, replyTo)}
+          mail={(message) => feedbackMail(details, message)}
+          onClose={() => setDetails(null)}
+        />
+      )}
+    </>
+  );
+}
+
+interface MessageProps {
+  title: string;
+  ask: string;
+  /** What `details` holds, in a few words. */
+  also: string;
+  details: string;
+  send: (message: string, replyTo: string) => Promise<Sending>;
+  /** Her own email, filled in. */
+  mail: (message: string) => string;
+  onClose: () => void;
+}
+
+/** A box to write to the person who runs Lamma. If it can't be sent, what she wrote stays. */
+function MessageSheet({ title, ask, also, details, send: sendIt, mail, onClose }: MessageProps) {
   const [words, setWords] = useState('');
   const [address, setAddress] = useState('');
   const [state, setState] = useState<'writing' | 'sending' | 'address' | Sending>('writing');
@@ -75,12 +129,12 @@ function ReportSheet({ report, onClose }: { report: Report; onClose: () => void 
     const replyTo = address.trim();
     if (replyTo && !isEmail(replyTo)) return setState('address');
     setState('sending');
-    setState(SYNC_URL ? await sendReport(SYNC_URL, report, message, replyTo) : 'unsent');
+    setState(SYNC_URL ? await sendIt(message, replyTo) : 'unsent');
   }
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText([message, reportText(report)].filter(Boolean).join('\n\n'));
+      await navigator.clipboard.writeText([message, details].filter(Boolean).join('\n\n'));
       setCopied('yes');
     } catch {
       setCopied('failed');
@@ -90,7 +144,7 @@ function ReportSheet({ report, onClose }: { report: Report; onClose: () => void 
   return (
     <div class="sheet-backdrop">
       <div class="sheet report" role="dialog" aria-labelledby="report-title" aria-modal="true">
-        <h2 id="report-title">Report a problem</h2>
+        <h2 id="report-title">{title}</h2>
         {state === 'sent' ? (
           <>
             <p role="status">Thank you! It's been sent.</p>
@@ -99,7 +153,7 @@ function ReportSheet({ report, onClose }: { report: Report; onClose: () => void 
         ) : (
           <>
             <div class="field">
-              <label for="report-words">What went wrong?</label>
+              <label for="report-words">{ask}</label>
               <textarea
                 id="report-words"
                 rows={4}
@@ -124,8 +178,8 @@ function ReportSheet({ report, onClose }: { report: Report; onClose: () => void 
               />
             </div>
             <details>
-              <summary>Also sent: page, words showing, device</summary>
-              <pre>{reportText(report)}</pre>
+              <summary>{also}</summary>
+              <pre>{details}</pre>
             </details>
             {state === 'address' && (
               <p class="msg error" role="alert">
@@ -140,7 +194,7 @@ function ReportSheet({ report, onClose }: { report: Report; onClose: () => void 
               </p>
             )}
             <MainButton label={state === 'sending' ? 'Sending…' : 'Send'} disabled={!message || state === 'sending'} onClick={() => void send()} />
-            <SecondButton label="Use my own email instead" href={reportMail(report, message)} />
+            <SecondButton label="Use my own email instead" href={mail(message)} />
             {failed && <SecondButton label="Copy it instead" onClick={() => void copy()} />}
             {copied !== 'no' && (
               <p class="report-copied" role="status">

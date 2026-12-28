@@ -14,4 +14,8 @@ stored but the counts. Google answers 200 with an error page when a script fails
 **Other ways:** Cloudflare's own email needs a domain name we don't have. A Google Form would leave the app and lose the
 details. A mail company would be another account and another place holding people's words.
 
+**Share feedback** (added after): a button in Settings, under About Lamma, opens the same box asking "What would you like to
+say?". It sends the words, device and version, never the page, and arrives as "Lamma feedback". The trial's own questions
+stay in a separate form, sent by hand, so they are answered once and at the right time.
+
 Setup: [Problem reports by email](../../reports-by-email.md).

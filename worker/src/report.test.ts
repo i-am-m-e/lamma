@@ -84,6 +84,7 @@ describe('a problem report', () => {
     ['too many words', { ...report, message: 'x'.repeat(2001) }],
     ['details too long', { ...report, details: 'x'.repeat(4001) }],
     ['no page', { ...report, page: undefined }],
+    ['an unknown kind', { ...report, kind: 'advert' }],
     ['a broken address', { ...report, replyTo: 'mai at example' }],
     ['two addresses', { ...report, replyTo: 'a@example.com, b@example.com' }],
     ['not JSON', '{nope'],
@@ -91,6 +92,18 @@ describe('a problem report', () => {
     const res = await send(body);
     expect(res.status).toBe(400);
     expect(mails).toEqual([]);
+  });
+
+  test('feedback has its own subject, and needs no page', async () => {
+    const res = await send({ kind: 'feedback', message: 'I love the riddles.', details: 'Device: iPhone' });
+    expect(res.status).toBe(204);
+    expect(mails[0].subject).toBe('Lamma feedback');
+    expect(mails[0].body).toMatch(/^I love the riddles\.\n[\s\S]*Device: iPhone$/);
+  });
+
+  test('feedback and problems share the ten a day', async () => {
+    for (let i = 0; i < 10; i++) await send(i % 2 ? report : { kind: 'feedback', message: 'Hm', details: 'x' });
+    expect((await send({ kind: 'feedback', message: 'Hm', details: 'x' })).status).toBe(429);
   });
 
   test('a line break in the page never reaches the subject', async () => {

@@ -1291,7 +1291,7 @@ small.inline {
   border: 0;
 }
 
-.field > label:not(.choice),
+.field > label:not(.choice, .btn),
 .field legend {
   display: block;
   font-weight: 700;
