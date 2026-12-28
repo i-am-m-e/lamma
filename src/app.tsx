@@ -79,7 +79,7 @@ export function parseRoute(hash: string): Route {
     case 'settings':
       return { name: 'settings' };
     case 'account':
-      return parts[1] === 'new' || parts[1] === 'signin' || parts[1] === 'forgot' ? { name: 'account', screen: parts[1] } : { name: 'home' };
+      return parts[1] === 'new' || parts[1] === 'signin' || parts[1] === 'forgot' || parts[1] === 'delete' ? { name: 'account', screen: parts[1] } : { name: 'home' };
     case 'check':
       return { name: 'check' };
     default:

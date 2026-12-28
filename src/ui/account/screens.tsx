@@ -1,7 +1,8 @@
-/** Make an account, Sign in and Forgot password: reached from Settings → Your progress. */
-import { useMemo, useState } from 'preact/hooks';
+/** Make an account, Sign in, Forgot password and Delete account: reached from Settings → Your progress. */
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AccountActions, Failure, Recovery, Signed } from '../../account/api';
 import { phoneAccount } from '../../account';
+import { nameAllowed } from '../../account/names';
 import { checkUsername, otpauthUrl, passwordProblem, type PasswordProblem } from '../../account/keys';
 import { qrModules, qrPath } from '../../account/qr';
 
@@ -28,11 +29,15 @@ function QrCode({ text }: { text: string }) {
 
 const USERNAME_PROBLEM = 'A username is 3 to 20 letters or numbers, and may use . _ or -';
 const PASSWORD_PROBLEM: Record<PasswordProblem, string> = {
-  short: 'Use at least 8 characters.',
+  short: 'Use at least 6 characters.',
   long: 'Use 128 characters or fewer.',
   common: 'That password is too common. Try another.',
   username: "Your password can't be your username.",
+  number: 'Add at least one number.',
+  mix: 'Add a capital letter or a symbol, like ! or ?',
 };
+const PASSWORD_HINT = 'At least 6 characters, with a number and a capital letter or symbol. Longer is safer.';
+const NAME_REFUSED = "That username has a word that isn't allowed. Try another.";
 
 export function waitText(seconds: number): string {
   const minutes = Math.max(1, Math.ceil(seconds / 60));
@@ -40,11 +45,16 @@ export function waitText(seconds: number): string {
   return `Too many tries. Try again in ${Math.ceil(seconds / 3600)} hours.`;
 }
 
-function failureText(f: Failure, context: 'signup' | 'signin' | 'reset'): string {
+function failureText(f: Failure, context: 'signup' | 'signin' | 'reset' | 'delete'): string {
   switch (f.error) {
     case 'taken':
       return 'That username is taken. Try another.';
+    case 'name':
+      return NAME_REFUSED;
+    case 'signed-out':
+      return 'Please sign in again first, then delete your account.';
     case 'wrong':
+      if (context === 'delete') return 'Wrong password.';
       return context === 'reset' ? "That username and code don't match." : 'Wrong username or password.';
     case 'wait':
       return waitText(f.waitS ?? 60);
@@ -122,8 +132,11 @@ function PasswordField(props: { id: string; label: string; text: string; onText:
 }
 
 function Alert({ text }: { text: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  // On a phone the form's end can be behind the tab bar.
+  useEffect(() => ref.current?.scrollIntoView?.({ block: 'center' }), [text]);
   return text ? (
-    <p class="msg error" role="alert">
+    <p ref={ref} class="msg error" role="alert">
       {text}
     </p>
   ) : null;
@@ -192,7 +205,11 @@ export function NewAccount({ actions = phoneAccount, onDone = toSettings }: Scre
     setError('');
     const r: Signed | Failure = await actions.signUp({ username, password, recovery });
     setBusy(false);
-    if (!r.ok) return setError(failureText(r, 'signup'));
+    if (!r.ok) {
+      // A name that won't do is changed on the first step.
+      if (r.error === 'taken' || r.error === 'name') setStep('form');
+      return setError(failureText(r, 'signup'));
+    }
     if (r.recoveryCode) {
       setRecoveryCode(r.recoveryCode);
       setStep('code');
@@ -203,7 +220,7 @@ export function NewAccount({ actions = phoneAccount, onDone = toSettings }: Scre
 
   function submitForm(e: Event) {
     e.preventDefault();
-    const problem = problemWith(username, password);
+    const problem = problemWith(username, password) ?? (nameAllowed(username) ? null : NAME_REFUSED);
     if (problem) return setError(problem);
     setError('');
     if (kind === 'code') return void send({ kind: 'code' });
@@ -226,7 +243,7 @@ export function NewAccount({ actions = phoneAccount, onDone = toSettings }: Scre
             text={password}
             onText={setPassword}
             autocomplete="new-password"
-            hint="At least 8 characters. A short sentence works well."
+            hint={PASSWORD_HINT}
           />
           <fieldset class="field">
             <legend>If you forget your password</legend>
@@ -387,7 +404,14 @@ export function Forgot({ actions = phoneAccount, onDone = toSettings }: ScreenPr
           />
           <small>The code you saved when you made your account, or the 6-digit code from your authenticator app.</small>
         </div>
-        <PasswordField id="new-password" label="New password" text={password} onText={setPassword} autocomplete="new-password" />
+        <PasswordField
+          id="new-password"
+          label="New password"
+          text={password}
+          onText={setPassword}
+          autocomplete="new-password"
+          hint={PASSWORD_HINT}
+        />
         <Alert text={error} />
         <Submit label="Set new password" busy={busy} />
       </form>
@@ -399,10 +423,60 @@ export function Forgot({ actions = phoneAccount, onDone = toSettings }: ScreenPr
   );
 }
 
-export type AccountScreenName = 'new' | 'signin' | 'forgot';
+export function DeleteAccount({ actions = phoneAccount, onDone = toSettings }: ScreenProps) {
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState('');
+
+  async function submit(e: Event) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const r = await actions.deleteAccount(password);
+    setBusy(false);
+    if (r.ok) setDone(true);
+    else setError(failureText(r, 'delete'));
+  }
+
+  return (
+    <main class="screen account with-tabs">
+      <Header title="Delete account" />
+      {done ? (
+        <>
+          <p class="msg ok" role="status">
+            Your account is deleted. Your progress is still on this phone, saved under a new progress code.
+          </p>
+          <button type="button" class="btn-main" onClick={onDone}>
+            Done
+          </button>
+        </>
+      ) : (
+        <form onSubmit={submit}>
+          <p>
+            This deletes your username, your password and the progress saved in your account, and signs out every phone. It can't
+            be undone, and someone else could take the username.
+          </p>
+          <p>Your progress stays on this phone, saved under a new progress code.</p>
+          <PasswordField id="password" label="Password" text={password} onText={setPassword} autocomplete="current-password" />
+          <Alert text={error} />
+          <button type="submit" class="btn danger" disabled={busy || !password}>
+            {busy ? 'Deleting…' : 'Delete my account'}
+          </button>
+          <a class="btn-second" href="#/settings">
+            Keep my account
+          </a>
+        </form>
+      )}
+    </main>
+  );
+}
+
+export type AccountScreenName = 'new' | 'signin' | 'forgot' | 'delete';
 
 export function AccountScreen({ screen, ...props }: ScreenProps & { screen: AccountScreenName }) {
   if (screen === 'new') return <NewAccount {...props} />;
   if (screen === 'forgot') return <Forgot {...props} />;
+  if (screen === 'delete') return <DeleteAccount {...props} />;
   return <SignIn {...props} />;
 }

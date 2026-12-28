@@ -7,8 +7,10 @@
  *   POST /v1/account/signin   {username, key}
  *   POST /v1/account/reset    {username, recovery, key}
  *   POST /v1/account/signout  (token)
+ *   POST /v1/account/delete   {key}  (token)
  *   GET/PUT /v1/account/progress  (token)
  */
+import { nameAllowed } from '../../src/account/names';
 import type { D1 } from './d1';
 import { Limits } from './limits';
 import { readBody, isObject, RETIRED, validSave } from './save';
@@ -21,6 +23,7 @@ import { checkTotp } from './totp';
 export interface KV {
   get(key: string): Promise<string | null>;
   put(key: string, value: string): Promise<void>;
+  delete(key: string): Promise<void>;
 }
 
 export interface AccountEnv {
@@ -106,6 +109,7 @@ async function signup(request: Request, env: AccountEnv, now: number): Promise<A
   if (!body) return invalid();
   const username = usernameOf(body.username);
   if (!USERNAME.test(username) || !isKey(body.key) || !isObject(body.recovery)) return invalid();
+  if (!nameAllowed(username)) return answer(400, { error: 'name' });
   let save: string | null = null;
   if (body.progress !== undefined) {
     save = validSave(JSON.stringify({ progress: body.progress, savedAt: body.savedAt }), true);
@@ -250,6 +254,41 @@ async function reset(request: Request, env: AccountEnv, now: number): Promise<An
   return answer(200, { username, token, ...(recoveryCode ? { recoveryCode } : {}) });
 }
 
+/**
+ * Deletes the signed-in account: its row, saved progress, sign-ins and guess counts. It asks for the
+ * password again, so a borrowed phone can't do it; wrong ones count with the sign-in tries.
+ */
+async function remove(request: Request, env: AccountEnv, now: number): Promise<Answer> {
+  const id = await sessionAccount(request, env.DB, now);
+  if (!id) return signedOut();
+  const body = await readJson(request);
+  if (body === 'big') return answer(413);
+  if (!body || !isKey(body.key)) return invalid();
+  const account = await env.DB.prepare('SELECT username, salt, password_hash FROM accounts WHERE id = ?1')
+    .bind(id)
+    .first<{ username: string; salt: string; password_hash: string }>();
+  if (!account) return signedOut();
+  const limits = new Limits(env.DB);
+  const ipKey = `ip:${address(request)}`;
+  const userKey = `user:${account.username}:signin`;
+  const wait = Math.max(await limits.wait(ipKey, now), await limits.wait(userKey, now));
+  if (wait > 0) return waitFor(wait);
+  if (!sameBytes(await hashPassword(body.key, account.salt, env.PEPPER), account.password_hash)) {
+    await limits.count(ipKey, now, 'address');
+    await limits.count(userKey, now, 'signin');
+    return wrong();
+  }
+  // Other phones first, so none can save again behind the deletion. The account goes last: if a step
+  // fails, this phone is still signed in and can try again.
+  await env.DB.prepare('DELETE FROM sessions WHERE account_id = ?1 AND token_hash <> ?2').bind(id, await tokenHash(bearer(request)!)).run();
+  await env.PROGRESS.delete(`acct:${id}`);
+  await limits.clear(userKey);
+  await limits.clear(`user:${account.username}:reset`);
+  await env.DB.prepare('DELETE FROM sessions WHERE account_id = ?1').bind(id).run();
+  await env.DB.prepare('DELETE FROM accounts WHERE id = ?1').bind(id).run();
+  return answer(204);
+}
+
 async function progress(request: Request, env: AccountEnv, now: number): Promise<Answer> {
   if (request.method !== 'GET' && request.method !== 'PUT') return answer(405);
   const id = await sessionAccount(request, env.DB, now);
@@ -276,6 +315,8 @@ export async function account(action: string, request: Request, env: AccountEnv,
       return signin(request, env, nowS);
     case 'reset':
       return reset(request, env, nowS);
+    case 'delete':
+      return remove(request, env, nowS);
     case 'signout': {
       const token = bearer(request);
       if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?1').bind(await tokenHash(token)).run();

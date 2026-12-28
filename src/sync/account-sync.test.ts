@@ -132,6 +132,38 @@ describe('a signed-in phone', () => {
     expect(last.body!.progress.lessonsDone).toEqual({ u1l1: '2026-12-15' });
   });
 
+  test('deleting the account keeps the progress on this phone, saved under a new code', async () => {
+    const srv = server();
+    srv.tokens.set(TOKEN, 'dina_k');
+    const storage = memoryStorage();
+    signedIn(storage);
+    const { sync, progress } = setup({ lessonsDone: { u1l1: '2026-12-15' } }, { srv, storage, newCode: NEW_CODE });
+    await sync.start();
+    const send = vi.fn(async (_username: string, _token: string) => ({ ok: true }) as const);
+    expect(await sync.deleteAccount(send)).toEqual({ ok: true });
+    expect(send).toHaveBeenCalledWith('dina_k', TOKEN);
+    expect(sync.state()).toMatchObject({ username: null, code: NEW_CODE, status: 'saved' });
+    expect(progress().lessonsDone).toEqual({ u1l1: '2026-12-15' });
+    expect(storage.getItem(ACCOUNT_KEY)).toBeNull();
+    expect(srv.puts().at(-1)!.path).toBe(`/v1/progress/${NEW_CODE}`);
+  });
+
+  test('a deletion that fails changes nothing, and needs an account', async () => {
+    const srv = server();
+    srv.tokens.set(TOKEN, 'dina_k');
+    const storage = memoryStorage();
+    signedIn(storage);
+    const { sync } = setup({}, { srv, storage });
+    await sync.start();
+    expect(await sync.deleteAccount(async () => ({ ok: false, error: 'wrong' }))).toEqual({ ok: false, error: 'wrong' });
+    expect(sync.state().username).toBe('dina_k');
+    expect(storage.getItem(ACCOUNT_KEY)).not.toBeNull();
+    const other = setup({}).sync;
+    const send = vi.fn(async () => ({ ok: true }) as const);
+    expect(await other.deleteAccount(send)).toEqual({ ok: false, error: 'signed-out' });
+    expect(send).not.toHaveBeenCalled();
+  });
+
   test('signing in again after being signed out keeps what was done meanwhile', async () => {
     const srv = server();
     srv.saved.set('acct:dina_k', copy({ lessonsDone: { u1l2: '2026-12-14' } }));

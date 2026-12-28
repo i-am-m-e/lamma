@@ -65,6 +65,11 @@ function SignedIn({ state, signOut }: { state: SyncState; signOut: () => Promise
           Sign out…
         </button>
       )}
+      {state.status !== 'signed-out' && (
+        <a class="delete-account" href="#/account/delete">
+          Delete account
+        </a>
+      )}
     </div>
   );
 }

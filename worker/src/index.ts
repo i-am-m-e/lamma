@@ -15,7 +15,7 @@ export type Env = AccountEnv;
 
 const ORIGINS = ['https://i-am-m-e.github.io', 'http://localhost:5173', 'http://localhost:5174', 'http://localhost:4173'];
 const PATH = /^\/v1\/progress\/([^/]+)$/;
-const ACCOUNT = /^\/v1\/account\/(signup|signin|reset|signout|progress)$/;
+const ACCOUNT = /^\/v1\/account\/(signup|signin|reset|signout|delete|progress)$/;
 const CODE = /^[a-z]+-[a-z]+-[a-z]+-\d{4}$/;
 const RETIRED_ANSWER = JSON.stringify({ error: 'retired' });
 

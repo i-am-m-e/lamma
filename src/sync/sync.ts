@@ -1,4 +1,4 @@
-import type { Failure, Signed } from '../account/api';
+import type { Deleted, Failure, Signed } from '../account/api';
 import { importProgress, type Progress } from '../domain/progress';
 import { isCode, newCode as makeCode, normalizeCode } from './code';
 import { mergeProgress, restore, withoutName } from './merge';
@@ -332,18 +332,35 @@ export function createSync(deps: SyncDeps) {
     });
   }
 
-  /** Sign out: the progress stays on the phone, saved from now on under a new code. Returns the old token. */
+  /** The phone leaves its account: its progress stays, saved from now on under a new code. */
+  async function leaveAccount(): Promise<void> {
+    token = null;
+    lastSent = null;
+    set({ username: null, code: (deps.newCode ?? makeCode)(), savedAt: null, status: deps.url ? 'starting' : 'off' });
+    remember();
+    rememberAccount();
+    if (deps.url) await pullAndPush();
+  }
+
+  /** Sign out. Returns the old token. */
   async function signOut(): Promise<string | null> {
     return exclusive(async () => {
       ensureCode();
       const old = token;
-      token = null;
-      lastSent = null;
-      set({ username: null, code: (deps.newCode ?? makeCode)(), savedAt: null, status: deps.url ? 'starting' : 'off' });
-      remember();
-      rememberAccount();
-      if (deps.url) await pullAndPush();
+      await leaveAccount();
       return old;
+    });
+  }
+
+  /** Delete the account with `send`; only once it is gone does this phone leave it. */
+  async function deleteAccount(send: (username: string, token: string) => Promise<Deleted | Failure>): Promise<Deleted | Failure> {
+    if (!deps.url) return OFFLINE;
+    return exclusive(async () => {
+      ensureCode();
+      if (!state.username || !token) return { ok: false, error: 'signed-out' } as const;
+      const r = await send(state.username, token);
+      if (r.ok) await leaveAccount();
+      return r;
     });
   }
 
@@ -354,6 +371,7 @@ export function createSync(deps: SyncDeps) {
     signUp,
     signIn,
     signOut,
+    deleteAccount,
     state: () => state,
     subscribe(fn: () => void) {
       listeners.add(fn);

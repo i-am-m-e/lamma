@@ -52,27 +52,36 @@ describe('usernames', () => {
 });
 
 describe('password rules', () => {
-  test('8 to 128 characters, counted after tidying', () => {
-    expect(passwordProblem('dina_k', 'seven77')).toBe('short');
-    expect(passwordProblem('dina_k', 'eight888')).toBeNull();
-    expect(passwordProblem('dina_k', 'x'.repeat(128))).toBeNull();
-    expect(passwordProblem('dina_k', 'x'.repeat(129))).toBe('long');
-    expect(passwordProblem('dina_k', '\u{1F600}'.repeat(8))).toBeNull();
+  test('6 to 128 characters, counted after tidying', () => {
+    expect(passwordProblem('dina_k', 'Sev7n')).toBe('short');
+    expect(passwordProblem('dina_k', 'Seven7')).toBeNull();
+    expect(passwordProblem('dina_k', 'X1' + 'x'.repeat(126))).toBeNull();
+    expect(passwordProblem('dina_k', 'X1' + 'x'.repeat(127))).toBe('long');
+    expect(passwordProblem('dina_k', '\u{1F600}'.repeat(5) + '1')).toBeNull();
+  });
+
+  test('at least one number', () => {
+    expect(passwordProblem('dina_k', 'Tea with tata!')).toBe('number');
+    expect(passwordProblem('dina_k', 'Tea with tata ٣')).toBeNull(); // Arabic numerals count
+  });
+
+  test('a capital letter or a symbol, or both', () => {
+    expect(passwordProblem('dina_k', 'tea with tata 3')).toBe('mix'); // a space is not a symbol
+    expect(passwordProblem('dina_k', 'Tea with tata 3')).toBeNull();
+    expect(passwordProblem('dina_k', 'tea with tata 3!')).toBeNull();
+    expect(passwordProblem('dina_k', 'شاي مع تاتا 3')).toBe('mix'); // Arabic has no capitals: a symbol does it
+    expect(passwordProblem('dina_k', 'شايُ مع تاتا 3')).toBe('mix'); // a vowel mark is not a symbol
+    expect(passwordProblem('dina_k', 'شاي مع تاتا 3!')).toBeNull();
   });
 
   test('not the username', () => {
     expect(passwordProblem('salma.2024', 'Salma.2024')).toBe('username');
   });
 
-  test('not one of the most common passwords', () => {
-    expect(passwordProblem('dina_k', 'password')).toBe('common');
-    expect(passwordProblem('dina_k', 'Password1')).toBe('common');
-    expect(passwordProblem('dina_k', '12345678')).toBe('common');
-    expect(passwordProblem('dina_k', 'qwerty123')).toBe('common');
-  });
-
-  test('anything else long enough is fine', () => {
-    expect(passwordProblem('dina_k', 'tea with tata')).toBeNull();
+  test('not a common password, even with a number and a symbol stuck on', () => {
+    for (const p of ['password', 'Password1', 'Password123!', 'P@ssw0rd1', '12345678', '123456!', '111111!', 'qwerty123', 'Qwerty1', 'Abc123', 'Welcome1!']) {
+      expect(passwordProblem('dina_k', p), p).toBe('common');
+    }
   });
 });
 
