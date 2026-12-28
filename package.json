@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && tsc --noEmit -p src/sw && tsc --noEmit -p worker && vite build",
+    "build": "tsc --noEmit && tsc --noEmit -p src/sw && tsc --noEmit -p worker && tsc --noEmit -p worker/tools && vite build",
     "preview": "vite preview",
     "test": "TZ=America/Edmonton vitest run",
     "test:build": "TZ=America/Edmonton LAMMA_BUILT=1 vitest run src/pwa.test.ts",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p src/sw && tsc --noEmit -p worker"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/sw && tsc --noEmit -p worker && tsc --noEmit -p worker/tools",
+    "reset-code": "node worker/tools/reset-code.ts"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-arabic": "^5.3.1",
