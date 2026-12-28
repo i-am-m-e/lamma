@@ -55,3 +55,30 @@ test('when the clipboard refuses, the notes appear in a box to copy by hand', as
   const box = (await screen.findByRole('textbox', { name: 'Your notes' })) as HTMLTextAreaElement;
   expect(box.value).toBe('No flags.');
 });
+
+const withSpelling = buildContent(castYaml, [miniYaml], undefined, 'long:\n  مبروك: مبرك\nshort:\n  كله: كوله\n');
+
+test('the spelling words are listed too, and a flagged one is in the notes', () => {
+  const app = renderWithApp(<ContentCheck />, { content: withSpelling });
+  const word = row('Spelling: مبروك');
+  expect(word.textContent).toContain('مبرك');
+  expect(within(word).queryByRole('button', { name: 'Play' })).toBeNull();
+  fireEvent.click(within(word).getByRole('checkbox', { name: 'Spelling is wrong' }));
+  fireEvent.input(within(row('Spelling: كله')).getByRole('textbox', { name: 'Note' }), { target: { value: 'both fine' } });
+  expect(app.progress().flags['s/مبروك']).toEqual({ wrong: true });
+  const notes = notesText(withSpelling, app.progress().flags);
+  expect(notes).toBe('Spelling words\nمبروك | not مبرك | SPELLING WRONG\nكله | not كوله | note: both fine');
+  expect(screen.getByText('2 flagged')).toBeTruthy();
+});
+
+test('buttons jump to each unit and to the spelling words', () => {
+  const seen: string[] = [];
+  Element.prototype.scrollIntoView = function () {
+    seen.push(this.textContent ?? '');
+  };
+  renderWithApp(<ContentCheck />, { content: withSpelling });
+  const jump = within(screen.getByRole('navigation', { name: 'Jump to' }));
+  fireEvent.click(jump.getByRole('button', { name: 'Unit 1' }));
+  fireEvent.click(jump.getByRole('button', { name: 'Spelling words' }));
+  expect(seen).toEqual([expect.stringMatching(/^Unit 1: /), 'Spelling words']);
+});

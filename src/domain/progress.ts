@@ -1,3 +1,4 @@
+import type { SpellScore, SpellScores } from '../practice/spelling';
 import type { Day } from './dates';
 import { INTERVALS, newerCard, type Card } from './srs';
 
@@ -44,6 +45,8 @@ export interface Progress {
   badges: Record<string, Day>;
   /** Breakfast plates she has earned (lessons once all Strong), with the day. A lapse never takes one back. */
   plates: Record<string, Day>;
+  /** Spelling practice: how each pair of letters and each long vowel is going. */
+  spelling: SpellScores;
 }
 
 /** Lessons done before Home offers typing: her first ones never need an Arabic keyboard. */
@@ -65,6 +68,7 @@ export function defaultProgress(): Progress {
     reviewsByDay: {},
     badges: {},
     plates: {},
+    spelling: {},
   };
 }
 
@@ -99,6 +103,11 @@ function card(v: unknown): Card | undefined {
   if (isNumber(v.d) && v.d >= 1 && v.d <= 10) c.d = v.d;
   if (isDay(v.r)) c.r = v.r;
   return c;
+}
+
+function spellScore(v: unknown): SpellScore | undefined {
+  if (!isObject(v) || !isCount(v.n) || !isNumber(v.miss) || v.miss < 0 || v.miss > 1) return undefined;
+  return { n: v.n, miss: v.miss };
 }
 
 function flag(v: unknown): Flag | undefined {
@@ -176,6 +185,7 @@ function sanitize(raw: Record<string, unknown>): Progress {
     ),
     badges: entries(raw.badges, day),
     plates: entries(raw.plates, day),
+    spelling: entries(raw.spelling, spellScore),
   };
 }
 

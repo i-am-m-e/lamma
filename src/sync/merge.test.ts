@@ -86,3 +86,9 @@ test('withoutName blanks only the name', () => {
   expect(out.lessonsDone).toEqual(p.lessonsDone);
   expect(p.settings.name).toBe('Sam');
 });
+
+test('spelling scores: the copy with more practice wins, skill by skill', () => {
+  const at = (spelling: Progress['spelling']) => ({ ...defaultProgress(), spelling });
+  const merged = mergeProgress(at({ 'letter-s': { n: 9, miss: 0.1 }, 'long-w': { n: 1, miss: 0.4 } }), at({ 'letter-s': { n: 3, miss: 0.8 }, 'letter-t': { n: 2, miss: 0.5 } }));
+  expect(merged.spelling).toEqual({ 'letter-s': { n: 9, miss: 0.1 }, 'long-w': { n: 1, miss: 0.4 }, 'letter-t': { n: 2, miss: 0.5 } });
+});

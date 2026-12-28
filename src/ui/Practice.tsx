@@ -4,12 +4,14 @@ import { play } from '../audio/player';
 import type { Phrase } from '../content/types';
 import { subjectIds, withoutTyping, type Q } from '../practice/questions';
 import type { PracticePlace } from '../practice/place';
+import type { SpellQ } from '../practice/spelling';
 import { Session } from '../practice/session';
 import { useApp } from './ctx';
 import { Hint, LessonHeader, MainButton, PlayButton, SecondButton, SlowButton } from './kit';
 import { Build } from './questions/Build';
 import { Choice } from './questions/Choice';
 import { Match } from './questions/Match';
+import { Spell, WithLetters } from './questions/Spell';
 import { TypeIt } from './questions/Type';
 import { chime } from './sfx';
 
@@ -172,7 +174,9 @@ export function StrengthChip({ stage }: { stage: number }) {
   );
 }
 
-const HINTS: Record<Q['kind'], string> = {
+type HintId = Exclude<Q['kind'], 'spell'> | `spell-${SpellQ['task']}`;
+
+const HINTS: Record<HintId, string> = {
   listen: 'Tip: play it as often as you like. Choose Slow to hear it slower.',
   read: 'Tip: tap any Arabic word to see what it means.',
   toArabic: 'Tip: read each choice to the end. Endings change for a woman, a man or a group.',
@@ -181,6 +185,10 @@ const HINTS: Record<Q['kind'], string> = {
   build: 'Tip: tap the words in order. Tap one again to take it back.',
   match: 'Tip: tap an Arabic phrase, then what it means.',
   type: 'Tip: answers go in Arabic letters, no vowel marks needed. No Arabic keyboard yet? Add it once in Settings → General → Keyboard → Keyboards → Add New Keyboard, then switch with the globe key.',
+  'spell-letter': 'Tip: heavy letters like ص and ط make the vowels around them sound deeper. Play it as often as you like.',
+  'spell-long': 'Tip: a vowel you hold gets a letter: ا و or ي. A quick one gets none. Slow makes it easier to hear.',
+  'spell-who': "Tip: texts leave out the accents, so think about who you're writing to.",
+  'spell-read': 'Tip: texts leave out the accents and often write ه for ة. Try saying it out loud.',
 };
 
 /** One question, with a one-line tip the first time she meets its kind. */
@@ -202,12 +210,18 @@ export function QuestionView({ q, answered, onAnswer, onTapInstead }: {
     case 'type':
       view = <TypeIt q={q} answered={answered} onAnswer={onAnswer} onTapInstead={onTapInstead} />;
       break;
+    case 'spell':
+      view = <Spell q={q} answered={answered} onAnswer={onAnswer} />;
+      break;
     default:
       view = <Choice q={q} answered={answered} onAnswer={onAnswer} />;
   }
+  const hint: HintId = q.kind === 'spell' ? `spell-${q.task}` : q.kind;
   return (
     <>
-      <Hint id={q.kind}>{HINTS[q.kind]}</Hint>
+      <Hint id={hint}>
+        <WithLetters text={HINTS[hint]} />
+      </Hint>
       {view}
     </>
   );
@@ -219,21 +233,27 @@ export function Feedback({ a, onContinue, onEasy }: { a: Answered; onContinue: (
   const shown: Phrase[] = (a.q.kind === 'match' ? a.missed.filter((id, i, all) => all.indexOf(id) === i) : subjectIds(a.q))
     .map((id) => content.phrases[id])
     .filter(Boolean);
-  const main = a.q.kind === 'match' ? undefined : shown[0];
+  const spell = a.q.kind === 'spell' ? a.q : undefined;
+  const phrase = a.q.kind === 'match' ? undefined : shown[0];
+  const main = spell ? spell.shown : phrase;
+  const clip = spell ? spell.clip : phrase ? phraseClip(phrase.id) : '';
+  // Heard already, so a right answer doesn't play it again.
+  const heard = a.q.kind === 'listen' || spell?.task === 'letter' || spell?.task === 'long';
+  const note = spell ? spell.why : a.correct ? undefined : phrase?.note;
   const { speed } = progress.settings;
 
   useEffect(() => {
-    if (main && !(a.correct && a.q.kind === 'listen')) void play(phraseClip(main.id), speed);
+    if (main && !(a.correct && heard)) void play(clip, speed);
   }, []);
 
   return (
     <div class={a.correct ? 'bottom-bar feedback ok' : 'bottom-bar feedback bad'} role="status">
       <p class="fb-head">{a.correct ? praise(a.run) : 'Not quite.'}</p>
       {a.correct && a.run > 0 && a.run % 5 === 0 && <p class="run">{a.run} in a row!</p>}
-      {main && (!a.correct || a.q.kind === 'listen') && (
+      {main && (!a.correct || a.q.kind === 'listen' || spell) && (
         <div class="fb-answer">
           <div class="fb-text">
-            <p class="fb-label">{a.correct ? 'You heard:' : 'Correct answer:'}</p>
+            <p class="fb-label">{spell ? (heard ? 'You heard:' : 'It says:') : a.correct ? 'You heard:' : 'Correct answer:'}</p>
             <p class="fb-phrase">
               <span class="ar" lang="ar" dir="rtl">
                 {main.ar}
@@ -241,11 +261,15 @@ export function Feedback({ a, onContinue, onEasy }: { a: Answered; onContinue: (
               <span class="tr">{main.tr}</span>
             </p>
             <p class="fb-en">{main.en}</p>
-            {!a.correct && main.note && <p class="note">{main.note}</p>}
+            {note && (
+              <p class="note">
+                <WithLetters text={note} />
+              </p>
+            )}
           </div>
           <div class="fb-play">
-            <PlayButton clip={phraseClip(main.id)} size="small" label="Play the answer" />
-            {speed === 'n' && <SlowButton clip={phraseClip(main.id)} label="Play the answer slowly" nudge={a.nudge} />}
+            <PlayButton clip={clip} size="small" label="Play the answer" />
+            {speed === 'n' && <SlowButton clip={clip} label="Play the answer slowly" nudge={a.nudge} />}
           </div>
         </div>
       )}

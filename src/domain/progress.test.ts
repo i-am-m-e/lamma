@@ -270,3 +270,10 @@ test('the starting unit is kept, and anything but a whole number from 1 falls ba
   expect(saved(3)).toBe(3);
   for (const bad of [0, -1, 2.5, '3', undefined]) expect(saved(bad)).toBe(1);
 });
+
+test('spelling scores survive a save and load; damaged ones are dropped, and older saves start empty', () => {
+  const { spelling: _, ...older } = defaultProgress();
+  expect(importProgress(JSON.stringify(older))).toMatchObject({ spelling: {} });
+  const p = { ...defaultProgress(), spelling: { 'letter-s': { n: 4, miss: 0.25 }, a: { n: -1, miss: 0 }, b: { n: 2, miss: 7 }, c: 'x' } };
+  expect(importProgress(JSON.stringify(p))).toHaveProperty('spelling', { 'letter-s': { n: 4, miss: 0.25 } });
+});

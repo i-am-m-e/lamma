@@ -93,6 +93,16 @@ export interface Unit {
   glossary: GlossEntry[];
 }
 
+/** A word for "Long or short?": its spelling, and one with a vowel letter left out or added. */
+export interface SpellWord {
+  right: string;
+  wrong: string;
+  /** The vowel letter the two differ by; '' when they don't differ by exactly one letter. */
+  letter: string;
+  /** The vowel is long, so the right spelling has the letter. */
+  long: boolean;
+}
+
 export interface Content {
   cast: Record<CharacterId, Character>;
   units: Unit[];
@@ -101,4 +111,6 @@ export interface Content {
   glossary: Map<string, GlossEntry>;
   /** Old phrase id → new id, from content/renamed.yaml, so saved progress follows a rename. */
   renamed: Record<string, string>;
+  /** From content/spelling.yaml. */
+  spelling: SpellWord[];
 }

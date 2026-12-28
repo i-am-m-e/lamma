@@ -53,6 +53,8 @@ function phraseIdsIn(q: Q): string[] {
       return [q.promptId, ...q.options];
     case 'toArabic':
       return [q.phraseId, ...q.options];
+    case 'spell':
+      return []; // never part of a lesson
     default:
       return [q.phraseId];
   }

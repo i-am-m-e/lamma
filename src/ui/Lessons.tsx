@@ -43,6 +43,16 @@ export function LessonsScreen() {
       ) : (
         <p class="all-done">Every lesson is done. Mabrook!</p>
       )}
+      <a class="row spelling-link" href="#/spelling">
+        <span class="row-mark ar" lang="ar" aria-hidden="true">
+          ص
+        </span>
+        <span class="row-text">
+          <strong>Spelling</strong>
+          <small>Sound-alike letters, long vowels, family texts</small>
+        </span>
+        <ChevronRight class="row-go" aria-hidden="true" />
+      </a>
       <div class="units">
         {content.units.map((u) => (
           <UnitSection key={u.n} unit={u} content={content} progress={progress} next={next} earned={earned} />

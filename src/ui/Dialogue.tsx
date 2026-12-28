@@ -11,7 +11,7 @@ import { Arabic } from './Arabic';
 import { useApp } from './ctx';
 import { AnswerOption, LeaveSheet, LessonHeader, MainButton, PlayButton } from './kit';
 import { praise } from './Practice';
-import { artUrl } from './Prizes';
+import { Avatar } from './Avatar';
 import { chime } from './sfx';
 import { Summary } from './Summary';
 
@@ -111,18 +111,6 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
       )}
       {asking && <LeaveSheet what="chat" onStay={() => setAsking(false)} onLeave={leave} />}
     </main>
-  );
-}
-
-const TONES = 6;
-
-/** The speaker's face, from public/art/face-<id>.webp. She has no picture, so hers would be an initial. */
-function Avatar({ id, name }: { id: CharacterId; name: string }) {
-  const tone = Math.max(0, CHARACTER_IDS.indexOf(id)) % TONES;
-  return (
-    <span class={`avatar tone-${tone}`} aria-hidden="true">
-      {id === 'me' ? name.charAt(0) : <img src={artUrl(`face-${id}`)} alt="" width={36} height={36} />}
-    </span>
   );
 }
 

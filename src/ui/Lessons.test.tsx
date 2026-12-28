@@ -133,3 +133,8 @@ describe('with many phrases due', () => {
     expect(screen.queryByText(/Review first/)).toBeNull();
   });
 });
+
+test('Spelling is linked from the Lessons page, from the start', () => {
+  lessons(defaultProgress());
+  expect(screen.getByRole('link', { name: /^Spelling/ }).getAttribute('href')).toBe('#/spelling');
+});
