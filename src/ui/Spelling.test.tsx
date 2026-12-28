@@ -47,11 +47,12 @@ function reach(kind: SpellKind, ok: (q: SpellQ) => boolean): SpellQ {
   throw new Error('no such question in this round');
 }
 
-test('the Spelling page offers the three practices', () => {
+test('the Spelling page offers the three practices and the group chats', () => {
   open();
   expect(screen.getByRole('heading', { level: 1, name: 'Spelling' })).toBeTruthy();
   const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
   for (const k of ['letters', 'vowels', 'messages']) expect(hrefs).toContain(`#/spelling/${k}`);
+  expect(hrefs).toContain('#/chats');
 });
 
 test('it names what she finds hard, once there is enough to go on', () => {

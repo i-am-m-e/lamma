@@ -132,6 +132,39 @@ export interface SpellWord {
   long: boolean;
 }
 
+/** One message in a group chat: as typed, then in the app's usual spelling. */
+export interface GroupMessage {
+  by: CharacterId;
+  raw: string;
+  ar: string;
+  tr: string;
+  en: string;
+  note?: string;
+}
+
+export interface GroupQuestion {
+  q: string;
+  /** A message, or a word from it, quoted above the choices. */
+  about?: string;
+  /** The right option comes first. */
+  options: string[];
+  why: string;
+}
+
+export interface GroupChat {
+  id: string;
+  title: string;
+  scene: string;
+  messages: GroupMessage[];
+  questions: GroupQuestion[];
+}
+
+export interface GroupChats {
+  /** How people type: what you see, what it stands for, and why. */
+  habits: { raw: string; ar: string; text: string }[];
+  chats: GroupChat[];
+}
+
 export interface Content {
   cast: Record<CharacterId, Character>;
   units: Unit[];
@@ -146,4 +179,6 @@ export interface Content {
   grammar: GrammarTopic[];
   /** From content/fazzouras.yaml, in the order they come up. */
   fazzouras: Fazzoura[];
+  /** From content/group-chats.yaml. */
+  groupChats: GroupChats;
 }
