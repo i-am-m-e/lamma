@@ -490,6 +490,35 @@ h2 {
   height: 16px;
 }
 
+/* Taller than the other boxes, so it scrolls on a small screen or above a keyboard. */
+.sheet.report {
+  max-height: calc(100% - env(safe-area-inset-top) - 8px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet.report .field {
+  margin: 14px 0;
+}
+
+.sheet.report details {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.sheet.report summary {
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.sheet.report pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .sheet .report-copied {
   margin: 12px 0 4px;
   color: var(--ink);
@@ -1289,7 +1318,9 @@ small.inline {
 }
 
 input[type='text'],
-input[type='password'] {
+input[type='email'],
+input[type='password'],
+.field textarea {
   width: 100%;
   min-height: 52px;
   padding: 10px 14px;

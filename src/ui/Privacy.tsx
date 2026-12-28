@@ -27,8 +27,8 @@ export function PrivacyScreen() {
           app's key, locked). Lamma never sees your password.
         </li>
         <li>
-          To stop people guessing passwords, Lamma counts sign-ups, username checks and wrong tries by internet address and
-          username. Addresses are deleted within two days, and usernames after 30 days.
+          To stop people guessing passwords or flooding the mailbox, Lamma counts sign-ups, username checks, wrong tries and
+          problem reports by internet address and username. Addresses are deleted within two days, and usernames after 30 days.
         </li>
       </ul>
       <p>
@@ -38,6 +38,10 @@ export function PrivacyScreen() {
       <h2>Where it is</h2>
       <ul>
         <li>Cloudflare stores the online copy and the accounts. Its computers may be outside your country.</li>
+        <li>
+          Problem reports go through Cloudflare, which doesn't keep them, to a Google mailbox. Only the person who runs Lamma
+          reads them.
+        </li>
         <li>GitHub hosts the app, and keeps visitors' internet addresses for security.</li>
         <li>
           Videos come from YouTube, and nothing loads from there until you tap one. Then Google may collect information about
@@ -50,6 +54,7 @@ export function PrivacyScreen() {
         <li>With an account: Settings, then Delete account.</li>
         <li>Without one: Settings, then Delete my online copy.</li>
         <li>On this phone: Settings, then Reset progress. Or remove the app and its website data.</li>
+        <li>A problem report you sent: write to the address below.</li>
       </ul>
       <p>Deleting takes about a minute. Cloudflare can restore account records for up to 7 days; after that they're gone.</p>
       <a class="btn" href="#/settings">
@@ -61,14 +66,14 @@ export function PrivacyScreen() {
         <li>The voices are computer-made (AI), with Google's Gemini. They aren't real people.</li>
         <li>Lamma is for people aged 18 and over.</li>
         <li>
-          Report a problem opens your own email, with the page, the words showing, your device and Lamma's version filled in.
-          Nothing is sent until you press send. Your email address goes with it.
+          Report a problem sends what you write, with the page, the words showing, your device and Lamma's version. Your name
+          and username aren't sent, and your email address only if you add it. Nothing goes until you tap Send.
         </li>
         <li>
           Questions or problems? Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
         </li>
       </ul>
-      <p class="small-print">Last changed 27 December 2026.</p>
+      <p class="small-print">Last changed 28 December 2026.</p>
     </main>
   );
 }
