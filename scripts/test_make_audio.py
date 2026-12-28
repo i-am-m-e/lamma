@@ -729,6 +729,30 @@ def test_audition_keeps_going_on_elevenlabs_when_gemini_is_capped(content, tmp_p
     assert "cap" in capsys.readouterr().out
 
 
+def test_the_nightly_run_is_gemini_only(content, tmp_path, monkeypatch, capsys):
+    failing = FakeEngine({("p/u1-a", "n"): [Refused("no")] * 9})
+    eleven = FakeEngine()
+    m = fake_main(monkeypatch, tmp_path, failing, eleven)
+    asked = []
+    monkeypatch.setattr(m, "load_keys", lambda names: asked.extend(names) or {n: "k" for n in names})
+    monkeypatch.setattr(m, "eleven_chars_left", lambda key: pytest.fail("asked ElevenLabs for its balance"))
+    monkeypatch.setattr(sys, "argv", ["make_audio.py"])
+    m.main()
+    assert eleven.calls == [] and asked == ["GEMINI_API_KEY"]
+    assert not (tmp_path / "public" / "audio" / "p" / "u1-a.n.mp3").exists()  # it waits for another night
+    assert "waiting 1," in capsys.readouterr().out
+    report = (tmp_path / "docs" / "audio-report.md").read_text(encoding="utf-8")
+    assert "- `p/u1-a`" in report.split("## Waiting for a later run")[1]
+    assert "ElevenLabs characters" not in report
+
+    # By hand it can still be asked to help.
+    monkeypatch.setattr(m, "eleven_chars_left", lambda key: 5000)
+    fake_main(monkeypatch, tmp_path, FakeEngine({("p/u1-a", "n"): [Refused("no")] * 9}), eleven)
+    monkeypatch.setattr(sys, "argv", ["make_audio.py", "--elevenlabs"])
+    m.main()
+    assert [c[0] for c in eleven.calls] == ["p/u1-a", "p/u1-a"]
+
+
 def test_main_keeps_the_redo_queue_between_runs(content, tmp_path, monkeypatch):
     m = fake_main(monkeypatch, tmp_path, FakeEngine(), FakeEngine())
     monkeypatch.setattr(sys, "argv", ["make_audio.py"])
