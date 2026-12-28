@@ -4641,3 +4641,136 @@ main.check {
   margin: 0 0 14px;
   font-size: 22px;
 }
+
+.cookbook-link {
+  margin: 0 0 24px;
+}
+
+.cookbook-link img {
+  border-radius: 12px;
+}
+
+.dish-cook {
+  display: inline-block;
+  padding: 12px 8px;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.cook-steps,
+.cook-dishes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.cook-steps li {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+.cook-steps small,
+.cook-dishes small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cook-steps .earned {
+  border: 1px solid var(--primary);
+  background: var(--primary-soft);
+}
+
+.cook-dishes .card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  padding: 10px 12px 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.cook-dishes img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  border-radius: 12px;
+}
+
+.cook-dishes .ar {
+  text-align: start;
+  font-size: 18px;
+}
+
+.cook-dishes .cooked {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.cook-dishes .cooked small {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.cook-dish {
+  text-align: center;
+}
+
+.cook-dish .back {
+  display: block;
+  text-align: start;
+}
+
+.cook-dish h1 .ar {
+  margin-inline-start: 6px;
+}
+
+.cook-dish .masri-line {
+  align-items: center;
+  margin-top: 14px;
+}
+
+.cook-hero {
+  width: min(62%, 240px);
+  height: auto;
+  margin: 4px auto 8px;
+  border-radius: 24px;
+}
+
+.cook-recipe {
+  margin: 16px 0;
+  text-align: start;
+}
+
+.cook-ask h2,
+.cook-done h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.cook-done .play {
+  margin: 8px auto 0;
+}
+
+.cook-new {
+  margin: 14px 0 0;
+}
+
+.cook-new svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent-ink);
+  vertical-align: -3px;
+}
+
+@media (min-width: 900px) {
+  .cook-steps,
+  .cook-dishes {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

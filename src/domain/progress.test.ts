@@ -277,3 +277,10 @@ test('spelling scores survive a save and load; damaged ones are dropped, and old
   const p = { ...defaultProgress(), spelling: { 'letter-s': { n: 4, miss: 0.25 }, a: { n: -1, miss: 0 }, b: { n: 2, miss: 7 }, c: 'x' } };
   expect(importProgress(JSON.stringify(p))).toHaveProperty('spelling', { 'letter-s': { n: 4, miss: 0.25 } });
 });
+
+test('dishes she has cooked survive a save and load; damaged ones are dropped, and older saves start empty', () => {
+  const { cooked: _, ...older } = defaultProgress();
+  expect(importProgress(JSON.stringify(older))).toMatchObject({ cooked: {} });
+  const p = { ...defaultProgress(), cooked: { koshari: '2026-12-20', ful: 'soon' } };
+  expect(importProgress(JSON.stringify(p))).toHaveProperty('cooked', { koshari: '2026-12-20' });
+});

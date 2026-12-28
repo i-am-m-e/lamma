@@ -49,6 +49,8 @@ export interface Progress {
   spelling: SpellScores;
   /** Fazzouras she has opened, with the day. */
   fazzouras: Record<string, Day>;
+  /** Cookbook dishes she has cooked, with the first day. */
+  cooked: Record<string, Day>;
 }
 
 /** Lessons done before Home offers typing: her first ones never need an Arabic keyboard. */
@@ -72,6 +74,7 @@ export function defaultProgress(): Progress {
     plates: {},
     spelling: {},
     fazzouras: {},
+    cooked: {},
   };
 }
 
@@ -190,6 +193,7 @@ function sanitize(raw: Record<string, unknown>): Progress {
     plates: entries(raw.plates, day),
     spelling: entries(raw.spelling, spellScore),
     fazzouras: entries(raw.fazzouras, day),
+    cooked: entries(raw.cooked, day),
   };
 }
 

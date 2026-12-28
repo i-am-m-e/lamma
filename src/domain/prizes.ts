@@ -28,7 +28,7 @@ export interface Prize {
 
 type Line = [ar: string, tr: string, en: string];
 
-const prize = (kind: PrizeKind, id: string, name: string, ar: string, line: Line, about?: string): Prize => ({
+export const prize = (kind: PrizeKind, id: string, name: string, ar: string, line: Line, about?: string): Prize => ({
   id: `${kind}-${id}`,
   kind,
   name,
