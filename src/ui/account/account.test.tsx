@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
-import { describe, expect, test, vi } from 'vitest';
-import type { AccountActions, Failure, Signed } from '../../account/api';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import type { AccountActions, Failure, NameCheck, Signed } from '../../account/api';
 import { qrModules, qrPath } from '../../account/qr';
 import { DeleteAccount, Forgot, NewAccount, SignIn } from './screens';
 
@@ -14,6 +14,7 @@ function actions(answer: Promise<Signed | Failure> | (Signed | Failure) = ok()):
     signUp: vi.fn(async () => answer),
     signIn: vi.fn(async () => answer),
     reset: vi.fn(async () => answer),
+    checkName: vi.fn(async (): Promise<NameCheck> => 'free'),
     newSecret: vi.fn(() => SECRET),
     signOut: vi.fn(async () => {}),
     deleteAccount: vi.fn(async (): Promise<{ ok: true } | Failure> => ({ ok: true })),
@@ -119,6 +120,126 @@ describe('making an account with a recovery code', () => {
   });
 });
 
+describe('checking the username while it is typed', () => {
+  afterEach(() => void vi.useRealTimers());
+  const settle = (ms: number) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  const status = () => screen.getByRole('status').textContent;
+
+  test('says a taken name is taken once typing stops, before any password', async () => {
+    vi.useFakeTimers();
+    const a = actions();
+    vi.mocked(a.checkName).mockResolvedValue('taken');
+    render(<NewAccount actions={a} onDone={vi.fn()} />);
+    for (const t of ['d', 'di', 'din', 'dina', 'dina_', 'dina_k']) {
+      type('Username', t);
+      await settle(100);
+    }
+    expect(a.checkName).not.toHaveBeenCalled();
+    await settle(500);
+    expect(vi.mocked(a.checkName).mock.calls).toEqual([['dina_k']]); // once, not once a letter
+    expect(status()).toBe('That username is taken. Try another.');
+    expect((screen.getByLabelText('Username') as HTMLInputElement).getAttribute('aria-invalid')).toBe('true');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  test('says when it is free, and stops saying so as soon as it changes', async () => {
+    vi.useFakeTimers();
+    const a = actions();
+    render(<NewAccount actions={a} onDone={vi.fn()} />);
+    type('Username', 'Dina_K');
+    await settle(600);
+    expect(status()).toBe('dina_k is free.');
+    type('Username', 'Dina_K2');
+    expect(status()).toBe('');
+  });
+
+  test('a slow answer about an earlier name is ignored', async () => {
+    vi.useFakeTimers();
+    let first: (v: NameCheck) => void = () => {};
+    const a = actions();
+    vi.mocked(a.checkName).mockImplementationOnce(() => new Promise<NameCheck>((r) => (first = r)));
+    render(<NewAccount actions={a} onDone={vi.fn()} />);
+    type('Username', 'dina_k');
+    await settle(600);
+    type('Username', 'dina_k2');
+    await settle(600);
+    first('taken');
+    await settle(0);
+    expect(status()).toBe('dina_k2 is free.');
+  });
+
+  test('a swear word is refused, and an unfinished name or no answer says nothing', async () => {
+    vi.useFakeTimers();
+    const a = actions();
+    render(<NewAccount actions={a} onDone={vi.fn()} />);
+    type('Username', 'di');
+    await settle(600);
+    expect(status()).toBe('');
+    expect(a.checkName).not.toHaveBeenCalled();
+    vi.mocked(a.checkName).mockResolvedValue('refused');
+    type('Username', 'sh1t_head');
+    await settle(600);
+    expect(status()).toMatch(/word that isn't allowed/);
+    vi.mocked(a.checkName).mockResolvedValue('unknown');
+    type('Username', 'dina_k');
+    await settle(600);
+    expect(status()).toBe('');
+  });
+
+  test('a name known to be taken is not sent, whatever the password', async () => {
+    vi.useFakeTimers();
+    const a = actions();
+    vi.mocked(a.checkName).mockResolvedValue('taken');
+    render(<NewAccount actions={a} onDone={vi.fn()} />);
+    type('Username', 'dina_k');
+    await settle(600);
+    type('Password', 'Tea with tata 1');
+    press('Make my account');
+    await settle(0);
+    expect(screen.getByRole('alert').textContent).toBe('That username is taken. Try another.');
+    expect(a.signUp).not.toHaveBeenCalled();
+  });
+
+  test('a name taken by someone else in the meantime no longer says it is free', async () => {
+    vi.useFakeTimers();
+    render(<NewAccount actions={actions(fail('taken'))} onDone={vi.fn()} />);
+    type('Username', 'dina_k');
+    await settle(600);
+    expect(status()).toBe('dina_k is free.');
+    type('Password', 'Tea with tata 1');
+    press('Make my account');
+    await settle(0);
+    expect(status()).toBe('That username is taken. Try another.');
+  });
+
+  test('with no answer about the name, the authenticator step still opens', async () => {
+    const a = actions();
+    vi.mocked(a.checkName).mockResolvedValue('unknown');
+    render(<NewAccount actions={a} onDone={vi.fn()} />);
+    type('Username', 'dina_k');
+    type('Password', 'Tea with tata 1');
+    fireEvent.click(screen.getByLabelText(/An authenticator app/));
+    press('Next');
+    expect(await screen.findByLabelText('6-digit code from the app')).toBeTruthy();
+  });
+
+  test('with an authenticator app, a taken name stops before the app is set up, however fast Next is pressed', async () => {
+    const a = actions();
+    vi.mocked(a.checkName).mockResolvedValue('taken');
+    render(<NewAccount actions={a} onDone={vi.fn()} />);
+    type('Username', 'dina_k');
+    type('Password', 'Tea with tata 1');
+    fireEvent.click(screen.getByLabelText(/An authenticator app/));
+    press('Next');
+    expect((await screen.findByRole('alert')).textContent).toBe('That username is taken. Try another.');
+    expect(screen.queryByRole('img', { name: /QR code/ })).toBeNull();
+    expect(a.newSecret).not.toHaveBeenCalled();
+  });
+});
+
 describe('making an account with an authenticator app', () => {
   test('shows a QR code, the key as text and the app link, and needs the 6-digit code', async () => {
     const a = actions();
@@ -128,7 +249,7 @@ describe('making an account with an authenticator app', () => {
     type('Password', 'Tea with tata 1');
     fireEvent.click(screen.getByLabelText(/An authenticator app/));
     press('Next');
-    expect(screen.getByText('ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567')).toBeTruthy();
+    expect(await screen.findByText('ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Open in authenticator app/ }).getAttribute('href')).toBe(
       `otpauth://totp/Lamma:dina_k?secret=${SECRET}&issuer=Lamma`,
     );
@@ -157,6 +278,7 @@ describe('making an account with an authenticator app', () => {
     type('Password', 'Tea with tata 1');
     fireEvent.click(screen.getByLabelText(/An authenticator app/));
     press('Next');
+    await screen.findByLabelText('6-digit code from the app');
     type('6-digit code from the app', '123456');
     press('Make my account');
     expect((await screen.findByRole('alert')).textContent).toBe('That username is taken. Try another.');
@@ -169,6 +291,7 @@ describe('making an account with an authenticator app', () => {
     type('Password', 'Tea with tata 1');
     fireEvent.click(screen.getByLabelText(/An authenticator app/));
     press('Next');
+    await screen.findByLabelText('6-digit code from the app');
     type('6-digit code from the app', '123456');
     press('Make my account');
     expect((await screen.findByRole('alert')).textContent).toMatch(/didn't match/);

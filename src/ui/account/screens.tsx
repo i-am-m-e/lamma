@@ -1,6 +1,6 @@
 /** Make an account, Sign in, Forgot password and Delete account: reached from Settings → Your progress. */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { AccountActions, Failure, Recovery, Signed } from '../../account/api';
+import type { AccountActions, Failure, NameCheck, Recovery, Signed } from '../../account/api';
 import { phoneAccount } from '../../account';
 import { nameAllowed } from '../../account/names';
 import { checkUsername, otpauthUrl, passwordProblem, type PasswordProblem } from '../../account/keys';
@@ -38,6 +38,9 @@ const PASSWORD_PROBLEM: Record<PasswordProblem, string> = {
 };
 const PASSWORD_HINT = 'At least 6 characters, with a number and a capital letter or symbol. Longer is safer.';
 const NAME_REFUSED = "That username has a word that isn't allowed. Try another.";
+const NAME_TAKEN = 'That username is taken. Try another.';
+/** How long typing must stop before a username is checked. */
+const PAUSE_MS = 500;
 
 export function waitText(seconds: number): string {
   const minutes = Math.max(1, Math.ceil(seconds / 60));
@@ -48,7 +51,7 @@ export function waitText(seconds: number): string {
 function failureText(f: Failure, context: 'signup' | 'signin' | 'reset' | 'delete'): string {
   switch (f.error) {
     case 'taken':
-      return 'That username is taken. Try another.';
+      return NAME_TAKEN;
     case 'name':
       return NAME_REFUSED;
     case 'signed-out':
@@ -88,7 +91,15 @@ function Header({ title }: { title: string }) {
   );
 }
 
-function UsernameField({ text, onText, hint }: { text: string; onText: (t: string) => void; hint?: string }) {
+interface UsernameFieldProps {
+  text: string;
+  onText: (t: string) => void;
+  hint?: string;
+  /** What the store says about the name, shown in place of the hint. */
+  check?: { good: boolean; text: string } | null;
+}
+
+function UsernameField({ text, onText, hint, check }: UsernameFieldProps) {
   return (
     <div class="field">
       <label for="username">Username</label>
@@ -99,9 +110,17 @@ function UsernameField({ text, onText, hint }: { text: string; onText: (t: strin
         autocomplete="username"
         autocapitalize="off"
         spellcheck={false}
+        aria-describedby="username-note"
+        aria-invalid={check?.good === false ? 'true' : undefined}
         onInput={(e) => onText(value(e))}
       />
-      {hint && <small>{hint}</small>}
+      <div id="username-note" class="field-note">
+        {hint && !check && <small>{hint}</small>}
+        {/* Always there, so a screen reader reads out what appears in it. */}
+        <small role="status" class={check ? (check.good ? 'name-free' : 'name-taken') : undefined}>
+          {check?.text}
+        </small>
+      </div>
     </div>
   );
 }
@@ -189,6 +208,36 @@ function SaveCode({ code, note, onDone }: { code: string; note: string; onDone: 
   );
 }
 
+/** Checks a username with the store once typing stops. Null until there is an answer about this very name. */
+function useNameCheck(typed: string, checkName: AccountActions['checkName']) {
+  const name = checkUsername(typed);
+  const [seen, setSeen] = useState<{ name: string; result: NameCheck } | null>(null);
+  useEffect(() => {
+    if (!name) return;
+    let current = true;
+    const timer = setTimeout(async () => {
+      const result = await checkName(name);
+      if (current) setSeen({ name, result });
+    }, PAUSE_MS);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [name]);
+  return {
+    result: seen && seen.name === name ? seen.result : null,
+    /** Signing up found out more than the check did. */
+    set: (result: NameCheck) => name && setSeen({ name, result }),
+  };
+}
+
+function nameNote(typed: string, result: NameCheck | null): UsernameFieldProps['check'] {
+  if (result === 'free') return { good: true, text: `${checkUsername(typed)} is free.` };
+  if (result === 'taken') return { good: false, text: NAME_TAKEN };
+  if (result === 'refused') return { good: false, text: NAME_REFUSED };
+  return null;
+}
+
 export function NewAccount({ actions = phoneAccount, onDone = toSettings }: ScreenProps) {
   const [step, setStep] = useState<'form' | 'totp' | 'code'>('form');
   const [username, setUsername] = useState('');
@@ -199,6 +248,7 @@ export function NewAccount({ actions = phoneAccount, onDone = toSettings }: Scre
   const [recoveryCode, setRecoveryCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const nameCheck = useNameCheck(username, actions.checkName);
 
   async function send(recovery: Recovery) {
     setBusy(true);
@@ -207,7 +257,10 @@ export function NewAccount({ actions = phoneAccount, onDone = toSettings }: Scre
     setBusy(false);
     if (!r.ok) {
       // A name that won't do is changed on the first step.
-      if (r.error === 'taken' || r.error === 'name') setStep('form');
+      if (r.error === 'taken' || r.error === 'name') {
+        setStep('form');
+        nameCheck.set(r.error === 'taken' ? 'taken' : 'refused');
+      }
       return setError(failureText(r, 'signup'));
     }
     if (r.recoveryCode) {
@@ -218,12 +271,21 @@ export function NewAccount({ actions = phoneAccount, onDone = toSettings }: Scre
     }
   }
 
-  function submitForm(e: Event) {
+  async function submitForm(e: Event) {
     e.preventDefault();
     const problem = problemWith(username, password) ?? (nameAllowed(username) ? null : NAME_REFUSED);
     if (problem) return setError(problem);
+    if (nameCheck.result === 'taken') return setError(NAME_TAKEN);
     setError('');
     if (kind === 'code') return void send({ kind: 'code' });
+    // Don't have them set up the authenticator app for a name they can't have.
+    if (!nameCheck.result) {
+      setBusy(true);
+      const result = await actions.checkName(username);
+      setBusy(false);
+      nameCheck.set(result);
+      if (result === 'taken') return setError(NAME_TAKEN);
+    }
     setSecret(actions.newSecret());
     setTotp('');
     setStep('totp');
@@ -236,7 +298,7 @@ export function NewAccount({ actions = phoneAccount, onDone = toSettings }: Scre
       <Header title="Make an account" />
       {step === 'form' && (
         <form onSubmit={submitForm}>
-          <UsernameField text={username} onText={setUsername} hint="It doesn't need to be your real name." />
+          <UsernameField text={username} onText={setUsername} hint="It doesn't need to be your real name." check={nameNote(username, nameCheck.result)} />
           <PasswordField
             id="password"
             label="Password"

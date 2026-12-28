@@ -3,17 +3,19 @@
  * - signin / reset (per username): 5 wrong tries free, then waits from 1 minute, doubling, up to
  *   1 hour (signin) or 1 day (reset). A success clears it; 30 quiet days forget it.
  * - address (per address): 20 wrong tries an hour. signup (per address): 10 sign-ups a day.
+ *   check (per address): 60 username checks an hour, so nobody can fish for who has an account.
  */
 import type { D1 } from './d1';
 
-export type Policy = 'signin' | 'reset' | 'address' | 'signup';
+export type Policy = 'signin' | 'reset' | 'address' | 'signup' | 'check';
 
 const FREE = 5;
 const FIRST_WAIT = 60;
 const CAP: Record<'signin' | 'reset', number> = { signin: 3600, reset: 86_400 };
-const WINDOW: Record<'address' | 'signup', { limit: number; period: number }> = {
+const WINDOW: Record<'address' | 'signup' | 'check', { limit: number; period: number }> = {
   address: { limit: 20, period: 3600 },
   signup: { limit: 10, period: 86_400 },
+  check: { limit: 60, period: 3600 },
 };
 const FORGET = 30 * 86_400;
 
@@ -38,7 +40,7 @@ export class Limits {
 
   /** Counts one wrong try (or, for signup, one sign-up) against the key. */
   async count(key: string, nowS: number, policy: Policy): Promise<void> {
-    const windowed = policy === 'address' || policy === 'signup';
+    const windowed = policy === 'address' || policy === 'signup' || policy === 'check';
     const period = windowed ? WINDOW[policy].period : FORGET;
     const row = await this.db.prepare(COUNT).bind(key, nowS, period, windowed ? 1 : 0).first<{ failures: number; window_start: number }>();
     if (!row) return;

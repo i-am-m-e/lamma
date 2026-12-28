@@ -4,12 +4,15 @@
  */
 import type { Progress } from '../domain/progress';
 import { checkUsername, passwordKey, ROUNDS } from './keys';
+import { nameAllowed } from './names';
 
 /** name: the username has a swear word in it. signed-out: the store no longer takes the sign-in token. */
 export type AccountError = 'taken' | 'name' | 'wrong' | 'wait' | 'offline' | 'invalid' | 'totp' | 'signed-out';
 export type Failure = { ok: false; error: AccountError; waitS?: number };
 export type Signed = { ok: true; username: string; token: string; recoveryCode?: string };
 export type Deleted = { ok: true };
+/** refused: it has a swear word in it. unknown: no answer, so signing up will tell. */
+export type NameCheck = 'free' | 'taken' | 'refused' | 'unknown';
 export type Recovery = { kind: 'code' } | { kind: 'totp'; secret: string; code: string };
 
 export interface ApiDeps {
@@ -31,6 +34,8 @@ export interface SignUpInput {
 
 /** What the screens call. The phone's own version also keeps sync in step (see index.ts). */
 export interface AccountActions {
+  /** Whether a new account could have this username. */
+  checkName(username: string): Promise<NameCheck>;
   signUp(input: { username: string; password: string; recovery: Recovery }): Promise<Signed | Failure>;
   signIn(username: string, password: string): Promise<Signed | Failure>;
   reset(username: string, recovery: string, password: string): Promise<Signed | Failure>;
@@ -94,6 +99,16 @@ function failure(status: number, body: Record<string, unknown>): Failure {
 }
 
 const keyFor = (deps: ApiDeps, username: string, password: string) => passwordKey(username, password, deps.rounds ?? ROUNDS);
+
+/** Asks the store whether a name is free, before a password is even typed. Signing up still decides. */
+export async function checkName(deps: ApiDeps, typedName: string): Promise<NameCheck> {
+  const username = checkUsername(typedName);
+  if (!username) return 'unknown';
+  if (!nameAllowed(username)) return 'refused';
+  const res = await post(deps, '/v1/account/check', { username });
+  const { name } = res?.ok ? await bodyOf(res) : {};
+  return name === 'free' || name === 'taken' || name === 'refused' ? name : 'unknown';
+}
 
 export async function signUp(deps: ApiDeps, input: SignUpInput): Promise<Signed | Failure> {
   const username = checkUsername(input.username);

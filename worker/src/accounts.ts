@@ -3,6 +3,7 @@
  * See docs/superpowers/specs/2026-12-15-sign-in-design.md. Every answer to a wrong guess is the same
  * ("wrong"), and guesses are limited per username and per address (see limits.ts).
  *
+ *   POST /v1/account/check    {username} → {name: 'free' | 'taken' | 'refused'}
  *   POST /v1/account/signup   {username, key, recovery: {kind:'code'} | {kind:'totp', secret, code}, progress?, savedAt?, code?}
  *   POST /v1/account/signin   {username, key}
  *   POST /v1/account/reset    {username, recovery, key}
@@ -96,6 +97,23 @@ async function sessionAccount(request: Request, db: D1, now: number): Promise<st
   // One write a day at most keeps the year rolling without a write on every save.
   if (now - row.last_used > DAY) await db.prepare('UPDATE sessions SET last_used = ?2 WHERE token_hash = ?1').bind(hash, now).run();
   return row.account_id;
+}
+
+/** Whether a name can be had, for the sign-up screen. Only a look: signing up still decides. */
+async function check(request: Request, env: AccountEnv, now: number): Promise<Answer> {
+  const limits = new Limits(env.DB);
+  const checkKey = `ip:${address(request)}:check`;
+  const wait = await limits.wait(checkKey, now);
+  if (wait > 0) return waitFor(wait);
+
+  const body = await readJson(request);
+  if (body === 'big') return answer(413);
+  const username = usernameOf(body?.username);
+  if (!USERNAME.test(username)) return invalid();
+  if (!nameAllowed(username)) return answer(200, { name: 'refused' });
+  await limits.count(checkKey, now, 'check');
+  const found = await env.DB.prepare('SELECT 1 AS found FROM accounts WHERE username = ?1').bind(username).first<{ found: number }>();
+  return answer(200, { name: found ? 'taken' : 'free' });
 }
 
 async function signup(request: Request, env: AccountEnv, now: number): Promise<Answer> {
@@ -309,6 +327,8 @@ export async function account(action: string, request: Request, env: AccountEnv,
   if (action === 'progress') return progress(request, env, nowS);
   if (request.method !== 'POST') return answer(405);
   switch (action) {
+    case 'check':
+      return check(request, env, nowS);
     case 'signup':
       return signup(request, env, nowS);
     case 'signin':

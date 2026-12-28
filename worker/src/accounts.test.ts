@@ -43,6 +43,7 @@ async function call(path: string, { method = 'POST', body, token, ip = '203.0.11
 
 const signup = (username = 'dina_k', extra: object = {}, opts: Opts = {}) =>
   call('/v1/account/signup', { body: { username, key: KEY, recovery: { kind: 'code' }, ...extra }, ...opts });
+const check = (username: unknown, opts: Opts = {}) => call('/v1/account/check', { body: { username }, ...opts });
 const signin = (username = 'dina_k', key = KEY, opts: Opts = {}) => call('/v1/account/signin', { body: { username, key }, ...opts });
 const reset = (recovery: string, opts: Opts = {}, username = 'dina_k') =>
   call('/v1/account/reset', { body: { username, recovery, key: NEW_KEY }, ...opts });
@@ -90,6 +91,16 @@ describe('making an account and signing in', () => {
     expect(r.status).toBe(400);
     expect(r.body).toEqual({ error: 'name' });
     expect(db.raw.prepare('SELECT COUNT(*) AS n FROM accounts').get()).toEqual({ n: 0 });
+  });
+
+  test('a name can be checked before signing up, whatever its case', async () => {
+    expect(await check('dina_k')).toMatchObject({ status: 200, body: { name: 'free' } });
+    await signup('dina_k');
+    expect(await check(' Dina_K ')).toMatchObject({ status: 200, body: { name: 'taken' } });
+    expect(await check('dina_k2')).toMatchObject({ status: 200, body: { name: 'free' } });
+    expect(await check('Sh1t_head')).toMatchObject({ status: 200, body: { name: 'refused' } });
+    for (const bad of ['ab', 'dina k', '', 7, undefined]) expect((await check(bad)).status).toBe(400);
+    expect(db.raw.prepare('SELECT COUNT(*) AS n FROM accounts').get()).toEqual({ n: 1 }); // it only looks
   });
 
   test('two sign-ups racing for one name: exactly one wins', async () => {
@@ -160,6 +171,23 @@ describe('guess limits', () => {
     for (let i = 0; i < 10; i++) expect((await signup(`family${i}`)).status).toBe(201);
     expect((await signup('family10')).status).toBe(429);
     expect((await signup('family10', {}, { at: T + DAY })).status).toBe(201);
+  });
+
+  test('the 61st name check in an hour from one address waits, and never holds up signing up or in', async () => {
+    await signup('dina_k');
+    for (let i = 0; i < 60; i++) expect((await check(`guess${i}`)).status).toBe(200);
+    const late = await check('dina_k');
+    expect(late.status).toBe(429);
+    expect(late.body).toEqual({ error: 'wait', retryAfter: 3600 }); // and says nothing about the name
+    expect((await check('dina_k', { ip: '198.51.100.7' })).status).toBe(200);
+    expect((await signin()).status).toBe(200);
+    expect((await signup('salma')).status).toBe(201);
+    expect((await check('dina_k', { at: T + 3600 })).status).toBe(200);
+  });
+
+  test('a name check leaves no trace of the name', async () => {
+    await check('dina_k');
+    expect(JSON.stringify(db.raw.prepare('SELECT * FROM attempts').all())).not.toContain('dina_k');
   });
 
   test('wrong recovery codes wait after five tries', async () => {
