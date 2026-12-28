@@ -4774,3 +4774,15 @@ main.check {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+.delete-account {
+  display: block;
+  padding: 12px 0;
+  color: var(--bad);
+  font-size: 15px;
+}
+
+.account .btn.danger {
+  justify-content: center;
+  text-align: center;
+}

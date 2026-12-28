@@ -5,9 +5,11 @@
 import type { Progress } from '../domain/progress';
 import { checkUsername, passwordKey, ROUNDS } from './keys';
 
-export type AccountError = 'taken' | 'wrong' | 'wait' | 'offline' | 'invalid' | 'totp';
+/** name: the username has a swear word in it. signed-out: the store no longer takes the sign-in token. */
+export type AccountError = 'taken' | 'name' | 'wrong' | 'wait' | 'offline' | 'invalid' | 'totp' | 'signed-out';
 export type Failure = { ok: false; error: AccountError; waitS?: number };
 export type Signed = { ok: true; username: string; token: string; recoveryCode?: string };
+export type Deleted = { ok: true };
 export type Recovery = { kind: 'code' } | { kind: 'totp'; secret: string; code: string };
 
 export interface ApiDeps {
@@ -34,6 +36,8 @@ export interface AccountActions {
   reset(username: string, recovery: string, password: string): Promise<Signed | Failure>;
   newSecret(): string;
   signOut(): Promise<void>;
+  /** Deletes the account this phone is signed in to. The phone keeps its progress. */
+  deleteAccount(password: string): Promise<Deleted | Failure>;
 }
 
 const TIMEOUT = 15_000;
@@ -52,14 +56,17 @@ async function post(deps: ApiDeps, path: string, body: unknown, token?: string):
   }
 }
 
+async function bodyOf(res: Response): Promise<Record<string, unknown>> {
+  try {
+    return (await res.json()) ?? {};
+  } catch {
+    return {}; // No body, or not JSON.
+  }
+}
+
 async function answer(res: Response | null): Promise<Signed | Failure> {
   if (!res) return { ok: false, error: 'offline' };
-  let body: Record<string, unknown> = {};
-  try {
-    body = (await res.json()) ?? {};
-  } catch {
-    // No body, or not JSON.
-  }
+  const body = await bodyOf(res);
   if (res.ok && typeof body.username === 'string' && typeof body.token === 'string') {
     return {
       ok: true,
@@ -68,15 +75,19 @@ async function answer(res: Response | null): Promise<Signed | Failure> {
       ...(typeof body.recoveryCode === 'string' ? { recoveryCode: body.recoveryCode } : {}),
     };
   }
-  switch (res.status) {
+  return failure(res.status, body);
+}
+
+function failure(status: number, body: Record<string, unknown>): Failure {
+  switch (status) {
     case 409:
       return { ok: false, error: 'taken' };
     case 401:
-      return { ok: false, error: 'wrong' };
+      return { ok: false, error: body.error === 'signed-out' ? 'signed-out' : 'wrong' };
     case 429:
       return { ok: false, error: 'wait', waitS: Number(body.retryAfter) || 60 };
     case 400:
-      return { ok: false, error: body.error === 'totp' ? 'totp' : 'invalid' };
+      return { ok: false, error: body.error === 'totp' || body.error === 'name' ? body.error : 'invalid' };
     default:
       return { ok: false, error: 'offline' };
   }
@@ -107,4 +118,11 @@ export async function resetPassword(deps: ApiDeps, typedName: string, recovery: 
 /** Ends the session on the store. Best effort: the phone forgets the token either way. */
 export async function signOut(deps: ApiDeps, token: string): Promise<void> {
   await post(deps, '/v1/account/signout', {}, token);
+}
+
+/** Deletes the signed-in account and its online progress. Asks for the password again. */
+export async function deleteAccount(deps: ApiDeps, username: string, token: string, password: string): Promise<Deleted | Failure> {
+  const res = await post(deps, '/v1/account/delete', { key: await keyFor(deps, username, password) }, token);
+  if (!res) return { ok: false, error: 'offline' };
+  return res.ok ? { ok: true } : failure(res.status, await bodyOf(res));
 }

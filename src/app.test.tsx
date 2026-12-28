@@ -26,6 +26,7 @@ test('hash routes', () => {
   expect(parseRoute('#/account/new')).toEqual({ name: 'account', screen: 'new' });
   expect(parseRoute('#/account/signin')).toEqual({ name: 'account', screen: 'signin' });
   expect(parseRoute('#/account/forgot')).toEqual({ name: 'account', screen: 'forgot' });
+  expect(parseRoute('#/account/delete')).toEqual({ name: 'account', screen: 'delete' });
 });
 
 test('anything unknown goes home', () => {
@@ -33,6 +34,6 @@ test('anything unknown goes home', () => {
   expect(parseRoute('#/dialogue/x')).toEqual({ name: 'home' });
   expect(parseRoute('#/phrases/0')).toEqual({ name: 'home' });
   expect(parseRoute('#/lesson/')).toEqual({ name: 'home' });
-  expect(parseRoute('#/account/delete')).toEqual({ name: 'home' });
+  expect(parseRoute('#/account/elsewhere')).toEqual({ name: 'home' });
   expect(parseRoute('#/account')).toEqual({ name: 'home' });
 });

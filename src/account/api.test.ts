@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { resetPassword, signIn, signOut, signUp, type ApiDeps } from './api';
+import { deleteAccount, resetPassword, signIn, signOut, signUp, type ApiDeps } from './api';
 import { passwordKey } from './keys';
 
 const URL = 'https://store.example';
@@ -34,6 +34,7 @@ describe('making an account', () => {
     const input = { username: 'dina_k', password: 'tea with tata', recovery: { kind: 'code' } as const };
     expect(await signUp(deps(409, { error: 'taken' }).d, input)).toEqual({ ok: false, error: 'taken' });
     expect(await signUp(deps(400, { error: 'totp' }).d, input)).toEqual({ ok: false, error: 'totp' });
+    expect(await signUp(deps(400, { error: 'name' }).d, input)).toEqual({ ok: false, error: 'name' });
     expect(await signUp(deps(400, { error: 'invalid' }).d, input)).toEqual({ ok: false, error: 'invalid' });
     expect(await signUp(deps(429, { error: 'wait', retryAfter: 240 }).d, input)).toEqual({ ok: false, error: 'wait', waitS: 240 });
   });
@@ -82,5 +83,24 @@ describe('signing out', () => {
 
   test('never throws, even offline', async () => {
     await expect(signOut({ url: URL, fetch: async () => Promise.reject(new TypeError('offline')) }, TOKEN)).resolves.toBeUndefined();
+  });
+});
+
+describe('deleting an account', () => {
+  test('sends the token and the password key, never the password', async () => {
+    const { d, fetch, sent } = deps(204);
+    expect(await deleteAccount(d, 'dina_k', TOKEN, 'tea with tata')).toEqual({ ok: true });
+    expect(fetch.mock.calls[0][0]).toBe(`${URL}/v1/account/delete`);
+    expect(new Headers(fetch.mock.calls[0][1]?.headers).get('authorization')).toBe(`Bearer ${TOKEN}`);
+    expect(sent()).toEqual({ key: await passwordKey('dina_k', 'tea with tata', 1000) });
+  });
+
+  test('a wrong password, an ended sign-in, a wait and no connection are told apart', async () => {
+    const go = (d: ApiDeps) => deleteAccount(d, 'dina_k', TOKEN, 'nope nope');
+    expect(await go(deps(401, { error: 'wrong' }).d)).toEqual({ ok: false, error: 'wrong' });
+    expect(await go(deps(401, { error: 'signed-out' }).d)).toEqual({ ok: false, error: 'signed-out' });
+    expect(await go(deps(429, { error: 'wait', retryAfter: 60 }).d)).toEqual({ ok: false, error: 'wait', waitS: 60 });
+    expect(await go(deps(500).d)).toEqual({ ok: false, error: 'offline' });
+    expect(await go({ url: URL, fetch: async () => Promise.reject(new TypeError('offline')), rounds: 1000 })).toEqual({ ok: false, error: 'offline' });
   });
 });

@@ -16,9 +16,10 @@ friends the owner shows Lamma to. The progress code stays for anyone who doesn't
 - Goals: sign up, sign in on any phone, sign out; a forgotten password can be reset with the recovery
   method picked at sign-up; guessing passwords or recovery codes is slow and limited; free to run.
 - Non-goals (for now): email or phone recovery, sign-in with Google or Apple, changing the recovery
-  method after sign-up, an authenticator code at every sign-in, deleting an account from the app.
+  method after sign-up, an authenticator code at every sign-in. (Deleting an account was one too,
+  until 27 December.)
 - Anti-goals: storing a password or anything that works like one; names or contact details online;
-  password rules beyond length; anything that can bill.
+  anything that can bill. (Password rules beyond length were one too, until 27 December; see Passwords.)
 
 ## Approaches
 
@@ -52,8 +53,10 @@ friends the owner shows Lamma to. The progress code stays for anyone who doesn't
   - Progress for accounts goes in KV under `acct:<id>`, in the same shape as a code's copy. A
     retired code's key holds `{"retired": true}`.
 - **Usernames.** 3 to 20 letters, digits, `.`, `_` or `-`; not case-sensitive. The hint under the
-  field says it doesn't need to be your real name.
-- **Passwords.** 8 to 128 characters, nothing else required. NFKC-normalized first, so the same
+  field says it doesn't need to be your real name. Swear words in English and Franco-Arabic are
+  refused by the app and again by the server (`src/account/names.ts`).
+- **Passwords.** 6 to 128 characters, with a number and a capital letter or a symbol (changed 27
+  December 2026, for new passwords only; the phone checks, as the server never sees a password). NFKC-normalized first, so the same
   password typed on different keyboards matches. Refused: the username itself, and about 20 of the
   most common passwords. Show/hide button. "Checking…" while the phone hashes (around half a second
   on a recent iPhone, to be measured).
@@ -96,6 +99,8 @@ friends the owner shows Lamma to. The progress code stays for anyone who doesn't
   - `POST /v1/account/reset` with username, recovery code or authenticator code, and new password
     key. Returns a token and, for `code`, a new recovery code.
   - `POST /v1/account/signout` (token).
+  - `POST /v1/account/delete` (token) with the password key: removes the account, its progress, its
+    sign-ins and its guess counts. The phone keeps its progress under a new code.
   - `GET`/`PUT /v1/account/progress` (token). Same rules as the code routes: 64 KB, known version,
     no name. A bad or expired token gets 401, and the phone shows "Please sign in again".
   - Retired code routes return 410.

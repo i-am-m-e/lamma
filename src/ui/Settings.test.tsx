@@ -114,6 +114,7 @@ function fakeSync(over: Partial<SyncState> = {}, result: UseCodeResult = 'loaded
     signUp: vi.fn(async () => ({ ok: false as const, error: 'offline' as const })),
     signIn: vi.fn(async () => ({ ok: false as const, error: 'offline' as const })),
     signOut: vi.fn(async () => null),
+    deleteAccount: vi.fn(async () => ({ ok: true }) as const),
     state: () => state,
     subscribe: () => () => {},
   } satisfies Sync;
@@ -205,6 +206,7 @@ test('signed in, it shows the account and Sign out in place of the code', async 
   expect(screen.getByText(/Saved online/)).toBeTruthy();
   expect(screen.queryByRole('button', { name: /Use a code/ })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Make an account' })).toBeNull();
+  expect(screen.getByRole('link', { name: 'Delete account' }).getAttribute('href')).toBe('#/account/delete');
   fireEvent.click(screen.getByRole('button', { name: 'Sign out…' }));
   const ask = screen.getByRole('group', { name: 'Confirm signing out' });
   expect(ask.textContent).toMatch(/progress stays/);

@@ -22,7 +22,7 @@ beforeEach(() => {
   store = new Map();
   db = testDb();
   env = {
-    PROGRESS: { get: async (k) => store.get(k) ?? null, put: async (k, v) => void store.set(k, v) },
+    PROGRESS: { get: async (k) => store.get(k) ?? null, put: async (k, v) => void store.set(k, v), delete: async (k) => void store.delete(k) },
     DB: db,
     PEPPER: 'test-pepper',
     TOTP_KEY: Buffer.alloc(32, 3).toString('base64'),
@@ -46,6 +46,7 @@ const signup = (username = 'dina_k', extra: object = {}, opts: Opts = {}) =>
 const signin = (username = 'dina_k', key = KEY, opts: Opts = {}) => call('/v1/account/signin', { body: { username, key }, ...opts });
 const reset = (recovery: string, opts: Opts = {}, username = 'dina_k') =>
   call('/v1/account/reset', { body: { username, recovery, key: NEW_KEY }, ...opts });
+const remove = (token: string, key = KEY, opts: Opts = {}) => call('/v1/account/delete', { body: { key }, token, ...opts });
 const load = (token: string, at = T) => call('/v1/account/progress', { method: 'GET', token, at });
 const totpSignup = (code: string, username = 'dina_k') => signup(username, { recovery: { kind: 'totp', secret: SECRET, code } });
 const stepOf = (s: number) => Math.floor(s / 30);
@@ -82,6 +83,13 @@ describe('making an account and signing in', () => {
     const again = await signup('Dina_K');
     expect(again.status).toBe(409);
     expect(again.body).toEqual({ error: 'taken' });
+  });
+
+  test('a username with a swear word is refused, whatever the app checked', async () => {
+    const r = await signup('Sh1t_head');
+    expect(r.status).toBe(400);
+    expect(r.body).toEqual({ error: 'name' });
+    expect(db.raw.prepare('SELECT COUNT(*) AS n FROM accounts').get()).toEqual({ n: 0 });
   });
 
   test('two sign-ups racing for one name: exactly one wins', async () => {
@@ -213,6 +221,53 @@ describe('sessions', () => {
     expect((await load(up.body.token, T + 600 * DAY)).status).toBe(200);
     expect((await load(up.body.token, T + 966 * DAY + 1)).status).toBe(401);
     expect((await load(up.body.token, T + 967 * DAY)).status).toBe(401);
+  });
+});
+
+describe('deleting an account', () => {
+  test('removes the account, its progress, every sign-in and its guess counts, and frees the name', async () => {
+    const up = await signup('dina_k', { progress: PROGRESS, savedAt: SAVED_AT });
+    const other = await signin();
+    await signup('salma', { progress: PROGRESS, savedAt: SAVED_AT });
+    await signin('dina_k', WRONG);
+    await reset('AAAA-AAAA-AAAA-AAAA');
+    expect((await remove(up.body.token)).status).toBe(204);
+    expect(JSON.stringify(db.raw.prepare('SELECT key FROM attempts').all())).not.toContain('user:dina_k');
+    for (const token of [up.body.token, other.body.token]) expect((await load(token)).status).toBe(401);
+    expect((await signin()).status).toBe(401);
+    expect(db.raw.prepare('SELECT username FROM accounts').all()).toEqual([{ username: 'salma' }]);
+    expect(db.raw.prepare('SELECT COUNT(*) AS n FROM sessions').get()).toEqual({ n: 1 });
+    expect(store.size).toBe(1); // only the other account's progress is left
+    const again = await signup('dina_k');
+    expect(again.status).toBe(201);
+    expect((await load(again.body.token)).status).toBe(404);
+  });
+
+  test('needs a signed-in phone and the right password', async () => {
+    const up = await signup('dina_k', { progress: PROGRESS, savedAt: SAVED_AT });
+    expect((await call('/v1/account/delete', { body: { key: KEY } })).body).toEqual({ error: 'signed-out' });
+    const bad = await remove(up.body.token, WRONG);
+    expect(bad.status).toBe(401);
+    expect(bad.body).toEqual({ error: 'wrong' });
+    expect((await call('/v1/account/delete', { body: {}, token: up.body.token })).status).toBe(400);
+    expect((await load(up.body.token)).status).toBe(200);
+  });
+
+  test('wrong passwords here count with the sign-in ones', async () => {
+    const up = await signup();
+    for (let i = 0; i < 5; i++) expect((await remove(up.body.token, WRONG)).status).toBe(401);
+    expect((await remove(up.body.token)).status).toBe(429);
+    expect((await signin()).status).toBe(429);
+    expect((await remove(up.body.token, KEY, { at: T + 60 })).status).toBe(204);
+  });
+
+  test('if the saved progress cannot be removed, the account stays so it can be tried again', async () => {
+    const up = await signup('dina_k', { progress: PROGRESS, savedAt: SAVED_AT });
+    const real = env.PROGRESS;
+    env.PROGRESS = { ...real, delete: async () => Promise.reject(new Error('KV is down')) };
+    await expect(remove(up.body.token)).rejects.toThrow('KV is down');
+    env.PROGRESS = real;
+    expect((await remove(up.body.token)).status).toBe(204);
   });
 });
 

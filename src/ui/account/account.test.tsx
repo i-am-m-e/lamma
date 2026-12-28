@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { describe, expect, test, vi } from 'vitest';
 import type { AccountActions, Failure, Signed } from '../../account/api';
 import { qrModules, qrPath } from '../../account/qr';
-import { Forgot, NewAccount, SignIn } from './screens';
+import { DeleteAccount, Forgot, NewAccount, SignIn } from './screens';
 
 const TOKEN = 't'.repeat(43);
 const SECRET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -16,6 +16,7 @@ function actions(answer: Promise<Signed | Failure> | (Signed | Failure) = ok()):
     reset: vi.fn(async () => answer),
     newSecret: vi.fn(() => SECRET),
     signOut: vi.fn(async () => {}),
+    deleteAccount: vi.fn(async (): Promise<{ ok: true } | Failure> => ({ ok: true })),
   };
 }
 
@@ -28,10 +29,10 @@ describe('making an account with a recovery code', () => {
     const onDone = vi.fn();
     render(<NewAccount actions={a} onDone={onDone} />);
     type('Username', 'Dina_K');
-    type('Password', 'tea with tata');
+    type('Password', 'Tea with tata 1');
     press('Make my account');
     expect(await screen.findByText('K7PQ-3MXD-9TRA-WH2C')).toBeTruthy();
-    expect(a.signUp).toHaveBeenCalledWith({ username: 'Dina_K', password: 'tea with tata', recovery: { kind: 'code' } });
+    expect(a.signUp).toHaveBeenCalledWith({ username: 'Dina_K', password: 'Tea with tata 1', recovery: { kind: 'code' } });
     expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy();
     const next = screen.getByRole('button', { name: 'Continue' }) as HTMLButtonElement;
     expect(next.disabled).toBe(true);
@@ -46,7 +47,7 @@ describe('making an account with a recovery code', () => {
     const a = actions(new Promise<Signed>((r) => (finish = r)));
     render(<NewAccount actions={a} onDone={vi.fn()} />);
     type('Username', 'dina_k');
-    type('Password', 'tea with tata');
+    type('Password', 'Tea with tata 1');
     press('Make my account');
     const busy = (await screen.findByRole('button', { name: 'Checking…' })) as HTMLButtonElement;
     expect(busy.disabled).toBe(true);
@@ -58,7 +59,7 @@ describe('making an account with a recovery code', () => {
     const a = actions();
     render(<NewAccount actions={a} onDone={vi.fn()} />);
     type('Username', 'ab');
-    type('Password', 'tea with tata');
+    type('Password', 'Tea with tata 1');
     press('Make my account');
     expect((await screen.findByRole('alert')).textContent).toMatch(/3 to 20 letters/);
     type('Username', 'dina_k');
@@ -67,16 +68,49 @@ describe('making an account with a recovery code', () => {
     await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/too common/));
     type('Password', 'short');
     press('Make my account');
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/at least 8 characters/));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/at least 6 characters/));
+    type('Password', 'Tea with tata');
+    press('Make my account');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/at least one number/));
+    type('Password', 'tea with tata 1');
+    press('Make my account');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/capital letter or a symbol/));
+    type('Username', 'sh1t_head');
+    type('Password', 'Tea with tata 1');
+    press('Make my account');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/word that isn't allowed/));
     expect(a.signUp).not.toHaveBeenCalled();
+  });
+
+  test('a problem is brought into view, clear of the tab bar', async () => {
+    const seen = vi.fn();
+    Element.prototype.scrollIntoView = seen;
+    render(<NewAccount actions={actions()} onDone={vi.fn()} />);
+    press('Make my account');
+    await screen.findByRole('alert');
+    await waitFor(() => expect(seen).toHaveBeenCalledWith({ block: 'center' }));
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
   });
 
   test('a taken name says so', async () => {
     render(<NewAccount actions={actions(fail('taken'))} onDone={vi.fn()} />);
     type('Username', 'dina_k');
-    type('Password', 'tea with tata');
+    type('Password', 'Tea with tata 1');
     press('Make my account');
     expect((await screen.findByRole('alert')).textContent).toBe('That username is taken. Try another.');
+  });
+
+  test('a name the store refuses says so', async () => {
+    render(<NewAccount actions={actions(fail('name'))} onDone={vi.fn()} />);
+    type('Username', 'dina_k');
+    type('Password', 'Tea with tata 1');
+    press('Make my account');
+    expect((await screen.findByRole('alert')).textContent).toMatch(/word that isn't allowed/);
+  });
+
+  test('the password rules are shown before typing', () => {
+    render(<NewAccount actions={actions()} onDone={vi.fn()} />);
+    expect(screen.getByText('At least 6 characters, with a number and a capital letter or symbol. Longer is safer.')).toBeTruthy();
   });
 
   test('the username hint says it needn\'t be a real name', () => {
@@ -91,7 +125,7 @@ describe('making an account with an authenticator app', () => {
     const onDone = vi.fn();
     render(<NewAccount actions={a} onDone={onDone} />);
     type('Username', 'Dina_K');
-    type('Password', 'tea with tata');
+    type('Password', 'Tea with tata 1');
     fireEvent.click(screen.getByLabelText(/An authenticator app/));
     press('Next');
     expect(screen.getByText('ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567')).toBeTruthy();
@@ -112,15 +146,27 @@ describe('making an account with an authenticator app', () => {
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(a.signUp).toHaveBeenCalledWith({
       username: 'Dina_K',
-      password: 'tea with tata',
+      password: 'Tea with tata 1',
       recovery: { kind: 'totp', secret: SECRET, code: '123456' },
     });
+  });
+
+  test('a taken name goes back to the first step, where it can be changed', async () => {
+    render(<NewAccount actions={actions(fail('taken'))} onDone={vi.fn()} />);
+    type('Username', 'dina_k');
+    type('Password', 'Tea with tata 1');
+    fireEvent.click(screen.getByLabelText(/An authenticator app/));
+    press('Next');
+    type('6-digit code from the app', '123456');
+    press('Make my account');
+    expect((await screen.findByRole('alert')).textContent).toBe('That username is taken. Try another.');
+    expect((screen.getByLabelText('Username') as HTMLInputElement).value).toBe('dina_k');
   });
 
   test('a code that does not match says so', async () => {
     render(<NewAccount actions={actions(fail('totp'))} onDone={vi.fn()} />);
     type('Username', 'dina_k');
-    type('Password', 'tea with tata');
+    type('Password', 'Tea with tata 1');
     fireEvent.click(screen.getByLabelText(/An authenticator app/));
     press('Next');
     type('6-digit code from the app', '123456');
@@ -181,10 +227,10 @@ describe('a forgotten password', () => {
     render(<Forgot actions={a} onDone={onDone} />);
     type('Username', 'dina_k');
     type(/Recovery code or authenticator code/, 'k7pq 3mxd 9tra wh2c');
-    type('New password', 'a new password');
+    type('New password', 'A new password 1');
     press('Set new password');
     expect(await screen.findByText('AAAA-BBBB-CCCC-DDDD')).toBeTruthy();
-    expect(a.reset).toHaveBeenCalledWith('dina_k', 'k7pq 3mxd 9tra wh2c', 'a new password');
+    expect(a.reset).toHaveBeenCalledWith('dina_k', 'k7pq 3mxd 9tra wh2c', 'A new password 1');
     expect(screen.getByText(/old one no longer works/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText("I've saved it"));
     press('Continue');
@@ -196,7 +242,7 @@ describe('a forgotten password', () => {
     render(<Forgot actions={actions()} onDone={onDone} />);
     type('Username', 'dina_k');
     type(/Recovery code or authenticator code/, '123456');
-    type('New password', 'a new password');
+    type('New password', 'A new password 1');
     press('Set new password');
     await waitFor(() => expect(onDone).toHaveBeenCalled());
   });
@@ -205,8 +251,41 @@ describe('a forgotten password', () => {
     render(<Forgot actions={actions(fail('wrong'))} onDone={vi.fn()} />);
     type('Username', 'dina_k');
     type(/Recovery code or authenticator code/, '123456');
-    type('New password', 'a new password');
+    type('New password', 'A new password 1');
     press('Set new password');
     expect((await screen.findByRole('alert')).textContent).toBe("That username and code don't match.");
+  });
+});
+
+describe('deleting an account', () => {
+  test('says what goes and what stays, and asks for the password', async () => {
+    const a = actions();
+    const onDone = vi.fn();
+    render(<DeleteAccount actions={a} onDone={onDone} />);
+    expect(screen.getByText(/can't be undone/)).toBeTruthy();
+    expect(screen.getByText(/stays on this phone/)).toBeTruthy();
+    const button = screen.getByRole('button', { name: 'Delete my account' }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    type('Password', 'old password');
+    expect(button.disabled).toBe(false);
+    fireEvent.click(button);
+    expect((await screen.findByRole('status')).textContent).toMatch(/Your account is deleted/);
+    expect(a.deleteAccount).toHaveBeenCalledWith('old password');
+    press('Done');
+    expect(onDone).toHaveBeenCalled();
+  });
+
+  test.each([
+    ['wrong', 'Wrong password.'],
+    ['signed-out', 'Please sign in again first, then delete your account.'],
+    ['offline', "Couldn't reach the internet. Try again when you're connected."],
+  ] as const)('%s is explained', async (error, text) => {
+    const a = actions();
+    a.deleteAccount = vi.fn(async () => fail(error));
+    render(<DeleteAccount actions={a} onDone={vi.fn()} />);
+    type('Password', 'old password');
+    press('Delete my account');
+    expect((await screen.findByRole('alert')).textContent).toBe(text);
+    expect(screen.queryByRole('status')).toBeNull();
   });
 });

@@ -2,7 +2,7 @@
  * The phone's account actions, over the live store. Each keeps sync in step: sign-up hands the
  * phone's progress and code to the new account; sign-in (and a password reset, which signs in)
  * saves the phone's own progress under its code before loading the account's; sign-out keeps the
- * progress on the phone under a new code.
+ * progress on the phone under a new code, and so does deleting the account.
  */
 import { sync } from '../sync';
 import { SYNC_URL } from '../sync/config';
@@ -20,4 +20,5 @@ export const phoneAccount: api.AccountActions = {
     const token = await sync.signOut();
     if (token) await api.signOut(deps, token);
   },
+  deleteAccount: (password) => sync.deleteAccount((username, token) => api.deleteAccount(deps, username, token, password)),
 };
