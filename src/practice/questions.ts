@@ -339,6 +339,12 @@ export function buildReviewQuestions(ids: string[], c: Content, rand: Rand, { ty
   return shuffle(qs, rand);
 }
 
+/** A typing question asked by tapping instead, on the same phrase so it's graded the same. Others stay as they are. */
+export function withoutTyping(q: Q, c: Content, rand: Rand): Q {
+  if (q.kind !== 'type') return q;
+  return buildReviewQuestions([q.phraseId], c, rand, { typing: false, stageOf: () => 2 })[0] ?? q;
+}
+
 function reviewQuestion(kind: ReviewKind, p: Phrase, c: Content, rand: Rand, ids: string[]): Q | null {
   const pools = [unitIds(c, p.unit), Object.keys(c.phrases)];
   switch (kind) {

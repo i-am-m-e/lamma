@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { phraseClip } from '../audio/clips';
 import { play } from '../audio/player';
 import type { Phrase } from '../content/types';
-import { subjectIds, type Q } from '../practice/questions';
+import { subjectIds, withoutTyping, type Q } from '../practice/questions';
 import type { PracticePlace } from '../practice/place';
 import { Session } from '../practice/session';
 import { useApp } from './ctx';
@@ -70,7 +70,7 @@ interface Props {
 
 /** Runs questions one at a time with feedback; a wrong one comes back once at the end. */
 export function Practice({ questions, encore, onFinish, onQuit, before = 0, place, onPlace, stageOf, rate = false, nudge: shared }: Props) {
-  const { progress } = useApp();
+  const { content, progress } = useApp();
   const [session] = useState(() => (place ? Session.restore(place) : new Session(questions, encore)));
   const [answered, setAnswered] = useState<Answered | null>(null);
   const [step, setStep] = useState(0);
@@ -120,6 +120,15 @@ export function Practice({ questions, encore, onFinish, onQuit, before = 0, plac
     next();
   }
 
+  /** No Arabic keyboard to hand: ask this and the round's other typing questions by tapping. */
+  function tapInstead() {
+    if (answered) return;
+    session.swap((x) => withoutTyping(x, content, Math.random));
+    onPlace?.({ ...session.snapshot(), count, firstWrong: firstWrong.current });
+    window.scrollTo(0, 0);
+    setStep(step + 1);
+  }
+
   function next() {
     window.scrollTo(0, 0);
     setAnswered(null);
@@ -135,7 +144,7 @@ export function Practice({ questions, encore, onFinish, onQuit, before = 0, plac
       <LessonHeader step={before + count} total={before + total} onQuit={onQuit} />
       {retry && <span class="again">Again</span>}
       {stageOf && q.kind !== 'match' && <StrengthChip stage={stageOf(subjectIds(q)[0])} />}
-      <QuestionView key={step} q={q} answered={answered !== null} onAnswer={answer} />
+      <QuestionView key={step} q={q} answered={answered !== null} onAnswer={answer} onTapInstead={tapInstead} />
       {answered && <Feedback a={answered} onContinue={next} onEasy={rate && answered.correct && !answered.retry && subjectIds(answered.q).length === 1 ? knewItEasily : undefined} />}
     </div>
   );
@@ -175,7 +184,13 @@ const HINTS: Record<Q['kind'], string> = {
 };
 
 /** One question, with a one-line tip the first time she meets its kind. */
-export function QuestionView({ q, answered, onAnswer }: { q: Q; answered: boolean; onAnswer: (ok: boolean, missed?: string[]) => void }) {
+export function QuestionView({ q, answered, onAnswer, onTapInstead }: {
+  q: Q;
+  answered: boolean;
+  onAnswer: (ok: boolean, missed?: string[]) => void;
+  /** Swaps a typing question for a tapping one. */
+  onTapInstead?: () => void;
+}) {
   let view;
   switch (q.kind) {
     case 'match':
@@ -185,7 +200,7 @@ export function QuestionView({ q, answered, onAnswer }: { q: Q; answered: boolea
       view = <Build q={q} answered={answered} onAnswer={onAnswer} />;
       break;
     case 'type':
-      view = <TypeIt q={q} answered={answered} onAnswer={onAnswer} />;
+      view = <TypeIt q={q} answered={answered} onAnswer={onAnswer} onTapInstead={onTapInstead} />;
       break;
     default:
       view = <Choice q={q} answered={answered} onAnswer={onAnswer} />;
