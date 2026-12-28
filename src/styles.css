@@ -4554,3 +4554,85 @@ main.check {
   padding: 12px 0 4px;
   color: var(--primary);
 }
+
+.group-chats h2 {
+  margin: 24px 0 10px;
+  font-size: 20px;
+}
+
+.habits {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.habits .card {
+  margin: 0;
+}
+
+.habits p {
+  margin: 0;
+}
+
+.habits .habit-pair {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 4px;
+  font-size: 22px;
+}
+
+.habit-pair b {
+  color: var(--primary);
+}
+
+.typed {
+  margin: 2px 0;
+  font-size: 21px;
+  line-height: 1.6;
+}
+
+.msg-help {
+  min-height: 44px;
+  margin: 0 -8px -8px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.msg-tidy {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.msg-tidy p {
+  margin: 0 0 4px;
+  text-align: start;
+}
+
+.msg-tidy .ar {
+  font-size: 21px;
+}
+
+.bubble .msg-tidy .tr {
+  color: var(--primary);
+  font-weight: 600;
+  text-align: start;
+}
+
+.msg-note {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.msg-about {
+  margin: 0 0 14px;
+  font-size: 22px;
+}

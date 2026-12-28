@@ -1,0 +1,209 @@
+# Group chats: made-up family chats, typed the way people really type. No real chat, post or name goes in here.
+# `raw` is what she reads. `ar` is the same message in the app's usual spelling, shown with `tr` and `en` when she taps it.
+# In a question the first option is the right one; the app shuffles them. `about` quotes a message or a word from it.
+# The habits match published studies of Egyptian tweets and chats: arxiv.org/abs/1708.05891 (table 3), arxiv.org/abs/1709.07484
+# (table 1), and Bies et al. 2014, "Transliteration of Arabizi into Arabic Orthography".
+# First drafts, waiting for a native check.
+
+habits:
+  - { raw: حاجه, ar: حاجة, text: The dots on ة get left off. }
+  - { raw: انا, ar: أنا, text: The little hamza on أ and إ gets left off. }
+  - { raw: احلي, ar: أحلى, text: ي and ى swap places at the end of a word. }
+  - { raw: يحبيبي, ar: يا حبيبي, text: "يا gets stuck to the next word. It often loses its ا too, but you'll see ياحبيبي too." }
+  - { raw: هقولك, ar: هقول لك, text: "لك and له get stuck to the verb, and one ل disappears." }
+  - { raw: ع الماتش, ar: على الماتش, text: "على shrinks to ع, and في to ف." }
+  - { raw: بقا, ar: بقى, text: "Everyday words have no fixed spelling. You'll see ده and دا, and برضه and برضو." }
+  - { raw: مبروووك, ar: مبروك, text: Letters get stretched for feeling. }
+  - { raw: سكرين شوت, ar: screenshot, text: English gets written in Arabic letters. Say it out loud and you'll hear it. }
+
+chats:
+  - id: diet
+    title: Karim's diet
+    scene: Karim has news for the family group. They've heard it before.
+    messages:
+      - by: karim
+        raw: يجماعه انا بدات دايت النهارده 💪
+        ar: يا جماعة أنا بدأت دايت النهارده
+        tr: ya gama3a ana bada2t dayet en-naharda
+        en: Everyone, I started a diet today.
+        note: يجماعه is يا جماعة stuck together, with the dots left off.
+      - by: dina
+        raw: تاني؟؟ 😂
+        ar: تاني؟
+        tr: tani?
+        en: Again??
+      - by: karim
+        raw: لا المرادي بجد
+        ar: لأ المرة دي بجد
+        tr: la2, el-maradi be-gadd
+        en: No, this time it's for real.
+        note: المرادي is المرة دي, written the way it sounds.
+      - by: samia
+        raw: ربنا معاك ياحبيبي. انا عامله محشي بس خلاص مش هقولك
+        ar: ربنا معاك يا حبيبي. أنا عاملة محشي بس خلاص مش هقولك
+        tr: rabbena ma3ak ya 7abibi. ana 3amla ma7shi bas khalas mesh ha2ollak
+        en: God be with you, dear. I've made ma7shi, but never mind, I won't tell you.
+      - by: karim
+        raw: محشي ايه 👀
+        ar: محشي إيه؟
+        tr: ma7shi eh?
+        en: What kind of ma7shi?
+      - by: samia
+        raw: كرنب
+        ar: كرنب
+        tr: koronb
+        en: Cabbage.
+      - by: karim
+        raw: طب الدايت من بكره بقا
+        ar: طب الدايت من بكرة بقى
+        tr: tab ed-dayet men bokra ba2a
+        en: OK then, the diet starts tomorrow.
+        note: بقا is بقى. It means something like "then" or "so".
+      - by: dina
+        raw: كنت عارفههههه 😂😂
+        ar: كنت عارفة
+        tr: kont 3arfa
+        en: I knew it!
+        note: The first ه is a ة without its dots. The rest is laughing.
+    questions:
+      - q: What does Dina mean?
+        about: تاني؟؟ 😂
+        options: [He says this all the time, She wants a second plate, She didn't hear him]
+        why: It just says "again?", and the laughing face does the rest.
+      - q: What does this word mean?
+        about: المرادي
+        options: [This time, My doctor, On purpose]
+        why: It's المرة دي run together, the way people say it.
+      - q: Khalto Samia says she won't tell him about the ma7shi. What is she doing?
+        options: [Tempting him, Scolding him, Keeping a secret]
+        why: She has just told him. It's a tease.
+      - q: How does the diet go?
+        about: طب الدايت من بكره بقا
+        options: [He puts it off till tomorrow, He finished it yesterday, He eats only cabbage]
+        why: بكره is بكرة, tomorrow.
+
+  - id: lift
+    title: The lift is broken
+    scene: Mai posts about her building, and the family can't resist commenting.
+    messages:
+      - by: mai
+        raw: الاسانسير عطلان تاني واحنا ف الدور السابع 🙂
+        ar: الأسانسير عطلان تاني واحنا في الدور السابع
+        tr: el-asanseer 3atlan tani w e7na fed-dor es-sabe3
+        en: The lift is broken again, and we're on the seventh floor.
+        note: This smile isn't a happy one.
+      - by: hany
+        raw: احلي حاجه رياضه ببلاش 😂
+        ar: أحلى حاجة، رياضة ببلاش
+        tr: a7la 7aga, reyada be-balash
+        en: "Best thing ever: free exercise."
+      - by: mai
+        raw: طب انزل انت هات الطلبات يخفيف
+        ar: طب انزل إنت هات الطلبات يا خفيف
+        tr: tab enzel enta haat et-talabat ya khafeef
+        en: Then you go down and get the shopping, funny guy.
+        note: خفيف means "light". Here it's for someone who thinks he's funny.
+      - by: hany
+        raw: ركبتي وجعاني والله 😔
+        ar: ركبتي وجعاني والله
+        tr: rokbeti wag3ani wallahi
+        en: My knee hurts, honestly.
+      - by: dina
+        raw: يا سلام من امتي ؟
+        ar: يا سلام! من إمتى؟
+        tr: ya salam! men emta?
+        en: Oh, really? Since when?
+        note: يا سلام can mean "how lovely". Here it means "oh, sure".
+      - by: hany
+        raw: من ساعه ما الاسانسير عطل
+        ar: من ساعة ما الأسانسير عطل
+        tr: men sa3et ma el-asanseer 3etel
+        en: Since the lift broke.
+      - by: salma
+        raw: ههههههه سكرين شوت 📸
+        ar: هههه، سكرين شوت
+        tr: hahaha, screen shot
+        en: Hahaha, screenshot!
+    questions:
+      - q: Does Hany really think it's great?
+        about: احلي حاجه رياضه ببلاش 😂
+        options: ["No, he's teasing her", "Yes, he loves stairs", "Yes, he works at a gym"]
+        why: ببلاش means "for free". Seven floors of free exercise is not a gift.
+      - q: What does Dina mean by this?
+        about: يا سلام من امتي ؟
+        options: [She doesn't believe him, She's worried about him, She's saying goodbye]
+        why: امتي is إمتى, when. "Oh, really? Since when?" is doubt, not worry.
+      - q: Why does Hany's knee hurt?
+        options: [To get out of carrying the shopping, He fell on the stairs, He played football]
+        why: It started hurting when the lift broke. He says so himself.
+      - q: This is English. What is it?
+        about: سكرين شوت
+        options: [Screenshot, Green shirt, Secret shop]
+        why: Salma is saving his answer, to use against him later.
+
+  - id: match
+    title: The big match
+    scene: Egypt are playing, and the family group is watching from three different houses.
+    messages:
+      - by: karim
+        raw: حد بيتفرج ع الماتش ؟
+        ar: حد بيتفرج على الماتش؟
+        tr: 7add beyetfarrag 3al-matsh?
+        en: Is anyone watching the match?
+        note: ع is short for على.
+      - by: hany
+        raw: ماتش ايه دي فضيحه
+        ar: ماتش إيه؟ دي فضيحة!
+        tr: matsh eh? di fadee7a!
+        en: What match? This is a disgrace!
+      - by: tata
+        raw: حرام عليكو الولاد تعبانين
+        ar: حرام عليكم، الولاد تعبانين
+        tr: 7aram 3aleikom, el-welad ta3baneen
+        en: Have a heart, the boys are tired.
+        note: عليكو is another way to write عليكم.
+      - by: hany
+        raw: تعبانين من ايه يتاتا دول واقفين 😂😂
+        ar: تعبانين من إيه يا تاتا؟ دول واقفين!
+        tr: ta3baneen men eh ya Tata? dol wa2feen!
+        en: Tired from what, Tata? They're standing still!
+        note: يتاتا is يا تاتا stuck together.
+      - by: karim
+        raw: جوووووووول
+        ar: جول!
+        tr: gool!
+        en: Goooooal!
+      - by: hany
+        raw: انا قولت من الاول دول رجاله 😎
+        ar: أنا قلت من الأول دول رجالة
+        tr: ana 2olt men el-awwel dol reggala
+        en: I said it from the start, these are real men.
+        note: قولت is قلت, with a و for the short o.
+      - by: dina
+        raw: لا والله ؟ 🙄
+        ar: لأ والله؟
+        tr: la2 wallahi?
+        en: Oh, did you now?
+        note: With a question mark, لا والله means "oh, really?"
+      - by: tata
+        raw: مبروووووك ياولاد ❤️
+        ar: مبروك يا ولاد
+        tr: mabrook ya welad
+        en: Congratulations, kids!
+    questions:
+      - q: What does Hany think of the match at first?
+        about: ماتش ايه دي فضيحه
+        options: [It's embarrassing, It's exciting, It's already over]
+        why: فضيحه is فضيحة, a disgrace.
+      - q: What is Tata doing?
+        about: حرام عليكو الولاد تعبانين
+        options: [Sticking up for the players, Sending the kids to bed, Asking who is tired]
+        why: حرام عليكو is "have a heart". الولاد, "the boys", are the team.
+      - q: What does the ع stand for?
+        about: ع الماتش
+        options: [على, عن, مع]
+        why: People shorten على to ع before ال.
+      - q: What does Dina mean?
+        about: لا والله ؟ 🙄
+        options: ["That's not what he said before", She promises it's true, She missed the goal]
+        why: A minute ago it was a disgrace. The eye-roll says she remembers.

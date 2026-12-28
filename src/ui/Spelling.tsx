@@ -45,6 +45,18 @@ function Menu() {
               </li>
             );
           })}
+          <li>
+            <a class="row" href="#/chats">
+              <span class="row-mark ar" lang="ar" aria-hidden="true">
+                هه
+              </span>
+              <span class="row-text">
+                <strong>Group chats</strong>
+                <small>How people really type, jokes and all</small>
+              </span>
+              <ChevronRight class="row-go" aria-hidden="true" />
+            </a>
+          </li>
         </ul>
       </main>
       <TabBar current="lessons" />

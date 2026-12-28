@@ -11,6 +11,7 @@ import {
   type Lesson,
   type Phrase,
   type GrammarTopic,
+  type GroupChats,
   type SpellWord,
   type Unit,
 } from './types';
@@ -109,7 +110,33 @@ function fazzouras(yaml: string): Fazzoura[] {
 }
 
 /** Turn the cast file, one YAML file per unit and the rename map into the app's content. Never validates meaning. */
-export function buildContent(castYaml: string, unitYamls: string[], renamedYaml = '', spellingYaml = '', grammarYaml = '', fazzourasYaml = ''): Content {
+function groupChats(yaml: string): GroupChats {
+  const raw = (yaml.trim() ? load(yaml) : {}) as Record<string, unknown>;
+  return {
+    habits: list(raw.habits).map((h) => {
+      const { raw: seen, ar, text } = h as Record<string, unknown>;
+      return { raw: str(seen), ar: str(ar), text: str(text) };
+    }),
+    chats: list(raw.chats).map((c) => {
+      const { id, title, scene, messages, questions } = c as Record<string, unknown>;
+      return {
+        id: str(id),
+        title: str(title),
+        scene: str(scene),
+        messages: list(messages).map((m) => {
+          const { by, raw: typed, ar, tr, en, note } = m as Record<string, unknown>;
+          return { by: str(by) as CharacterId, raw: str(typed), ar: str(ar), tr: str(tr), en: str(en), note: note ? str(note) : undefined };
+        }),
+        questions: list(questions).map((q) => {
+          const { q: ask, about, options, why } = q as Record<string, unknown>;
+          return { q: str(ask), about: about ? str(about) : undefined, options: list(options).map(str), why: str(why) };
+        }),
+      };
+    }),
+  };
+}
+
+export function buildContent(castYaml: string, unitYamls: string[], renamedYaml = '', spellingYaml = '', grammarYaml = '', fazzourasYaml = '', groupChatsYaml = ''): Content {
   const rawCast = (load(castYaml) ?? {}) as Record<string, any>;
   const cast = {} as Record<CharacterId, Character>;
   for (const [id, c] of Object.entries(rawCast)) {
@@ -209,7 +236,7 @@ export function buildContent(castYaml: string, unitYamls: string[], renamedYaml 
   if (rawRenamed && typeof rawRenamed === 'object' && !Array.isArray(rawRenamed)) {
     for (const [from, to] of Object.entries(rawRenamed)) renamed[from] = str(to);
   }
-  const content: Content = { cast, units, phrases, glossary, renamed, spelling: spellWords(spellingYaml), grammar: grammarTopics(grammarYaml), fazzouras: fazzouras(fazzourasYaml) };
+  const content: Content = { cast, units, phrases, glossary, renamed, spelling: spellWords(spellingYaml), grammar: grammarTopics(grammarYaml), fazzouras: fazzouras(fazzourasYaml), groupChats: groupChats(groupChatsYaml) };
   // Duplicates are kept out of the lookup but remembered for validation.
   duplicateIds.set(content, findDuplicates(phraseOrder.map((p) => p.id)));
   return content;

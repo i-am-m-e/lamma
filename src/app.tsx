@@ -10,6 +10,7 @@ import { AppCtx } from './ui/ctx';
 import { DialogueScreen } from './ui/Dialogue';
 import { FazzouraScreen } from './ui/Fazzoura';
 import { GrammarScreen } from './ui/Grammar';
+import { GroupChatsScreen } from './ui/GroupChats';
 import { Home } from './ui/Home';
 import { LessonScreen } from './ui/Lesson';
 import { LessonsScreen } from './ui/Lessons';
@@ -34,6 +35,7 @@ export type Route =
   | { name: 'sufra'; arriving?: string }
   | { name: 'spelling'; kind?: SpellKind }
   | { name: 'grammar'; topic?: string }
+  | { name: 'chats'; id?: string }
   | { name: 'fazzoura'; today?: boolean }
   | { name: 'settings' }
   | { name: 'account'; screen: AccountScreenName }
@@ -66,6 +68,8 @@ export function parseRoute(hash: string): Route {
     }
     case 'grammar':
       return parts[1] ? { name: 'grammar', topic: decodeURIComponent(parts[1]) } : { name: 'grammar' };
+    case 'chats':
+      return parts[1] ? { name: 'chats', id: decodeURIComponent(parts[1]) } : { name: 'chats' };
     case 'fazzoura':
       return parts[1] === 'today' ? { name: 'fazzoura', today: true } : { name: 'fazzoura' };
     case 'settings':
@@ -151,6 +155,8 @@ function Screen({ route }: { route: Route }) {
       return <SpellingScreen kind={route.kind} />;
     case 'grammar':
       return <GrammarScreen topic={route.topic} />;
+    case 'chats':
+      return <GroupChatsScreen id={route.id} />;
     case 'fazzoura':
       return <FazzouraScreen today={route.today} />;
     case 'check':
