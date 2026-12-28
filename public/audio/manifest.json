@@ -195,10 +195,9 @@
   "s": "85cdf3415f7a6241d8f206d898b7bfd4843b857f"
  },
  "d/u3-dlg/l03": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "84421d18643570ec0706bd152a4fd21ce344fe96",
-  "s": "84421d18643570ec0706bd152a4fd21ce344fe96",
-  "why": "failed takes"
+  "s": "84421d18643570ec0706bd152a4fd21ce344fe96"
  },
  "d/u3-dlg/l04": {
   "engine": "gemini",
@@ -412,10 +411,9 @@
   "s": "53fa3ccea11b35fd2fa437e39975d24e009ccc2c"
  },
  "d/u6-dlg/l10": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "e8932132d92102e459ac1a024b30f746d0345581",
-  "s": "e8932132d92102e459ac1a024b30f746d0345581",
-  "why": "failed takes"
+  "s": "e8932132d92102e459ac1a024b30f746d0345581"
  },
  "d/u6-dlg/l11": {
   "engine": "gemini",
@@ -611,6 +609,76 @@
   "engine": "gemini",
   "n": "b8af2c9f31f9e177d4a77d84133469ca27d00ed6",
   "s": "b8af2c9f31f9e177d4a77d84133469ca27d00ed6"
+ },
+ "f/abdel-halim": {
+  "engine": "gemini",
+  "n": "706fd1a9b99e31845f83b2a9a24fd75d783f7d6f",
+  "s": "706fd1a9b99e31845f83b2a9a24fd75d783f7d6f"
+ },
+ "f/ahly-zamalek": {
+  "engine": "gemini",
+  "n": "357f8761f55de3ab25b8ef4cecc82c45675ddf4e",
+  "s": "357f8761f55de3ab25b8ef4cecc82c45675ddf4e"
+ },
+ "f/bakkar": {
+  "engine": "gemini",
+  "n": "dc7176729c5b21cfcd6200348ea89f4a6158f4ac",
+  "s": "dc7176729c5b21cfcd6200348ea89f4a6158f4ac"
+ },
+ "f/fawazeer": {
+  "engine": "gemini",
+  "n": "56f9e448f022e5f59107d6024130f3ca15933582",
+  "s": "56f9e448f022e5f59107d6024130f3ca15933582"
+ },
+ "f/ismail-yassin": {
+  "engine": "gemini",
+  "n": "e7ad712f601788c1c8ba805c74e393f176f0662b",
+  "s": "e7ad712f601788c1c8ba805c74e393f176f0662b"
+ },
+ "f/koshari": {
+  "engine": "gemini",
+  "n": "5bce8277ede21f14833f74e1f07129a1050262ab",
+  "s": "5bce8277ede21f14833f74e1f07129a1050262ab"
+ },
+ "f/madraset-el-moshaghbeen": {
+  "engine": "gemini",
+  "n": "6347b65efe6422054236f2f30a7c714b8ec243be",
+  "s": "6347b65efe6422054236f2f30a7c714b8ec243be"
+ },
+ "f/mahfouz": {
+  "engine": "gemini",
+  "n": "fb8d6b9822156e74b44e18f5d9bab740d022b41a",
+  "s": "fb8d6b9822156e74b44e18f5d9bab740d022b41a"
+ },
+ "f/masr": {
+  "engine": "gemini",
+  "n": "1c4e3ab4c06954a0d0bdd03d99a62f2e4acab4cd",
+  "s": "1c4e3ab4c06954a0d0bdd03d99a62f2e4acab4cd"
+ },
+ "f/mesa77arati": {
+  "engine": "gemini",
+  "n": "e1d4e0913c4e291ec5b534ffaec7685153667ae8",
+  "s": "e1d4e0913c4e291ec5b534ffaec7685153667ae8"
+ },
+ "f/molokheyya": {
+  "engine": "gemini",
+  "n": "5ec622fa3e63d9eed2a90b1daaa8b5f15f109846",
+  "s": "5ec622fa3e63d9eed2a90b1daaa8b5f15f109846"
+ },
+ "f/omar-sharif": {
+  "engine": "gemini",
+  "n": "3157be5fe0003515620dc6749ee3f823c905bd79",
+  "s": "3157be5fe0003515620dc6749ee3f823c905bd79"
+ },
+ "f/omm-kolsoom": {
+  "engine": "gemini",
+  "n": "c590f8f2fd1e7d07062e5608ec4be66c65de4f76",
+  "s": "c590f8f2fd1e7d07062e5608ec4be66c65de4f76"
+ },
+ "f/sham-en-nessim": {
+  "engine": "gemini",
+  "n": "a31d94d4a0023d9b74608eea3f6dd4a89ce95d11",
+  "s": "a31d94d4a0023d9b74608eea3f6dd4a89ce95d11"
  },
  "p/u1-3amel-eh": {
   "engine": "gemini",
@@ -1253,16 +1321,14 @@
   "s": "69cde8378ad835fcb455b13b73d0e6fde5bba611"
  },
  "p/u3-es-sabt": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "f09811f927293b65ebf8b78cc7de96c2e672acb6",
-  "s": "f09811f927293b65ebf8b78cc7de96c2e672acb6",
-  "why": "failed takes"
+  "s": "f09811f927293b65ebf8b78cc7de96c2e672acb6"
  },
  "p/u3-et-talat": {
-  "engine": "elevenlabs",
+  "engine": "gemini",
   "n": "2571da65adf36dff28fc040906884feafc67d34c",
-  "s": "2571da65adf36dff28fc040906884feafc67d34c",
-  "why": "failed takes"
+  "s": "2571da65adf36dff28fc040906884feafc67d34c"
  },
  "p/u3-etnashar": {
   "engine": "gemini",
