@@ -26,7 +26,7 @@ function Riddle({ fazzoura: f, opened }: { fazzoura: Fazzoura; opened: boolean }
   }
 
   return (
-    <main class="screen fazzoura">
+    <main class="screen fazzoura" data-about={`f/${f.id}`}>
       <a class="back" href="#/fazzoura">
         ← All fazzouras
       </a>

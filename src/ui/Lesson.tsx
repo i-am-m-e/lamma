@@ -11,6 +11,7 @@ import type { Day } from '../domain/dates';
 import { buildLessonQuestions, buildReviewQuestions, lessonSteps, type Q, type Step } from '../practice/questions';
 import { clearPlace, loadPlace, savePlace, type PracticePlace } from '../practice/place';
 import { mulberry32 } from '../practice/rng';
+import { aboutQuestion } from '../report';
 import { storage } from '../state';
 import { withoutAudience } from './audience';
 import { useApp } from './ctx';
@@ -203,7 +204,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
           </div>
         </>
       ) : (
-        <section class="quick" aria-label="Quick check">
+        <section class="quick" aria-label="Quick check" data-about={aboutQuestion(step.q)}>
           <p class="label">Quick check</p>
           <QuestionView
             key={at}

@@ -1,3 +1,5 @@
+import { CONTACT } from '../report';
+
 /** The privacy note (`#/privacy`), linked from the welcome and Settings. Keep it true: it says what the code does. */
 export function PrivacyScreen() {
   function back(e: Event) {
@@ -65,7 +67,13 @@ export function PrivacyScreen() {
       <ul>
         <li>The voices are computer-made (AI), with Google's Gemini. They aren't real people.</li>
         <li>Lamma is for people aged 18 and over.</li>
-        <li>Questions? Ask the person who invited you to Lamma.</li>
+        <li>
+          Report a problem opens your own email, with the page, the words showing, your device and Lamma's version filled in.
+          Nothing is sent until you press send. Your email address goes with it.
+        </li>
+        <li>
+          Questions or problems? Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+        </li>
       </ul>
       <p class="small-print">Last changed 27 December 2026.</p>
     </main>

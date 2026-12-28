@@ -2,10 +2,11 @@
 // button, the speed switch, the lesson header, answer options and audience tags.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { Check, Gauge, Sparkles, User, Users, Volume2, X } from 'lucide-preact';
+import { Check, Flag, Gauge, Sparkles, User, Users, Volume2, X } from 'lucide-preact';
 import type { Speed } from '../audio/clips';
 import { play, playingClip, watchPlaying } from '../audio/player';
 import type { Audience } from '../content/types';
+import { askToReport, REPORTS_ON } from '../report';
 import { useApp } from './ctx';
 
 export {
@@ -93,6 +94,7 @@ export function PlayButton({ clip, speed, size = 'big', label = 'Play' }: PlayPr
     <button
       type="button"
       class={`play ${size}`}
+      data-about={clip}
       data-playing={playing ? '' : undefined}
       aria-label={label}
       onClick={() => void play(clip, speed ?? progress.settings.speed)}
@@ -184,6 +186,16 @@ export function SpeedSwitch({ value, onChange }: { value: Speed; onChange: (s: S
   );
 }
 
+/** The small flag at the top of a lesson, review or chat. */
+export function ReportFlag({ step }: { step?: string }) {
+  if (!REPORTS_ON) return null;
+  return (
+    <button type="button" class="icon-btn report-flag" aria-label="Report a problem" onClick={() => askToReport(step)}>
+      <Flag aria-hidden="true" />
+    </button>
+  );
+}
+
 /** Close button, progress track and "3/8" count at the top of a lesson, review or chat. */
 export function LessonHeader({ step, total, onQuit }: { step: number; total: number; onQuit: () => void }) {
   return (
@@ -197,6 +209,7 @@ export function LessonHeader({ step, total, onQuit }: { step: number; total: num
       <span class="count" aria-hidden="true">
         {step}/{total}
       </span>
+      <ReportFlag step={`${Math.min(step + 1, total)} of ${total}`} />
     </header>
   );
 }

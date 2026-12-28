@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { configDefaults, defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
@@ -17,8 +18,19 @@ const fazzouraClips = [...fazzouraFiles]
   .filter((name) => name.endsWith('.n.mp3') && fazzouraFiles.has(name.replace(/\.n\.mp3$/, '.s.mp3')))
   .map((name) => `f/${name.replace(/\.n\.mp3$/, '')}`);
 
+/** The day and commit of this build, for problem reports. */
+function build(): string {
+  let commit = process.env.GITHUB_SHA ?? '';
+  try {
+    commit ||= execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+  } catch {
+    // Not in a git checkout: the day alone will do.
+  }
+  return [new Date().toISOString().slice(0, 10), commit.trim().slice(0, 7)].filter(Boolean).join(' ');
+}
+
 export default defineConfig({
-  define: { __FAZZOURA_CLIPS__: JSON.stringify(fazzouraClips) },
+  define: { __FAZZOURA_CLIPS__: JSON.stringify(fazzouraClips), __BUILD__: JSON.stringify(build()) },
   base: '/lamma/',
   plugins: [
     preact(),

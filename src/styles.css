@@ -416,6 +416,68 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
+/* Report a problem: a flag at the top of lessons, reviews and chats; a quiet button at the end of other pages. */
+.report-flag {
+  flex: none;
+  margin: 0 -10px 0 -8px;
+  color: var(--muted);
+}
+
+.report-flag svg {
+  width: 20px;
+  height: 20px;
+}
+
+.back-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.report-end {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: -20px;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+}
+
+/* Up into the room the page keeps clear for the tab bar, and keeping that room itself. */
+.with-tabs ~ .report-end {
+  margin-top: calc(-1 * (env(safe-area-inset-bottom) + 84px));
+  padding-bottom: calc(env(safe-area-inset-bottom) + 84px);
+}
+
+.lesson ~ .report-end,
+.moment ~ .report-end {
+  display: none;
+}
+
+.report-end button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.report-end svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sheet .report-copied {
+  margin: 12px 0 4px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
 /* Who a phrase is said to: the same colour and words everywhere */
 .aud {
   display: inline-flex;
@@ -4228,6 +4290,10 @@ main.check {
     padding: 32px max(32px, calc((100vw - var(--side) - var(--content)) / 2)) 48px;
   }
 
+  .with-tabs ~ .report-end {
+    margin: -28px 0 0 var(--side);
+    padding-bottom: 24px;
+  }
 }
 
 @media (min-width: 1080px) {

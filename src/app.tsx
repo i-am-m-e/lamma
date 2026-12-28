@@ -22,6 +22,7 @@ import { ReviewScreen } from './ui/Review';
 import { Settings } from './ui/Settings';
 import { SpellingScreen } from './ui/Spelling';
 import { StartScreen } from './ui/Start';
+import { ReportProblem } from './ui/Report';
 import { TabBar } from './ui/TabBar';
 import { Welcome } from './ui/Welcome';
 import { useCalmClass } from './ui/motion';
@@ -184,6 +185,7 @@ export function App() {
   return (
     <AppCtx.Provider value={{ content, progress, update, today, now: localDay }}>
       <Screen key={location.hash} route={route} />
+      <ReportProblem key={`report ${location.hash}`} route={route} />
     </AppCtx.Provider>
   );
 }
