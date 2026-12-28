@@ -1,8 +1,8 @@
 # Group chats: made-up family chats, typed the way people really type. No real chat, post or name goes in here.
 # `raw` is what she reads. `ar` is the same message in the app's usual spelling, shown with `tr` and `en` when she taps it.
 # In a question the first option is the right one; the app shuffles them. `about` quotes a message or a word from it.
-# The habits match published studies of Egyptian tweets and chats: arxiv.org/abs/1708.05891 (table 3), arxiv.org/abs/1709.07484
-# (table 1), and Bies et al. 2014, "Transliteration of Arabizi into Arabic Orthography".
+# Studies of Egyptian tweets back up the joined words, dropped letters, short ع and ف, stretched letters and loose spellings:
+# arxiv.org/abs/1708.05891 (table 3) and arxiv.org/abs/1709.07484 (table 1). The other habits come from the app's owner's examples.
 # First drafts, waiting for a native check.
 
 habits:
