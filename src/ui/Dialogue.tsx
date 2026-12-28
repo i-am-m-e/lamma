@@ -13,6 +13,7 @@ import { AnswerOption, LeaveSheet, LessonHeader, MainButton, PlayButton } from '
 import { praise } from './Practice';
 import { Avatar } from './Avatar';
 import { chime } from './sfx';
+import { FazzouraLink } from './Fazzoura';
 import { Summary } from './Summary';
 
 /** How long "… is typing" shows before a family line arrives. */
@@ -82,6 +83,7 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
         badges={badges}
         prizes={prizes?.p}
         streak={prizes?.streak}
+        extra={<FazzouraLink />}
       />
     );
   }

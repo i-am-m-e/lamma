@@ -19,6 +19,7 @@ import { LeaveSheet, LessonHeader, MainButton, SecondButton } from './kit';
 import { PhraseCard } from './PhraseCard';
 import { Feedback, Practice, QuestionView, useNudge, type Answered, type PracticeResult } from './Practice';
 import { chime } from './sfx';
+import { FazzouraLink } from './Fazzoura';
 import { Summary, type Chip } from './Summary';
 
 function findLesson(c: Content, id: string): Lesson | undefined {
@@ -150,6 +151,7 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
       <Summary
         title="Lesson complete"
         {...done}
+        extra={<FazzouraLink />}
         missed={done.missed.length}
         onPractise={() => setDrill(buildReviewQuestions(done.missed, content, mulberry32(base + 2), { typing: progress.settings.typing }))}
       />

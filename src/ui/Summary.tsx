@@ -1,6 +1,7 @@
 import { RUN_BONUS, RUN_LENGTH } from '../domain/game';
 import { badgePrize, type SummaryPrizes } from '../domain/prizes';
 import { GLASS_XP, GOAL_XP } from '../domain/streak';
+import type { ComponentChildren } from 'preact';
 import { NewBadges } from './Badges';
 import { ActionButton, PlateToast, PrizeFlow, StatTiles, type Action } from './Prizes';
 import { Check, SecondButton } from './kit';
@@ -31,10 +32,12 @@ interface Props {
   /** The glass's pour and what the finish won (design note): shown as moments after the summary. */
   prizes?: SummaryPrizes;
   streak?: number;
+  /** Shown above the buttons: today's fazzoura. */
+  extra?: ComponentChildren;
 }
 
 /** The end of a lesson, review or chat: the glass pours, the numbers count up, then what she won and what's next. */
-export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xpToday, phrases, chips, next, missed = 0, onPractise, badges = [], prizes, streak = 0 }: Props) {
+export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xpToday, phrases, chips, next, missed = 0, onPractise, badges = [], prizes, streak = 0, extra }: Props) {
   const runs = xp.runs / RUN_BONUS;
   const final: Action = next ? { label: 'Next lesson', href: next } : { label: 'Home', href: '#/' };
   const plain = badges.filter((id) => !badgePrize(id));
@@ -103,6 +106,7 @@ export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xp
             </section>
           )}
           {plain.length > 0 && <NewBadges ids={plain} />}
+          {extra}
           <div class="summary-actions">
             <ActionButton action={main} />
             {missed > 0 && onPractise && <SecondButton label={`Practise the ${missed} I missed`} onClick={onPractise} />}

@@ -5,6 +5,7 @@ import { awardBadges, earnedBadges } from '../domain/badges';
 import { awardPlates, badgePrize, GLASS_LINE, summaryPrizes, TEA_LINE, type SummaryPrizes } from '../domain/prizes';
 import { GLASS_XP, streak } from '../domain/streak';
 import { ActionButton, MasriLine, PlateToast, PrizeFlow, StatTiles } from './Prizes';
+import { FazzouraLink } from './Fazzoura';
 import { glassLine } from './Summary';
 import { TeaGlass } from './TeaGlass';
 import { ALL_CLEAR_XP, reviewRoundXp } from '../domain/game';
@@ -250,6 +251,7 @@ export function ReviewScreen({ seed, all = false }: { seed?: number; all?: boole
             {tally.nowStrong > 0 && <p class="left-today">Now strong: {tally.nowStrong}</p>}
             {waiting > 0 && <p class="left-today">{waiting} more wait for tomorrow.</p>}
             {plain.length > 0 && <NewBadges ids={plain} />}
+            <FazzouraLink />
             <div class="summary-actions">
               <ActionButton action={main} />
             </div>

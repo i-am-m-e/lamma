@@ -6,6 +6,7 @@ import {
   type CharacterId,
   type Content,
   type Dialogue,
+  type Fazzoura,
   type GlossEntry,
   type Lesson,
   type Phrase,
@@ -86,8 +87,25 @@ function grammarTopics(yaml: string): GrammarTopic[] {
   });
 }
 
+function fazzouras(yaml: string): Fazzoura[] {
+  return list(yaml.trim() ? load(yaml) : null).map((raw) => {
+    const { id, topic, ask, options, story, say, source } = raw as Record<string, unknown>;
+    const line = (say ?? {}) as Record<string, unknown>;
+    const from = (source ?? {}) as Record<string, unknown>;
+    return {
+      id: str(id),
+      topic: str(topic),
+      ask: str(ask),
+      options: list(options).map(str),
+      story: str(story),
+      say: { ar: str(line.ar), tr: str(line.tr), en: str(line.en), to: AUDIENCES.find((a) => a === line.to) ?? 'any' },
+      source: { name: str(from.name), url: str(from.url) },
+    };
+  });
+}
+
 /** Turn the cast file, one YAML file per unit and the rename map into the app's content. Never validates meaning. */
-export function buildContent(castYaml: string, unitYamls: string[], renamedYaml = '', spellingYaml = '', grammarYaml = ''): Content {
+export function buildContent(castYaml: string, unitYamls: string[], renamedYaml = '', spellingYaml = '', grammarYaml = '', fazzourasYaml = ''): Content {
   const rawCast = (load(castYaml) ?? {}) as Record<string, any>;
   const cast = {} as Record<CharacterId, Character>;
   for (const [id, c] of Object.entries(rawCast)) {
@@ -187,7 +205,7 @@ export function buildContent(castYaml: string, unitYamls: string[], renamedYaml 
   if (rawRenamed && typeof rawRenamed === 'object' && !Array.isArray(rawRenamed)) {
     for (const [from, to] of Object.entries(rawRenamed)) renamed[from] = str(to);
   }
-  const content: Content = { cast, units, phrases, glossary, renamed, spelling: spellWords(spellingYaml), grammar: grammarTopics(grammarYaml) };
+  const content: Content = { cast, units, phrases, glossary, renamed, spelling: spellWords(spellingYaml), grammar: grammarTopics(grammarYaml), fazzouras: fazzouras(fazzourasYaml) };
   // Duplicates are kept out of the lookup but remembered for validation.
   duplicateIds.set(content, findDuplicates(phraseOrder.map((p) => p.id)));
   return content;

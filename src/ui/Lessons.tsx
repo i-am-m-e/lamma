@@ -63,6 +63,16 @@ export function LessonsScreen() {
         </span>
         <ChevronRight class="row-go" aria-hidden="true" />
       </a>
+      <a class="row spelling-link" href="#/fazzoura">
+        <span class="row-mark ar" lang="ar" aria-hidden="true">
+          ؟
+        </span>
+        <span class="row-text">
+          <strong>Fazzoura of the day</strong>
+          <small>Films, songs, food and football every Egyptian knows</small>
+        </span>
+        <ChevronRight class="row-go" aria-hidden="true" />
+      </a>
       <div class="units">
         {content.units.map((u) => (
           <UnitSection key={u.n} unit={u} content={content} progress={progress} next={next} earned={earned} />

@@ -13,6 +13,7 @@ import { ChevronRight, MainButton, PlayButton, SecondButton } from './kit';
 import { LessonRows } from './LessonRows';
 import { artUrl } from './Prizes';
 import { nextBack } from './Review';
+import { FazzouraLink } from './Fazzoura';
 import { SugarCubes, TeaGlass } from './TeaGlass';
 
 /** The first lesson not done yet, from her starting unit on, then in the units she skipped. */
@@ -81,6 +82,8 @@ export function Home({ content, progress, today }: { content: Content; progress:
         resume={next ? loadPlace(storage(), next.id, content) !== null : false}
         reviewLine={reviewLine(content, progress, today, waiting)}
       />
+
+      <FazzouraLink />
 
       {offerTyping(progress) && <TypingOffer />}
 

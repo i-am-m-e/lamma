@@ -138,4 +138,5 @@ test('Spelling is linked from the Lessons page, from the start', () => {
   lessons(defaultProgress());
   expect(screen.getByRole('link', { name: /^Spelling/ }).getAttribute('href')).toBe('#/spelling');
   expect(screen.getByRole('link', { name: /^How Arabic works/ }).getAttribute('href')).toBe('#/grammar');
+  expect(screen.getByRole('link', { name: /^Fazzoura of the day/ }).getAttribute('href')).toBe('#/fazzoura');
 });

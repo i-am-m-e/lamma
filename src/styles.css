@@ -4411,3 +4411,108 @@ main.check {
 .grammar-rule small b {
   color: var(--primary);
 }
+
+/* The daily fazzoura */
+.fazzoura-link {
+  margin: 14px 0;
+  text-align: left;
+}
+
+.fazzoura h1 {
+  margin-bottom: 8px;
+}
+
+.fazzoura .options {
+  margin-top: 18px;
+}
+
+.fazzoura-result {
+  margin: 16px 0 10px;
+  color: var(--ok-ink);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.fazzoura-answer h2 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 21px;
+}
+
+.fazzoura-answer p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.fazzoura-say {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.fazzoura-say .ar {
+  margin: 4px 0;
+  font-size: 26px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.fazzoura-say b {
+  color: var(--primary);
+}
+
+.fazzoura-say .aud {
+  margin-top: 10px;
+}
+
+.fazzoura-next {
+  margin: 16px 0;
+}
+
+.fazzoura-old {
+  margin: 12px 0;
+}
+
+.fazzoura-old summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fazzoura-old summary::-webkit-details-marker {
+  display: none;
+}
+
+.fazzoura-old summary small {
+  display: block;
+  color: var(--accent-ink);
+  font-size: 13px;
+}
+
+.fazzoura-old summary svg {
+  flex: none;
+}
+
+.fazzoura-old[open] summary svg {
+  transform: rotate(90deg);
+}
+
+.fazzoura-old .fazzoura-answer {
+  margin-top: 14px;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.fazzoura-more {
+  display: inline-block;
+  padding: 12px 0 4px;
+  color: var(--primary);
+  font-weight: 600;
+}

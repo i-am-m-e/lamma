@@ -108,6 +108,19 @@ export interface GrammarTopic {
   questions: { phrase: string; word?: string; ask: string; options: string[]; why: string }[];
 }
 
+/** The daily riddle: something every Egyptian knows, with a line to try on the family. */
+export interface Fazzoura {
+  id: string;
+  topic: string;
+  ask: string;
+  /** The right option comes first. */
+  options: string[];
+  story: string;
+  say: { ar: string; tr: string; en: string; to: Audience };
+  /** Where to read more. */
+  source: { name: string; url: string };
+}
+
 export interface SpellWord {
   right: string;
   wrong: string;
@@ -129,4 +142,6 @@ export interface Content {
   spelling: SpellWord[];
   /** From content/grammar.yaml. */
   grammar: GrammarTopic[];
+  /** From content/fazzouras.yaml, in the order they come up. */
+  fazzouras: Fazzoura[];
 }

@@ -18,6 +18,8 @@ test('hash routes', () => {
   expect(parseRoute('#/spelling/messages')).toEqual({ name: 'spelling', kind: 'messages' });
   expect(parseRoute('#/spelling/nope')).toEqual({ name: 'spelling' });
   expect(parseRoute('#/grammar')).toEqual({ name: 'grammar' });
+  expect(parseRoute('#/fazzoura')).toEqual({ name: 'fazzoura' });
+  expect(parseRoute('#/fazzoura/today')).toEqual({ name: 'fazzoura', today: true });
   expect(parseRoute('#/grammar/el')).toEqual({ name: 'grammar', topic: 'el' });
   expect(parseRoute('#/start/check')).toEqual({ name: 'start', check: true });
   expect(parseRoute('#/sufra/dish-ful')).toEqual({ name: 'sufra', arriving: 'dish-ful' });
