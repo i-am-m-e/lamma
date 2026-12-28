@@ -15,7 +15,9 @@ test('it says what is saved, where, for how long, and how to delete it', () => {
   expect(screen.getByRole('link', { name: 'Open Settings' }).getAttribute('href')).toBe('#/settings');
 });
 
-test('it holds no email address', () => {
+test('questions go to the address made for Lamma, and no other', () => {
   render(<PrivacyScreen />);
-  expect(screen.getByRole('main').textContent).not.toMatch(/@/);
+  const link = screen.getByRole('link', { name: 'endless.prairie.skies@gmail.com' });
+  expect(link.getAttribute('href')).toBe('mailto:endless.prairie.skies@gmail.com');
+  expect(screen.getByRole('main').textContent!.split('@')).toHaveLength(2); // one address in the whole note
 });
