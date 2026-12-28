@@ -5,25 +5,21 @@
 Date: 2026-12-14 · Status: draft for approval
 
 > **Privacy rule for this repository:** it is public. No real names of the learner or the family,
-> and no hometown, go in any file, clip or commit. The app uses a made-up family whose
-> relationships mirror the real one.
+> and no places they live, go in any file, clip or commit. The family in the app is made up.
 
 ## 1. Intent
 
-Lamma is a free, personal app that teaches one learner Egyptian Arabic so she can hold real
-conversations with her partner's Egyptian family. It is for her alone, not the public, and not
-for sale.
+Lamma is a free app that teaches everyday Egyptian Arabic for conversations with an Egyptian
+family. It is not for sale.
 
-**The made-up cast** (relationships mirror the real family):
+**The made-up cast:**
 
-| Character | Relationship to her partner | The learner calls them |
+| Character | In the app | The learner calls them |
 |---|---|---|
-| Tata | his mom (the main person she'll talk to) | Tata |
-| Samia | his maternal aunt | Khalto Samia |
-| Dina, Salma (women), Karim (man) | his cousins | by name |
-| Hany | his brother | Hany |
-| Mai | Hany's wife | Mai |
-| Farida, Youssef | his niece and nephew (children) | by name |
+| Tata | the grandmother of the house | Tata |
+| Samia | an aunt | Khalto Samia |
+| Dina, Salma, Karim, Hany, Mai | grown-ups of the learner's age | by name |
+| Farida, Youssef | children | by name |
 
 The learner's own name is never spoken in audio or written in content. Characters address her
 warmly without a name ("ya habibti", "nawwarti"). The app can greet her by a name she types in
@@ -35,8 +31,8 @@ greeting round, the dinner table, the kids, phone calls with Tata, blessings and
 She needs to address men, women and groups correctly and speak about herself in the feminine.
 It also has to be free and run on her iPhone.
 
-**Where she is now:** she knows the basics (her name, "how much", counting 1–10). She reads
-Arabic script slowly and is getting more comfortable.
+**Starting level:** a few basics (your name, "how much", counting 1–10), and reading Arabic script
+slowly.
 
 ## 2. Goals
 
@@ -54,8 +50,7 @@ Arabic script slowly and is getting more comfortable.
 - Accounts, multiple learners, or syncing between devices. Instead she can export and import a
   backup file.
 - An App Store app.
-- Local features of the family's hometown. The app teaches standard Egyptian (Cairo-style), and
-  individual words get swapped when the family says them differently.
+- Regional accents. The app teaches standard Egyptian (Cairo-style).
 - Pronunciation scored automatically by speech recognition.
 - Push notifications. On iPhone these need a server, so we leave them out.
 
@@ -64,7 +59,7 @@ Arabic script slowly and is getting more comfortable.
 - Copying Masri Lingo's or Duolingo's name, characters, art, look or lesson content. We borrow
   proven *mechanics* only (section 7.6).
 - Punishing mechanics: no "hearts" or "lives" that lock her out after mistakes.
-- Teaching wrong Egyptian with confidence. All content is checked by her partner before she sees
+- Teaching wrong Egyptian with confidence. All content is checked by the owner before she sees
   it, and anything can be flagged.
 - Masculine-by-default language that teaches her to talk about herself as a man.
 - Clutter: no ads, no leaderboards, no nagging.
@@ -72,7 +67,7 @@ Arabic script slowly and is getting more comfortable.
 
 ## 5. Constraints
 
-- **Free:** GitHub Pages hosting on the partner's GitHub account. On the free plan, Pages needs a
+- **Free:** GitHub Pages hosting. On the free plan, Pages needs a
   public repository, so everything in it is public. Hence the privacy rule at the top.
 - **iPhone:** the app is a home-screen web app ("Add to Home Screen" in Safari). It must work
   offline after the first load. Progress lives on the phone in browser storage. WebKit does not
@@ -83,11 +78,11 @@ Arabic script slowly and is getting more comfortable.
   - It takes about 5 seconds per clip on the Mac's GPU (MPS).
   - The clips are stored as MP3 in the repo.
   - VoiceTut runs only during build. The phone never runs a model.
-- **Voice quality:** her partner judged VoiceTut "good". Slower clips sound a bit better, and a
+- **Voice quality:** the owner judged VoiceTut "good". Slower clips sound a bit better, and a
   few words sound "a smidge off", which is acceptable for now. So:
   - Each item needs an optional "spelling for the voice" that differs from what she sees.
   - A way to flag clips that sound off.
-- **Content is written by Claude and checked by her partner**, who knows how the family talks.
+- **Content is written by Claude and checked by the owner**, a native speaker.
   The app must make that checking easy (section 7.8).
 - **No Xcode / Apple developer account.** This is not a native app.
 
@@ -107,7 +102,7 @@ Arabic script slowly and is getting more comfortable.
 | Microsoft Edge Egyptian voices (Salma, Shakir) | Free and easy. Tested: sounded "completely off". | Rejected |
 | **VoiceTut-TTS, run locally** | Free and open-source, trained on Egyptian speech, 19 voices. About a 3 GB setup, done once. Tested: "good, slower is better". | **Chosen** |
 | ElevenLabs Egyptian voice | Probably the most natural. Needs an account and maybe about $5 for one month. | Fallback if VoiceTut disappoints |
-| Real recordings | No free library of everyday Egyptian phrases exists. Her partner doesn't want to record. | Rejected |
+| Real recordings | No free library of everyday Egyptian phrases exists. No one records for the app. | Rejected |
 
 ## 7. The design
 
@@ -131,7 +126,7 @@ Arabic script slowly and is getting more comfortable.
 
 - **Home:** the screen sketched above.
 - **Units:** all units are open from the start, with the suggested next lesson highlighted. She
-  already has basics, so she can jump to what she needs before a visit.
+  may already have basics, so she can jump to what she needs.
 - **Lesson** (about 5 minutes): a few "new phrase" cards, then 8–12 practice questions, then a
   short summary (what she learned, mistakes saved for review, tea-glass progress).
 - **Unit dialogue:** each unit ends with a chat-bubble conversation with the family (section 7.4).
@@ -192,10 +187,10 @@ negative ma-…-sh, and question words (eh, fein, emta, leh, ezzay, meen, kam).
 - Then 3–4 quick comprehension questions.
 - Then **"Your turn"**: the dialogue replays, and at her lines she picks her reply from 3 options.
 - The scenes are light and everyday, for example: Tata welcomes her, Khalto Samia asks about
-  plans, Farida and Youssef want to play, a video call with Tata. They don't invent sensitive
-  personal facts.
+  plans, Farida and Youssef want to play, a video call with Tata. They don't touch on
+  sensitive personal subjects.
 
-**Voice casting.** This is the builder's call, adjusted after her partner listens:
+**Voice casting.** This is the builder's call, adjusted after the owner listens:
 - The learner: a clear female voice (e.g. Yasmin).
 - Tata: a warm, older-sounding female voice (e.g. Hanan).
 - Khalto Samia, Mai, Dina, Salma: other female voices.
@@ -252,7 +247,7 @@ Deliberately left out: hearts/lives, leaderboards, gems or shops, ads, push noti
 - "Review" shows how many are due and runs a lesson-style session from them, mixing question
   types.
 
-### 7.8 Content check and flags (for her partner)
+### 7.8 Content check and flags (for the owner)
 
 - A **Content check** screen in Settings lists every unit's phrases and dialogue lines. Each has
   play and slow buttons and two flags: **"Arabic is wrong"** and **"sounds off"**, plus an
@@ -305,11 +300,11 @@ make sure:
    - the app shell, Units 1–2 with dialogues and audio, the core question types (1–6, 10),
      review, progress, and the content check
    - live on GitHub Pages
-   - her partner checks Units 1–2 in the live app (Content check), the fixes go in, and only then
+   - the owner checks Units 1–2 in the live app (Content check), the fixes go in, and only then
      does she get the link
 2. **Second release:** Units 3–10, the remaining question types (7–9), Listen mode,
    Phrasebook, Stats.
-   - Her partner asked about a **pronunciation check**. "Say it" gets a best-effort check
+   - The owner asked about a **pronunciation check**. "Say it" gets a best-effort check
      through the iPhone's built-in speech recognition (Web Speech API): it transcribes what she
      says and compares it leniently with the phrase, showing "sounded right" or "try again".
      It never blocks her, and record-and-compare stays as the fallback.
@@ -321,7 +316,7 @@ make sure:
 
 ### 7.12 Learning science and the game layer
 
-Her partner asked for the app to follow evidence-based learning methods and to be gamified like
+The owner asked for the app to follow evidence-based learning methods and to be gamified like
 Duolingo.
 
 **Learning principles, and where each shows up:**
@@ -363,17 +358,16 @@ Duolingo.
   best run.
 - **Achievements** (badges like "first week", "all greetings mastered") come in release 2.
 
-## 8. Decided by her partner (do not change without asking)
+## 8. Decided by the owner (do not change without asking)
 
 - Name: **Lamma**.
 - Web app on **GitHub Pages**, added to the iPhone home screen. Not an Xcode app.
-- Audio by **VoiceTut**, slower speeds preferred. No recording by the family.
+- Audio by **VoiceTut**, slower speeds preferred. No recordings of real people.
 - Teach **all forms of address**, not only feminine, plus her own feminine forms.
-- **Made-up names** for the family in the public app; the relationships stay real (section 1).
-  His mom is "Tata", and the aunt is his **maternal** aunt (Khalto).
+- A **made-up family** in the public app (section 1).
 - Use ideas from Masri Lingo, Duolingo and similar apps. Base it on evidence-based learning methods, and make it gamified (7.12).
 
-## 9. Claude's calls (her partner can overrule)
+## 9. Claude's calls (the owner can overrule)
 
 - The made-up names themselves (section 1).
 - Keeping "Tata", since it's a common family nickname rather than a name.

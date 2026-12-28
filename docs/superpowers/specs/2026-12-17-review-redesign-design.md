@@ -1,17 +1,16 @@
 # Review redesign: remembering for months, and wanting to come back
 
-Date: 2026-12-17. Status: being built overnight on the branch `review-redesign` (local only), because
-her partner asked for the work to keep going while he sleeps; he reads this in the morning and can
+Date: 2026-12-17. Status: built on the branch `review-redesign` (local only); the owner can
 change any of it before anything is published. Builds on the main design
 (`2026-12-14-lamma-design.md`, sections 7.7 and 7.12), which this replaces where they differ.
 
 ## 1. Why
 
-Her partner asked for "a review mechanism that's robust and built on an evidence-based approach that we
+The owner asked for "a review mechanism that's robust and built on an evidence-based approach that we
 gamify". The point of Lamma is that she can talk with the family, so what matters is that she still
 knows a phrase months after its lesson, and that reviewing is the daily habit rather than an extra.
 
-She studies **15–30 minutes a day, sometimes more** (her partner's words). Units 3–10 are coming next,
+The plan is for **15–30 minutes a day**. Units 3–10 are coming next,
 which takes her from about 80 phrases to about 400, so review has to keep working at five times the
 size.
 
@@ -79,7 +78,7 @@ Weak spots:
 - **Size:** the server takes at most 64 KB per save. A year at 10 units (about 400 phrases, a year of
   daily XP) with the new card fields measures about 55 KB, so new fields must be compact, and
   raising the server's limit is a separate small change before that point (it needs a deploy, which
-  waits for her partner's OK).
+  waits for the owner's OK).
 - No new downloads: the schedule is written into the app.
 - Everything stays offline-first and works with the existing sync merge.
 
@@ -91,7 +90,7 @@ Weak spots:
 | **B. FSRS** (picked) | The open-source scheduler Anki adopted in 2023, built on published memory research. Each phrase has its own strength and difficulty, and comes back when its chance of being remembered falls to a target. | More work, and a conversion of saved cards. Handles misses, late reviews and hard phrases properly, and gives a real strength to show her. |
 | C. A trained model (like Duolingo's half-life regression) | Learns from many learners' data | Needs data Lamma doesn't have. Ruled out. |
 
-Picked: **B**, proposed by Claude; her partner asked for the write-up on that basis.
+Picked: **B**, proposed by Claude; the owner asked for the write-up on that basis.
 
 ## 6. The design
 
@@ -205,7 +204,7 @@ Review comes first, then the next lesson:
 - **The tea glass fills at 40 XP**, today's review plus a lesson on a normal day, with a mark at the
   halfway line meaning "streak safe".
 - **Levels** extend past 3,000 XP so the last one lands around the end of Unit 10 at her pace (about
-  80 XP a day, so roughly 8,000–10,000 XP); new titles in the same family style (her partner checks
+  80 XP a day, so roughly 8,000–10,000 XP); new titles in the same family style (the owner checks
   the Arabic). Her current level never drops.
 
 ### 6.6 Strength she can see
@@ -242,9 +241,9 @@ Unlocks are saved with their day, so they sync and never disappear.
 
 ### 6.10 Food prizes (confirmed: build them, with pictures and motion)
 
-Her partner asked, in his own words, for the prizes to be built in, "ideally with visuals and animations
+The owner asked for the prizes to be built in, "ideally with visuals and animations
 where appropriate. Don't want purely static". Everything here is derived from progress she already
-has, so nothing is ever lost and nothing new is synced. Calls marked *(Claude's call)* are his to
+has, so nothing is ever lost and nothing new is synced. Calls marked *(Claude's call)* are the owner's to
 overrule.
 
 - **The sufra (a dish per finished unit).** A unit is finished when every lesson and its chat are
@@ -270,7 +269,7 @@ overrule.
   They live on the Sufra screen under the table, replacing the Achievements sheet; tapping an earned
   one flips it to show its Masri line. New ones flip in on the summary.
 - **A short Masri line with each prize** (Arabic, transliteration, English), for example "bel hana wel
-  shefa" بالهنا والشفا with a dish. The lines go to her partner to check.
+  shefa" بالهنا والشفا with a dish. The lines go to the owner to check.
 - **Pictures:** dishes, drinks and postcards are illustrations made with the paid Gemini image model
   in one flat style on the app's cream background, stored as small webp files in `public/art/`.
   The table, glass, cubes, mint and breakfast plate are drawn in SVG so they can move.
@@ -295,13 +294,13 @@ overrule.
 1. This review redesign, released on its own, so she is on it before new units arrive.
 2. Then Units 3–4 as the first wave of new units (a separate design), on the paid Gemini voices.
 
-## 8. Decided by her partner
+## 8. Decided by the owner
 
 - Review should be robust, evidence-based and gamified.
-- She studies 15–30 minutes a day, sometimes more.
-- Review first, then the units (he asked for this write-up after that order was proposed).
+- Plan for 15–30 minutes a day.
+- Review first, then the units (this write-up was asked for after that order was proposed).
 
-## 9. Claude's calls (her partner can overrule)
+## 9. Claude's calls (the owner can overrule)
 
 - FSRS over tuned boxes, and FSRS-6 over FSRS-7; 90% target; 365-day longest gap; only Again and
   Good ratings.
@@ -318,7 +317,7 @@ overrule.
 - The FSRS version and its exact formulas, ported and checked against the reference examples.
 - The difficulty rule when converting old cards.
 - Screen layouts, wording and celebrations, within the sketches above and the app's current look.
-- The new level thresholds and titles (the Arabic goes to her partner to check).
+- The new level thresholds and titles (the Arabic goes to the owner to check).
 - How the size test builds its year of progress.
 
 ## 11. Risks

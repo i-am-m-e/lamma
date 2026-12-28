@@ -4,8 +4,8 @@ Short design, approved in chat on 15 Dec 2026 ("both for sure, finding the lette
 
 ## Why
 
-The learner has been practising typing on the iPhone Arabic keyboard. Lamma should give her that practice with
-the phrases she is learning, and mark her answer the way a teacher's red pen would: what she got right, and
+Typing on the iPhone's Arabic keyboard takes practice. Lamma should give it with the
+phrases she is learning, and mark her answer the way a teacher's red pen would: what she got right, and
 what to change.
 
 ## What she sees

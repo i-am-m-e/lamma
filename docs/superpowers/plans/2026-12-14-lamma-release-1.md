@@ -27,11 +27,9 @@
 
 ## Global Constraints
 
-- **Public repo, privacy:** no real names of the learner or family, and no hometown, in any file, clip or commit. Use only the made-up cast:
-  - Tata (mom)
-  - Khalto Samia (maternal aunt)
-  - Dina and Salma (women cousins), Karim (man cousin)
-  - Hany (brother) and Mai (his wife)
+- **Public repo, privacy:** no real names or places in any file, clip or commit. Use only the made-up cast:
+  - Tata, Khalto Samia
+  - Dina, Salma and Mai (women), Karim and Hany (men)
   - Farida and Youssef (children)
 - **The learner's name** is never in content or audio. It is only an on-device setting.
 - **Hosting:** GitHub Pages at `https://i-am-m-e.github.io/lamma/`, so the Vite `base` is `/lamma/`. Every asset URL must include the base.
@@ -53,7 +51,7 @@
 
 ## Review Focus
 
-1. **Time zone.** A learner in Mountain Time practising at 7 pm must get credit for *today*. UTC would roll over to tomorrow. Test in Task 2 (`localDay` with TZ=America/Edmonton).
+1. **Time zone.** A learner west of UTC practising in the evening must get credit for *today*. UTC would roll over to tomorrow. Test in Task 2 (`localDay` with TZ=America/New_York).
 2. **Corrupt or old saved progress** (garbage, wrong version, missing fields). Expect the app to start with defaults merged in, not a blank screen. Test in Task 2.
 3. **A bad backup file on import** (not JSON, or the wrong shape). Expect the current progress to be kept, with a readable error. Test in Task 2, with the UI in Task 6.
 4. **Offline audio.** Every clip referenced by the content must exist on disk *and* be in the service-worker precache. Tests in Task 5 (files exist) and Task 10 (precache list).
@@ -208,8 +206,8 @@ test('normalizeArabic: "إزيّك؟" and "ازيك" match', () =>
 
 ```ts
 test('localDay uses local calendar day', () => {
-  // run file with TZ=America/Edmonton (set in vitest config env for this file via process.env.TZ before Date use)
-  expect(localDay(new Date('2026-12-15T02:30:00Z'))).toBe('2026-12-14'); // 7:30 pm Mountain
+  // run file with TZ=America/New_York (set in vitest config env for this file via process.env.TZ before Date use)
+  expect(localDay(new Date('2026-12-15T02:30:00Z'))).toBe('2026-12-14'); // 9:30 pm in New York
 });
 test('grade: right moves up a box, wrong resets to box 1 due tomorrow', ...);
 test('dueIds returns only due cards, oldest first', ...);
@@ -227,9 +225,9 @@ test('level: 0 → 1 Guest; 59 → 1; 60 → 2 with into 0, span 90; 3000+ → 1
 test('unitStars: none done 0; all lessons 1; + dialogue 2; + every phrase box>=3 → 3; one phrase box 2 → 2', ...);
 ```
 
-- [ ] **Step 2:** Run `TZ=America/Edmonton npx vitest run src/domain`. Expected: FAIL.
+- [ ] **Step 2:** Run `TZ=America/New_York npx vitest run src/domain`. Expected: FAIL.
 - [ ] **Step 3:** Implement the four modules. Use local `Date` getters only. Do day math by building dates at local noon, so DST changes can't shift the day.
-- [ ] **Step 4:** Run `TZ=America/Edmonton npx vitest run src/domain`. Expected: PASS. Make `npm test` set `TZ=America/Edmonton`.
+- [ ] **Step 4:** Run `TZ=America/New_York npx vitest run src/domain`. Expected: PASS. Make `npm test` set `TZ=America/New_York`.
 - [ ] **Step 5:** Commit `feat: dates, Leitner review, streak with weekly skip day, saved progress`.
 
 ### Task 3: Practice questions and lesson session
@@ -401,7 +399,7 @@ test('every phrase and line has both audio files on disk', () => { /* fs check o
 - [ ] **Step 3:** Write `cast.yaml`, `u1.yaml` and `u2.yaml`, following the topics above and the Global Constraints.
 - [ ] **Step 4:** Run `npm test -- src/content/real`. Expected: only the audio test fails.
 - [ ] **Step 5:** Run `~/.virtualenvs/voicetut/bin/python scripts/make_audio.py` in the background. Expected: about 170–220 clips at about 5 seconds each, exit 0, `failed: []`.
-- [ ] **Step 6:** Run `npm test`. Expected: all PASS. Send 4 sample clips (one per voice used) to her partner.
+- [ ] **Step 6:** Run `npm test`. Expected: all PASS. Send 4 sample clips (one per voice used) to the owner.
 - [ ] **Step 7:** Commit `content: units 1–2 with dialogues and audio`.
 
 ### Task 6: App shell: progress state, router, home, settings
@@ -594,7 +592,7 @@ test('toggling "sounds off" writes flags["p/<id>"].soundsOff', ...);
   - Wait for the workflow (`gh run watch`).
 
   Expected: `https://i-am-m-e.github.io/lamma/` loads in the browser pane at iPhone size, and a lesson plays audio.
-- [ ] **Step 8:** Hand over to her partner, with:
+- [ ] **Step 8:** Hand over to the owner, with:
   - the link
   - "Add to Home Screen" steps
   - a request to go through Content check for Units 1–2 and paste back "Copy my notes"

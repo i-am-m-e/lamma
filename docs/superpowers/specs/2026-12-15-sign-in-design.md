@@ -9,7 +9,7 @@ repeated guesses; no email or phone recovery for now. Builds on the progress cod
 ## Why
 
 A familiar way back in: a name and a password, like Duolingo, for the learner and for the family and
-friends the owner shows Lamma to. The progress code stays for anyone who doesn't want an account.
+others who try Lamma. The progress code stays for anyone who doesn't want an account.
 
 ## Goals, non-goals, anti-goals
 

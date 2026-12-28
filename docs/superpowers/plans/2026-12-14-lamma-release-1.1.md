@@ -14,9 +14,9 @@
 
 ## Global Constraints
 
-- No real names or hometown in any file, clip or commit; the privacy grep passes them only inside a command.
+- No real names or places in any file, clip or commit; the privacy grep passes them only inside a command.
 - No prompt names a relative's role ("your aunt", "your uncle").
-- Tests run with `TZ=America/Edmonton`; `npm test`, `npm run build`, `npm run test:build` and the scripts' pytest all pass at the end of every task that touches them.
+- Tests run with `TZ=America/New_York`; `npm test`, `npm run build`, `npm run test:build` and the scripts' pytest all pass at the end of every task that touches them.
 - Nothing tappable under 44 px; main button 56 px, pinned bottom, one per screen.
 - Colours, type and radii from the spec's Look section only; no new colours.
 - Nothing is pushed or published without the owner's OK.

@@ -5,7 +5,7 @@ Approved by the owner in chat, 15 Dec 2026 ("The Cloudflare option sounds like a
 ## Why
 
 Like Duolingo: a learner opens Lamma and carries on where she left off, on any phone, with no
-account or password. The owner will also show Lamma to family and friends, and none of them should
+account or password. More people will be shown Lamma, and none of them should
 have to start over.
 
 Today progress is saved on the device after every change (localStorage). It is lost when the
