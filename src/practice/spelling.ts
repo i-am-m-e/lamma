@@ -11,7 +11,8 @@ export const SPELL_KINDS: readonly SpellKind[] = ['letters', 'vowels', 'messages
 
 export interface SpellQ {
   kind: 'spell';
-  task: 'letter' | 'long' | 'who' | 'read';
+  /** rule: a question on how the language works (practice/grammar.ts). */
+  task: 'letter' | 'long' | 'who' | 'read' | 'rule';
   /** The clip it plays; different for every question in a round, so it also names the question. */
   clip: string;
   /** The whole phrase, shown with the answer. */
@@ -23,6 +24,8 @@ export interface SpellQ {
   gloss?: string;
   /** letter: which letter of the word is missing. */
   gap?: number;
+  /** rule: the question itself. */
+  ask?: string;
   /** who: who she is writing to. read: who wrote it. */
   who?: CharacterId;
   /** who, read: the message as people text it. */

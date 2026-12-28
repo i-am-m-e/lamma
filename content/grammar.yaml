@@ -1,0 +1,120 @@
+# "How Arabic works": short topics, each a few sections with recorded phrases to hear, then a few questions.
+# examples and a question's `phrase` are phrase ids from content/units. Each question in a topic needs a different
+# phrase. The first option is the right one here; the app shuffles them. First draft, waiting for a native check.
+
+- id: silent
+  mark: ة
+  title: Letters you write but don't say
+  about: The quiet endings ة ه and وا
+  lead: Some words end in a letter you don't hear. It's there to tell you something about the word.
+  sections:
+    - title: ة sounds like "a"
+      text: >-
+        You'll see ة on many words for women and feminine things, and on the numbers three to ten. A woman says
+        kwayesa, a man says kwayes.
+      examples: [u1-ana-kwayesa, u5-shatra, u3-khamsa]
+    - title: "...but it can turn into \"et\""
+      text: >-
+        When the next word belongs with it, ة is said "et". A little is shwayya, but a little rice is shwayet rozz.
+        The spelling stays the same.
+      examples: [u8-shwayya, u4-momken-shwayet-rozz]
+    - title: ه can mean "his"
+      text: >-
+        On the end of a word, ه often means "his" or "it", and you say "o". After a long vowel you say the h itself,
+        as in akhooh.
+      examples: [u2-ismo-eh, u1-kollo-tamam, u2-da-hany-akhooh]
+    - title: ه can just be an "a"
+      text: >-
+        In a few everyday words, ه only shows that the word ends in "a". But sometimes ه is a real h, as in shabah,
+        so learn these as you meet them.
+      examples: [u2-meen-da, u5-mesh-keda, u2-shabah-tata]
+    - title: وا is for a group
+      text: >-
+        When you talk to a group, the verb ends in "o", written وا. The ا at the end is silent. In texts, people
+        often leave it out.
+      examples: [u5-ta3alo, u4-kolo, u6-3amalto-eh]
+  questions:
+    - phrase: u5-ta3alo
+      word: تعالوا
+      ask: Which letter do you write but not say?
+      options: [the last ا, the و, the ل]
+      why: The ا after و is silent. You say ta3alo.
+    - phrase: u2-ismo-eh
+      word: اسمه
+      ask: What does the ه at the end mean?
+      options: [his, her, a group]
+      why: Ism is "name", and ه makes it "his name", ismo.
+    - phrase: u4-momken-shwayet-rozz
+      word: شوية رز
+      ask: How do you say this?
+      options: [shwayet rozz, shwayya rozz]
+      why: The rice belongs with the "little", so ة is said "et".
+    - phrase: u8-ana-ta3bana
+      word: أنا تعبانة
+      ask: Who is saying this?
+      options: [a woman, a man]
+      why: The ة is the clue. A man says ta3ban.
+    - phrase: u2-da-hany-akhooh
+      word: أخوه
+      ask: Do you hear the ه?
+      options: ["Yes: akhooh", "No: akhoo"]
+      why: After a long vowel, the ه is said.
+    - phrase: u5-mesh-keda
+      word: كده
+      ask: How do you say this?
+      options: [keda, kedo, kedah]
+      why: Here ه only shows the "a" at the end.
+
+- id: el
+  mark: الـ
+  title: When "el" changes
+  about: Why it's es-soo2, not el-soo2
+  lead: ال means "the". It's always written the same way, but how you say it depends on the next letter.
+  sections:
+    - title: The l that disappears
+      text: >-
+        Before these letters, you skip the l and hold the next letter instead. Your tongue is already near the spot
+        where it makes an l.
+      letters: ت ث د ذ ر ز س ش ص ض ط ظ ل ن
+      examples: [u3-es-sabt, u6-ana-ro7t-esh-shoghl, u3-en-naharda]
+    - title: The l you still say
+      text: Before the other letters, the l stays.
+      examples: [u3-el-7add, u3-el-khamees, u4-el-akl-gahez]
+    - title: ج and ك can go either way
+      text: >-
+        In Egypt you may hear Friday as eg-gom3a or el-gom3a, and the ball as ek-kora or el-kora. Both are fine.
+      examples: [u3-eg-gom3a, u5-fein-el-kora]
+    - title: After a small word
+      text: >-
+        Words like "with", "and", "in" and "on" run into ال, and its "e" is swallowed. The l still follows the rule,
+        so it's bel-hana but wesh-shefa.
+      examples: [u4-bel-hana-wel-shefa, u8-bamoot-fel-molokheyya, u5-yalla-3an-nom]
+  questions:
+    - phrase: u3-et-talat
+      word: التلات
+      ask: How do you say this?
+      options: [et-talat, el-talat]
+      why: ت is one of the letters that take over the l.
+    - phrase: u3-el-khamees
+      word: الخميس
+      ask: How do you say this?
+      options: [el-khamees, ekh-khamees]
+      why: خ is made far back in the mouth, so the l stays.
+    - phrase: u10-es-sot-me2atta3
+      ask: You hear "es-sot". How is it written?
+      options: [الصوت, اصصوت, اصوت]
+      why: The ل is always written, even when you don't hear it.
+    - phrase: u4-el-akl-7elw-awi
+      ask: In which word do you hear the l?
+      options: [الأكل, السوق, النوم]
+      why: You say el-akl, but es-soo2 and en-nom.
+    - phrase: u7-ba3d-ed-dohr
+      word: الضهر
+      ask: How do you say this?
+      options: [ed-dohr, el-dohr]
+      why: ض takes over the l, like the lighter د.
+    - phrase: u4-bel-ne3na3
+      word: بالنعناع
+      ask: How do you say this?
+      options: [ben-ne3na3, bel-ne3na3]
+      why: The "e" of "el" is swallowed after "with", and ن takes over the l.

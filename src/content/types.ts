@@ -94,6 +94,20 @@ export interface Unit {
 }
 
 /** A word for "Long or short?": its spelling, and one with a vowel letter left out or added. */
+/** A short read on how the language works, with recorded phrases to hear and a few questions. */
+export interface GrammarTopic {
+  id: string;
+  /** Arabic shown beside it in the menu. */
+  mark: string;
+  title: string;
+  about: string;
+  lead: string;
+  /** examples: phrase ids. letters: a row of letters the rule is about. */
+  sections: { title: string; text: string; letters?: string; examples: string[] }[];
+  /** The right option comes first. `phrase` is the one played with the answer. */
+  questions: { phrase: string; word?: string; ask: string; options: string[]; why: string }[];
+}
+
 export interface SpellWord {
   right: string;
   wrong: string;
@@ -113,4 +127,6 @@ export interface Content {
   renamed: Record<string, string>;
   /** From content/spelling.yaml. */
   spelling: SpellWord[];
+  /** From content/grammar.yaml. */
+  grammar: GrammarTopic[];
 }
