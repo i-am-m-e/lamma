@@ -4,7 +4,7 @@ import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
 import { defaultProgress } from '../domain/progress';
-import type { Q } from '../practice/questions';
+import { subjectIds, type Q } from '../practice/questions';
 import { LessonScreen } from './Lesson';
 import { Practice, QuestionView } from './Practice';
 import { renderWithApp } from './testing';
@@ -251,4 +251,29 @@ test('a missing letter is shown where it belongs', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Check' }));
   expect(container.querySelector('.pen .pen-missing')!.textContent).toContain('ل');
   expect(screen.getByText(/To fix/).textContent).toContain('add ل');
+});
+
+test('the empty box says to tap it and type', () => {
+  renderWithApp(<QuestionView q={COPY} answered={false} onAnswer={() => {}} />, { content: c });
+  expect((screen.getByLabelText('Your answer in Arabic') as HTMLInputElement).placeholder).toBe('Tap here to type');
+});
+
+test("can't type: one tap swaps every typing question left for a tapping one on the same phrase", () => {
+  const onFinish = vi.fn();
+  const places: { queue: Q[] }[] = [];
+  renderWithApp(<Practice questions={[COPY, READ, ONE_WORD]} onFinish={onFinish} onQuit={() => {}} onPlace={(p) => places.push(p)} />, { content: c });
+  fireEvent.click(screen.getByRole('button', { name: "Can't type Arabic now? Tap instead" }));
+  expect(screen.queryByLabelText('Your answer in Arabic')).toBeNull();
+  const queue = places[places.length - 1].queue;
+  expect(queue).toHaveLength(3);
+  expect(queue.every((q) => q.kind !== 'type')).toBe(true);
+  expect(queue.map(subjectIds)).toEqual([['u1-hamdulillah'], ['u1-hamdulillah'], ['u1-hamdulillah']]);
+  expect(onFinish).not.toHaveBeenCalled(); // swapped, not skipped: she still answers it
+});
+
+test('the way out goes once she has answered', () => {
+  renderWithApp(<Practice questions={[COPY]} onFinish={() => {}} onQuit={() => {}} />, { content: c });
+  typeAnswer('الحمد لله');
+  fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+  expect(screen.queryByRole('button', { name: /Tap instead/ })).toBeNull();
 });
