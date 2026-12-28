@@ -67,7 +67,7 @@ test('a new dish drops in, with its line, and Put it on the table goes to the su
   expect(screen.getByRole('heading', { name: 'A new dish for your sufra!' })).toBeTruthy();
   expect(screen.getByRole('img', { name: 'Koshari' }).getAttribute('src')).toMatch(/art\/dish-koshari\.webp$/);
   expect(screen.getByText(/Cairo's favourite street food/)).toBeTruthy();
-  expect(screen.getByText('bel-hana wel-shefa')).toBeTruthy();
+  expect(screen.getByText('bel-hana wesh-shefa')).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Put it on the table' }).getAttribute('href')).toBe('#/sufra/dish-koshari');
 });
 

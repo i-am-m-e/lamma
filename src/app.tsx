@@ -8,6 +8,7 @@ import { AccountScreen, type AccountScreenName } from './ui/account/screens';
 import { ContentCheck } from './ui/ContentCheck';
 import { AppCtx } from './ui/ctx';
 import { DialogueScreen } from './ui/Dialogue';
+import { GrammarScreen } from './ui/Grammar';
 import { Home } from './ui/Home';
 import { LessonScreen } from './ui/Lesson';
 import { LessonsScreen } from './ui/Lessons';
@@ -31,6 +32,7 @@ export type Route =
   | { name: 'phrases'; unit: number }
   | { name: 'sufra'; arriving?: string }
   | { name: 'spelling'; kind?: SpellKind }
+  | { name: 'grammar'; topic?: string }
   | { name: 'settings' }
   | { name: 'account'; screen: AccountScreenName }
   | { name: 'check' };
@@ -60,6 +62,8 @@ export function parseRoute(hash: string): Route {
       const kind = SPELL_KINDS.find((k) => k === parts[1]);
       return kind ? { name: 'spelling', kind } : { name: 'spelling' };
     }
+    case 'grammar':
+      return parts[1] ? { name: 'grammar', topic: decodeURIComponent(parts[1]) } : { name: 'grammar' };
     case 'settings':
       return { name: 'settings' };
     case 'account':
@@ -141,6 +145,8 @@ function Screen({ route }: { route: Route }) {
       );
     case 'spelling':
       return <SpellingScreen kind={route.kind} />;
+    case 'grammar':
+      return <GrammarScreen topic={route.topic} />;
     case 'check':
       return <ContentCheck />;
   }

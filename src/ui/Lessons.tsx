@@ -53,6 +53,16 @@ export function LessonsScreen() {
         </span>
         <ChevronRight class="row-go" aria-hidden="true" />
       </a>
+      <a class="row spelling-link" href="#/grammar">
+        <span class="row-mark ar" lang="ar" aria-hidden="true">
+          ة
+        </span>
+        <span class="row-text">
+          <strong>How Arabic works</strong>
+          <small>Silent letters, and when "el" changes</small>
+        </span>
+        <ChevronRight class="row-go" aria-hidden="true" />
+      </a>
       <div class="units">
         {content.units.map((u) => (
           <UnitSection key={u.n} unit={u} content={content} progress={progress} next={next} earned={earned} />

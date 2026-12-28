@@ -80,7 +80,7 @@ test("each dish, drink and the full glass has its Masri line", () => {
     'karkadeh sa2e3 yerodd er-roo7!',
     '3aseer 2asab sa2e3!',
     'sa7lab sokhn fel-bard!',
-    'lamoon bel-ne3na3!',
+    'lamoon ben-ne3na3!',
     'wa7ashteena! manga?',
   ]);
   expect(GLASS_LINE).toEqual({ ar: 'الشاي جاهز!', tr: 'esh-shai gahez!', en: "The tea's ready!" });

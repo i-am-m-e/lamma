@@ -4346,3 +4346,68 @@ main.check {
   color: var(--muted);
   font-size: 14px;
 }
+
+/* How Arabic works: a rule to a card, with phrases to play */
+.grammar-rule {
+  margin: 14px 0;
+}
+
+.grammar-rule h2 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 19px;
+}
+
+/* An Arabic word in a sentence doesn't push its line apart. */
+.grammar .pen-letter {
+  line-height: 1;
+}
+
+.grammar-rule p {
+  margin: 0;
+}
+
+.grammar .grammar-letters {
+  margin-top: 10px;
+  color: var(--primary);
+  font-size: 24px;
+  line-height: 1.7;
+  word-spacing: 0.2em;
+}
+
+.grammar-rule ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grammar-rule li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.grammar-rule li:last-child {
+  padding-bottom: 0;
+}
+
+.grammar-rule li .fb-text {
+  flex: 1;
+}
+
+.grammar-rule li .ar {
+  display: block;
+  font-size: 24px;
+  text-align: left;
+}
+
+.grammar-rule small {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.grammar-rule small b {
+  color: var(--primary);
+}

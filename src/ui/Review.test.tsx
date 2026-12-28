@@ -110,7 +110,7 @@ test('30 due: a round of 20, graded and counted when it ends, then a break', () 
   expect(p.reviewsByDay[TODAY]).toBe(20);
   expect(p.xpByDay[TODAY]).toBe(reviewRoundXp(20, 20).total);
   expect(screen.getByText('Round 1 done')).toBeTruthy();
-  expect(screen.getByText('shai bel-ne3na3?')).toBeTruthy();
+  expect(screen.getByText('shai ben-ne3na3?')).toBeTruthy();
   expect(screen.getByText('10 left today')).toBeTruthy();
   expect(screen.getByLabelText('20 stronger')).toBeTruthy();
   expect(screen.getByLabelText('100% right first try')).toBeTruthy();
@@ -236,7 +236,7 @@ test('the round that fills the glass pours it, then shows the full glass and its
   expect(screen.getByRole('heading', { name: 'Your glass is full' })).toBeTruthy();
   expect(screen.getByRole('img', { name: /^Today's glass: 40 of 40 XP, full/ })).toBeTruthy();
   expect(screen.getByText('esh-shai gahez!')).toBeTruthy();
-  expect(screen.queryByText('shai bel-ne3na3?')).toBeNull();
+  expect(screen.queryByText('shai ben-ne3na3?')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
   expect(screen.getByRole('heading', { name: "Today's glass is full" })).toBeTruthy();
   expect(container.querySelector('.cube-fall')).toBeTruthy();

@@ -186,7 +186,7 @@ lessons:
         to: any
       - id: u4-bel-hana-wel-shefa
         ar: بالهنا والشفا
-        tr: bel-hana wel-shefa
+        tr: bel-hana wesh-shefa
         en: Enjoy it, to your health
         to: f
         by: samia
@@ -196,7 +196,7 @@ lessons:
         tr: allah yehanneeki
         en: And may God bring you joy (to a woman)
         to: f
-        note: The reply to bel-hana wel-shefa.
+        note: The reply to bel-hana wesh-shefa.
   - title: Tea after
     phrases:
       - id: u4-te7ebbi-teshrabi-shai
@@ -219,7 +219,7 @@ lessons:
         to: self
       - id: u4-bel-ne3na3
         ar: بالنعناع
-        tr: bel-ne3na3
+        tr: ben-ne3na3
         en: With mint
         to: any
 glossary:
@@ -296,7 +296,7 @@ glossary:
     tr: bel-hana
     en: with joy
   - ar: والشفا
-    tr: wel-shefa
+    tr: wesh-shefa
     en: and health
   - ar: الله
     tr: allah
@@ -371,7 +371,7 @@ glossary:
     tr: w edek
     en: and your hand (to a woman)
   - ar: بالنعناع
-    tr: bel-ne3na3
+    tr: ben-ne3na3
     en: with mint
   - ar: معلقتين
     tr: ma3la2tein
@@ -444,7 +444,7 @@ dialogue:
     - id: l05
       speaker: samia
       ar: بالهنا والشفا! كلي كمان.
-      tr: bel-hana wel-shefa! kolli kaman.
+      tr: bel-hana wesh-shefa! kolli kaman.
       en: Enjoy it! Have some more.
     - id: l06
       speaker: me
@@ -479,11 +479,11 @@ dialogue:
     - id: l10
       speaker: me
       ar: أيوه، بالنعناع لو سمحتي.
-      tr: aywa, bel-ne3na3 law sama7ti.
+      tr: aywa, ben-ne3na3 law sama7ti.
       en: Yes, with mint, please.
       wrong:
         - ar: أيوه، بالنعناع لو سمحت.
-          tr: aywa, bel-ne3na3 law sama7t.
+          tr: aywa, ben-ne3na3 law sama7t.
         - ar: أيوه، ممكن شوية رز؟
           tr: aywa, momken shwayet rozz?
     - id: l11

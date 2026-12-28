@@ -37,6 +37,7 @@ export function Spell({ q, answered, onAnswer }: Props) {
     long: 'Which spelling is right?',
     who: `You text ${name}. How do you say it?`,
     read: `${name} texts you. What does it mean?`,
+    rule: q.ask,
   }[q.task];
 
   const state = (i: number) => {
@@ -47,7 +48,9 @@ export function Spell({ q, answered, onAnswer }: Props) {
 
   return (
     <section class={`q spell spell-${q.task}`}>
-      <h2 class="q-ask">{ask}</h2>
+      <h2 class="q-ask">
+        <WithLetters text={ask ?? ''} />
+      </h2>
       <div class="q-prompt">
         {heard ? (
           <div class="card prompt-card spell-card">
@@ -58,6 +61,14 @@ export function Spell({ q, answered, onAnswer }: Props) {
               <SpeedSwitch value={speed} onChange={setSpeed} />
             </div>
           </div>
+        ) : q.task === 'rule' ? (
+          q.word && (
+            <div class="card prompt-card spell-card">
+              <p class="ar spell-word" lang="ar" dir="rtl">
+                {q.word}
+              </p>
+            </div>
+          )
         ) : (
           <div class={q.task === 'who' ? 'bubble me' : 'bubble'}>
             {q.task === 'read' && <Avatar id={q.who!} name={name} />}
@@ -74,12 +85,12 @@ export function Spell({ q, answered, onAnswer }: Props) {
       <div class="options" role="group" aria-label="Choices" ref={options}>
         {q.options.map((o, i) => (
           <AnswerOption key={o} selected={picked === i} state={state(i)} disabled={answered} onClick={() => setPicked(i)}>
-            {heard ? (
+            {heard || ARABIC_ONLY.test(o) ? (
               <span class="ar" lang="ar" dir="rtl">
                 {o}
               </span>
             ) : (
-              o
+              <WithLetters text={o} />
             )}
           </AnswerOption>
         ))}
@@ -93,6 +104,7 @@ export function Spell({ q, answered, onAnswer }: Props) {
   );
 }
 
+const ARABIC_ONLY = /^[\u0600-\u06ff\s]+$/;
 const ZWJ = '\u200d';
 
 /** The word with one letter left out. Its neighbours look the same whichever of the two letters is missing. */
@@ -119,11 +131,11 @@ function GapWord({ word, gap, filled }: { word: string; gap: number; filled: boo
   );
 }
 
-/** English with single Arabic letters in it, each kept from turning the sentence around. */
+/** English with Arabic letters or words in it, each word kept from turning the sentence around. */
 export function WithLetters({ text }: { text: string }) {
   return (
     <>
-      {text.split(/([\u0600-\u06ff])/).map((part, i) =>
+      {text.split(/([\u0600-\u06ff]+)/).map((part, i) =>
         i % 2 ? (
           <bdi key={i} class="pen-letter" lang="ar">
             {part}

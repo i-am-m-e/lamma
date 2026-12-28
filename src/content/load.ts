@@ -9,6 +9,7 @@ import {
   type GlossEntry,
   type Lesson,
   type Phrase,
+  type GrammarTopic,
   type SpellWord,
   type Unit,
 } from './types';
@@ -64,8 +65,29 @@ function spellWords(yaml: string): SpellWord[] {
   );
 }
 
+function grammarTopics(yaml: string): GrammarTopic[] {
+  return list(yaml.trim() ? load(yaml) : null).map((raw) => {
+    const t = raw as Record<string, unknown>;
+    return {
+      id: str(t.id),
+      mark: str(t.mark),
+      title: str(t.title),
+      about: str(t.about),
+      lead: str(t.lead),
+      sections: list(t.sections).map((s) => {
+        const { title, text, letters, examples } = s as Record<string, unknown>;
+        return { title: str(title), text: str(text), letters: letters ? str(letters) : undefined, examples: list(examples).map(str) };
+      }),
+      questions: list(t.questions).map((q) => {
+        const { phrase, word, ask, options, why } = q as Record<string, unknown>;
+        return { phrase: str(phrase), word: word ? str(word) : undefined, ask: str(ask), options: list(options).map(str), why: str(why) };
+      }),
+    };
+  });
+}
+
 /** Turn the cast file, one YAML file per unit and the rename map into the app's content. Never validates meaning. */
-export function buildContent(castYaml: string, unitYamls: string[], renamedYaml = '', spellingYaml = ''): Content {
+export function buildContent(castYaml: string, unitYamls: string[], renamedYaml = '', spellingYaml = '', grammarYaml = ''): Content {
   const rawCast = (load(castYaml) ?? {}) as Record<string, any>;
   const cast = {} as Record<CharacterId, Character>;
   for (const [id, c] of Object.entries(rawCast)) {
@@ -165,7 +187,7 @@ export function buildContent(castYaml: string, unitYamls: string[], renamedYaml 
   if (rawRenamed && typeof rawRenamed === 'object' && !Array.isArray(rawRenamed)) {
     for (const [from, to] of Object.entries(rawRenamed)) renamed[from] = str(to);
   }
-  const content: Content = { cast, units, phrases, glossary, renamed, spelling: spellWords(spellingYaml) };
+  const content: Content = { cast, units, phrases, glossary, renamed, spelling: spellWords(spellingYaml), grammar: grammarTopics(grammarYaml) };
   // Duplicates are kept out of the lookup but remembered for validation.
   duplicateIds.set(content, findDuplicates(phraseOrder.map((p) => p.id)));
   return content;

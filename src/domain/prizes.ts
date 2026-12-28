@@ -38,13 +38,13 @@ const prize = (kind: PrizeKind, id: string, name: string, ar: string, line: Line
 });
 
 /** Said with every new dish. */
-export const DISH_LINE: PrizeLine = { ar: 'بالهنا والشفا', tr: 'bel-hana wel-shefa', en: 'Enjoy your meal!' };
+export const DISH_LINE: PrizeLine = { ar: 'بالهنا والشفا', tr: 'bel-hana wesh-shefa', en: 'Enjoy your meal!' };
 /** Said when the glass fills and a sugar cube drops in. */
 export const CUBE_LINE: PrizeLine = { ar: 'سكر زيادة!', tr: 'sokkar zeyada!', en: 'Extra sugar!' };
 /** On the round screen once the glass is full. */
 export const GLASS_LINE: PrizeLine = { ar: 'الشاي جاهز!', tr: 'esh-shai gahez!', en: "The tea's ready!" };
 /** On the round screen, while the glass fills. */
-export const TEA_LINE: PrizeLine = { ar: 'شاي بالنعناع؟', tr: 'shai bel-ne3na3?', en: 'Tea with mint?' };
+export const TEA_LINE: PrizeLine = { ar: 'شاي بالنعناع؟', tr: 'shai ben-ne3na3?', en: 'Tea with mint?' };
 /** With a breakfast plate: every phrase in a lesson Strong. */
 export const PLATE_LINE: PrizeLine = { ar: 'فطار ملوك', tr: 'fetar molook', en: 'A breakfast for kings' };
 
@@ -87,7 +87,7 @@ const DRINKS: Record<string, Prize> = {
   'strong-50': prize('drink', 'karkadeh', 'Karkadeh', 'كركديه', ['كركديه ساقع يرد الروح!', 'karkadeh sa2e3 yerodd er-roo7!', 'Cold hibiscus, so refreshing!']),
   'strong-150': prize('drink', 'asab', "'Asab", 'عصير قصب', ['عصير قصب ساقع!', '3aseer 2asab sa2e3!', 'Cold sugarcane juice!']),
   'strong-300': prize('drink', 'sahlab', 'Sahlab', 'سحلب', ['سحلب سخن في البرد!', 'sa7lab sokhn fel-bard!', 'Hot sahlab for the cold!']),
-  'perfect-round': prize('drink', 'lamoon', 'Lamoon', 'لمون', ['لمون بالنعناع!', 'lamoon bel-ne3na3!', 'Lemon with mint!']),
+  'perfect-round': prize('drink', 'lamoon', 'Lamoon', 'لمون', ['لمون بالنعناع!', 'lamoon ben-ne3na3!', 'Lemon with mint!']),
   'welcome-back': prize('drink', 'mango', 'Mango juice', 'عصير مانجا', ['وحشتينا! مانجا؟', 'wa7ashteena! manga?', 'We missed you! Mango? (to a woman)']),
 };
 

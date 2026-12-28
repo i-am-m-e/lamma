@@ -188,6 +188,7 @@ const HINTS: Record<HintId, string> = {
   'spell-letter': 'Tip: heavy letters like ص and ط make the vowels around them sound deeper. Play it as often as you like.',
   'spell-long': 'Tip: a vowel you hold gets a letter: ا و or ي. A quick one gets none. Slow makes it easier to hear.',
   'spell-who': "Tip: texts leave out the accents, so think about who you're writing to.",
+  'spell-rule': 'Tip: try each one out loud before you choose.',
   'spell-read': 'Tip: texts leave out the accents and often write ه for ة. Try saying it out loud.',
 };
 
