@@ -19,6 +19,7 @@ test('there are twenty, each with a question, three choices, a story and a line 
     expect(AUDIENCES, f.id).toContain(f.say.to);
     expect(f.source.name, f.id).toBeTruthy();
     expect(f.source.url, f.id).toMatch(/^https:\/\/\S+$/);
+    if (f.recipe) expect(f.recipe.name && /^https:\/\/\S+$/.test(f.recipe.url), f.id).toBeTruthy();
   }
 });
 

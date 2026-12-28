@@ -1,29 +1,31 @@
 # Unit 12: helping in the kitchen and asking how a dish is made, ending with Tata's molokhia. Same rules as u1.yaml: block style, and a vowel
 # mark (kasra for a woman, fatha for a man) wherever the two forms are otherwise spelled alike.
-# Every Masri line here is a first draft, waiting for a native check.
+# Looked over by the app's owner, 27 Dec 2026, with their changes made.
 n: 12
 title: In the kitchen
 titleAr: في المطبخ
 canDo:
   text: Help cook, and ask how a dish is made
-  phrase: u12-asa3dek
+  phrase: u12-momken-asa3dek
 lessons:
   - title: Can I help?
     phrases:
-      - id: u12-asa3dek
-        ar: أساعدِك؟
-        tr: asa3dek?
+      - id: u12-momken-asa3dek
+        ar: ممكن أساعدِك؟
+        tr: momken asa3dek?
         en: Can I help you? (to a woman)
         to: f
-        forms: [u12-asa3dak]
+        forms: [u12-momken-asa3dak]
         replies: [u12-ya-reit]
-      - id: u12-asa3dak
-        ar: أساعدَك؟
-        tr: asa3dak?
+        note: "Or 3awzani asa3dek? It means: do you want me to help you?"
+      - id: u12-momken-asa3dak
+        ar: ممكن أساعدَك؟
+        tr: momken asa3dak?
         en: Can I help you? (to a man)
         to: m
-        forms: [u12-asa3dek]
+        forms: [u12-momken-asa3dek]
         replies: [u12-ya-reit]
+        note: "Or 3awezni asa3dak? It means: do you want me to help you?"
       - id: u12-ya-reit
         ar: يا ريت!
         tr: ya reit!
@@ -176,9 +178,9 @@ lessons:
         to: any
   - title: Setting the table
     phrases:
-      - id: u12-ne7addar-es-sofra
-        ar: نحضر السفرة؟
-        tr: ne7addar es-sofra?
+      - id: u12-negahhez-es-sofra
+        ar: نجهز السفرة؟
+        tr: negahhez es-sofra?
         en: Shall we set the table?
         to: any
       - id: u12-ana-elli-3amaltaha
@@ -199,6 +201,9 @@ lessons:
         to: f
         note: A host will say this. Offer again anyway.
 glossary:
+  - ar: ممكن
+    tr: momken
+    en: could I, maybe
   - ar: أساعدك
     tr: asa3dek / asa3dak
     en: I help you (a woman / a man)
@@ -319,8 +324,8 @@ glossary:
   - ar: لسه
     tr: lessa
     en: not yet, still
-  - ar: نحضر
-    tr: ne7addar
+  - ar: نجهز
+    tr: negahhez
     en: we get ready
   - ar: السفرة
     tr: es-sofra
@@ -430,12 +435,12 @@ dialogue:
       en: Come here, dear! Today we're making molokhia.
     - id: l02
       speaker: me
-      ar: الله! أساعدِك يا تاتا؟
-      tr: allah! asa3dek ya Tata?
+      ar: الله! ممكن أساعدِك يا تاتا؟
+      tr: allah! momken asa3dek ya Tata?
       en: How lovely! Can I help you, Tata?
       wrong:
-        - ar: الله! أساعدَك يا تاتا؟
-          tr: allah! asa3dak ya Tata?
+        - ar: الله! ممكن أساعدَك يا تاتا؟
+          tr: allah! momken asa3dak ya Tata?
         - ar: كفاية كده يا تاتا!
           tr: kefaya keda ya Tata!
     - id: l03
@@ -500,8 +505,8 @@ dialogue:
           tr: hati et-tamatem, law sama7ti.
     - id: l11
       speaker: tata
-      ar: شاطرة! يلا نحضر السفرة.
-      tr: shatra! yalla ne7addar es-sofra.
+      ar: شاطرة! يلا نجهز السفرة.
+      tr: shatra! yalla negahhez es-sofra.
       en: Clever girl! Come on, let's set the table.
     - id: l12
       speaker: me

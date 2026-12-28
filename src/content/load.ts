@@ -90,9 +90,10 @@ function grammarTopics(yaml: string): GrammarTopic[] {
 
 function fazzouras(yaml: string): Fazzoura[] {
   return list(yaml.trim() ? load(yaml) : null).map((raw) => {
-    const { id, topic, ask, options, story, say, source, videos } = raw as Record<string, unknown>;
+    const { id, topic, ask, options, story, say, source, recipe, videos } = raw as Record<string, unknown>;
     const line = (say ?? {}) as Record<string, unknown>;
     const from = (source ?? {}) as Record<string, unknown>;
+    const cook = recipe as Record<string, unknown> | undefined;
     return {
       id: str(id),
       topic: str(topic),
@@ -101,6 +102,7 @@ function fazzouras(yaml: string): Fazzoura[] {
       story: str(story),
       say: { ar: str(line.ar), tr: str(line.tr), en: str(line.en), to: AUDIENCES.find((a) => a === line.to) ?? 'any' },
       source: { name: str(from.name), url: str(from.url) },
+      recipe: cook ? { name: str(cook.name), url: str(cook.url) } : undefined,
       videos: list(videos).map((v) => {
         const { verb, title, youtube } = v as Record<string, unknown>;
         return { verb: verb === 'Watch' ? 'Watch' : 'Listen', title: str(title), youtube: str(youtube) };
@@ -109,7 +111,6 @@ function fazzouras(yaml: string): Fazzoura[] {
   });
 }
 
-/** Turn the cast file, one YAML file per unit and the rename map into the app's content. Never validates meaning. */
 function groupChats(yaml: string): GroupChats {
   const raw = (yaml.trim() ? load(yaml) : {}) as Record<string, unknown>;
   return {
@@ -136,6 +137,7 @@ function groupChats(yaml: string): GroupChats {
   };
 }
 
+/** Turn the cast file, one YAML file per unit and the rename map into the app's content. Never validates meaning. */
 export function buildContent(castYaml: string, unitYamls: string[], renamedYaml = '', spellingYaml = '', grammarYaml = '', fazzourasYaml = '', groupChatsYaml = ''): Content {
   const rawCast = (load(castYaml) ?? {}) as Record<string, any>;
   const cast = {} as Record<CharacterId, Character>;
