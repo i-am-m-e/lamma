@@ -3756,6 +3756,73 @@ main.check {
   margin-top: 8px;
 }
 
+/* Settings: a card per section, folding open to what is inside. */
+.settings-part {
+  margin: 12px 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.settings-part > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  list-style: none;
+}
+
+.settings-part > summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-part > summary h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.settings-part[open] > summary .row-go {
+  transform: rotate(90deg);
+}
+
+/* Open, the settings themselves say it. */
+.settings-part[open] > summary small {
+  display: none;
+}
+
+.settings-part .needed {
+  color: var(--bad);
+}
+
+.settings-body {
+  margin: 0 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.settings-body > :first-child {
+  margin-top: 0;
+}
+
+.settings-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* The grid's own gap spaces these. */
+.settings-body .progress-code .btn {
+  margin: 0;
+}
+
+.settings-body small {
+  display: block;
+  color: var(--muted);
+}
+
 /* All lessons on Home: one row per unit, opening to its lessons and chat. */
 .all-lessons details {
   border-top: 1px solid var(--line);

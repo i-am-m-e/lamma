@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { SYNC_URL } from '../sync/config';
 import { useApp } from './ctx';
 import { MainButton } from './kit';
+import { openSettings } from './Settings';
 
 /** First open only: what Lamma is for, then on to where to start (or a way back in with a progress code). */
 export function Welcome({ codes = Boolean(SYNC_URL) }: { codes?: boolean }) {
@@ -38,7 +39,7 @@ export function Welcome({ codes = Boolean(SYNC_URL) }: { codes?: boolean }) {
       </div>
       <MainButton label="Ready to start? Yalla!" onClick={start} />
       {codes && (
-        <a class="welcome-code" href="#/settings">
+        <a class="welcome-code" href="#/settings" onClick={() => openSettings('account')}>
           Already learning on another phone? Sign in or use a code
         </a>
       )}
