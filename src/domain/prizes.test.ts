@@ -62,7 +62,7 @@ test('the sufra: koshari, ful, ta\'meya, molokhia, feteer, basbousa for Units 1 
 test("each dish, drink and the full glass has its Masri line", () => {
   expect(DISHES.map((d) => d.line.tr)).toEqual([
     'ahlan beeki 3ala es-sofra!',
-    'saba7 el-foll!',
+    'ful bez-zeit wel-lamoon!',
     'etnein ta3meyya sokhneen, law sama7t!',
     'molokheyyet Tata mafeesh zayyaha!',
     'feteer bel-3asal lel-wlad!',
