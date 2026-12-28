@@ -13,15 +13,28 @@ function open(hash: string) {
   return render(<App />);
 }
 const button = () => screen.getByRole('button', { name: 'Report a problem' });
-const mail = () => decodeURIComponent(screen.getByRole('link', { name: 'Open my email' }).getAttribute('href')!);
+const mail = () => decodeURIComponent(screen.getByRole('link', { name: 'Use my own email instead' }).getAttribute('href')!);
+const words = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'What went wrong?' });
+const address = () => screen.getByRole<HTMLInputElement>('textbox', { name: /Your email/ });
+const type = (el: HTMLElement, value: string) => fireEvent.input(el, { target: { value } });
+const sendButton = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Send/ });
+
+/** The store's answer to a report; every other call gets nothing. */
+let answer: () => Promise<Response>;
+const store = vi.fn(async (url: string, _init?: RequestInit) => (url.endsWith('/v1/report') ? answer() : new Response(null, { status: 404 })));
+const sent = () => store.mock.calls.filter(([url]) => url.endsWith('/v1/report')).map(([, init]) => JSON.parse(String(init!.body)));
 
 beforeEach(() => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...defaultProgress(), settings: { ...defaultProgress().settings, welcomed: true, name: 'Zanzibar' } }));
   localStorage.setItem('lamma.account', JSON.stringify({ username: 'secretuser', token: 't' }));
   resetProgressCache();
+  answer = async () => new Response(null, { status: 204 });
+  vi.stubGlobal('fetch', store);
 });
 afterEach(() => {
   cleanup();
+  store.mockClear();
+  vi.unstubAllGlobals();
   localStorage.clear();
   location.hash = '';
 });
@@ -35,15 +48,90 @@ test.each(['#/', '#/lessons', '#/sufra', '#/cookbook', '#/cookbook/ful', '#/spel
   },
 );
 
-test('it opens a box first, which says nothing is sent yet, and Cancel closes it', () => {
+test('it opens a box first, sends nothing by itself, and Cancel closes it', () => {
   open('#/lessons');
   expect(screen.queryByRole('dialog')).toBeNull();
   fireEvent.click(button());
   const box = screen.getByRole('dialog', { name: 'Report a problem' });
-  expect(box.textContent).toMatch(/Nothing is sent until you press send/);
+  expect(sendButton().disabled).toBe(true);
   expect(mail()).toContain(`mailto:${CONTACT}`);
   fireEvent.click(within(box).getByRole('button', { name: 'Cancel' }));
   expect(screen.queryByRole('dialog')).toBeNull();
+  expect(sent()).toEqual([]);
+});
+
+test('her words are sent from inside Lamma, with the page and what is showing', async () => {
+  open('#/lesson/u1l1');
+  fireEvent.click(screen.getAllByRole('button', { name: 'Report a problem' })[0]);
+  type(words(), '  The clip says the wrong word.  ');
+  fireEvent.click(sendButton());
+  await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Thank you/));
+  const lesson = content.units[0].lessons[0];
+  expect(sent()).toHaveLength(1);
+  expect(sent()[0]).toEqual({
+    page: `Unit 1, lesson 1: ${lesson.title}`,
+    message: 'The clip says the wrong word.',
+    details: expect.stringContaining(content.phrases[lesson.phraseIds[0]].ar),
+  });
+  expect(screen.queryByRole('textbox')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('the box shows exactly what goes with it', async () => {
+  open('#/lessons');
+  fireEvent.click(button());
+  const shown = screen.getByRole('dialog').querySelector('details pre')!.textContent;
+  type(words(), 'Hm');
+  fireEvent.click(sendButton());
+  await waitFor(() => expect(sent()).toHaveLength(1));
+  expect(sent()[0].details).toBe(shown);
+});
+
+test('her email address goes only if she adds it, and a mistyped one is caught first', async () => {
+  open('#/lessons');
+  fireEvent.click(button());
+  type(words(), 'Hm');
+  type(address(), 'mai at example');
+  fireEvent.click(sendButton());
+  expect(screen.getByRole('alert').textContent).toMatch(/email/);
+  expect(sent()).toEqual([]);
+  type(address(), 'mai@example.com');
+  expect(screen.queryByRole('alert')).toBeNull();
+  fireEvent.click(sendButton());
+  await waitFor(() => expect(sent()).toHaveLength(1));
+  expect(sent()[0].replyTo).toBe('mai@example.com');
+});
+
+test('tapping Send twice sends once', async () => {
+  let go = (_: Response) => {};
+  answer = () => new Promise((r) => (go = r));
+  open('#/lessons');
+  fireEvent.click(button());
+  type(words(), 'Hm');
+  fireEvent.click(sendButton());
+  await waitFor(() => expect(sendButton().disabled).toBe(true));
+  fireEvent.click(sendButton());
+  go(new Response(null, { status: 204 }));
+  await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Thank you/));
+  expect(sent()).toHaveLength(1);
+});
+
+test.each([
+  ['there is no connection', () => Promise.reject(new Error('offline')), /couldn't be sent/],
+  ['the mail did not go', async () => new Response('{"error":"unsent"}', { status: 502 }), /couldn't be sent/],
+  ['it is not set up', async () => new Response('{"error":"off"}', { status: 503 }), /couldn't be sent/],
+  ['there were too many today', async () => new Response('{"error":"wait"}', { status: 429 }), /too many/i],
+])('when %s, her words stay and go into her own email', async (_, reply, says) => {
+  answer = reply as never;
+  open('#/lessons');
+  fireEvent.click(button());
+  type(words(), 'The clip is silent.');
+  fireEvent.click(sendButton());
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(says));
+  expect(words().value).toBe('The clip is silent.');
+  expect(mail()).toContain('The clip is silent.');
+  expect(mail()).toContain('Page: Lessons');
 });
 
 test('in a lesson it names the lesson, the step and the phrase showing', () => {
@@ -56,20 +144,29 @@ test('in a lesson it names the lesson, the step and the phrase showing', () => {
   expect(mail()).toContain(content.phrases[lesson.phraseIds[0]].ar);
 });
 
-test('the name and the username are never in it', () => {
+test('the name and the username are never in it', async () => {
   open('#/');
   fireEvent.click(button());
   expect(mail()).not.toMatch(/Zanzibar|secretuser/i);
+  type(words(), 'Hm');
+  fireEvent.click(sendButton());
+  await waitFor(() => expect(sent()).toHaveLength(1));
+  expect(JSON.stringify(sent())).not.toMatch(/Zanzibar|secretuser/i);
+  expect(new Headers(store.mock.calls.find(([url]) => url.endsWith('/v1/report'))![1]!.headers).get('authorization')).toBeNull();
 });
 
-test('without an email app, the details can be copied', async () => {
+test('when it can\'t be sent and there is no email app, it can be copied, words and all', async () => {
   const writeText = vi.fn(async (_: string) => {});
   Object.assign(navigator, { clipboard: { writeText } });
+  answer = () => Promise.reject(new Error('offline'));
   open('#/lessons');
   fireEvent.click(button());
-  fireEvent.click(screen.getByRole('button', { name: 'Copy the details instead' }));
+  expect(screen.queryByRole('button', { name: 'Copy it instead' })).toBeNull();
+  type(words(), 'The clip is silent.');
+  fireEvent.click(sendButton());
+  fireEvent.click(await screen.findByRole('button', { name: 'Copy it instead' }));
   await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Copied/));
-  expect(writeText.mock.calls[0][0]).toContain('Page: Lessons');
+  expect(writeText.mock.calls[0][0]).toMatch(/^The clip is silent\.\n[\s\S]*Page: Lessons/);
   expect(screen.getByRole('status').textContent).toContain(CONTACT);
 });
 

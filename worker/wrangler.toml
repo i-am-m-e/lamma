@@ -14,7 +14,8 @@ id = "d590829255804a8baaffb8e4d8b01b70"
 
 # Accounts for sign-in. Created with `npx wrangler d1 create lamma-accounts` (the id is not a secret).
 # Tables: `npx wrangler d1 migrations apply lamma-accounts --remote`.
-# Secrets PEPPER and TOTP_KEY are set with `wrangler secret put` and live only in Cloudflare.
+# Secrets PEPPER, TOTP_KEY and REPORT_URL (docs/reports-by-email.md) are set with `wrangler secret put` and live only in
+# Cloudflare.
 [[d1_databases]]
 binding = "DB"
 database_name = "lamma-accounts"

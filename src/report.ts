@@ -112,9 +112,37 @@ export function reportText(r: Report): string {
     .join('\n');
 }
 
-/** Opens her own email app with everything filled in but what went wrong. */
-export function reportMail(r: Report): string {
-  const subject = `Lamma problem: ${r.page.replace(/ \([^)]*\)$/, '')}`;
-  const body = `What went wrong?\n\n\n\nThese details help find it. You can delete any of them.\n${reportText(r)}`;
+/** The page without its address: "Unit 1, lesson 2: Who's who". */
+const shortPage = (r: Report) => r.page.replace(/ \([^)]*\)$/, '');
+
+/** The most she can write; the store refuses more. */
+export const MOST_WORDS = 2000;
+
+/** wait: too many reports today. unsent: anything else that kept it from going. */
+export type Sending = 'sent' | 'wait' | 'unsent';
+
+/** Sends a report through the store (worker/src/report.ts), which emails it. No name, username or sign-in goes with it. */
+export async function sendReport(url: string, r: Report, message: string, replyTo: string): Promise<Sending> {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 15_000);
+  try {
+    const res = await fetch(`${url}/v1/report`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ page: shortPage(r), message, details: reportText(r), ...(replyTo ? { replyTo } : {}) }),
+      signal: abort.signal,
+    });
+    return res.ok ? 'sent' : res.status === 429 ? 'wait' : 'unsent';
+  } catch {
+    return 'unsent';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Opens her own email app with everything filled in, and what went wrong if she has written it. */
+export function reportMail(r: Report, message = ''): string {
+  const subject = `Lamma problem: ${shortPage(r)}`;
+  const body = `${message || 'What went wrong?\n\n'}\n\nThese details help find it. You can delete any of them.\n${reportText(r)}`;
   return `mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`;
 }

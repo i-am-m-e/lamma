@@ -4,19 +4,23 @@
  *   1 hour (signin) or 1 day (reset). A success clears it; 30 quiet days forget it.
  * - address (per address): 20 wrong tries an hour. signup (per address): 10 sign-ups a day.
  *   check (per address): 60 username checks an hour, so nobody can fish for who has an account.
+ *   report (per address): 10 problem reports a day. reports (everyone): 80 a day, inside Google's 100 emails.
  * Once a day, tidy() deletes the counts that no longer hold anyone up.
  */
 import type { D1 } from './d1';
 
-export type Policy = 'signin' | 'reset' | 'address' | 'signup' | 'check';
+type Windowed = 'address' | 'signup' | 'check' | 'report' | 'reports';
+export type Policy = 'signin' | 'reset' | Windowed;
 
 const FREE = 5;
 const FIRST_WAIT = 60;
 const CAP: Record<'signin' | 'reset', number> = { signin: 3600, reset: 86_400 };
-const WINDOW: Record<'address' | 'signup' | 'check', { limit: number; period: number }> = {
+const WINDOW: Record<Windowed, { limit: number; period: number }> = {
   address: { limit: 20, period: 3600 },
   signup: { limit: 10, period: 86_400 },
   check: { limit: 60, period: 3600 },
+  report: { limit: 10, period: 86_400 },
+  reports: { limit: 80, period: 86_400 },
 };
 const FORGET = 30 * 86_400;
 
@@ -41,7 +45,7 @@ export class Limits {
 
   /** Counts one wrong try (or, for signup, one sign-up) against the key. */
   async count(key: string, nowS: number, policy: Policy): Promise<void> {
-    const windowed = policy === 'address' || policy === 'signup' || policy === 'check';
+    const windowed = policy !== 'signin' && policy !== 'reset';
     const period = windowed ? WINDOW[policy].period : FORGET;
     const row = await this.db.prepare(COUNT).bind(key, nowS, period, windowed ? 1 : 0).first<{ failures: number; window_start: number }>();
     if (!row) return;

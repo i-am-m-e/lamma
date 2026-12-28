@@ -14,6 +14,7 @@
 import { nameAllowed } from '../../src/account/names';
 import type { D1 } from './d1';
 import { Limits } from './limits';
+import { address, answer, invalid, readJson, waitFor, type Answer } from './http';
 import { readBody, isObject, RETIRED, validSave } from './save';
 import {
   hashPassword, hashRecoveryCode, newRecoveryCode, newSalt, newToken, normalizeRecoveryCode, randomBytes, sameBytes, seal,
@@ -36,13 +37,6 @@ export interface AccountEnv {
   TOTP_KEY: string;
 }
 
-export interface Answer {
-  status: number;
-  body?: unknown;
-  /** Already JSON, as stored. */
-  raw?: string;
-}
-
 const USERNAME = /^[a-z0-9._-]{3,20}$/;
 const KEY = /^[A-Za-z0-9_-]{43}$/;
 const TOTP_SECRET = /^[A-Z2-7]{32}$/;
@@ -51,28 +45,13 @@ const HASH_VERSION = 1;
 const DAY = 86_400;
 const YEAR = 365 * DAY;
 
-const answer = (status: number, body?: unknown): Answer => ({ status, body });
-const invalid = () => answer(400, { error: 'invalid' });
 const wrong = () => answer(401, { error: 'wrong' });
 const signedOut = () => answer(401, { error: 'signed-out' });
 /** Something is refusing work, most likely a daily limit of Cloudflare's free plan. */
 const busy = () => answer(503, { error: 'busy' });
-const waitFor = (seconds: number) => answer(429, { error: 'wait', retryAfter: seconds });
 
-const address = (request: Request) => request.headers.get('cf-connecting-ip') ?? 'unknown';
 const usernameOf = (v: unknown) => (typeof v === 'string' ? v.trim().toLowerCase() : '');
 const isKey = (v: unknown): v is string => typeof v === 'string' && KEY.test(v);
-
-async function readJson(request: Request): Promise<Record<string, unknown> | 'big' | null> {
-  const raw = await readBody(request);
-  if (raw === undefined) return 'big';
-  try {
-    const data: unknown = JSON.parse(raw);
-    return isObject(data) ? data : null;
-  } catch {
-    return null;
-  }
-}
 
 function bearer(request: Request): string | null {
   const m = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get('authorization') ?? '');

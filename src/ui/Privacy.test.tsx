@@ -15,10 +15,11 @@ test('it says what is saved, where, for how long, and how to delete it', () => {
   expect(screen.getByRole('link', { name: 'Open Settings' }).getAttribute('href')).toBe('#/settings');
 });
 
-test('it says what Report a problem puts in an email, and that nothing goes until it is sent', () => {
+test('it says what Report a problem sends, where it goes, and that nothing goes until she taps Send', () => {
   render(<PrivacyScreen />);
   const item = screen.getByText(/Report a problem/).textContent!;
-  for (const fact of [/your own email/, /page/, /words showing/, /device/, /version/, /until you press send/, /your email address/i]) expect(item).toMatch(fact);
+  for (const fact of [/what you write/, /page/, /words showing/, /device/, /version/, /name and username aren't sent/, /email address only if you add it/, /until you tap Send/]) expect(item).toMatch(fact);
+  expect(screen.getByText(/go through Cloudflare/).textContent).toMatch(/Google mailbox/);
 });
 
 test('questions go to the address made for Lamma, and no other', () => {

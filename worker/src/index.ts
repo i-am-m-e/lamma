@@ -7,13 +7,16 @@
  *   PUT /v1/progress/<code>  → 204, or 410 once the code is retired
  *   DELETE /v1/progress/<code>  → 204: the copy is gone, and the code answers 410 from then on
  *   /v1/account/…            → see accounts.ts
+ *   POST /v1/report          → see report.ts
  */
 import { account, type AccountEnv } from './accounts';
 import { tidy } from './limits';
+import type { Answer } from './http';
+import { report, type ReportEnv } from './report';
 import { closed, DELETED, readBody, validSave } from './save';
 
 export type { KV } from './accounts';
-export type Env = AccountEnv;
+export type Env = AccountEnv & ReportEnv;
 
 const ORIGINS = ['https://i-am-m-e.github.io', 'http://localhost:5173', 'http://localhost:5174', 'http://localhost:4173'];
 const PATH = /^\/v1\/progress\/([^/]+)$/;
@@ -50,14 +53,22 @@ async function respond(request: Request, env: Env, nowMs: number): Promise<Respo
   };
   const path = new URL(request.url).pathname;
 
+  const respondWith = (a: Answer) => {
+    const retryAfter = (a.body as { retryAfter?: number } | undefined)?.retryAfter;
+    if (retryAfter) h.set('retry-after', String(retryAfter));
+    return reply(a.status, a.raw ?? (a.body === undefined ? null : JSON.stringify(a.body)));
+  };
+
   const acct = ACCOUNT.exec(path);
   if (acct) {
     if (request.method === 'OPTIONS') return reply(204);
-    const a = await account(acct[1], request, env, Math.floor(nowMs / 1000));
-    const body = a.raw ?? (a.body === undefined ? null : JSON.stringify(a.body));
-    const retryAfter = (a.body as { retryAfter?: number } | undefined)?.retryAfter;
-    if (retryAfter) h.set('retry-after', String(retryAfter));
-    return reply(a.status, body);
+    return respondWith(await account(acct[1], request, env, Math.floor(nowMs / 1000)));
+  }
+
+  if (path === '/v1/report') {
+    if (request.method === 'OPTIONS') return reply(204);
+    if (request.method !== 'POST') return reply(405);
+    return respondWith(await report(request, env, Math.floor(nowMs / 1000)));
   }
 
   const match = PATH.exec(path);
