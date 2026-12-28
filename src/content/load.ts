@@ -89,8 +89,9 @@ function grammarTopics(yaml: string): GrammarTopic[] {
 
 function fazzouras(yaml: string): Fazzoura[] {
   return list(yaml.trim() ? load(yaml) : null).map((raw) => {
-    const { id, topic, ask, options, story, say } = raw as Record<string, unknown>;
+    const { id, topic, ask, options, story, say, source } = raw as Record<string, unknown>;
     const line = (say ?? {}) as Record<string, unknown>;
+    const from = (source ?? {}) as Record<string, unknown>;
     return {
       id: str(id),
       topic: str(topic),
@@ -98,6 +99,7 @@ function fazzouras(yaml: string): Fazzoura[] {
       options: list(options).map(str),
       story: str(story),
       say: { ar: str(line.ar), tr: str(line.tr), en: str(line.en), to: AUDIENCES.find((a) => a === line.to) ?? 'any' },
+      source: { name: str(from.name), url: str(from.url) },
     };
   });
 }

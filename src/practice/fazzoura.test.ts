@@ -17,6 +17,8 @@ test('there are twenty, each with a question, three choices, a story and a line 
     expect(f.say.ar, f.id).toMatch(/[\u0600-\u06ff]/);
     expect(f.say.tr && f.say.en, f.id).toBeTruthy();
     expect(AUDIENCES, f.id).toContain(f.say.to);
+    expect(f.source.name, f.id).toBeTruthy();
+    expect(f.source.url, f.id).toMatch(/^https:\/\/\S+$/);
   }
 });
 

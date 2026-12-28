@@ -9,7 +9,7 @@ Lessons. Today's is at `#/fazzoura/today`, linked from Today and the end screens
 
 **Rules:** no XP, no score, never in the way of a lesson. One a day, in the order of `content/fazzouras.yaml`. Opening
 one saves its day in `progress.fazzouras`, which syncs (the earlier day wins). Every fact has its source in the YAML,
-and a claim that sources disagree on is left out.
+shown with the answer as a "Learn more" link, and a claim that sources disagree on is left out.
 
 **Approaches:** "Did you know?" notes inside lessons (simple, but skipped and no guessing); a separate quiz (needs
 remembering to open); a daily riddle (chosen by the owner, 27 Dec 2026). The collection could become a quiz later.

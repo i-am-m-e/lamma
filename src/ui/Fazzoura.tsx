@@ -62,6 +62,15 @@ function Answer({ fazzoura: f }: { fazzoura: Fazzoura }) {
     <div class="card fazzoura-answer">
       <h2>{f.options[0]}</h2>
       <p>{f.story}</p>
+      <a
+        class="fazzoura-more"
+        href={f.source.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Learn more at ${f.source.name}, opens a new page`}
+      >
+        Learn more: {f.source.name} <span aria-hidden="true">↗</span>
+      </a>
       <div class="fazzoura-say">
         <p class="label">Try it on the family</p>
         <p class="ar" lang="ar" dir="rtl">

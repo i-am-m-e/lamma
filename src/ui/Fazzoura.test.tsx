@@ -18,6 +18,7 @@ test('a guess shows the answer, the story and a line to say, and keeps it with t
   const app = show(<FazzouraScreen today />);
   expect(screen.getByRole('heading', { name: first.ask })).toBeTruthy();
   expect(screen.queryByText(first.story)).toBeNull();
+  expect(screen.queryByRole('link', { name: /Learn more/ })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: first.options[0] }));
   expect(screen.getByText("You got it!")).toBeTruthy();
   expect(screen.getByText(first.story)).toBeTruthy();
@@ -25,6 +26,10 @@ test('a guess shows the answer, the story and a line to say, and keeps it with t
   expect(screen.getByText(first.say.ar)).toBeTruthy();
   expect(app.progress().fazzouras).toEqual({ [first.id]: TODAY });
   expect(app.progress().xpByDay).toEqual({ [TODAY]: 10 });
+  const more = screen.getByRole('link', { name: `Learn more at ${first.source.name}, opens a new page` });
+  expect(more.getAttribute('href')).toBe(first.source.url);
+  expect(more.getAttribute('target')).toBe('_blank');
+  expect(more.getAttribute('rel')).toBe('noopener noreferrer');
 });
 
 test('a wrong guess is gentle, still opens it, and counts nothing', () => {

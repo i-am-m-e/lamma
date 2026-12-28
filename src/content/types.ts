@@ -117,6 +117,8 @@ export interface Fazzoura {
   options: string[];
   story: string;
   say: { ar: string; tr: string; en: string; to: Audience };
+  /** Where to read more. */
+  source: { name: string; url: string };
 }
 
 export interface SpellWord {

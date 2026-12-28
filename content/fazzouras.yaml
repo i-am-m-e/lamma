@@ -1,8 +1,7 @@
 # The daily fazzoura (riddle): Egyptian pop culture, food, football and holidays, in the order they come up.
 # The first option is the right one here; the app shuffles them. `say` is a line to try on the family.
-# Facts looked up 27 Dec 2026; the link above each is where. The Masri lines are first drafts, waiting for a native check.
+# `source` is where the fact was checked (27 Dec 2026) and where "Learn more" goes. Looked over by the app's owner, 27 Dec 2026.
 
-# https://www.npr.org/2008/05/11/90326836/umm-kulthum-the-voice-of-egypt
 - id: omm-kolsoom
   topic: Music
   ask: For decades, Cairo's streets went quiet on the first Thursday of the month. Why?
@@ -11,8 +10,8 @@
     Umm Kulthum sang live on the radio that night, often for hours, and people gathered around the nearest set to
     listen. Egyptians call her "the Lady", es-sett.
   say: { ar: "بتحبي أم كلثوم؟", tr: "bet7ebbi Omm Kolsoom?", en: "Do you like Umm Kulthum?", to: f }
+  source: { name: NPR, url: "https://www.npr.org/2008/05/11/90326836/umm-kulthum-the-voice-of-egypt" }
 
-# https://www.thenationalnews.com/arts-culture/film-tv/2024/04/05/madraset-el-moshaghbeen-review
 - id: madraset-el-moshaghbeen
   topic: Theatre
   ask: Which 1973 comedy do families still put on at Eid?
@@ -21,8 +20,8 @@
     The name means "the school of troublemakers". A gentle teacher takes on the class nobody can handle. It starred a
     young Adel Imam, and families still quote it.
   say: { ar: "شفتي مدرسة المشاغبين؟", tr: "shofti Madraset el-Moshaghbeen?", en: "Have you seen Madraset el-Moshaghbeen?", to: f }
+  source: { name: The National, url: "https://www.thenationalnews.com/arts-culture/film-tv/2024/04/05/madraset-el-moshaghbeen-review" }
 
-# https://www.ynetnews.com/food/article/byvfgsl7wg
 - id: koshari
   topic: Food
   ask: Which Egyptian street food joined UNESCO's heritage list in 2025?
@@ -31,8 +30,8 @@
     Rice, lentils, macaroni, chickpeas, tomato sauce and crispy onions, all in one bowl. Nobody agrees on where it
     came from, but everybody has a favourite shop.
   say: { ar: "نفسي في كشري!", tr: "nefsi fe koshari!", en: "I'm craving koshari!", to: any }
+  source: { name: Ynet, url: "https://www.ynetnews.com/food/article/byvfgsl7wg" }
 
-# https://en.wikipedia.org/wiki/Fawazeer_Ramadan
 - id: fawazeer
   topic: TV
   ask: What did Egyptian families solve in front of the TV every night of Ramadan?
@@ -41,8 +40,8 @@
     The shows were called fawazeer, which means riddles. There was one a night, with songs, dancing and huge costumes,
     and the stars were Nelly and Sherihan. One riddle is a fazzoura, like this one.
   say: { ar: "فاكرة الفوازير؟", tr: "fakra el-fawazeer?", en: "Do you remember the fawazeer?", to: f }
+  source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/Fawazeer_Ramadan" }
 
-# https://en.wikipedia.org/wiki/Sham_Ennessim
 - id: sham-en-nessim
   topic: Holidays
   ask: On the spring holiday Sham en-Nessim, what do people famously eat?
@@ -51,8 +50,8 @@
     Muslims and Christians celebrate it together, on the Monday after Coptic Easter. Families take a picnic outside, and
     the fish is so strong-smelling that people either love it or leave the room.
   say: { ar: "بتاكلي فسيخ؟", tr: "betakli feseekh?", en: "Do you eat feseekh?", to: f }
+  source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/Sham_Ennessim" }
 
-# https://en.wikipedia.org/wiki/Cairo
 - id: masr
   topic: Words
   ask: Someone in Alexandria says they're going to "Masr" tomorrow. Where are they going?
@@ -60,8 +59,8 @@
   story: >-
     Masr means Egypt, but it's also what people call Cairo. On a map, the city's name is el-Qahera.
   say: { ar: "هنروح مصر إمتى؟", tr: "hanroo7 Masr emta?", en: "When are we going to Egypt?", to: any }
+  source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/Cairo" }
 
-# https://en.wikipedia.org/wiki/Bakkar
 - id: bakkar
   topic: TV
   ask: Bakkar, the boy from the Ramadan cartoon, goes everywhere with a pet. What is it?
@@ -70,8 +69,8 @@
     Her name is Rashida. Bakkar is a Nubian boy from the south of Egypt, and anyone who was a child around 2000 can
     probably sing the song. The singer, Mounir, is Nubian too.
   say: { ar: "فاكر بكار؟", tr: "faker Bakkar?", en: "Do you remember Bakkar?", to: m }
+  source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/Bakkar" }
 
-# https://www.fourfourtwo.com/features/fourfourtwos-50-biggest-derbies-world-no10-al-ahly-vs-zamalek
 - id: ahly-zamalek
   topic: Football
   ask: Someone asks you, "Ahlawy walla Zamalkawy?" What do they want to know?
@@ -80,8 +79,8 @@
     Ahly play in red and Zamalek in white. It's one of the fiercest rivalries in the world, and it splits families, so
     choose with care.
   say: { ar: "أهلاوي ولا زملكاوي؟", tr: "ahlawy walla zamalkawy?", en: "Ahly or Zamalek?", to: m }
+  source: { name: FourFourTwo, url: "https://www.fourfourtwo.com/features/fourfourtwos-50-biggest-derbies-world-no10-al-ahly-vs-zamalek" }
 
-# https://egyptianstreets.com/2020/02/14/a-mad-caliph-the-egyptian-ruler-who-hated-and-banned-molokkheya/
 - id: molokheyya
   topic: Food
   ask: Which favourite Egyptian dish was once against the law?
@@ -90,8 +89,8 @@
     About a thousand years ago the caliph al-Hakim banned it, and people were punished for selling it. The next caliph
     let everyone have it back.
   say: { ar: "بتعملي الملوخية إزاي؟", tr: "bete3meli el-molokheyya ezzay?", en: "How do you make molokheyya?", to: f }
+  source: { name: Egyptian Streets, url: "https://egyptianstreets.com/2020/02/14/a-mad-caliph-the-egyptian-ruler-who-hated-and-banned-molokkheya/" }
 
-# https://egyptianstreets.com/2018/12/24/omar-sharif-and-faten-hamama-egyptian-cinemas-iconic-love-story/
 - id: omar-sharif
   topic: Film
   ask: Before Lawrence of Arabia, Omar Sharif was already a star in Egypt. Who did he fall for on his first film?
@@ -100,8 +99,8 @@
     The film was Sera3 fel-Wadi, from 1954. She was already a huge star and he was brand new. They married soon after,
     and Egyptians still talk about the two of them.
   say: { ar: "عمر الشريف كان قمر!", tr: "3omar esh-Sherif kan 2amar!", en: "Omar Sharif was so handsome! (a moon)", to: any }
+  source: { name: Egyptian Streets, url: "https://egyptianstreets.com/2018/12/24/omar-sharif-and-faten-hamama-egyptian-cinemas-iconic-love-story/" }
 
-# https://en.wikipedia.org/wiki/Qareat_El_Fengan
 - id: abdel-halim
   topic: Music
   ask: In Abdel Halim Hafez's last great song, a woman tells him his future. What does she read?
@@ -110,8 +109,8 @@
     The song is Qare2et el-Fengan, "the cup reader", from 1976. Egyptians called him the Dark Nightingale. Some aunties
     still read the grounds in your cup after coffee.
   say: { ar: "ممكن تقريلي الفنجان؟", tr: "momken te2reeli el-fengan?", en: "Can you read my cup?", to: f }
+  source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/Qareat_El_Fengan" }
 
-# https://www.upi.com/Archives/1988/10/13/The-Swedish-Academy-awarded-the-1988-Nobel-Prize-for/9055592718400/
 - id: mahfouz
   topic: Books
   ask: Naguib Mahfouz won the Nobel Prize in 1988. What was he doing when the news came?
@@ -120,8 +119,8 @@
     His wife woke him up to tell him. He was the first writer in Arabic to win it, and his best-known books follow one
     Cairo family through the years.
   say: { ar: "قريتي حاجة لنجيب محفوظ؟", tr: "2areeti 7aga le Nagib Ma7fooz?", en: "Have you read anything by Naguib Mahfouz?", to: f }
+  source: { name: UPI, url: "https://www.upi.com/Archives/1988/10/13/The-Swedish-Academy-awarded-the-1988-Nobel-Prize-for/9055592718400/" }
 
-# https://english.ahram.org.eg/News/543644.aspx
 - id: mesa77arati
   topic: Holidays
   ask: In Ramadan, a man walks the streets with a drum before dawn. What is he doing?
@@ -130,8 +129,8 @@
     He's the mesa77arati. His drum tells everyone to get up for so7oor, the last meal before the day's fast. Phones do
     the job now, but some streets still have one.
   say: { ar: "هنتسحر سوا؟", tr: "hanetsa77ar sawa?", en: "Shall we have so7oor together?", to: any }
+  source: { name: Ahram Online, url: "https://english.ahram.org.eg/News/543644.aspx" }
 
-# https://english.ahram.org.eg/NewsPrint/269422.aspx
 - id: ismail-yassin
   topic: Film
   ask: What was special about the titles of Ismail Yassin's comedies?
@@ -140,8 +139,8 @@
     Ismail Yassin in the Army, in the Navy, in the Police, and more than a dozen in all. He was the clumsy man with the
     huge grin, and his old black-and-white films are still on TV.
   say: { ar: "نتفرج على إسماعيل ياسين؟", tr: "netfarrag 3ala Isma3eel Yaseen?", en: "Shall we watch Ismail Yassin?", to: any }
+  source: { name: Ahram Online, url: "https://english.ahram.org.eg/News/269422.aspx" }
 
-# https://www.cafonline.com/afcon2025/news/seven-titles-later-egypt-return-to-afcon-as-history-s-benchmark-and-present-contenders/
 - id: afcon
   topic: Football
   ask: Which country has won football's Africa Cup of Nations the most times?
@@ -149,8 +148,8 @@
   story: >-
     Seven times, and three of those were in a row: 2006, 2008 and 2010. Cameroon is next, with five.
   say: { ar: "هنشجع مصر سوا!", tr: "hanshagga3 Masr sawa!", en: "We'll cheer for Egypt together!", to: any }
+  source: { name: CAF, url: "https://www.cafonline.com/afcon2025/news/seven-titles-later-egypt-return-to-afcon-as-history-s-benchmark-and-present-contenders/" }
 
-# https://en.wikipedia.org/wiki/Dalida
 - id: dalida
   topic: Music
   ask: The singer Dalida was a superstar in France. Where was she born?
@@ -159,8 +158,8 @@
     She grew up in Shubra, in an Italian family. Her song 7elwa ya Baladi, "my sweet country", still makes Egyptians far
     from home cry.
   say: { ar: "تعرفي أغنية حلوة يا بلدي؟", tr: "te3rafi oghneyet 7elwa ya Baladi?", en: "Do you know the song 7elwa ya Baladi?", to: f }
+  source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/Dalida" }
 
-# https://en.wikipedia.org/wiki/El_Leila_El_Kebira
 - id: el-leila-el-kebira
   topic: Theatre
   ask: Who are the stars of el-Leila el-Kebira, one of Egypt's best-loved musicals?
@@ -169,8 +168,8 @@
     It means "the big night". The puppets play the crowd at a moulid, a street festival with sweets, swings and
     singing. Salah Jahin wrote the words and Sayed Mekawy the music.
   say: { ar: "رحتي مولد قبل كده؟", tr: "ro7ti mooled 2abl keda?", en: "Have you ever been to a moulid?", to: f }
+  source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/El_Leila_El_Kebira" }
 
-# https://en.wikipedia.org/wiki/Egyptian_Arabic
 - id: masri
   topic: Words
   ask: People all over the Arab world understand Egyptian Arabic. What's the main reason?
@@ -179,8 +178,8 @@
     For most of the last century, the films, the songs and later the TV shows came from Cairo, so everyone grew up
     hearing it. You're learning the one that travels.
   say: { ar: "نتفرج على فيلم مصري؟", tr: "netfarrag 3ala film masri?", en: "Shall we watch an Egyptian film?", to: any }
+  source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/Egyptian_Arabic" }
 
-# https://en.wikipedia.org/wiki/Bilady,_Bilady,_Bilady
 - id: anthem
   topic: Music
   ask: Sayed Darwish wrote songs for ordinary working people. Which of his tunes does every Egyptian know?
@@ -189,8 +188,8 @@
     It's called Biladi, "my country". He wrote it around 1923, and it became the official anthem in 1979, long after he
     died.
   say: { ar: "سمعيني النشيد!", tr: "samma3eeni en-nasheed!", en: "Sing me the anthem!", to: f }
+  source: { name: Wikipedia, url: "https://en.wikipedia.org/wiki/Bilady,_Bilady,_Bilady" }
 
-# A common saying.
 - id: omm-ed-donya
   topic: Words
   ask: Egyptians have a proud nickname for Egypt. What is it?
@@ -198,3 +197,4 @@
   story: >-
     Omm ed-donya. People say it with pride, and sometimes with a sigh when the traffic hasn't moved for an hour.
   say: { ar: "مصر أم الدنيا!", tr: "Masr omm ed-donya!", en: "Egypt is the mother of the world!", to: any }
+  source: { name: CSA Cairo, url: "https://csa-living.org/oasis-blog/the-names-given-to-egypt-throughout-history" }
