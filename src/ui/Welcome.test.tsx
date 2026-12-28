@@ -1,10 +1,11 @@
-import { fireEvent, screen } from '@testing-library/preact';
-import { afterEach, expect, test } from 'vitest';
+import { cleanup, fireEvent, screen } from '@testing-library/preact';
+import { afterEach, expect, test, vi } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
 import { defaultProgress } from '../domain/progress';
 import { needsWelcome } from '../app';
+import { foldSettings, Settings } from './Settings';
 import { renderWithApp } from './testing';
 import { Welcome } from './Welcome';
 
@@ -51,6 +52,12 @@ test('someone already learning on another phone is pointed to signing in or thei
   const link = screen.getByRole('link', { name: /Already learning/ });
   expect(link.getAttribute('href')).toBe('#/settings');
   expect(link.textContent).toBe('Already learning on another phone? Sign in or use a code');
+  link.addEventListener('click', (e) => e.preventDefault());
+  fireEvent.click(link);
+  cleanup();
+  renderWithApp(<Settings progress={defaultProgress()} update={vi.fn()} today="2026-12-15" />, { content: c });
+  expect([...document.querySelectorAll('details[open] h2')].map((h) => h.textContent)).toEqual(['Name and account']);
+  foldSettings();
 });
 
 test('with saving online off, there is no progress-code link', () => {

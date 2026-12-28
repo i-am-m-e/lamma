@@ -1,8 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
-import { expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { defaultProgress, exportProgress, type Progress } from '../domain/progress';
 import type { Sync, SyncState, UseCodeResult } from '../sync/sync';
-import { Settings } from './Settings';
+import { foldSettings, openSettings, Settings } from './Settings';
+
+// Each test starts from a freshly opened Lamma: every section folded.
+beforeEach(foldSettings);
 
 function setup(progress: Progress = defaultProgress()) {
   let current = progress;
@@ -256,7 +259,7 @@ test('not signed in, it offers to make an account or sign in', () => {
 
 test('signed in, it shows the account and Sign out in place of the code', async () => {
   const signOut = withSync(fakeSync({ username: 'dina_k', code: '' }));
-  expect(screen.getByText('Signed in as dina_k')).toBeTruthy();
+  expect(document.querySelector('.signed-in')!.textContent).toBe('Signed in as dina_k');
   expect(screen.getByText(/Saved online/)).toBeTruthy();
   expect(screen.queryByRole('button', { name: /Use a code/ })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Make an account' })).toBeNull();
@@ -281,4 +284,81 @@ test('a retired code says its progress now belongs to an account', () => {
   expect(screen.getByRole('alert').textContent).toBe('This progress now belongs to an account. Sign in to keep going.');
   expect(screen.getByRole('link', { name: 'Sign in' })).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'Make an account' })).toBeNull();
+});
+
+// ---------------------------------------------------------------- sections
+
+const SECTIONS = ['Name and account', 'Lessons', 'Sound and motion', 'Backup and reset', 'Help and about'];
+const section = (title: string) =>
+  screen.getByRole('heading', { name: title, hidden: true }).closest('details') as HTMLDetailsElement;
+const line = (title: string) => section(title).querySelector('summary small')!.textContent;
+function toggle(title: string, open = true) {
+  const d = section(title);
+  d.open = open;
+  fireEvent(d, new Event('toggle'));
+}
+
+test('Settings is folded into sections, all closed at first', () => {
+  withSync(fakeSync());
+  expect([...document.querySelectorAll('details > summary h2')].map((h) => h.textContent)).toEqual(SECTIONS);
+  expect(SECTIONS.map((t) => section(t).open)).toEqual(SECTIONS.map(() => false));
+});
+
+test('each setting is in the section its name promises', () => {
+  withSync(fakeSync());
+  const has = (title: string, ...texts: string[]) => texts.forEach((t) => expect(section(title).textContent).toContain(t));
+  has('Name and account', 'Your name', 'olive-tram-lantern-4821', 'Make an account', 'Delete my online copy');
+  has('Lessons', 'Latin-letter helper', 'Audio speed', 'Typing questions');
+  has('Sound and motion', 'Sound effects', 'Reduce motion');
+  has('Backup and reset', 'Export a backup', 'Import a backup', 'Reset progress');
+  has('Help and about', 'computer-made', 'Share feedback', 'Privacy', 'Checking mode');
+});
+
+test('a folded section says how it is set, so there is no need to open it to check', () => {
+  setup();
+  expect(line('Lessons')).toBe('Latin letters always, slow audio');
+  expect(line('Sound and motion')).toBe('Sound effects on, full motion');
+  cleanup();
+  const p = defaultProgress();
+  p.settings = { ...p.settings, helper: 'tap', speed: 'n', typing: true, sfx: false, calm: true };
+  setup(p);
+  expect(line('Lessons')).toBe('Latin letters on tap, natural audio, typing');
+  expect(line('Sound and motion')).toBe('Sound effects off, reduced motion');
+});
+
+test.each<[string, Partial<SyncState>]>([
+  ['Sign in or use a progress code', {}],
+  ['Signed in as dina_k', { username: 'dina_k', code: '' }],
+  ['Please sign in again', { username: 'dina_k', code: '', status: 'signed-out' }],
+  ['Sign in to keep going', { status: 'retired' }],
+  ['Saving online is off', { status: 'stopped', code: '' }],
+  ['Your name', { status: 'off', code: '' }],
+])('the account section says "%s"', (text, state) => {
+  withSync(fakeSync(state));
+  expect(line('Name and account')).toBe(text);
+});
+
+test('the account section opens by itself when a sign-in is needed', () => {
+  withSync(fakeSync({ username: 'dina_k', code: '', status: 'signed-out' }));
+  expect(section('Name and account').open).toBe(true);
+  cleanup();
+  foldSettings();
+  withSync(fakeSync({ status: 'retired' }));
+  expect(section('Name and account').open).toBe(true);
+});
+
+test('an open section is still open on coming back to Settings, and a closed one stays closed', () => {
+  withSync(fakeSync());
+  toggle('Help and about');
+  toggle('Lessons');
+  toggle('Lessons', false);
+  cleanup();
+  withSync(fakeSync());
+  expect(SECTIONS.filter((t) => section(t).open)).toEqual(['Help and about']);
+});
+
+test('a link elsewhere can open the section it is about', () => {
+  openSettings('account');
+  withSync(fakeSync());
+  expect(SECTIONS.filter((t) => section(t).open)).toEqual(['Name and account']);
 });

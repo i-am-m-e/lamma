@@ -34,3 +34,10 @@ test('questions go to the address made for Lamma, and no other', () => {
   expect(link.getAttribute('href')).toBe('mailto:endless.prairie.skies@gmail.com');
   expect(screen.getByRole('main').textContent!.split('@')).toHaveLength(2); // one address in the whole note
 });
+
+test('its directions name the section each thing is in', () => {
+  render(<PrivacyScreen />);
+  const text = screen.getByRole('main').textContent!;
+  for (const way of ['Settings, then Name and account, then Delete account', 'Settings, then Name and account, then Delete my online copy', 'Settings, then Backup and reset, then Reset progress', 'Share feedback, in Settings under Help and about,'])
+    expect(text).toContain(way);
+});

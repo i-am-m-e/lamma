@@ -51,9 +51,9 @@ export function PrivacyScreen() {
 
       <h2>How to delete it</h2>
       <ul>
-        <li>With an account: Settings, then Delete account.</li>
-        <li>Without one: Settings, then Delete my online copy.</li>
-        <li>On this phone: Settings, then Reset progress. Or remove the app and its website data.</li>
+        <li>With an account: Settings, then Name and account, then Delete account.</li>
+        <li>Without one: Settings, then Name and account, then Delete my online copy.</li>
+        <li>On this phone: Settings, then Backup and reset, then Reset progress. Or remove the app and its website data.</li>
         <li>A problem report or feedback you sent: write to the address below.</li>
       </ul>
       <p>Deleting takes about a minute. Cloudflare can restore account records for up to 7 days; after that they're gone.</p>
@@ -69,7 +69,7 @@ export function PrivacyScreen() {
           Report a problem sends what you write, with the page, the words showing, your device and Lamma's version. Your name
           and username aren't sent, and your email address only if you add it. Nothing goes until you tap Send.
         </li>
-        <li>Share feedback, in Settings, works the same way. It sends what you write, your device and Lamma's version.</li>
+        <li>Share feedback, in Settings under Help and about, works the same way. It sends what you write, your device and Lamma's version.</li>
         <li>
           Questions or problems? Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
         </li>

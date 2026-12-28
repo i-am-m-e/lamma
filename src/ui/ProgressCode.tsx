@@ -28,6 +28,17 @@ function savedLine(state: SyncState): string {
   return 'Saving online…';
 }
 
+/** How saving online is going, kept up to date. */
+export function useSyncState(sync: Sync): SyncState {
+  const [state, setState] = useState(sync.state());
+  useEffect(() => {
+    // Read again on starting to listen: a change may have landed after the first draw.
+    setState(sync.state());
+    return sync.subscribe(() => setState(sync.state()));
+  }, [sync]);
+  return state;
+}
+
 /** Signed in: the account, how saving is going, and Sign out (after a confirm). */
 function SignedIn({ state, signOut }: { state: SyncState; signOut: () => Promise<void> }) {
   const [confirming, setConfirming] = useState(false);
@@ -171,7 +182,7 @@ function DeleteCopy({ sync, code }: { sync: Sync; code: string }) {
  * another phone's code, and the way to make an account or sign in.
  */
 export function ProgressCode({ sync, signOut }: { sync: Sync; signOut: () => Promise<void> }) {
-  const [state, setState] = useState(sync.state());
+  const state = useSyncState(sync);
   const [entering, setEntering] = useState(false);
   const [typed, setTyped] = useState('');
   const [asking, setAsking] = useState('');
@@ -179,11 +190,6 @@ export function ProgressCode({ sync, signOut }: { sync: Sync; signOut: () => Pro
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState<Message>(null);
 
-  useEffect(() => {
-    // Read again on starting to listen: a change may have landed after the first draw.
-    setState(sync.state());
-    return sync.subscribe(() => setState(sync.state()));
-  }, [sync]);
   if (state.status === 'stopped') return <Stopped sync={sync} />;
   if (state.status === 'off' || (!state.code && !state.username)) return null;
   if (state.username) return <SignedIn state={state} signOut={signOut} />;
