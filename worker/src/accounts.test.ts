@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { testDb } from '../test/d1';
-import { handle, type Env } from './index';
+import worker, { handle, type Env } from './index';
 import { totpAt } from './totp';
 
 const APP = 'https://i-am-m-e.github.io';
@@ -293,7 +293,7 @@ describe('deleting an account', () => {
     const up = await signup('dina_k', { progress: PROGRESS, savedAt: SAVED_AT });
     const real = env.PROGRESS;
     env.PROGRESS = { ...real, delete: async () => Promise.reject(new Error('KV is down')) };
-    await expect(remove(up.body.token)).rejects.toThrow('KV is down');
+    expect((await remove(up.body.token)).status).toBe(503);
     env.PROGRESS = real;
     expect((await remove(up.body.token)).status).toBe(204);
   });
@@ -338,5 +338,81 @@ describe('permissions for the app', () => {
     expect(res.status).toBe(204);
     expect(res.headers.get('access-control-allow-methods')).toContain('POST');
     expect(res.headers.get('access-control-allow-headers')).toContain('authorization');
+  });
+});
+
+describe('when Cloudflare refuses a save (the daily limit)', () => {
+  const counts = () => ({ ...(db.raw.prepare('SELECT (SELECT COUNT(*) FROM accounts) AS accounts, (SELECT COUNT(*) FROM sessions) AS sessions').get() as object) });
+  const withProgress = { progress: PROGRESS, savedAt: SAVED_AT, code: CODE };
+
+  test('sign-up says so and makes nothing, so the name stays free for the next try', async () => {
+    store.set(CODE, 'kept');
+    const put = env.PROGRESS.put;
+    env.PROGRESS.put = async () => {
+      throw new Error('KV put() limit exceeded for the day.');
+    };
+    const up = await signup('dina_k', withProgress);
+    expect([up.status, up.body]).toEqual([503, { error: 'busy' }]);
+    expect(up.headers.get('access-control-allow-origin')).toBe(APP);
+    expect(counts()).toEqual({ accounts: 0, sessions: 0 });
+    expect([...store]).toEqual([[CODE, 'kept']]);
+
+    env.PROGRESS.put = put;
+    expect((await signup('dina_k', withProgress)).status).toBe(201);
+  });
+
+  test('if only the last step is refused, everything before it is undone', async () => {
+    store.set(CODE, 'kept');
+    const put = env.PROGRESS.put;
+    env.PROGRESS.put = async (k, v) => {
+      if (k === CODE) throw new Error('KV put() limit exceeded for the day.');
+      await put(k, v);
+    };
+    expect((await signup('dina_k', withProgress)).status).toBe(503);
+    expect(counts()).toEqual({ accounts: 0, sessions: 0 });
+    expect([...store]).toEqual([[CODE, 'kept']]);
+  });
+
+  test('a taken name leaves no saved progress behind', async () => {
+    await signup('dina_k');
+    expect((await signup('dina_k', withProgress)).status).toBe(409);
+    expect(store.size).toBe(0);
+  });
+
+  test('saving to an account says so too', async () => {
+    const { token } = (await signup()).body;
+    env.PROGRESS.put = async () => {
+      throw new Error('KV put() limit exceeded for the day.');
+    };
+    const r = await call('/v1/account/progress', { method: 'PUT', token, body: { progress: PROGRESS, savedAt: SAVED_AT } });
+    expect([r.status, r.body, r.headers.get('access-control-allow-origin')]).toEqual([503, { error: 'busy' }, APP]);
+  });
+});
+
+describe('the daily tidy', () => {
+  const tidy = (at: number) => worker.scheduled({ scheduledTime: at * 1000 }, env);
+  const keys = () => (db.raw.prepare('SELECT key FROM attempts ORDER BY key').all() as { key: string }[]).map((r) => r.key);
+
+  test('forgets internet addresses after a day and usernames after 30 days', async () => {
+    await signup();
+    await check('salma');
+    await signin('dina_k', WRONG);
+    expect(keys()).toEqual(['ip:203.0.113.5', 'ip:203.0.113.5:check', 'ip:203.0.113.5:signup', 'user:dina_k:signin']);
+    await tidy(T + DAY - 1);
+    expect(keys()).toHaveLength(4);
+    await tidy(T + DAY + 1);
+    expect(keys()).toEqual(['user:dina_k:signin']);
+    await tidy(T + 30 * DAY + 1);
+    expect(keys()).toEqual([]);
+  });
+
+  test('ends sign-ins unused for a year, and touches nothing else', async () => {
+    const { token } = (await signup('dina_k', { progress: PROGRESS, savedAt: SAVED_AT })).body;
+    await tidy(T + 364 * DAY);
+    expect((await load(token, T + 364 * DAY)).status).toBe(200);
+    await tidy(T + (364 + 366) * DAY);
+    expect(db.raw.prepare('SELECT COUNT(*) AS n FROM sessions').get()).toEqual({ n: 0 });
+    expect(db.raw.prepare('SELECT COUNT(*) AS n FROM accounts').get()).toEqual({ n: 1 });
+    expect(store.size).toBe(1);
   });
 });

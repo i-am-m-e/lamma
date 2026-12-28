@@ -62,6 +62,15 @@ test('a video loads nothing from YouTube until she taps it, then plays in the ca
   );
 });
 
+test("next to the videos are YouTube's terms and Google's privacy policy, before and while one plays", () => {
+  show(<FazzouraScreen today />, { fazzouras: { [first.id]: TODAY } });
+  const links = () => [screen.getByRole('link', { name: "YouTube's Terms" }), screen.getByRole('link', { name: "Google's Privacy Policy" })].map((a) => a.getAttribute('href'));
+  const right = ['https://www.youtube.com/t/terms', 'https://policies.google.com/privacy'];
+  expect(links()).toEqual(right);
+  fireEvent.click(screen.getByRole('button', { name: `Listen: ${first.videos[0].title}` }));
+  expect(links()).toEqual(right);
+});
+
 test('the derby has a win for each team, and starting one closes the other', () => {
   const derby = content.fazzouras.find((f) => f.id === 'ahly-zamalek')!;
   const { container } = show(<FazzouraScreen today />, { fazzouras: { [derby.id]: TODAY } });

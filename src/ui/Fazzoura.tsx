@@ -138,7 +138,18 @@ function Videos({ videos }: { videos: Fazzoura['videos'] }) {
           </button>
         ),
       )}
-      {open === null && <small>Plays from YouTube, so it needs internet.</small>}
+      <small>
+        {open === null && 'Plays from YouTube, so it needs internet. '}
+        By playing a video you agree to{' '}
+        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">
+          YouTube's Terms
+        </a>
+        . See also{' '}
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+          Google's Privacy Policy
+        </a>
+        .
+      </small>
     </div>
   );
 }

@@ -14,7 +14,7 @@ input and the marked answer.
 
 ## Global Constraints
 
-- Made-up names only; nothing about the real family in code, tests or commits.
+- Made-up names only, in code, tests and commits.
 - Only the spec palette in styles.css (styles.test.ts enforces it).
 - Commits authored as i-am-m-e; nothing pushed without the owner's OK.
 

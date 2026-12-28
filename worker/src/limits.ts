@@ -4,6 +4,7 @@
  *   1 hour (signin) or 1 day (reset). A success clears it; 30 quiet days forget it.
  * - address (per address): 20 wrong tries an hour. signup (per address): 10 sign-ups a day.
  *   check (per address): 60 username checks an hour, so nobody can fish for who has an account.
+ * Once a day, tidy() deletes the counts that no longer hold anyone up.
  */
 import type { D1 } from './d1';
 
@@ -56,4 +57,17 @@ export class Limits {
   async clear(key: string): Promise<void> {
     await this.db.prepare('DELETE FROM attempts WHERE key = ?1').bind(key).run();
   }
+}
+
+const DAY = 86_400;
+
+/**
+ * Run once a day (see wrangler.toml). Deletes what has done its job: internet addresses a day after
+ * their last count (every limit on one has ended by then), usernames after 30 quiet days, and
+ * sign-ins not used for a year.
+ */
+export async function tidy(db: D1, nowS: number): Promise<void> {
+  await db.prepare("DELETE FROM attempts WHERE key LIKE 'ip:%' AND last_at < ?1").bind(nowS - DAY).run();
+  await db.prepare('DELETE FROM attempts WHERE last_at < ?1').bind(nowS - FORGET).run();
+  await db.prepare('DELETE FROM sessions WHERE last_used < ?1').bind(nowS - 365 * DAY).run();
 }

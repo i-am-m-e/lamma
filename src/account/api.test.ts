@@ -80,7 +80,7 @@ describe('signing in', () => {
   test('no connection, or the store failing, is offline', async () => {
     const d: ApiDeps = { url: URL, fetch: async () => Promise.reject(new TypeError('Failed to fetch')), rounds: 1000 };
     expect(await signIn(d, 'dina_k', 'tea with tata')).toEqual({ ok: false, error: 'offline' });
-    expect(await signIn(deps(500).d, 'dina_k', 'tea with tata')).toEqual({ ok: false, error: 'offline' });
+    expect(await signIn(deps(503).d, 'dina_k', 'tea with tata')).toEqual({ ok: false, error: 'busy' });
   });
 
   test('a username that cannot exist is wrong, without asking the store', async () => {
@@ -126,7 +126,7 @@ describe('deleting an account', () => {
     expect(await go(deps(401, { error: 'wrong' }).d)).toEqual({ ok: false, error: 'wrong' });
     expect(await go(deps(401, { error: 'signed-out' }).d)).toEqual({ ok: false, error: 'signed-out' });
     expect(await go(deps(429, { error: 'wait', retryAfter: 60 }).d)).toEqual({ ok: false, error: 'wait', waitS: 60 });
-    expect(await go(deps(500).d)).toEqual({ ok: false, error: 'offline' });
+    expect(await go(deps(503).d)).toEqual({ ok: false, error: 'busy' });
     expect(await go({ url: URL, fetch: async () => Promise.reject(new TypeError('offline')), rounds: 1000 })).toEqual({ ok: false, error: 'offline' });
   });
 });

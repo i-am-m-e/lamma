@@ -54,7 +54,43 @@ describe('the progress store', () => {
 
   test('other methods are refused', async () => {
     expect((await call(`/v1/progress/${CODE}`, { method: 'POST', body: '{}' })).status).toBe(405);
-    expect((await call(`/v1/progress/${CODE}`, { method: 'DELETE' })).status).toBe(405);
+  });
+
+  test('deleting the online copy empties it, closes the code, and can be asked twice', async () => {
+    await put();
+    const del = () => call(`/v1/progress/${CODE}`, { method: 'DELETE' });
+    expect((await del()).status).toBe(204);
+    expect(store.get(CODE)).toBe('{"deleted":true}');
+    // Another phone still using the code is told, and can't bring the copy back.
+    for (const res of [await call(`/v1/progress/${CODE}`), await put()]) {
+      expect(res.status).toBe(410);
+      expect(await res.json()).toEqual({ error: 'deleted' });
+    }
+    expect((await del()).status).toBe(204);
+    expect(store.get(CODE)).toBe('{"deleted":true}');
+  });
+
+  test('deleting a code with nothing saved leaves nothing; one that belongs to an account is left alone', async () => {
+    expect((await call(`/v1/progress/${CODE}`, { method: 'DELETE' })).status).toBe(204);
+    expect(store.size).toBe(0);
+    store.set(CODE, '{"retired":true}');
+    expect((await call(`/v1/progress/${CODE}`, { method: 'DELETE' })).status).toBe(410);
+    expect(store.get(CODE)).toBe('{"retired":true}');
+  });
+
+  test('a save Cloudflare refuses gets an answer the app can read', async () => {
+    env.PROGRESS.put = async () => {
+      throw new Error('KV put() limit exceeded for the day.');
+    };
+    const res = await put();
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: 'busy' });
+    expect(res.headers.get('access-control-allow-origin')).toBe(APP);
+  });
+
+  test('the app may ask for a delete', async () => {
+    const res = await call(`/v1/progress/${CODE}`, { method: 'OPTIONS' });
+    expect(res.headers.get('access-control-allow-methods')).toContain('DELETE');
   });
 
   test("the app's own pages may call it; other sites get no permission", async () => {

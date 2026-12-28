@@ -9,7 +9,7 @@ repeated guesses; no email or phone recovery for now. Builds on the progress cod
 ## Why
 
 A familiar way back in: a name and a password, like Duolingo, for the learner and for the family and
-friends the owner shows Lamma to. The progress code stays for anyone who doesn't want an account.
+others who try Lamma. The progress code stays for anyone who doesn't want an account.
 
 ## Goals, non-goals, anti-goals
 
@@ -122,3 +122,11 @@ friends the owner shows Lamma to. The progress code stays for anyone who doesn't
 
 The exact common-password list, where the screens sit in the router, how the QR is drawn (a small
 QR library needs the owner's OK to download), and the wording of the small print.
+
+## Added for the first outside testers (27 Dec 2026)
+
+- **Sign-up is all or nothing.** The progress is saved first; if any step fails, the earlier ones are undone and the
+  answer is 503 `busy`. Every other failure inside the server also answers 503, which the app words as "try again later".
+- **A daily tidy** (`[triggers]` in `worker/wrangler.toml`) deletes guess counts by internet address after a day, by
+  username after 30 quiet days, and sign-ins unused for a year.
+- **Deleting an account** leaves the progress on the phone only. Saving online stays off until it is turned on in Settings.

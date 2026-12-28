@@ -13,9 +13,13 @@ const earlier = (a: Day, b: Day) => (a <= b ? a : b);
 
 /**
  * Two copies of the same learner's progress (this phone and the online copy) made into one, losing
- * nothing either learned. This phone's settings stay.
+ * nothing either learned. This phone's settings stay. If one was reset later than the other, that one
+ * wins whole: what came before a reset is gone.
  */
 export function mergeProgress(local: Progress, remote: Progress): Progress {
+  const [here, there] = [local.resetAt ?? '', remote.resetAt ?? ''];
+  if (here > there) return local;
+  if (there > here) return { ...remote, settings: local.settings };
   return {
     ...local,
     lessonsDone: both(local.lessonsDone, remote.lessonsDone, earlier),
@@ -31,6 +35,12 @@ export function mergeProgress(local: Progress, remote: Progress): Progress {
     seen: { ...remote.seen, ...local.seen },
     flags: both<Flag>(local.flags, remote.flags, (l, r) => ({ ...r, ...l })),
   };
+}
+
+/** Two different learners' copies put together, as when signing in: a reset of one says nothing about the other. */
+export function combine(local: Progress, remote: Progress): Progress {
+  const { resetAt: _own, ...own } = local;
+  return mergeProgress(remote.resetAt ? { ...own, resetAt: remote.resetAt } : own, remote);
 }
 
 /** Loading a code on this phone: the code's progress and settings replace this phone's, except the name. */

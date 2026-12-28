@@ -42,6 +42,9 @@ export function Welcome({ codes = Boolean(SYNC_URL) }: { codes?: boolean }) {
           Already learning on another phone? Sign in or use a code
         </a>
       )}
+      <p class="welcome-small">
+        The voices are computer-made (AI). <a href="#/privacy">Privacy</a>
+      </p>
     </main>
   );
 }

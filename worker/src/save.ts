@@ -35,11 +35,10 @@ export async function readBody(request: Request): Promise<string | undefined> {
 /** What a retired progress code holds once its progress belongs to an account. */
 export const RETIRED = JSON.stringify({ retired: true });
 
-export function isRetired(saved: string): boolean {
-  try {
-    const data: unknown = JSON.parse(saved);
-    return isObject(data) && data.retired === true;
-  } catch {
-    return false;
-  }
+/** What a progress code holds once its online copy was deleted: nothing but the fact. */
+export const DELETED = JSON.stringify({ deleted: true });
+
+/** Why a code no longer answers with progress, or null while it does. */
+export function closed(saved: string): 'retired' | 'deleted' | null {
+  return saved === RETIRED ? 'retired' : saved === DELETED ? 'deleted' : null;
 }

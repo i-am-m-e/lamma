@@ -1,16 +1,17 @@
-"""Make Lamma's audio clips ahead of time, on the Mac: Gemini first, ElevenLabs when Gemini can't.
+"""Make Lamma's audio clips ahead of time, on the Mac, with Gemini.
 
     ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py              # the daily run
     ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py --redo "u1-dlg/l03 p/u2-thanks"
                                                                           # ...and queue lines that sound wrong
     ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py --dry-run    # list what would be made
     ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py --audition   # each character in both voices
+    ~/.virtualenvs/voicetut/bin/python scripts/make_audio.py --elevenlabs # let ElevenLabs stand in, by hand
 
 Each phrase and dialogue line gets two MP3s, natural (.n) and slow (.s), under
 public/audio/<clip id>.<speed>.mp3. Gemini (gemini-3.8-flash-tts) records both, its pace set by the
 prompt. If it refuses a line, or two takes of a clip fail the checks (too long, too short, a stray sound,
-or a slow take not clearly slower), ElevenLabs records both clips of that line instead, at 0.7x, but only
-when the line has no usable audio yet. A line that already has audio keeps it and waits for Gemini.
+or a slow take not clearly slower), the line waits for another night. With --elevenlabs, and only then,
+ElevenLabs records both clips of a line that has no usable audio yet, at 0.7x.
 public/audio/manifest.json remembers what each file was made from, by which engine and why, and is saved
 after every clip, so re-running only makes what is missing or changed.
 
@@ -18,10 +19,10 @@ Run once a day. Gemini is on its paid tier, capped at about 100 requests a day (
 10 on the free tier). Gemini takes, in order: lines queued with --redo (kept in the git-ignored
 .superpowers/audio-redo.txt, so flags never enter the repo), new or changed lines, then lines ElevenLabs
 made because Gemini had hit its cap, then lines whose Gemini takes failed on an earlier day (a refused
-line is not asked again). Once the cap is hit, ElevenLabs makes the remaining new or
-changed lines, keeping RESERVE characters of its monthly allowance for lines Gemini refuses; whatever is
-left keeps its current audio until the next run.
-Keys: GEMINI_API_KEY and ELEVENLABS_API_KEY, from the environment, .env, or ~/.config/lamma-voices.env.
+line is not asked again). Once the cap is hit, whatever is left keeps its current audio until the next
+run; with --elevenlabs, ElevenLabs makes the remaining new or changed lines, keeping RESERVE characters
+of its monthly allowance for lines Gemini refuses.
+Keys: GEMINI_API_KEY (and ELEVENLABS_API_KEY for --elevenlabs and --audition), from the environment, .env, or ~/.config/lamma-voices.env.
 """
 from __future__ import annotations
 
@@ -915,10 +916,8 @@ def write_report(report: Report, clips: list[Clip], path: Path) -> None:
         "",
         f"Made by `scripts/make_audio.py` ({PIPELINE}).",
         "",
-        "Gemini records every line twice, natural and slow. A line goes to ElevenLabs when Gemini refuses it,",
-        "when two takes fail the checks, or when Gemini's daily cap is reached (Gemini tries those two again later);",
-        "ElevenLabs then records both clips, the slow one at 0.7x, with an Egyptian-accent cue. Please listen",
-        "to these lines in Settings → Content check.",
+        "Gemini records every line twice, natural and slow. A line it can't make waits for another night.",
+        "ElevenLabs is off; any lines it made earlier are listed until Gemini has remade them.",
         "",
         "## Lines made by ElevenLabs",
         "",
@@ -953,11 +952,16 @@ def write_report(report: Report, clips: list[Clip], path: Path) -> None:
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def _no_elevenlabs(clip: Clip, pace: Pace) -> tuple[np.ndarray, int]:
+    raise RuntimeError("ElevenLabs is off; run with --elevenlabs to use it")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true", help="list the clips without making any")
     parser.add_argument("--audition", action="store_true", help="each character in both voices, into .superpowers/audition/")
     parser.add_argument("--redo", metavar="TEXT", help="clip ids, or notes pasted from the app's checking mode, to remake")
+    parser.add_argument("--elevenlabs", action="store_true", help="let ElevenLabs make lines Gemini can't; off unless asked for")
     args = parser.parse_args()
     content_dir, out_dir = ROOT / "content", ROOT / "public" / "audio"
     clips = plan_clips(content_dir)
@@ -967,8 +971,10 @@ def main() -> int:
             print(f"{clip.clip_id}\t{clip.voice}\t{clip.fallback}\t{clip.text}")
         return 0
 
-    keys = load_keys(["GEMINI_API_KEY", "ELEVENLABS_API_KEY"])
-    gemini, eleven = gemini_voice(keys["GEMINI_API_KEY"]), elevenlabs_voice(keys["ELEVENLABS_API_KEY"])
+    with_eleven = args.elevenlabs or args.audition
+    keys = load_keys(["GEMINI_API_KEY"] + (["ELEVENLABS_API_KEY"] if with_eleven else []))
+    gemini = gemini_voice(keys["GEMINI_API_KEY"])
+    eleven = elevenlabs_voice(keys["ELEVENLABS_API_KEY"]) if with_eleven else _no_elevenlabs
     log = lambda m: print(m, flush=True)  # noqa: E731
 
     if args.audition:
@@ -983,14 +989,17 @@ def main() -> int:
         redo = list(dict.fromkeys(redo + added))
         queue_path.parent.mkdir(parents=True, exist_ok=True)
         queue_path.write_text("\n".join(redo) + "\n", encoding="utf-8")
-    try:
-        budget = eleven_chars_left(keys["ELEVENLABS_API_KEY"])
-    except RuntimeError as e:
-        print(f"ElevenLabs balance unknown ({e}); not using ElevenLabs this run")
-        budget = 0
+    budget = 0  # no ElevenLabs characters to spend: a line Gemini can't make waits
+    if args.elevenlabs:
+        try:
+            budget = eleven_chars_left(keys["ELEVENLABS_API_KEY"])
+        except RuntimeError as e:
+            print(f"ElevenLabs balance unknown ({e}); not using ElevenLabs this run")
 
     takes_dir = ROOT / ".superpowers" / "audio-takes"  # git-ignored: takes Gemini was paid for
     report = run(content_dir, out_dir, gemini, eleven, log=log, budget=budget, redo=redo, takes_dir=takes_dir)
+    if not args.elevenlabs:
+        report.eleven_left = None  # not asked
     if report.redo_left:
         queue_path.write_text("\n".join(report.redo_left) + "\n", encoding="utf-8")
     elif queue_path.exists():

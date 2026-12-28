@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { isCode, normalizeCode } from '../sync/code';
-import type { Sync, SyncState, UseCodeResult } from '../sync/sync';
+import type { DeleteCopyResult, Sync, SyncState, UseCodeResult } from '../sync/sync';
 
 type Message = { kind: 'ok' | 'error'; text: string } | null;
 
@@ -13,13 +13,18 @@ const RESULT: Record<UseCodeResult, Message> = {
   retired: { kind: 'error', text: "That code's progress now belongs to an account. Sign in to use it." },
 };
 
+const NOT_DELETED: Record<Exclude<DeleteCopyResult, 'deleted'>, string> = {
+  busy: "It couldn't be deleted right now. Please try again later.",
+  offline: "Couldn't reach the internet. Try again when you're connected.",
+};
+
 function when(iso: string): string {
   return new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 function savedLine(state: SyncState): string {
   if (state.status === 'saved' && state.savedAt) return `Saved online ${when(state.savedAt)}.`;
-  if (state.status === 'offline') return "Not saved online yet. It saves when you're connected.";
+  if (state.status === 'offline') return "Not saved online yet. It's safe on this phone, and Lamma will try again.";
   return 'Saving online…';
 }
 
@@ -74,6 +79,93 @@ function SignedIn({ state, signOut }: { state: SyncState; signOut: () => Promise
   );
 }
 
+/** Its online copy was deleted: the progress is only here until she turns saving back on. */
+function Stopped({ sync }: { sync: Sync }) {
+  const [busy, setBusy] = useState(false);
+
+  async function resume() {
+    setBusy(true);
+    await sync.resume();
+    setBusy(false);
+  }
+
+  return (
+    <div class="progress-code">
+      <p role="status">Saving online is off. Your progress is only on this phone.</p>
+      <button type="button" class="btn quiet" disabled={busy} onClick={resume}>
+        Save online again
+      </button>
+      <AccountLinks />
+    </div>
+  );
+}
+
+function AccountLinks({ make = true }: { make?: boolean }) {
+  return (
+    <div class="account-links">
+      {make && (
+        <a class="btn" href="#/account/new">
+          Make an account
+        </a>
+      )}
+      <a class="btn" href="#/account/signin">
+        Sign in
+      </a>
+    </div>
+  );
+}
+
+/** Deletes the online copy, after a confirm. Done, the whole part changes to Stopped. */
+function DeleteCopy({ sync, code }: { sync: Sync; code: string }) {
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function confirm() {
+    setBusy(true);
+    const r = await sync.deleteCopy();
+    setBusy(false);
+    if (r === 'deleted') return;
+    setConfirming(false);
+    setError(NOT_DELETED[r]);
+  }
+
+  if (confirming)
+    return (
+      <div class="confirm" role="group" aria-label="Confirm deleting the online copy">
+        <p>
+          Delete the copy of your progress saved online? Your progress stays on this phone, but <strong>{code}</strong> stops
+          working, so other phones can't load it. It can't be undone.
+        </p>
+        <button type="button" class="btn danger" disabled={busy} onClick={confirm}>
+          Delete it
+        </button>
+        <button type="button" class="btn quiet" onClick={() => setConfirming(false)}>
+          Keep it
+        </button>
+      </div>
+    );
+  return (
+    <>
+      <button
+        type="button"
+        class="delete-account"
+        onClick={() => {
+          setError('');
+          setConfirming(true);
+        }}
+      >
+        Delete my online copy
+      </button>
+      {error && (
+        <p class="msg error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}
+
 /**
  * Your progress, online: signed in, the account; otherwise the progress code with Copy, a way to load
  * another phone's code, and the way to make an account or sign in.
@@ -92,6 +184,7 @@ export function ProgressCode({ sync, signOut }: { sync: Sync; signOut: () => Pro
     setState(sync.state());
     return sync.subscribe(() => setState(sync.state()));
   }, [sync]);
+  if (state.status === 'stopped') return <Stopped sync={sync} />;
   if (state.status === 'off' || (!state.code && !state.username)) return null;
   if (state.username) return <SignedIn state={state} signOut={signOut} />;
   const retired = state.status === 'retired';
@@ -140,16 +233,7 @@ export function ProgressCode({ sync, signOut }: { sync: Sync; signOut: () => Pro
       ) : (
         <small>{savedLine(state)}</small>
       )}
-      <div class="account-links">
-        {!retired && (
-          <a class="btn" href="#/account/new">
-            Make an account
-          </a>
-        )}
-        <a class="btn" href="#/account/signin">
-          Sign in
-        </a>
-      </div>
+      <AccountLinks make={!retired} />
 
       {!entering ? (
         <button type="button" class="btn quiet" onClick={() => setEntering(true)}>
@@ -200,6 +284,7 @@ export function ProgressCode({ sync, signOut }: { sync: Sync; signOut: () => Pro
           {message.text}
         </p>
       )}
+      {!retired && <DeleteCopy sync={sync} code={state.code} />}
     </div>
   );
 }

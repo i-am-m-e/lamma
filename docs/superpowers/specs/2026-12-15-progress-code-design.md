@@ -5,7 +5,7 @@ Approved by the owner in chat, 15 Dec 2026 ("The Cloudflare option sounds like a
 ## Why
 
 Like Duolingo: a learner opens Lamma and carries on where she left off, on any phone, with no
-account or password. The owner will also show Lamma to family and friends, and none of them should
+account or password. More people will be shown Lamma, and none of them should
 have to start over.
 
 Today progress is saved on the device after every change (localStorage). It is lost when the
@@ -70,3 +70,12 @@ visit, and it never reaches a second device.
 ## Left to the builder
 
 Exact copy beyond the lines above, the word list, the delay before sending, layout of the section.
+
+## Added for the first outside testers (27 Dec 2026)
+
+- **Delete my online copy** (Settings): `DELETE /v1/progress/<code>` empties the copy and leaves only a marker, so the code
+  answers 410 `deleted` and another phone can't bring it back. Phones on that code keep their progress and stop saving
+  online until it is turned on again, under a new code.
+- **Reset progress** now records when it happened (`resetAt`). In a merge, the copy reset later wins whole, so what was
+  erased doesn't come back from the online copy. Signing in never uses this: two learners' copies are combined.
+- The privacy note (`#/privacy`) says all of this in plain words. Change it whenever this changes.

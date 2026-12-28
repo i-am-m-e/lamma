@@ -2,7 +2,7 @@
  * The phone's account actions, over the live store. Each keeps sync in step: sign-up hands the
  * phone's progress and code to the new account; sign-in (and a password reset, which signs in)
  * saves the phone's own progress under its code before loading the account's; sign-out keeps the
- * progress on the phone under a new code, and so does deleting the account.
+ * progress on the phone under a new code; deleting the account keeps it on the phone only.
  */
 import { sync } from '../sync';
 import { SYNC_URL } from '../sync/config';

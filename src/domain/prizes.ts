@@ -49,9 +49,7 @@ export const TEA_LINE: PrizeLine = { ar: 'شاي بالنعناع؟', tr: 'shai 
 export const PLATE_LINE: PrizeLine = { ar: 'فطار ملوك', tr: 'fetar molook', en: 'A breakfast for kings' };
 
 /**
- * The sufra: one dish per finished unit, in unit order, each with the Masri line her partner chose
- * (17 Dec). Units 1 to 6 are the design note's order; he settled 7 to 10 as they stand. Units 11 and
- * 12 are first drafts, waiting for his check.
+ * The sufra: one dish per finished unit, in unit order, each with its own Masri line.
  */
 export const DISHES: Prize[] = [
   prize('dish', 'koshari', 'Koshari', 'كشري', ['أهلاً بيكي على السفرة!', 'ahlan beeki 3ala es-sofra!', 'Welcome to the table!'], "Rice, lentils and pasta under tomato sauce and crispy onions: Cairo's favourite street food."),
@@ -81,7 +79,7 @@ const POSTCARD_FOR: Record<string, Prize> = {
 export const POSTCARDS: Prize[] = Object.values(POSTCARD_FOR);
 
 
-/** Drinks for the other achievements (kept from design 6.10; the note has none), with her partner's lines. */
+/** Drinks for the other achievements (kept from design 6.10; the note has none), with their own lines. */
 const DRINKS: Record<string, Prize> = {
   month: prize('drink', 'ahwa', 'Ahwa', 'قهوة', ['قهوة مظبوط؟', '2ahwa mazboot?', 'Coffee, just right? (medium sugar)']),
   'strong-50': prize('drink', 'karkadeh', 'Karkadeh', 'كركديه', ['كركديه ساقع يرد الروح!', 'karkadeh sa2e3 yerodd er-roo7!', 'Cold hibiscus, so refreshing!']),

@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { Day } from '../domain/dates';
-import { defaultProgress, exportProgress, importProgress, type Progress, type Settings as S } from '../domain/progress';
+import { exportProgress, importProgress, resetProgress, type Progress, type Settings as S } from '../domain/progress';
 import { phoneAccount } from '../account';
 import { sync as phoneSync } from '../sync';
 import type { Sync } from '../sync/sync';
@@ -67,14 +67,15 @@ export function Settings({ progress, update, today, sync = phoneSync, signOut = 
     if ('error' in result) {
       setMessage({ kind: 'error', text: `${result.error} Your progress is unchanged.` });
     } else {
-      update(() => result);
+      // A backup is older than a reset made since: carry the reset's time over, or the next save would undo it.
+      update((p) => (p.resetAt ? { ...result, resetAt: p.resetAt } : result));
       setMessage({ kind: 'ok', text: 'Progress restored from the backup.' });
     }
     input.value = '';
   }
 
   function erase() {
-    update((p) => ({ ...defaultProgress(), settings: p.settings }));
+    update((p) => resetProgress(p, new Date().toISOString()));
     clearPlace(storage()); // no half-done lesson carries on after a reset
     setConfirming(false);
     setMessage({ kind: 'ok', text: 'Progress erased. Your settings are kept.' });
@@ -187,6 +188,14 @@ export function Settings({ progress, update, today, sync = phoneSync, signOut = 
             Reset progress…
           </button>
         )}
+      </section>
+
+      <section class="field">
+        <h2>About Lamma</h2>
+        <small>The voices are computer-made (AI), so a word may sound a little off now and then.</small>
+        <a class="btn quiet" href="#/privacy">
+          Privacy
+        </a>
       </section>
 
       {s.checking && (

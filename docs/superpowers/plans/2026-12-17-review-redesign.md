@@ -6,7 +6,7 @@
 
 **Architecture:** A pure FSRS-6 module (`src/domain/fsrs.ts`) feeds the card model (`src/domain/srs.ts`), which keeps the old `box`/`due` fields in step so old app copies and the sync server keep working. A new `src/practice/today.ts` picks today's list; the review screen runs it in rounds. Game rules (XP, glass, levels, badges) stay in `src/domain/`.
 
-**Tech Stack:** Preact + TypeScript + Vite, Vitest (jsdom), `npm test` (TZ=America/Edmonton).
+**Tech Stack:** Preact + TypeScript + Vite, Vitest (jsdom), `npm test` (TZ=America/New_York).
 
 **Spec:** `docs/superpowers/specs/2026-12-17-review-redesign-design.md`
 
@@ -134,7 +134,7 @@
 
 **Files:** Modify `src/domain/game.ts`, `src/domain/game.test.ts`; create `src/domain/badges.ts`, `src/domain/badges.test.ts`, `src/ui/Badges.tsx`; modify `src/ui/Home.tsx` (level line opens the sheet), Review/Lesson/Dialogue finish (award)
 
-**Produces:** LEVELS extended to about 10,000 XP (titles in the same style; Arabic flagged for her partner). `BADGES` list; `earnedBadges(p, today, events: { perfectRound?: boolean; cleared?: number; daysAway?: number }): string[]` (new ids only); `awardBadges(p, today, events): { p: Progress; fresh: string[] }`. Badges: `week`, `month` (streak 7/30), `strong-50/150/300`, `unit-{n}-strong`, `perfect-round`, `welcome-back` (cleared ≥ 50 after ≥ 3 days with no XP). New badges show on the break screen and lesson summary; the sheet lists all, earned with their day.
+**Produces:** LEVELS extended to about 10,000 XP (titles in the same style; Arabic flagged for the owner). `BADGES` list; `earnedBadges(p, today, events: { perfectRound?: boolean; cleared?: number; daysAway?: number }): string[]` (new ids only); `awardBadges(p, today, events): { p: Progress; fresh: string[] }`. Badges: `week`, `month` (streak 7/30), `strong-50/150/300`, `unit-{n}-strong`, `perfect-round`, `welcome-back` (cleared ≥ 50 after ≥ 3 days with no XP). New badges show on the break screen and lesson summary; the sheet lists all, earned with their day.
 
 - [ ] Tests: each badge condition; never awarded twice; existing level never drops for existing XP.
 - [ ] Commit.

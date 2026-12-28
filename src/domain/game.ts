@@ -34,7 +34,7 @@ export const LEVELS: { xp: number; title: string; titleAr: string }[] = [
   { xp: 1700, title: 'Sitt el-kol', titleAr: 'ست الكل' },
   { xp: 2300, title: 'Ostaza', titleAr: 'أستاذة' },
   { xp: 3000, title: 'True Egyptian', titleAr: 'مصرية أصيلة' },
-  // Past Unit 2, about a level a fortnight at her pace. Titles to be checked by her partner.
+  // Past Unit 2, about a level a fortnight.
   { xp: 3700, title: 'Nour el-beit', titleAr: 'نور البيت' },
   { xp: 4500, title: 'Sweet talker', titleAr: 'لسانها حلو' },
   { xp: 5400, title: "The family's pride", titleAr: 'فخر العيلة' },

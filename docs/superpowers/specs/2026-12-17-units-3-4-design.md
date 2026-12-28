@@ -1,6 +1,6 @@
 # Units 3–4: Numbers, and At the table (draft for approval)
 
-Status: **built (2026-12-18) on Claude's calls, after her partner said to keep building.** `content/units/u3.yaml` and `u4.yaml` exist. Every Masri line is still a first draft for his check, and the units go live only once their Gemini audio exists (after the remaining ElevenLabs stand-ins are remade).
+Status: **built (2026-12-18) on Claude's calls, after the owner said to keep building.** `content/units/u3.yaml` and `u4.yaml` exist. Every Masri line is still a first draft for the owner to check, and the units go live only once their Gemini audio exists (after the remaining ElevenLabs stand-ins are remade).
 
 Calls made while building, where section 7's questions were still open:
 - Approach 1 (numbers first). One to ten stays, as two lessons.
@@ -14,8 +14,7 @@ Calls made while building, where section 7's questions were still open:
 The review redesign (2026-12-17) said "Units 3–4 as the first wave of new units (a separate design),
 on the paid Gemini voices". This is that design.
 
-She studies 15–30 minutes a day and wants to talk with the family. Units 1–2 gave her greetings and
-the family (about 80 phrases). Units 3–4 take her to about 160, with two things she meets at every
+Units 1–2 gave the learner greetings and the family (about 80 phrases). Units 3–4 take her to about 160, with two things she meets at every
 visit: numbers (ages, prices, the time, days) and the table (being fed, saying she's full, praising
 the cook).
 
@@ -30,25 +29,25 @@ They also put the next two dishes on her sufra. The design note's dish order is 
 - **Non-goals:** no new question kinds in this wave (fill-the-gap and listen-and-build stay for
   later). No changes to the review, the prizes or the screens.
 - **Anti-goals:** a unit that reads like a textbook drill. Numbers come with the questions people
-  actually ask her ("how old is Farida?", "how much was it?"), not as a counting list alone. Never
-  any real family names: only the made-up cast.
+  actually ask her ("how old is Farida?", "how much was it?"), not as a counting list alone. Only the
+  made-up cast.
 
 ## 3. Approaches
 
 1. **Follow the 1.0 outline as written (recommended).** Unit 3 is "Numbers past 10" and Unit 4 is
    "At the table". These were agreed in the 1.0 design (section 7.3), and the dish order already
    matches.
-2. **At the table first.** If a family meal is coming soon, the table phrases help sooner. It costs
+2. **At the table first.** The table phrases may be useful sooner. It costs
    nothing in the app: units are all open, and dishes follow the unit number.
 3. **Spread numbers through later units.** Less drill, but numbers need focused practice first, and
    the later units (plans, past tense) lean on them.
 
-My call is approach 1, unless a visit is coming. Then approach 2 is a one-line swap.
+My call is approach 1. Approach 2 is a one-line swap.
 
 ## 4. Unit 3: Numbers past 10 (الأرقام)
 
-Units 1–2 never teach one to ten, so Unit 3 opens with them as a quick warm-up (question 1 for her
-partner below).
+Units 1–2 never teach one to ten, so Unit 3 opens with them as a quick warm-up (question 1 for the
+owner below).
 
 | Lesson | Phrases (draft) |
 |---|---|
@@ -91,22 +90,22 @@ and gets bel-hana wel-shefa back, then the chat ends on tea with mint. About 14 
 1. Write `content/units/u3.yaml` and `u4.yaml` in Units 1–2's style: block YAML, a vowel mark
    wherever the woman's and man's forms are otherwise spelled alike, and a usage note where it
    helps.
-2. Her partner checks the Masri on a branch build (the same Content check as Units 1–2). Fixes go
+2. The owner checks the Masri on a branch build (the same Content check as Units 1–2). Fixes go
    in.
 3. Audio comes from the daily job on the paid Gemini voices. That is one request per phrase or chat
    line, with slow clips stretched locally: about 85 phrases + 26 lines ≈ 110 requests. At the 100
    a day cap, that is two days of the job. The cost is measured on the first run and reported.
 4. Release after the review redesign is live, so review is ready for the bigger pile.
 
-## 7. Questions for her partner
+## 7. Questions for the owner
 
-1. Does she already know one to ten? If so, Unit 3 drops its first lesson.
-2. Approach 1 (numbers first), or approach 2 (table first, if a visit is coming)?
+1. Can the learner be expected to know one to ten? If so, Unit 3 drops its first lesson.
+2. Approach 1 (numbers first), or approach 2 (table first)?
 3. The Masri in sections 4–5: the spelling of 3andek / 3andik, gneh vs geneih, rozz vs roz, and
    ma3la2a for "spoonful". These are drafts.
 4. Chats: Dina at the market, and Khalto Samia's molokhia. Different people or places?
 
-## 8. Claude's calls (her partner can overrule)
+## 8. Claude's calls (the owner can overrule)
 
 - Units 3–4 keep the 1.0 outline's topics and the design note's dish order.
 - About 40 phrases a unit, like Units 1–2.
@@ -114,8 +113,8 @@ and gets bel-hana wel-shefa back, then the chat ends on tea with mint. About 14 
 
 ## 9. Units 5–6 (built 2026-12-18, on the 1.0 outline)
 
-Her partner said to keep building while the audio runs, so Units 5–6 follow the 1.0 design's section
-7.3 with no separate draft. Every Masri line is a first draft for his check.
+The owner said to keep building while the audio runs, so Units 5–6 follow the 1.0 design's section
+7.3 with no separate draft. Every Masri line is a first draft for the owner to check.
 
 - **Unit 5, Talking with the kids** (7 lessons): come here (ta3ali / ta3ala / ta3alo), well done
   (shatra / shater / shatreen), what do you want, your turn, careful (khalli balek), where are you,
@@ -125,7 +124,7 @@ Her partner said to keep building while the audio runs, so Units 5–6 follow th
   with Salma". Dish: basbousa.
 
 Calls made while building:
-- The kids call the learner "tant" (Auntie). If the family uses another word, it is one line to change.
+- The kids call the learner "tant" (Auntie). Another word is one line to change.
 - The football goal is gon (جون), as Egyptian commentators say it.
 - "Arabic" is allowed in the names check, like the day names.
 - Audio: Units 3–6 add 180 lines (about 360 Gemini requests), about four nights after the stand-ins.

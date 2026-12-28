@@ -6,8 +6,11 @@ import type { Progress } from '../domain/progress';
 import { checkUsername, passwordKey, ROUNDS } from './keys';
 import { nameAllowed } from './names';
 
-/** name: the username has a swear word in it. signed-out: the store no longer takes the sign-in token. */
-export type AccountError = 'taken' | 'name' | 'wrong' | 'wait' | 'offline' | 'invalid' | 'totp' | 'signed-out';
+/**
+ * name: the username has a swear word in it. signed-out: the store no longer takes the sign-in token.
+ * busy: the store answered, but can't do it now.
+ */
+export type AccountError = 'taken' | 'name' | 'wrong' | 'wait' | 'offline' | 'busy' | 'invalid' | 'totp' | 'signed-out';
 export type Failure = { ok: false; error: AccountError; waitS?: number };
 export type Signed = { ok: true; username: string; token: string; recoveryCode?: string };
 export type Deleted = { ok: true };
@@ -94,7 +97,7 @@ function failure(status: number, body: Record<string, unknown>): Failure {
     case 400:
       return { ok: false, error: body.error === 'totp' || body.error === 'name' ? body.error : 'invalid' };
     default:
-      return { ok: false, error: 'offline' };
+      return { ok: false, error: status >= 500 ? 'busy' : 'offline' };
   }
 }
 

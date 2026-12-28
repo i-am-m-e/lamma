@@ -152,7 +152,7 @@ export function Practice({ questions, encore, onFinish, onQuit, before = 0, plac
   );
 }
 
-/** Right-answer heads, taking turns so it isn't Tamam every time (her partner's ask). */
+/** Right-answer heads, taking turns so it isn't Tamam every time. */
 const PRAISE = ["Tamam! That's it.", "Kwayes! That's right."];
 export const praise = (n: number): string => PRAISE[(Math.max(1, n) - 1) % PRAISE.length];
 

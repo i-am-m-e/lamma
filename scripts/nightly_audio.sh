@@ -72,8 +72,7 @@ if [ -z "$totals" ]; then
 else
   waiting="Still waiting: $(total waiting) new lines, $(total 'redos left') redos. ElevenLabs lines in the app: $standins."
   left=$(total 'characters used [0-9]+, left')
-  [ "$left" = None ] && left=unknown
-  left="ElevenLabs characters left: $left."
+  if [ "$left" = None ]; then left="ElevenLabs is off."; else left="ElevenLabs characters left: $left."; fi
   if grep -q '^Gemini stopped: .*requests per day' "$out"; then
     stopped="How it stopped: reached Gemini's daily limit, which is normal."
   elif grep -q '^Gemini stopped: ' "$out"; then

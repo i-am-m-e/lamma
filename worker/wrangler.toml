@@ -3,6 +3,10 @@ name = "lamma-sync"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
+# Once a day, delete old guess counts and long-unused sign-ins (see tidy in src/limits.ts). UTC.
+[triggers]
+crons = ["23 9 * * *"]
+
 # Filled in by `npx wrangler kv namespace create PROGRESS` (the id is not a secret).
 [[kv_namespaces]]
 binding = "PROGRESS"

@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { addDays, daysBetween, localDay, weekKey } from './dates';
 
-test('tests run in Mountain Time (npm test sets TZ)', () => {
-  expect(process.env.TZ).toBe('America/Edmonton');
+test('tests run west of UTC (npm test sets TZ)', () => {
+  expect(process.env.TZ).toBe('America/New_York');
 });
 
 test('localDay uses the local calendar day, not UTC', () => {
