@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/preact';
 import { beforeAll, expect, test, vi } from 'vitest';
 import { content } from '../content';
+import { recorded } from '../audio/recorded';
 import { defaultProgress, type Progress } from '../domain/progress';
 import { FazzouraLink, FazzouraScreen } from './Fazzoura';
 import { renderWithApp } from './testing';
@@ -30,6 +31,23 @@ test('a guess shows the answer, the story and a line to say, and keeps it with t
   expect(more.getAttribute('href')).toBe(first.source.url);
   expect(more.getAttribute('target')).toBe('_blank');
   expect(more.getAttribute('rel')).toBe('noopener noreferrer');
+});
+
+test('the line to say has play buttons once it is recorded, and none before', () => {
+  const before = new Set(recorded);
+  try {
+    recorded.clear();
+    const { unmount } = show(<FazzouraScreen today />, { fazzouras: { [first.id]: TODAY } });
+    expect(screen.queryByRole('button', { name: /^Play/ })).toBeNull();
+    unmount();
+    recorded.add(`f/${first.id}`);
+    show(<FazzouraScreen today />, { fazzouras: { [first.id]: TODAY } });
+    expect(screen.getByRole('button', { name: `Play ${first.say.tr}` })).toBeTruthy();
+    expect(screen.getByRole('button', { name: `Play ${first.say.tr} slowly` })).toBeTruthy();
+  } finally {
+    recorded.clear();
+    before.forEach((id) => recorded.add(id));
+  }
 });
 
 test('a wrong guess is gentle, still opens it, and counts nothing', () => {

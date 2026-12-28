@@ -771,6 +771,18 @@ def test_eleven_chars_left_reads_the_subscription():
     assert "bad key" in str(e.value) and KEY not in str(e.value)
 
 
+def test_fazzoura_lines_are_recorded_after_redos_and_before_the_units(content, tmp_path):
+    (content / "fazzouras.yaml").write_text(
+        "- { id: koshari, ask: Q, say: { ar: نفسي في كشري!, tr: x, en: y, to: any } }\n", encoding="utf-8"
+    )
+    clip = plan_clips(content)[0]
+    assert (clip.clip_id, clip.text, clip.voice) == ("f/koshari", "نفسي في كشري!", plan_clips(content)[1].voice)
+    gemini, out = FakeEngine(), tmp_path / "audio"
+    run(content, out, gemini, FakeEngine(), log=quiet, budget=0, redo=["p/u1-b"])
+    assert list(dict.fromkeys(c[0] for c in gemini.calls)) == ["p/u1-b", "f/koshari", "p/u1-a", "d/u1-dlg/l01"]
+    assert (out / "f" / "koshari.n.mp3").exists() and (out / "f" / "koshari.s.mp3").exists()
+
+
 def test_redo_ids_come_from_ids_or_pasted_notes(content):
     clips = plan_clips(content)
     notes = "Flagged:\nu1-dlg/l01 wrong accent\np/u1-a, and u1-b too. u1-ab is not a line."

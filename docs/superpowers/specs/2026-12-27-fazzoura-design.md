@@ -15,3 +15,5 @@ shown with the answer as a "Learn more" link, and a claim that sources disagree 
 remembering to open); a daily riddle (chosen by the owner, 27 Dec 2026). The collection could become a quiz later.
 
 **Not yet:** sound for the lines to try. They get recorded once the wording is approved.
+
+Sound: `scripts/make_audio.py` records each `say` line as `f/<id>`, before the units. The play buttons show once a line is recorded.
