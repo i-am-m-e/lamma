@@ -2542,6 +2542,26 @@ main.check {
   outline: none;
 }
 
+.type-box::placeholder {
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 17px;
+  opacity: 1;
+}
+
+/* The way on without an Arabic keyboard */
+.type-out {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+}
+
 .type-keyboard {
   margin: 10px 0 0;
   color: var(--muted);

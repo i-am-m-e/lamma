@@ -11,12 +11,14 @@ interface Props {
   q: Extract<Q, { kind: 'type' }>;
   answered: boolean;
   onAnswer: (correct: boolean) => void;
+  /** The way on without an Arabic keyboard. */
+  onTapInstead?: () => void;
 }
 
 const LATIN = /[A-Za-z]/;
 
 /** Type the phrase on the Arabic keyboard: copying it, or from memory (the English and the audio). */
-export function TypeIt({ q, answered, onAnswer }: Props) {
+export function TypeIt({ q, answered, onAnswer, onTapInstead }: Props) {
   const { content } = useApp();
   const p = content.phrases[q.phraseId];
   const [speed, setSpeed] = useSpeed();
@@ -75,6 +77,7 @@ export function TypeIt({ q, answered, onAnswer }: Props) {
           lang="ar"
           dir="rtl"
           aria-label="Your answer in Arabic"
+          placeholder="Tap here to type"
           value={text}
           readOnly={answered || result !== null}
           autocomplete="off"
@@ -89,6 +92,11 @@ export function TypeIt({ q, answered, onAnswer }: Props) {
           That's the English keyboard. Switch to Arabic with the globe key. (No Arabic keyboard yet? Add one in your
           iPhone's Settings → General → Keyboard.)
         </p>
+      )}
+      {onTapInstead && !answered && !result && (
+        <button type="button" class="text-link type-out" onClick={onTapInstead}>
+          Can't type Arabic now? Tap instead
+        </button>
       )}
       {result && <RedPen result={result} target={target} />}
       {!answered && !result && (

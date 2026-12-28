@@ -120,3 +120,20 @@ test('an encore is asked once at the end and never changes the first try', () =>
   expect(s.done()).toBe(true);
   expect(s.firstTry()).toEqual({ a: true, b: true });
 });
+
+test('swapping questions keeps their order, their comebacks and the grading', () => {
+  const s = new Session([read('a'), read('b'), read('c')]);
+  s.answer(false); // a comes back at the end
+  s.swap((q) => (q.kind === 'read' && q.phraseId !== 'c' ? { ...q, kind: 'listen' } : q));
+  expect(s.remaining()).toBe(3);
+  expect(s.current()).toMatchObject({ kind: 'listen', phraseId: 'b' });
+  expect(s.isRetry()).toBe(false);
+  s.answer(true);
+  expect(s.current()).toEqual(read('c'));
+  s.answer(true);
+  expect(s.current()).toMatchObject({ kind: 'listen', phraseId: 'a' });
+  expect(s.isRetry()).toBe(true);
+  s.answer(true);
+  expect(s.done()).toBe(true);
+  expect(s.firstTry()).toEqual({ a: false, b: true, c: true });
+});

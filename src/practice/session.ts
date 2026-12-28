@@ -95,6 +95,15 @@ export class Session {
     }
   }
 
+  /** Change questions still to come; each keeps its turn, and whether it's a comeback. */
+  swap(change: (q: Q) => Q): void {
+    this.queue = this.queue.map((q) => {
+      const next = change(q);
+      if (next !== q && this.retries.has(q)) this.retries.add(next);
+      return next;
+    });
+  }
+
   done(): boolean {
     return this.queue.length === 0;
   }
