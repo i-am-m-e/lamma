@@ -3,7 +3,7 @@
 # In a question the first option is the right one; the app shuffles them. `about` quotes a message or a word from it.
 # Studies of Egyptian tweets back up the joined words, dropped letters, short ع and ف, stretched letters and loose spellings:
 # arxiv.org/abs/1708.05891 (table 3) and arxiv.org/abs/1709.07484 (table 1). The other habits come from the app's owner's examples.
-# First drafts, waiting for a native check.
+# Looked over by the app's owner, 27 Dec 2026.
 
 habits:
   - { raw: حاجه, ar: حاجة, text: The dots on ة get left off. }
