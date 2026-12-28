@@ -19,4 +19,5 @@ export const content: Content = buildContent(
   files['/content/renamed.yaml'] ?? '',
   files['/content/spelling.yaml'] ?? '',
   files['/content/grammar.yaml'] ?? '',
+  files['/content/fazzouras.yaml'] ?? '',
 );

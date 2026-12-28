@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/preact';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
+import { content as live } from '../content';
 import { buildContent } from '../content/load';
 import { defaultProgress, type Progress } from '../domain/progress';
 import { savePlace } from '../practice/place';
@@ -214,3 +215,17 @@ function Live() {
   const { content, progress } = useApp();
   return <Home content={content} progress={progress} today={TODAY} />;
 }
+
+test("today's fazzoura shows on Home once she has some XP today, and goes once it's opened", () => {
+  const riddles = { ...c, fazzouras: live.fazzouras };
+  const show = (change: Partial<Progress>) =>
+    renderWithApp(<Home content={riddles} progress={withProgress(change)} today={TODAY} />, { content: riddles, progress: withProgress(change) });
+  show({});
+  expect(screen.queryByRole('link', { name: /Today's fazzoura/ })).toBeNull();
+  cleanup();
+  show({ xpByDay: { [TODAY]: 10 } });
+  expect(screen.getByRole('link', { name: /Today's fazzoura/ })).toBeTruthy();
+  cleanup();
+  show({ xpByDay: { [TODAY]: 10 }, fazzouras: { [live.fazzouras[0].id]: TODAY } });
+  expect(screen.queryByRole('link', { name: /Today's fazzoura/ })).toBeNull();
+});

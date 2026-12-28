@@ -47,6 +47,8 @@ export interface Progress {
   plates: Record<string, Day>;
   /** Spelling practice: how each pair of letters and each long vowel is going. */
   spelling: SpellScores;
+  /** Fazzouras she has opened, with the day. */
+  fazzouras: Record<string, Day>;
 }
 
 /** Lessons done before Home offers typing: her first ones never need an Arabic keyboard. */
@@ -69,6 +71,7 @@ export function defaultProgress(): Progress {
     badges: {},
     plates: {},
     spelling: {},
+    fazzouras: {},
   };
 }
 
@@ -186,6 +189,7 @@ function sanitize(raw: Record<string, unknown>): Progress {
     badges: entries(raw.badges, day),
     plates: entries(raw.plates, day),
     spelling: entries(raw.spelling, spellScore),
+    fazzouras: entries(raw.fazzouras, day),
   };
 }
 
