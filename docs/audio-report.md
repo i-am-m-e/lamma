@@ -8,49 +8,11 @@ ElevenLabs is off; any lines it made earlier are listed until Gemini has remade 
 ## Lines made by ElevenLabs
 
 - `d/u3-dlg/l07` (ElevenLabs, for now: Gemini's takes failed the checks): لأ، ده رخيص! هناخد اتنين كيلو.
-- `p/u3-talata` (ElevenLabs, for now: Gemini's takes failed the checks): تلاتة
-- `p/u9-mabrook` (ElevenLabs, for now: Gemini's takes failed the checks): مبروك!
 
 ## Waiting for a later run (old audio kept)
 
-- `f/afcon`: هنشجع مصر سوا!
-- `f/dalida`: تعرفي أغنية حلوة يا بلدي؟
-- `f/el-leila-el-kebira`: رحتي مولد قبل كده؟
-- `f/masri`: نتفرج على فيلم مصري؟
-- `f/anthem`: سمعيني النشيد!
-- `f/omm-ed-donya`: مصر أم الدنيا!
-- `p/u11-fadi`: فاضي؟
-- `p/u11-3ayza-aroo7-west-el-balad`: عايزة أروح وسط البلد
-- `p/u11-el-meshwar-bekam`: المشوار بكام؟
-- `p/u11-shaghghal-el-3addad`: شغل العداد، لو سمحت
-- `p/u11-fein-el-ma7atta`: فين المحطة؟
-- `p/u11-ganb-el-bank`: جنب البنك
-- `p/u11-fein-a2rab-saydaleyya`: فين أقرب صيدلية؟
-- `p/u11-2orayyeb-men-hena`: قريب من هنا؟
-- `p/u11-la2-be3eed-shwayya`: لأ، بعيد شوية
-- `p/u11-3ala-tool`: على طول
-- `p/u11-edkholi-yemeen`: ادخلي يمين
-- `p/u11-edkhol-yemeen`: ادخل يمين
-- `p/u11-edkholi-shemal`: ادخلي شمال
-- `p/u11-edkhol-shemal`: ادخل شمال
 - `p/u11-fi-akher-esh-share3`: في آخر الشارع
-- `p/u11-ber-ra7a`: بالراحة، لو سمحت
 - `p/u11-3ala-ganb`: على جنب، لو سمحت
-- `p/u11-hena-kwayyes`: هنا كويس
-- `p/u11-khalli-el-ba2i`: خلي الباقي عشانَك
-- `p/u11-ana-fet-taree2`: أنا في الطريق
-- `p/u11-et-taree2-za7ma`: الطريق زحمة
-- `p/u11-2oddami-3ashar-da2aye2`: قدامي عشر دقايق
-- `p/u11-ma3lesh-et2akhkhart`: معلش، اتأخرت
-- `p/u11-weselt`: وصلت!
-- `p/u11-ana-toht`: أنا تهت
-- `p/u11-eb3ateeli-el-lokeshan`: ابعتيلي اللوكيشن
-- `p/u11-eb3atli-el-lokeshan`: ابعتلي اللوكيشن
-- `p/u11-ana-mestanneyyaki`: أنا مستنياكي
-- `p/u11-ana-mestanneyyak`: أنا مستنياك
-- `p/u11-ana-ta7t`: أنا تحت
-- `p/u11-ana-2oddam-el-3emara`: أنا قدام العمارة
-- `d/u11-dlg/l01`: ألو! إنتي فين؟ كلنا مستنيينِك!
 - `d/u11-dlg/l02`: معلش يا كريم، أنا تهت!
 - `d/u11-dlg/l03`: ولا يهمِك. شايفة إيه قدامِك؟
 - `d/u11-dlg/l04`: شايفة صيدلية، جنب البنك.
@@ -109,7 +71,7 @@ ElevenLabs is off; any lines it made earlier are listed until Gemini has remade 
 
 ## Gemini stopped early
 
-Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h37m20s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
+Gemini's limit of 100 requests a day is used up; it resets in about 23.6 hours. Run the same command again later: it carries on.
 
 ## Not checked
 
