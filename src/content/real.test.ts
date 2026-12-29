@@ -60,6 +60,14 @@ describe('what is live on the site', () => {
     expect(validateContent(live, clipsOnDisk()).filter((p) => p.startsWith('missing audio'))).toEqual([]);
   });
 
+  test('Tuesday and Saturday say that the l in their slow recordings blends away', () => {
+    expect(live.phrases['u3-et-talat'].note).toBe('You\'ll hear the "l" in the slow recording. Said all together, it blends into the t: et-talat.');
+    expect(live.phrases['u3-es-sabt'].note).toBe('You\'ll hear the "l" in the slow recording. Said all together, it blends into the s: es-sabt.');
+    const el = live.grammar.find((t) => t.id === 'el')!;
+    expect(el.sections[0].text).toMatch(/slow recording.*said all together, it blends/);
+    expect(el.questions.find((q) => q.phrase === 'u3-et-talat')!.why).toMatch(/slow recording/);
+  });
+
   test('every live phrase id is listed in shipped-ids.txt', () => {
     const shipped = new Set(shippedIds());
     expect(Object.keys(live.phrases).filter((id) => !shipped.has(id))).toEqual([]);
