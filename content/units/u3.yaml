@@ -190,6 +190,7 @@ lessons:
         tr: et-talat
         en: Tuesday
         to: any
+        note: 'You''ll hear the "l" in the slow recording. Said all together, it blends into the t: et-talat.'
       - id: u3-el-arba3
         ar: الأربع
         tr: el-arba3
@@ -213,6 +214,7 @@ lessons:
         tr: es-sabt
         en: Saturday
         to: any
+        note: 'You''ll hear the "l" in the slow recording. Said all together, it blends into the s: es-sabt.'
       - id: u3-embare7
         ar: امبارح
         tr: embare7

@@ -2,28 +2,76 @@
 
 Made by `scripts/make_audio.py` (v3 gemini-3.8-flash-tts takes=2 wording=d3e10107).
 
-Gemini records every line twice, natural and slow. A line goes to ElevenLabs when Gemini refuses it,
-when two takes fail the checks, or when Gemini's daily cap is reached (Gemini tries those two again later);
-ElevenLabs then records both clips, the slow one at 0.7x, with an Egyptian-accent cue. Please listen
-to these lines in Settings → Content check.
+Gemini records every line twice, natural and slow. A line it can't make waits for another night.
+ElevenLabs is off; any lines it made earlier are listed until Gemini has remade them.
 
 ## Lines made by ElevenLabs
 
-- `d/u3-dlg/l03` (ElevenLabs, for now: Gemini's takes failed the checks): الساعة عشرة ونص. الغدا الساعة اتنين.
 - `d/u3-dlg/l07` (ElevenLabs, for now: Gemini's takes failed the checks): لأ، ده رخيص! هناخد اتنين كيلو.
-- `d/u6-dlg/l10` (ElevenLabs, for now: Gemini's takes failed the checks): أنا شفتها امبارح. كانت كويسة الحمد لله.
-- `p/u3-es-sabt` (ElevenLabs, for now: Gemini's takes failed the checks): السبت
-- `p/u3-et-talat` (ElevenLabs, for now: Gemini's takes failed the checks): التلات
-- `p/u3-talata` (ElevenLabs, for now: Gemini's takes failed the checks): تلاتة
-- `p/u9-mabrook` (ElevenLabs, for now: Gemini's takes failed the checks): مبروك!
+
+## Waiting for a later run (old audio kept)
+
+- `p/u11-fi-akher-esh-share3`: في آخر الشارع
+- `p/u11-3ala-ganb`: على جنب، لو سمحت
+- `d/u11-dlg/l02`: معلش يا كريم، أنا تهت!
+- `d/u11-dlg/l03`: ولا يهمِك. شايفة إيه قدامِك؟
+- `d/u11-dlg/l04`: شايفة صيدلية، جنب البنك.
+- `d/u11-dlg/l05`: تمام! امشي على طول، وبعدين ادخلي يمين.
+- `d/u11-dlg/l06`: يمين؟ ماشي. قريب من هنا؟
+- `d/u11-dlg/l07`: أيوه، خمس دقايق. البيت في آخر الشارع.
+- `d/u11-dlg/l08`: ابعتلي اللوكيشن، لو سمحت.
+- `d/u11-dlg/l09`: حاضر، بعته!
+- `d/u11-dlg/l10`: شكرا يا كريم! وصلت، أنا تحت!
+- `d/u11-dlg/l11`: اطلعي، الأكل جاهز!
+- `d/u11-dlg/l12`: حاضر، طالعة!
+- `p/u12-momken-asa3dek`: ممكن أساعدِك؟
+- `p/u12-momken-asa3dak`: ممكن أساعدَك؟
+- `p/u12-ya-reit`: يا ريت!
+- `p/u12-a3mel-eh`: أعمل إيه؟
+- `p/u12-2atta3i-et-tamatem`: قطعي الطماطم
+- `p/u12-2atta3-et-tamatem`: قطع الطماطم
+- `p/u12-fein-es-sekkeena`: فين السكينة؟
+- `p/u12-fed-dorg`: في الدرج
+- `p/u12-hati-el-7alla`: هاتي الحلة
+- `p/u12-hat-el-7alla`: هات الحلة
+- `p/u12-el-mal7-kheles`: الملح خلص
+- `p/u12-betet3emel-ezzay`: بتتعمل إزاي؟
+- `p/u12-feeha-eh`: فيها إيه؟
+- `p/u12-basal-w-toom`: بصل وتوم
+- `p/u12-3allemeeni`: علميني!
+- `p/u12-3allemni`: علمني!
+- `p/u12-7otti-mal7`: حطي ملح
+- `p/u12-7ott-mal7`: حط ملح
+- `p/u12-shwayya-kaman`: شوية كمان
+- `p/u12-kefaya-keda`: كفاية كده
+- `p/u12-el-7alla-sokhna`: الحلة سخنة!
+- `p/u12-doo2i`: دوقي!
+- `p/u12-doo2`: دوق!
+- `p/u12-ta3maha-7elw-awi`: طعمها حلو أوي
+- `p/u12-na2sa-mal7`: ناقصة ملح
+- `p/u12-estawet`: استوت؟
+- `p/u12-lessa-shwayya`: لسه شوية
+- `p/u12-negahhez-es-sofra`: نجهز السفرة؟
+- `p/u12-ana-elli-3amaltaha`: أنا اللي عملتها!
+- `p/u12-haghsel-el-mawa3een`: هغسل المواعين
+- `p/u12-seebeeha`: سيبيها!
+- `d/u12-dlg/l01`: تعالي يا حبيبتي! النهارده هنعمل ملوخية.
+- `d/u12-dlg/l02`: الله! ممكن أساعدِك يا تاتا؟
+- `d/u12-dlg/l03`: يا ريت! قطعي التوم.
+- `d/u12-dlg/l04`: حاضر. فين السكينة؟
+- `d/u12-dlg/l05`: في الدرج. خلي بالِك!
+- `d/u12-dlg/l06`: الملوخية بتتعمل إزاي؟ علميني!
+- `d/u12-dlg/l07`: سهلة! شوربة وتوم وكزبرة. وحطي ملح، شوية بس.
+- `d/u12-dlg/l08`: كفاية كده؟
+- `d/u12-dlg/l09`: أيوه، تمام. دوقي!
+- `d/u12-dlg/l10`: طعمها حلو أوي! بس ناقصة ملح.
+- `d/u12-dlg/l11`: شاطرة! يلا نجهز السفرة.
+- `d/u12-dlg/l12`: حاضر! وأنا هغسل المواعين.
+- `d/u12-dlg/l13`: لأ يا حبيبتي، سيبيها! إنتي ضيفة!
 
 ## Gemini stopped early
 
-Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h38m44s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
-
-## ElevenLabs characters
-
-0 used this run; 691 left this month.
+Gemini's limit of 100 requests a day is used up; it resets in about 23.6 hours. Run the same command again later: it carries on.
 
 ## Not checked
 
