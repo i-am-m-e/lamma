@@ -15,6 +15,7 @@ export function Build({ q, answered, onAnswer }: Props) {
   const [picked, setPicked] = useState<number[]>([]);
   const words = picked.map((i) => q.tiles[i]);
   const latin = progress.settings.helper === 'always';
+  const right = answered && checkBuild(q, words);
   // The Arabic is the tile's name; the Latin letters under it are a visual aid only.
   const face = (i: number) => (
     <>
@@ -31,7 +32,7 @@ export function Build({ q, answered, onAnswer }: Props) {
     <section class="q">
       <h2 class="q-ask">Build it in Arabic</h2>
       <p class="en big">{content.phrases[q.phraseId].en}</p>
-      <div class="build-answer" role="group" aria-label="Your sentence" dir="rtl" lang="ar">
+      <div class={right ? 'build-answer right' : 'build-answer'} role="group" aria-label="Your sentence" dir="rtl" lang="ar">
         {picked.map((tileIndex, k) => (
           <button
             type="button"

@@ -83,3 +83,27 @@ test('a new dish lands on the table with one soft ring', () => {
 test('nothing loops except the bars of a clip that is playing and the dots of someone typing', () => {
   expect(rules.filter(([, body]) => /infinite/.test(body)).map(([sel]) => sel)).toEqual(['.bars i', '.dots i']);
 });
+
+const PRESS = ':where(button:not(.word), summary, a)';
+
+test('everything she can tap gives a little when pressed, except the words of a phrase', () => {
+  const pressed = rules.filter(([sel]) => /:active/.test(sel) && !sel.startsWith('.calm'));
+  expect(pressed.map(([sel]) => sel)).toEqual([`${PRESS}:active:not(:disabled)`]); // one press, the same everywhere
+  expect(pressed[0][1]).toMatch(/scale:\s*var\(--press/);
+  expect(rules.find(([sel]) => sel === PRESS)?.[1]).toMatch(/transition:\s*scale/);
+});
+
+test("a button with its own colour changes keeps the press as smooth as the rest", () => {
+  const own = rules.filter(([, body]) => /cursor:\s*pointer/.test(body) && /transition:/.test(body));
+  expect(own.length).toBeGreaterThan(1);
+  expect(own.filter(([, body]) => !/transition:[^;]*\bscale\b/.test(body)).map(([sel]) => sel)).toEqual([]);
+});
+
+test('Reduce Motion stops the press too', () => {
+  expect(rules.find(([sel]) => sel === '.calm :active')?.[1]).toMatch(/scale:\s*none\s*!important/);
+});
+
+test('a wrong answer never moves; a right one only settles its tick, and a matched pair its English tile', () => {
+  const answer = rules.filter(([sel, body]) => /\.(option|tile)\b/.test(sel) && /animation/.test(body));
+  expect(answer.map(([sel]) => sel.replace(/\s+/g, ' '))).toEqual(['.option.picked.right .radio, .tile.en.matched']);
+});

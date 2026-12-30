@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { phraseClip } from '../audio/clips';
-import { play, stopAudio } from '../audio/player';
+import { dropWaiting, holdFor, play, stopAudio } from '../audio/player';
 import type { Phrase } from '../content/types';
 import { subjectIds, withoutTyping, type Q } from '../practice/questions';
 import type { PracticePlace } from '../practice/place';
@@ -14,6 +14,7 @@ import { Choice } from './questions/Choice';
 import { Match } from './questions/Match';
 import { Spell, WithLetters } from './questions/Spell';
 import { TypeIt } from './questions/Type';
+import { isCalm } from './motion';
 import { chime } from './sfx';
 
 export interface PracticeResult {
@@ -263,6 +264,9 @@ export function QuestionView({ q, answered, onAnswer, onTapInstead }: {
   );
 }
 
+/** How long the answer panel takes to rise (sheet-up in styles.css). */
+const PANEL_UP = 300;
+
 /** Right or not, pinned to the bottom. A miss shows the answer and plays it at her chosen speed. */
 export function Feedback({ a, onContinue, onEasy }: { a: Answered; onContinue: () => void; onEasy?: () => void }) {
   const { content, progress } = useApp();
@@ -279,7 +283,10 @@ export function Feedback({ a, onContinue, onEasy }: { a: Answered; onContinue: (
   const { speed } = progress.settings;
 
   useEffect(() => {
-    if (main && !(a.correct && heard)) void play(clip, speed);
+    if (!main || (a.correct && heard)) return;
+    if (!isCalm()) holdFor(PANEL_UP); // the panel is still before the Arabic starts
+    void play(clip, speed);
+    return dropWaiting; // she may carry on before it starts
   }, []);
 
   return (

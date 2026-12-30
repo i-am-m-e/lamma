@@ -272,11 +272,10 @@ test('a wrong answer keeps her pick in view and plays the right answer at her sp
   fireEvent.click(choices[wrong]);
   FakeAudio.played = [];
   fireEvent.click(screen.getByRole('button', { name: 'Check' }));
-  await Promise.resolve();
   expect(screen.getByText('Not quite.')).toBeTruthy();
   expect(choices[wrong].className).toMatch(/\bwrong\b/);
   expect(choices[check.answer].className).toMatch(/\bright\b/);
-  expect(FakeAudio.played.at(-1)).toMatch(new RegExp(`p/${check.phraseId}\\.s\\.mp3$`));
+  await vi.waitFor(() => expect(FakeAudio.played.at(-1)).toMatch(new RegExp(`p/${check.phraseId}\\.s\\.mp3$`)));
 });
 
 test('a miss in a quick check and one in the practice round add up to a nudge on the Slow button', () => {

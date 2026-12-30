@@ -19,7 +19,7 @@ export function Match({ q, onAnswer }: Props) {
   const [en, setEn] = useState<string | null>(null);
   const [matched, setMatched] = useState<string[]>([]);
   const [missed, setMissed] = useState<string[]>([]);
-  const [shake, setShake] = useState<string[]>([]);
+  const [miss, setMiss] = useState<string[]>([]);
 
   function tryPair(a: string, e: string) {
     setAr(null);
@@ -27,11 +27,11 @@ export function Match({ q, onAnswer }: Props) {
     if (a === e) {
       const now = [...matched, a];
       setMatched(now);
-      setShake([]);
+      setMiss([]);
       if (now.length === ids.length) onAnswer(missed.length === 0, missed);
     } else {
       setMissed([...new Set([...missed, a, e])]);
-      setShake([a, e]);
+      setMiss([a, e]);
     }
   }
 
@@ -46,7 +46,7 @@ export function Match({ q, onAnswer }: Props) {
   };
 
   const cls = (id: string, selected: string | null, side: string) =>
-    ['tile', side, matched.includes(id) && 'matched', selected === id && 'picked', shake.includes(id) && 'shake']
+    ['tile', side, matched.includes(id) && 'matched', selected === id && 'picked', miss.includes(id) && 'miss']
       .filter(Boolean)
       .join(' ');
 

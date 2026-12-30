@@ -38,6 +38,11 @@ export function holdFor(ms: number): void {
   quietAt = Math.max(quietAt, Date.now() + ms);
 }
 
+/** Forget a recording that is still waiting to start; one already playing carries on. */
+export function dropWaiting(): void {
+  request++;
+}
+
 /** Waits out a sound effect; false if another clip was asked for, or sound was stopped, meanwhile. */
 async function afterEffect(ms: number, mine: number): Promise<boolean> {
   await new Promise((done) => setTimeout(done, ms));
