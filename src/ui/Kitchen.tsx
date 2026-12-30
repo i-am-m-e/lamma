@@ -18,6 +18,7 @@ import {
   type Item,
   type Say,
 } from '../practice/kitchen';
+import { Helper, MeetTheCooks, type CookId, type Pose } from './Cooks';
 import { useApp } from './ctx';
 import { BackBar, ChevronRight, LessonHeader, MainButton, PlayButton, SecondButton, SlowButton } from './kit';
 import { isCalm } from './motion';
@@ -31,6 +32,8 @@ const itemArt = (item: Item) => artUrl(`kitchen-${item}`);
 /** Once in, sugar is a cube; its bowl stays on the shelf. */
 const inArt = (item: Item) => (item === 'sugar' ? artUrl('kitchen-cube') : itemArt(item));
 const DISH_ART: Record<DishId, string> = { tea: 'kitchen-glass-mint', molokhia: 'kitchen-pot-garlic' };
+/** Who helps with each dish. The last one brings the plate. */
+const HELPERS: Record<DishId, CookId[]> = { tea: ['basbousa'], molokhia: ['hodhod', 'simsim'] };
 
 /** Tata's Kitchen (`#/kitchen`), the cooking game: a menu, and a round of each dish. No XP: the dish is the prize. */
 export function KitchenScreen({ dish }: { dish?: string }) {
@@ -65,6 +68,7 @@ function Menu() {
           </span>
         </h1>
         <p class="lead">Tata tells you what she needs. Listen, and put it in.</p>
+        <MeetTheCooks />
         <ul class="kitchen-dishes" aria-label="Dishes">
           {KITCHEN.map((d) => {
             const open = dishState(d, content, progress, recorded) === 'open';
@@ -118,6 +122,7 @@ const HOP = 450;
 const ENTER = 480;
 const GIVE = 620;
 const GASP = 420;
+const CHEER = 420;
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, isCalm() ? 0 : ms));
 
 interface Spot {
@@ -244,7 +249,7 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
       if (last) update((p) => markMade(p, dish.id, now()));
       change({ right: true, tease: undefined });
       chime(true, sfx);
-      void praise(step.guest ? GIVE : 0);
+      void praise(step.guest ? GIVE : CHEER);
       return;
     }
     const { back } = verdict;
@@ -301,6 +306,7 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
             <b>{dish.name}</b>
             <span>{dish.about}</span>
           </Card>
+          <Helper who={HELPERS[dish.id][0]} pose="idle" />
           {picture}
         </div>
         <div class="kitchen-wood" style={behind('wood')}>
@@ -320,6 +326,10 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
   const order = { ...step.say, tr: helper === 'off' ? '' : step.say.tr, en: meaning ? step.say.en : '' };
   const byEar = t.right && !step.fun && !t.shown && !t.misses;
   const wants = step.fun ? undefined : step.shelf;
+  const who = plate ? HELPERS[dish.id].at(-1)! : HELPERS[dish.id][0];
+  // It wonders with her, and knows no more than she does: nothing in its face says right or wrong before Tata has it.
+  const pose: Pose = t.right ? (step.fun ? 'oops' : last ? 'cheer' : 'happy') : t.tease || t.hop.length ? 'oops' : step.fun || t.inside.length ? 'idle' : 'think';
+  const move = t.right ? (step.guest || step.fun ? '' : 'hops') : plate ? 'enters' : '';
 
   return (
     <main class="kitchen">
@@ -347,6 +357,7 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
             )}
           </Card>
         )}
+        <Helper key={who} who={who} pose={pose} how={move} />
         {step.guest && <img key={at} class={t.right ? 'kitchen-guest happy' : 'kitchen-guest'} src={artUrl(`face-${step.guest}`)} alt="" />}
         {picture}
       </div>
@@ -615,8 +626,13 @@ function Served({ dish, first, ears, asked, guests, ending, onAgain }: ServedPro
     <main class="screen moment kitchen-served" data-about={ending.clip}>
       <p class="label">Tata's Kitchen</p>
       <h1>{dish.id === 'tea' ? "The guests have their tea" : 'You made molokhia!'}</h1>
-      <div class="prize-hero">
-        <img class="dish-drop" src={artUrl(DISH_ART[dish.id])} alt="" width={190} height={190} />
+      <div class="kitchen-feast">
+        <div class="prize-hero">
+          <img class="dish-drop" src={artUrl(DISH_ART[dish.id])} alt="" width={190} height={190} />
+        </div>
+        {HELPERS[dish.id].map((who) => (
+          <Helper key={who} who={who} pose="cheer" how="hops" still />
+        ))}
       </div>
       {guests.length > 0 && (
         <div class="kitchen-guests" aria-hidden="true">

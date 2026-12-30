@@ -36,7 +36,7 @@ class FakeContext {
     this.sources.push(s);
     return s;
   };
-  decodeAudioData = () => Promise.resolve({ duration: 56.38 });
+  decodeAudioData = () => Promise.resolve({ duration: 60.96 });
   resume = () => {
     if (!FakeContext.asleep) this.state = 'running';
     return Promise.resolve();
@@ -101,8 +101,8 @@ test('the tune loops between two points inside the file, where both ends sound t
   expect(tune.loop).toBe(true);
   expect(tune.started).toBe(1);
   expect(tune.loopStart).toBeGreaterThan(0);
-  expect(tune.loopEnd - tune.loopStart).toBeCloseTo((192 * 60) / 104 / 2, 4);
-  expect(tune.loopEnd).toBeLessThan(56.38);
+  expect(tune.loopEnd - tune.loopStart).toBeCloseTo(116 * 0.5169, 4);
+  expect(tune.loopEnd).toBeLessThan(60.96);
   expect(loudness()).toBeGreaterThan(0);
 });
 

@@ -1,0 +1,11 @@
+kitchen.m4a: the music in Tata's Kitchen
+
+  "Oud music by Andy R. Jordan 1V2 short", by Andy R. Jordan.
+  Commissioned by the Wikimedia Foundation.
+  https://commons.wikimedia.org/wiki/File:Oud_music_by_Andy_R._Jordan_1V2_short.mp3
+
+  Licence: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)
+  https://creativecommons.org/licenses/by-sa/3.0/
+
+  Changed for Lamma: made quieter, timed so that it loops, and saved as AAC (scripts/kitchen_music.py).
+  This changed version is shared under the same licence. The licence covers this music file only.

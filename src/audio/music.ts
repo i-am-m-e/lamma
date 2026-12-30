@@ -1,15 +1,15 @@
 import { hushWith, playingClip, watchPlaying } from './player';
 
-// The quiet tune in Tata's Kitchen. Tata always comes first: before a recording starts the music has
+// The music in Tata's Kitchen: an oud piece by Andy R. Jordan (public/music/CREDITS.txt). Tata always comes first: before a recording starts the music has
 // already faded out, and it only comes back once she has been silent for a moment.
 
 const TUNE = `${import.meta.env.BASE_URL}music/kitchen.m4a`;
 /**
- * The loop, in seconds, inside the file: 24 bars of 8 at 104 to the minute (scripts/kitchen_tune.py).
+ * The loop, in seconds, inside the file: the whole piece, 116 beats (scripts/kitchen_music.py).
  * What lies outside it repeats its other end, so the join can't be heard however a phone pads the file.
  */
 const FROM = 0.25;
-const LENGTH = (192 * 60) / 104 / 2;
+const LENGTH = 116 * 0.5169;
 
 /** At the top of the slider: still softer than Tata. */
 const LOUDEST = 0.8;

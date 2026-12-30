@@ -608,3 +608,101 @@ test('one tap in the middle of cooking turns the music off, and another turns it
     stop.mockRestore();
   }
 });
+
+/** Who is helping, and how they look: "basbousa think". */
+const cooks = (el: Element) => [...el.querySelectorAll<HTMLElement>('.kitchen-cook')].map((k) => `${k.dataset.cook} ${k.dataset.pose}`);
+/** The one picture of a cook that shows. */
+const seen = (el: Element) => [...el.querySelectorAll('.kitchen-cook .on')].map((i) => /cook-([\w-]+)\.webp/.exec(i.getAttribute('src')!)![1]);
+
+test('Basbousa helps with the tea: wondering, then watching, then pleased', async () => {
+  const { container } = await cook('tea');
+  expect(cooks(container)).toEqual(['basbousa think']);
+  add('tea');
+  expect(cooks(container)).toEqual(['basbousa idle']);
+  await serve();
+  expect(cooks(container)).toEqual(['basbousa happy']);
+  expect(seen(container)).toEqual(['basbousa-happy']);
+  await press('Next glass');
+  expect(cooks(container)).toEqual(['basbousa think']);
+});
+
+test('the cook never hints: right or wrong, it looks the same until she hands it over', async () => {
+  const { container } = await cook('tea');
+  add('salt');
+  expect(cooks(container)).toEqual(['basbousa idle']);
+});
+
+test('a wrong thing surprises the cook too, until she carries on', async () => {
+  const { container } = await cook('tea');
+  add('tea', 'salt');
+  fireEvent.click(screen.getByRole('button', { name: 'Here you go' }));
+  await soon();
+  expect(cooks(container)).toEqual(['basbousa oops']);
+  await settle();
+  expect(cooks(container)).toEqual(['basbousa oops']); // while Tata teases
+  add('mint');
+  expect(cooks(container)).toEqual(['basbousa idle']);
+});
+
+test('Hodhod minds the pot and gasps with Tata, Simsim brings the plate, and both cheer at the end', async () => {
+  const { container } = await cook('molokhia');
+  for (const id of ['broth', 'salt', 'leaves', 'garlic']) {
+    expect(cooks(container)).toEqual(['hodhod think']);
+    add(...ANSWERS[id]);
+    await serve();
+    expect(cooks(container)).toEqual(['hodhod happy']);
+    await press("What's next?");
+  }
+  expect(cooks(container)).toEqual(['hodhod idle']); // nothing to wonder about: this one is just for fun
+  await press('Gasp!');
+  expect(cooks(container)).toEqual(['hodhod oops']);
+  await press("What's next?");
+  expect(cooks(container)).toEqual(['simsim think']);
+  add('rice', 'chicken');
+  await serve();
+  expect(cooks(container)).toEqual(['simsim cheer']);
+  await press('All done');
+  expect(cooks(container)).toEqual(['hodhod cheer', 'simsim cheer']);
+});
+
+test('with nobody at the counter the cook gives a hop first, and Tata only speaks once it is over', async () => {
+  const { container } = await cook('tea');
+  add('tea');
+  await settle();
+  const heard = FakeAudio.played.length;
+  fireEvent.click(screen.getByRole('button', { name: 'Here you go' }));
+  await soon();
+  expect(container.querySelector('.kitchen-cook')!.classList.contains('hops')).toBe(true);
+  expect(FakeAudio.played).toHaveLength(heard);
+  await settle();
+  expect(FakeAudio.played.at(-1)).toBe('k/right.s');
+  await press('Next glass');
+  add('tea', 'mint');
+  await settle();
+  fireEvent.click(screen.getByRole('button', { name: 'Here you go' }));
+  await soon();
+  expect(container.querySelector('.kitchen-cook')!.classList.contains('hops')).toBe(false); // the guest moves, so the cook stays put
+});
+
+test('the menu introduces the three cooks by name', () => {
+  const { container } = renderWithApp(<KitchenScreen />, { content: c, progress: finished(12), today: TODAY });
+  const who = within(screen.getByRole('list', { name: 'The cooks' })).getAllByRole('listitem');
+  expect(who.map((li) => li.textContent)).toEqual(['Basbousaبسبوسة', 'Hodhodهدهد', 'Simsimسمسم']);
+  expect(cooks(container)).toEqual(['basbousa idle', 'hodhod idle', 'simsim idle']);
+});
+
+test('the music says whose it is, under what licence, and that it was changed', () => {
+  renderWithApp(<KitchenScreen />, { content: c, progress: finished(12), today: TODAY });
+  const by = screen.getByRole('link', { name: /Andy R. Jordan/ });
+  expect(by.getAttribute('href')).toBe('https://commons.wikimedia.org/wiki/File:Oud_music_by_Andy_R._Jordan_1V2_short.mp3');
+  expect(screen.getByRole('link', { name: /CC BY-SA 3.0/ }).getAttribute('href')).toBe('https://creativecommons.org/licenses/by-sa/3.0/');
+  expect(by.parentElement!.textContent).toMatch(/changed/i);
+  expect(readFileSync('public/music/CREDITS.txt', 'utf8')).toContain('Andy R. Jordan');
+});
+
+test('every pose of every cook is there, and together they stay light', () => {
+  const files = ['basbousa', 'hodhod', 'simsim'].flatMap((k) => ['idle', 'happy', 'think', 'oops', 'cheer'].map((p) => `public/art/cook-${k}-${p}.webp`));
+  expect(files.filter((f) => !existsSync(f))).toEqual([]);
+  expect(files.reduce((sum, f) => sum + statSync(f).size, 0)).toBeLessThan(330_000);
+  expect(readFileSync('vite.config.ts', 'utf8')).toContain("'art/cook-*.webp'"); // saved for offline
+});

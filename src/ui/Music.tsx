@@ -31,19 +31,30 @@ export function MusicControls({ settings, set }: Props) {
         </span>
       </label>
       {settings.music && (
-        <label class="music-volume">
-          <span>Music volume</span>
-          <input
-            type="range"
-            min={10}
-            max={100}
-            step={10}
-            value={percent}
-            aria-label="Music volume"
-            aria-valuetext={`${percent}%`}
-            onInput={(e) => set('musicVolume', Number((e.currentTarget as HTMLInputElement).value) / 100)}
-          />
-        </label>
+        <>
+          <label class="music-volume">
+            <span>Music volume</span>
+            <input
+              type="range"
+              min={10}
+              max={100}
+              step={10}
+              value={percent}
+              aria-label="Music volume"
+              aria-valuetext={`${percent}%`}
+              onInput={(e) => set('musicVolume', Number((e.currentTarget as HTMLInputElement).value) / 100)}
+            />
+          </label>
+          <p class="music-by">
+            <a href="https://commons.wikimedia.org/wiki/File:Oud_music_by_Andy_R._Jordan_1V2_short.mp3" target="_blank" rel="noopener noreferrer">
+              Oud music by Andy R. Jordan
+            </a>
+            , changed to loop softly.{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" aria-label="Licence: CC BY-SA 3.0">
+              CC BY-SA 3.0
+            </a>
+          </p>
+        </>
       )}
     </div>
   );

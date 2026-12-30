@@ -1376,6 +1376,18 @@ input[type='password'],
   accent-color: var(--primary);
 }
 
+.music-by {
+  margin: 0;
+  padding-left: 34px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.music-by a {
+  color: inherit;
+}
+
 /* A line through the note when it is off. */
 .music-btn {
   position: relative;
@@ -5255,6 +5267,7 @@ main.check {
 }
 
 .kitchen-vessel.pot {
+  left: 55%; /* room for Hodhod */
   height: min(50%, 270px);
   aspect-ratio: 5 / 4;
 }
@@ -5442,6 +5455,67 @@ main.check {
   }
   70% {
     transform: translateY(1px) rotate(2deg);
+  }
+}
+
+/* The helper, on the far side of the counter from the guest. A new face shows at once; only a hop or walking in moves. */
+.kitchen-cook {
+  display: grid;
+  grid-template: 100% / auto;
+  height: 100px;
+  transform-origin: 50% 100%;
+}
+
+.kitchen-cook > img {
+  grid-area: 1 / 1;
+  width: auto;
+  height: 100%;
+  opacity: 0;
+}
+
+.kitchen-cook > .on {
+  opacity: 1;
+}
+
+.kitchen-scene > .kitchen-cook {
+  position: absolute;
+  bottom: 23%;
+  left: 2%;
+  height: min(36%, 200px);
+  filter: drop-shadow(0 5px 4px rgb(70 35 10 / 0.28));
+}
+
+@media (max-height: 620px) {
+  .kitchen-scene > .kitchen-cook {
+    bottom: 7%;
+    height: 28%;
+  }
+}
+
+.kitchen-cook.enters {
+  animation: cook-in 420ms var(--ease-out) both;
+}
+
+.kitchen-cook.hops {
+  animation: cook-hop 400ms ease-out;
+}
+
+@keyframes cook-in {
+  from {
+    opacity: 0;
+    transform: translateX(-130%);
+  }
+}
+
+@keyframes cook-hop {
+  15% {
+    transform: scale(1.05, 0.93);
+  }
+  50% {
+    transform: translateY(-14px) scale(0.98, 1.03);
+  }
+  85% {
+    transform: scale(1.03, 0.96);
   }
 }
 
@@ -5745,6 +5819,62 @@ main.check {
   text-align: left;
   color: var(--accent-ink);
   font-size: 22px;
+}
+
+.kitchen-cooks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 440px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kitchen-cooks li {
+  display: grid;
+  justify-items: center;
+  line-height: 1.35;
+}
+
+.kitchen-cooks .kitchen-cook {
+  margin-bottom: 6px;
+}
+
+.kitchen-cooks .ar {
+  color: var(--accent-ink);
+  font-size: 17px;
+}
+
+/* The end: what she made, with whoever helped beside it. */
+.kitchen-feast {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 10px 0 12px;
+}
+
+.kitchen-feast .prize-hero {
+  order: 1;
+  width: min(44vw, 200px);
+  height: min(44vw, 200px);
+  margin: 0 -6px;
+}
+
+.kitchen-feast .prize-hero img {
+  width: 100%;
+  height: 100%;
+}
+
+.kitchen-feast .kitchen-cook {
+  height: min(31vw, 160px);
+}
+
+.kitchen-feast .hops {
+  animation-delay: 740ms;
+}
+
+.kitchen-feast .kitchen-cook:last-child:not(:nth-child(2)) {
+  order: 2;
 }
 
 .kitchen-dishes {

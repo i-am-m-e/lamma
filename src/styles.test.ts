@@ -121,8 +121,10 @@ test('what flies across the kitchen never catches a tap', () => {
   expect(rules.find(([sel]) => sel === '.kitchen-fly')?.[1]).toMatch(/pointer-events:\s*none/);
 });
 
-test("the glass, its steam and the guest stay behind Tata's card, however small the phone", () => {
+test("the glass, its steam, the guest and the cook stay behind Tata's card, however small the phone", () => {
   const z = (sel: string) => Number(/z-index:\s*(\d+)/.exec(rules.filter(([s]) => s === sel).map(([, body]) => body).join(' '))?.[1] ?? 0);
   expect(z('.kitchen-card')).toBeGreaterThan(z('.kitchen-vessel'));
   expect(z('.kitchen-card')).toBeGreaterThan(z('.kitchen-guest'));
+  expect(z('.kitchen-card')).toBeGreaterThan(z('.kitchen-cook'));
+  expect(rules.some(([sel]) => sel === '.kitchen-cook')).toBe(true);
 });
