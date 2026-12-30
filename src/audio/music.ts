@@ -1,7 +1,7 @@
 import { hushWith, playingClip, watchPlaying } from './player';
 
 // The music in Tata's Kitchen: an oud piece by Andy R. Jordan (public/music/CREDITS.txt). Tata always comes first: before a recording starts the music has
-// already faded out, and it only comes back once she has been silent for a moment.
+// already dipped low, and it only rises again once she has been silent for a moment. It never stops while she cooks.
 
 const TUNE = `${import.meta.env.BASE_URL}music/kitchen.m4a`;
 /**
@@ -13,13 +13,19 @@ const LENGTH = 116 * 0.5169;
 
 /** At the top of the slider: still softer than Tata. */
 const LOUDEST = 0.8;
-/** Fading out for her, and back in, in ms. */
+/** Under her voice: this much of the usual, and never more than keeps her 20 dB above it. */
+const UNDER = 0.4;
+const UNDER_MOST = 0.16;
+/** Dipping for her, and rising again, in ms. */
 const OUT = 120;
 const IN = 1200;
 /** How long after her last word it comes back. */
 const REST = 700;
 /** A recording held back for the music, but never started. */
 const GIVEN_UP = 1500;
+/** Leaving a kitchen screen: how long the next one has to carry the music on, and the fade if none does. */
+const LEAVING = 400;
+const AWAY = 900;
 
 let ctx: AudioContext | null = null;
 let gain: GainNode | null = null;
@@ -29,26 +35,28 @@ let wanted = false;
 let volume = 0;
 /** Tata is speaking, or about to. */
 let hushed = false;
-let silentAt = 0;
+let lowAt = 0;
 let back: ReturnType<typeof setTimeout> | undefined;
 let sleep: ReturnType<typeof setTimeout> | undefined;
+let leaving: ReturnType<typeof setTimeout> | undefined;
 
 /** Glides to how loud it should be now. Ears hear loudness in steps of times, not plus, hence the square. */
-function settle(): void {
+function settle(ms: number): void {
   if (!ctx || !gain) return;
-  const to = wanted && !hushed ? LOUDEST * volume * volume : 0;
+  const usual = wanted ? LOUDEST * volume * volume : 0;
+  const to = hushed ? Math.min(usual * UNDER, UNDER_MOST) : usual;
   const now = ctx.currentTime;
   gain.gain.cancelScheduledValues(now);
   gain.gain.setValueAtTime(gain.gain.value, now);
-  gain.gain.linearRampToValueAtTime(to, now + (to ? IN : OUT) / 1000);
+  gain.gain.linearRampToValueAtTime(to, now + ms / 1000);
 }
 
 function hush(): void {
   clearTimeout(back);
   if (hushed) return;
   hushed = true;
-  silentAt = Date.now() + OUT;
-  settle();
+  lowAt = Date.now() + OUT;
+  settle(OUT);
 }
 
 function comeBack(after: number): void {
@@ -56,16 +64,16 @@ function comeBack(after: number): void {
   back = setTimeout(() => {
     if (playingClip() !== null) return;
     hushed = false;
-    settle();
+    settle(IN);
   }, after);
 }
 
-/** A recording is about to start: how long it should wait for silence. */
+/** A recording is about to start: how long it should wait for the music to dip. */
 function makeWay(): number {
   if (!wanted || ctx?.state !== 'running') return 0;
   hush();
   comeBack(GIVEN_UP);
-  return Math.max(0, silentAt - Date.now());
+  return Math.max(0, lowAt - Date.now());
 }
 
 function wake(): void {
@@ -84,6 +92,7 @@ function setUp(): void {
   gain = ctx.createGain();
   gain.gain.value = 0;
   gain.connect(ctx.destination);
+  hushed = playingClip() !== null;
   hushWith(makeWay);
   watchPlaying(() => (playingClip() !== null ? hush() : comeBack(REST)));
   document.addEventListener('visibilitychange', look);
@@ -116,11 +125,12 @@ async function load(): Promise<void> {
 export function startMusic(loud: number): void {
   try {
     clearTimeout(sleep);
+    clearTimeout(leaving);
     wanted = true;
     volume = loud;
     if (!ctx) setUp();
     wake();
-    settle();
+    settle(hushed ? OUT : IN);
     void load();
   } catch {
     // Music is a nicety; the kitchen works without it.
@@ -128,10 +138,17 @@ export function startMusic(loud: number): void {
 }
 
 /** Fades it out, then puts the sound to sleep, which is what saves the battery. */
-export function stopMusic(): void {
+export function stopMusic(ms = OUT): void {
+  clearTimeout(leaving);
   if (!wanted) return;
   wanted = false;
-  settle();
+  settle(ms);
   clearTimeout(sleep);
-  sleep = setTimeout(() => !wanted && void ctx?.suspend(), OUT + 100);
+  sleep = setTimeout(() => !wanted && void ctx?.suspend(), ms + 100);
+}
+
+/** She left a kitchen screen: if the next one is the kitchen too, the music plays straight on. */
+export function leaveMusic(): void {
+  clearTimeout(leaving);
+  leaving = setTimeout(() => stopMusic(AWAY), LEAVING);
 }

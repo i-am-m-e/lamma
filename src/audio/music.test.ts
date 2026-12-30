@@ -3,8 +3,11 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 /** The loudness asked for, as it is set over time. */
 class FakeParam {
   value = 0;
-  linearRampToValueAtTime(v: number) {
+  /** How long the last change takes, in seconds: the fake clock stands at 0. */
+  over = 0;
+  linearRampToValueAtTime(v: number, at: number) {
     this.value = v;
+    this.over = at;
   }
   setValueAtTime() {}
   cancelScheduledValues() {}
@@ -120,34 +123,98 @@ test('louder and softer follow the slider, and even the loudest leaves room', as
   expect(ctx().sources).toHaveLength(1);
 });
 
-test('it is silent before Tata starts, stays silent while she speaks, and comes back once she is done', async () => {
+test('it dips before Tata starts, plays on softly under her, and rises again once she is done', async () => {
   const { startMusic, play } = await fresh();
   startMusic(0.5);
   await pass(2000);
+  const usual = loudness();
   const asked = Date.now();
   void play('k/dina', 's');
-  expect(loudness()).toBe(0); // already on its way down
+  const under = loudness(); // already on its way down
+  expect(under).toBeGreaterThan(0);
+  expect(under).toBeLessThan(usual / 2);
   await pass(1000);
   expect(FakeAudio.startedAt - asked).toBeGreaterThanOrEqual(100);
   await pass(5000);
-  expect(loudness()).toBe(0);
+  expect(loudness()).toBe(under);
   FakeAudio.last.finish();
-  expect(loudness()).toBe(0);
   await pass(1000);
-  expect(loudness()).toBeGreaterThan(0);
+  expect(loudness()).toBe(usual);
+  expect(ctx().sources).toHaveLength(1);
 });
 
-test('between two of her lines close together it does not pop up', async () => {
+test('however loud she likes the music, Tata stays well above it', async () => {
+  const { startMusic, play } = await fresh();
+  for (const loud of [0.1, 0.5, 0.8, 1]) {
+    startMusic(loud);
+    await pass(2000);
+    void play('k/dina', 's');
+    await pass(500);
+    // The tune is -20 dB and the recordings about -15 dB: 0.16 keeps them 20 dB apart.
+    expect(loudness()).toBeGreaterThan(0);
+    expect(loudness()).toBeLessThanOrEqual(0.16);
+    FakeAudio.last.finish();
+  }
+});
+
+test('if she is already speaking when the music first starts, it starts low', async () => {
+  const { startMusic, play } = await fresh();
+  void play('k/dina', 's');
+  await pass(50);
+  startMusic(0.5);
+  await pass(2000);
+  const under = loudness();
+  expect(under).toBeGreaterThan(0);
+  FakeAudio.last.finish();
+  await pass(1000);
+  expect(loudness()).toBeGreaterThan(under * 2);
+});
+
+test('a new screen or the slider never slows the dip while she speaks', async () => {
+  const { startMusic, play } = await fresh();
+  startMusic(0.5);
+  await pass(2000);
+  void play('k/dina', 's');
+  startMusic(0.5);
+  expect(ctx().gain.over).toBeLessThanOrEqual(0.12);
+});
+
+test('between two of her lines close together it stays low', async () => {
   const { startMusic, play } = await fresh();
   startMusic(0.5);
   await pass(50);
   void play('k/right', 's');
+  const under = loudness();
   await pass(500);
   FakeAudio.last.finish();
   await pass(200);
   void play('k/dina', 's');
   await pass(3000);
-  expect(loudness()).toBe(0);
+  expect(loudness()).toBe(under);
+});
+
+test('from one kitchen screen to the next it plays straight on', async () => {
+  const { startMusic, leaveMusic } = await fresh();
+  startMusic(0.5);
+  await pass(2000);
+  const usual = loudness();
+  leaveMusic();
+  expect(loudness()).toBe(usual);
+  await pass(100);
+  startMusic(0.5);
+  await pass(5000);
+  expect(loudness()).toBe(usual);
+  expect(ctx().state).toBe('running');
+});
+
+test('once she has left the kitchen it fades away and sleeps', async () => {
+  const { startMusic, leaveMusic } = await fresh();
+  startMusic(0.5);
+  await pass(2000);
+  leaveMusic();
+  await pass(3000);
+  expect(ctx().gain.value).toBe(0);
+  expect(ctx().state).toBe('suspended');
 });
 
 test('if her line never starts, the music comes back', async () => {

@@ -1,6 +1,6 @@
 import { Music } from 'lucide-preact';
 import { useEffect } from 'preact/hooks';
-import { startMusic, stopMusic } from '../audio/music';
+import { leaveMusic, startMusic, stopMusic } from '../audio/music';
 import type { Settings } from '../domain/progress';
 
 type Set = <K extends 'music' | 'musicVolume'>(key: K, value: Settings[K]) => void;
@@ -9,13 +9,13 @@ interface Props {
   set: Set;
 }
 
-/** Plays the kitchen's tune for as long as the screen is there, as loud as she likes it. */
+/** Plays the kitchen's music for as long as she is in the kitchen, as loud as she likes it. */
 export function useMusic({ music, musicVolume }: Settings): void {
   useEffect(() => {
     if (music) startMusic(musicVolume);
     else stopMusic();
   }, [music, musicVolume]);
-  useEffect(() => stopMusic, []);
+  useEffect(() => leaveMusic, []);
 }
 
 /** On or off, and how loud: in Settings and on the kitchen's menu. */
@@ -27,7 +27,7 @@ export function MusicControls({ settings, set }: Props) {
         <input type="checkbox" checked={settings.music} onChange={(e) => set('music', (e.currentTarget as HTMLInputElement).checked)} />
         <span>
           Music in Tata's Kitchen
-          <small>It goes quiet whenever Tata speaks.</small>
+          <small>It plays softly under Tata's voice.</small>
         </span>
       </label>
       {settings.music && (

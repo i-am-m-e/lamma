@@ -573,18 +573,18 @@ test('two things tapped at the very same moment both go in', async () => {
 
 test('the tune plays in the kitchen at her volume, and stops when she leaves', async () => {
   const start = vi.spyOn(music, 'startMusic').mockImplementation(() => {});
-  const stop = vi.spyOn(music, 'stopMusic').mockImplementation(() => {});
+  const leave = vi.spyOn(music, 'leaveMusic').mockImplementation(() => {});
   try {
     const app = renderWithApp(<KitchenScreen />, { content: c, progress: finished(12, {}, { musicVolume: 0.3 }), today: TODAY });
     expect(start).toHaveBeenLastCalledWith(0.3);
     fireEvent.input(screen.getByLabelText('Music volume'), { target: { value: '90' } });
     expect(start).toHaveBeenLastCalledWith(0.9);
-    stop.mockClear();
+    leave.mockClear();
     act(() => app.unmount());
-    expect(stop).toHaveBeenCalled();
+    expect(leave).toHaveBeenCalled();
   } finally {
     start.mockRestore();
-    stop.mockRestore();
+    leave.mockRestore();
   }
 });
 
