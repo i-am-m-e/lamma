@@ -4,7 +4,8 @@ import { teachingItems } from '../content/load';
 import type { Content, Lesson } from '../content/types';
 import { awardBadges, earnedBadges } from '../domain/badges';
 import { awardPlates, summaryPrizes, type SummaryPrizes } from '../domain/prizes';
-import { streak } from '../domain/streak';
+import { upNext, type UpNext } from '../domain/next';
+import { glassCount } from '../domain/tea';
 import { lessonXp } from '../domain/game';
 import { addXp, type Progress } from '../domain/progress';
 import { dueIds, grade, introduce, type Card } from '../domain/srs';
@@ -37,7 +38,7 @@ function gradeCards(cards: Record<string, Card>, ids: Iterable<string>, firstTry
 }
 
 interface Done {
-  xp: { total: number; base: number; perfect: number; runs: number };
+  xp: number;
   accuracy: number;
   bestRun: number;
   xpToday: number;
@@ -48,9 +49,9 @@ interface LessonDone extends Done {
   phrases: number;
   chips: Chip[];
   missed: string[];
-  next?: string;
+  next?: UpNext;
   prizes: SummaryPrizes;
-  streak: number;
+  glasses: number;
 }
 
 export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: number }) {
@@ -112,24 +113,23 @@ export function LessonScreen({ lessonId, seed }: { lessonId: string; seed?: numb
     const finished = saved(progress);
     const badges = earnedBadges(content, finished, day);
     update((p: Progress) => awardPlates(content, awardBadges(content, saved(p), day).p, day));
-    const after = nextLesson(content, { ...progress, lessonsDone: { ...progress.lessonsDone, [lesson!.id]: day } });
     // One chip per card, as Home counts them: a woman/man/group set is one.
     const chips = teachingItems(lesson!, content).map((ids) => {
       const p = content.phrases[ids[0]];
       return { ar: p.ar, en: withoutAudience(p.en) };
     });
     setDone({
-      xp,
+      xp: xp.total,
       accuracy: r.accuracy,
       bestRun: r.bestRun,
       xpToday: (progress.xpByDay[day] ?? 0) + xp.total,
       phrases: chips.length,
       chips,
       missed: Object.keys(r.firstTry).filter((id) => r.firstTry[id] === false && id in content.phrases),
-      next: after ? `#/lesson/${after.id}` : undefined,
+      next: upNext(content, finished, lesson!.unit),
       badges,
       prizes: summaryPrizes(content, progress, finished, day, badges),
-      streak: streak(finished.xpByDay, day).count,
+      glasses: glassCount(finished.xpByDay),
     });
   }
 

@@ -243,7 +243,7 @@ export function Settings({ progress, update, today, sync = phoneSync, signOut = 
         )}
         {confirming ? (
           <div class="confirm" role="group" aria-label="Confirm reset">
-            <p>This erases lessons, reviews, XP and the streak on this phone. Your settings stay.</p>
+            <p>This erases lessons, reviews, XP and glasses of tea on this phone. Your settings stay.</p>
             <button type="button" class="btn danger" onClick={erase}>
               Erase progress
             </button>

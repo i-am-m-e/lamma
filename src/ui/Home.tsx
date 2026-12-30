@@ -4,7 +4,7 @@ import type { Day } from '../domain/dates';
 import { dishFor, finishedUnits, glassLevel, sugarCubeCount, tablePlaces } from '../domain/prizes';
 import { TYPING_AFTER, type Progress } from '../domain/progress';
 import { stageOf } from '../domain/srs';
-import { GLASS_XP, streak } from '../domain/streak';
+import { GLASS_XP, glassCount, glassesOfTea } from '../domain/tea';
 import { loadPlace } from '../practice/place';
 import { todaysList, waitingCount } from '../practice/today';
 import { storage } from '../state';
@@ -14,7 +14,7 @@ import { LessonRows } from './LessonRows';
 import { artUrl } from './Prizes';
 import { nextBack } from './Review';
 import { FazzouraLink } from './Fazzoura';
-import { SugarCubes, TeaGlass } from './TeaGlass';
+import { GlassIcon, TeaGlass } from './TeaGlass';
 
 /** The first lesson not done yet, from her starting unit on, then in the units she skipped. */
 export function nextLesson(c: Content, p: Progress): Lesson | null {
@@ -41,7 +41,7 @@ export function Home({ content, progress, today }: { content: Content; progress:
   const next = nextLesson(content, progress);
   const listed = todaysList(content, progress, today).length;
   const waiting = waitingCount(content, progress, today);
-  const s = streak(progress.xpByDay, today);
+  const glasses = glassCount(progress.xpByDay);
   const name = progress.settings.name.trim();
   const g = greeting();
   const learned = Object.keys(progress.cards)
@@ -65,17 +65,17 @@ export function Home({ content, progress, today }: { content: Content; progress:
             </span>
           </p>
         </div>
-        {s.count > 0 && (
-          <span class="pill streak-pill" role="img" aria-label={`${plural(s.count, 'day')} of tea in a row`}>
-            <SugarCubes count={2} size={26} />
-            {s.count}
+        {glasses > 0 && (
+          <span class="pill glasses-pill" role="img" aria-label={`${glassesOfTea(glasses)} so far`}>
+            <GlassIcon />
+            {glasses}
           </span>
         )}
       </header>
 
       <TeaCard
         xp={progress.xpByDay[today] ?? 0}
-        streak={s.count}
+        glasses={glasses}
         cubes={sugarCubeCount(progress.xpByDay)}
         listed={listed}
         next={next}
@@ -100,7 +100,7 @@ export function Home({ content, progress, today }: { content: Content; progress:
 
 interface TeaProps {
   xp: number;
-  streak: number;
+  glasses: number;
   cubes: number;
   /** Phrases in today's review. */
   listed: number;
@@ -111,7 +111,7 @@ interface TeaProps {
 }
 
 /** Today's glass: how full it is and the one step that fills it, the review first. */
-function TeaCard({ xp, streak, cubes, listed, next, resume, reviewLine }: TeaProps) {
+function TeaCard({ xp, glasses, cubes, listed, next, resume, reviewLine }: TeaProps) {
   const level = glassLevel(xp);
   const full = xp >= GLASS_XP;
   const state = full ? 'Full. Well done!' : level >= 0.6 ? 'Nearly full' : level >= 0.45 ? 'Half full' : xp > 0 ? 'Started' : 'Ready to fill';
@@ -129,7 +129,7 @@ function TeaCard({ xp, streak, cubes, listed, next, resume, reviewLine }: TeaPro
   }
   return (
     <section class="tea-card" aria-label="Today's glass">
-      <TeaGlass xp={xp} streak={streak} cubes={cubes} size={104} />
+      <TeaGlass xp={xp} glasses={glasses} cubes={cubes} size={104} />
       <div class="tea-text">
         <p class="label">Today's glass</p>
         <p class="big">{state}</p>

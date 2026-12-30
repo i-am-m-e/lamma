@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
+import { cleanup, fireEvent, screen, within } from '@testing-library/preact';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
 import miniYaml from '../content/__fixtures__/mini.yaml?raw';
@@ -11,7 +11,6 @@ import { buildLessonQuestions, buildReviewQuestions, lessonSteps, subjectIds, ty
 import { loadPlace } from '../practice/place';
 import { mulberry32 } from '../practice/rng';
 import { LessonScreen } from './Lesson';
-import { Summary } from './Summary';
 import { renderWithApp } from './testing';
 
 const c = buildContent(castYaml, [miniYaml]);
@@ -96,7 +95,7 @@ test('a perfect first lesson: marked done, a card per phrase due in 2 days, and 
   qs.forEach((q, i) => {
     pick(q, true);
     // Right answers take turns, so it isn't Tamam every time.
-    expect(screen.getByText(i % 2 === 0 ? "Tamam! That's it." : "Kwayes! That's right.")).toBeTruthy();
+    expect(screen.getByText(q.kind === 'listen' ? /^(Tamam|Kwayes)! You got that by ear\.$/ : i % 2 === 0 ? "Tamam! That's it." : "Kwayes! That's right.")).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Knew it easily' })).toBeNull(); // rating is for reviews
     next();
   });
@@ -180,18 +179,6 @@ test('a lesson mixes in phrases she knows (due ones first) and grades them too',
 test('an unknown lesson id says so instead of crashing', () => {
   renderWithApp(<LessonScreen lessonId="u9l9" seed={1} />, { content: c });
   expect(screen.getByText(/couldn't find that lesson/)).toBeTruthy();
-});
-
-test('the summary shows the perfect bonus only when there were no mistakes', () => {
-  const { unmount } = render(
-    <Summary title="Lesson complete" xp={lessonXp({ mistakes: 0, bestRun: 10 })} accuracy={1} bestRun={10} xpToday={29} />,
-  );
-  expect(screen.getByText(/Perfect lesson/)).toBeTruthy();
-  expect(screen.getByText(/2 runs of 5/)).toBeTruthy();
-  unmount();
-  render(<Summary title="Lesson complete" xp={lessonXp({ mistakes: 2, bestRun: 4 })} accuracy={0.75} bestRun={4} xpToday={20} />);
-  expect(screen.queryByText(/Perfect lesson/)).toBeNull();
-  expect(screen.getByLabelText('75% correct')).toBeTruthy();
 });
 
 test('a lesson finished after midnight credits the day it finished', () => {
@@ -329,14 +316,14 @@ function lessonWithOneMiss() {
 
 test('lesson complete shows phrases, percent and chips', () => {
   const { qs } = lessonWithOneMiss();
-  expect(screen.getByRole('heading', { name: 'Lesson complete' })).toBeTruthy();
+  expect(screen.getByText('Lesson complete')).toBeTruthy();
   // Counted the way Home counts them: a woman/man/group set is one phrase.
   expect(screen.getByLabelText(`${teachingItems(l1, c).length} phrases`)).toBeTruthy();
   expect(screen.getByLabelText(`${Math.round(((qs.length - 1) / qs.length) * 100)}% correct`)).toBeTruthy();
   const chips = within(screen.getByRole('list', { name: 'What you learned' })).getAllByRole('listitem');
   expect(chips).toHaveLength(teachingItems(l1, c).length);
   expect(chips[0].textContent).toMatch(/How are you\?/);
-  expect(screen.getByRole('link', { name: 'Next lesson' }).getAttribute('href')).toBe('#/lesson/u1l2');
+  expect(screen.getByRole('link', { name: 'One more' }).getAttribute('href')).toBe('#/lesson/u1l2');
 });
 
 test('practise the ones I missed runs only those, and saves nothing more', () => {
@@ -350,7 +337,7 @@ test('practise the ones I missed runs only those, and saves nothing more', () =>
     pick(q, true);
     next();
   }
-  expect(screen.getByRole('heading', { name: 'Lesson complete' })).toBeTruthy();
+  expect(screen.getByText('Lesson complete')).toBeTruthy();
   expect(screen.queryByRole('button', { name: /I missed/ })).toBeNull();
   const after = app.progress();
   expect(after.cards).toEqual(before.cards);
@@ -419,8 +406,8 @@ test('closed after the last answer but before Continue: reopening finishes the l
   expect(loadPlace(localStorage, 'u1l1', c)).toBeNull();
 });
 
-test('a lesson that makes a 7-day streak shows the new achievement', () => {
-  const week = Object.fromEntries(['2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'].map((d) => [d, 25]));
+test('the lesson that makes seven glasses of tea shows the new achievement', () => {
+  const week = Object.fromEntries(['2026-10-08', '2026-10-19', '2026-11-10', '2026-11-11', '2026-12-02', '2026-12-13'].map((d) => [d, 25]));
   const qs = buildLessonQuestions(l1, c, [], mulberry32(7), { typing: false });
   const app = renderWithApp(<LessonScreen lessonId="u1l1" seed={7} />, { content: c, progress: { ...defaultProgress(), xpByDay: week } });
   learn();
@@ -428,10 +415,10 @@ test('a lesson that makes a 7-day streak shows the new achievement', () => {
     pick(q, true);
     next();
   }
-  // A 7-day streak brings the Alexandria postcard, after the summary.
+  // Seven glasses, on any days, bring the Alexandria postcard, after the summary.
   fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
   expect(screen.getByRole('heading', { name: 'A postcard from Alexandria' })).toBeTruthy();
-  expect(screen.getByRole('link', { name: 'Keep it' }).getAttribute('href')).toBe('#/lesson/u1l2');
+  expect(screen.getByRole('link', { name: 'One more' }).getAttribute('href')).toBe('#/lesson/u1l2');
   expect(app.progress().badges.week).toBe(TODAY);
 });
 

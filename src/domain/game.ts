@@ -1,6 +1,6 @@
 import type { Unit } from '../content/types';
 import type { Progress } from './progress';
-import { LESSON_XP } from './streak';
+import { LESSON_XP } from './tea';
 
 export const PERFECT_BONUS = 5;
 export const RUN_BONUS = 2;

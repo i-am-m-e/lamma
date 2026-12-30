@@ -314,3 +314,19 @@ test('the way out goes once she has answered', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Check' }));
   expect(screen.queryByRole('button', { name: /Tap instead/ })).toBeNull();
 });
+
+test('understanding by ear and remembering without help get their own warm words', () => {
+  const listen: Q = { kind: 'listen', phraseId: 'u1-hamdulillah', options: ['Thank God (I\'m fine)', 'Hi'], answer: 0 };
+  const head = (q: Q, act: () => void) => {
+    const { unmount } = renderWithApp(<Practice questions={[q]} onFinish={() => {}} onQuit={() => {}} />, { content: c });
+    act();
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    const text = document.querySelector('.fb-head')!.textContent;
+    unmount();
+    return text;
+  };
+  const type = (v: string) => () => fireEvent.input(screen.getByRole('textbox'), { target: { value: v } });
+  expect(head(listen, () => fireEvent.click(screen.getByRole('button', { name: /^Thank God/ })))).toBe('Tamam! You got that by ear.');
+  expect(head(RECALL, type('الحمد لله'))).toBe('Tamam! You remembered that yourself.');
+  expect(head(COPY, type('الحمد لله'))).toBe("Tamam! That's it.");
+});

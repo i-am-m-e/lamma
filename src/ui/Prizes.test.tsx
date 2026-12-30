@@ -21,28 +21,37 @@ afterEach(() => {
   document.documentElement.classList.remove('calm');
 });
 
-function flow(prizes: SummaryPrizes, final = { label: 'Next lesson', href: '#/lesson/u1l2' }) {
+function flow(prizes: SummaryPrizes, final = { label: 'One more', href: '#/lesson/u1l2' }, rest = { label: 'Done for now', href: '#/' }) {
   return renderWithApp(
-    <PrizeFlow prizes={prizes} streak={4} final={final} summary={(main) => (main.href ? <a href={main.href}>{main.label}</a> : <button onClick={main.onClick}>{main.label}</button>)} />,
+    <PrizeFlow prizes={prizes} glasses={4} final={final} rest={rest} summary={(ways) => <main>{ways}</main>} />,
     { content, progress: named },
   );
 }
 
-test('with nothing won, the summary keeps its own next step', () => {
+test('with nothing won, the summary offers one more or done for now, side by side', () => {
   flow(none);
-  expect(screen.getByRole('link', { name: 'Next lesson' }).getAttribute('href')).toBe('#/lesson/u1l2');
+  expect(screen.getByRole('link', { name: 'Done for now' }).parentElement!.className).toBe('btn-pair');
+  expect(screen.getByRole('link', { name: 'Done for now' }).getAttribute('href')).toBe('#/');
+  expect(screen.getByRole('link', { name: 'One more' }).getAttribute('href')).toBe('#/lesson/u1l2');
 });
 
 test('a full glass: See what you earned, then the cube drops in with sokkar zeyada, then the next step', () => {
   flow({ ...none, to: 42, full: true, cubes: 5 });
   fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
   expect(screen.getByRole('heading', { name: "Today's glass is full" })).toBeTruthy();
-  expect(screen.getByText("That's 4 days of tea in a row.")).toBeTruthy();
+  expect(screen.getByText("That's 4 glasses of tea so far.")).toBeTruthy();
   expect(screen.getByRole('img', { name: /^Today's glass: 40 of 40 XP, full, with mint/ })).toBeTruthy();
   expect(screen.getByLabelText('5 sugar cubes')).toBeTruthy();
   expect(screen.getByText('sokkar zeyada!')).toBeTruthy();
   expect(screen.getByText('Missing a day never takes a cube away.')).toBeTruthy();
-  expect(screen.getByRole('link', { name: 'Next lesson' }).getAttribute('href')).toBe('#/lesson/u1l2');
+  expect(screen.getByRole('link', { name: 'One more' }).getAttribute('href')).toBe('#/lesson/u1l2');
+  expect(screen.getByRole('link', { name: 'Done for now' }).getAttribute('href')).toBe('#/');
+});
+
+test("the very first full glass says so", () => {
+  flow({ ...none, to: 42, full: true, cubes: 1 });
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  expect(screen.getByText("That's your first full glass.")).toBeTruthy();
 });
 
 test('the sugar cube clinks once, as it lands', () => {
@@ -69,7 +78,7 @@ test('a postcard arrives, turns over on a tap to its greeting from its sender to
   flow({ ...none, postcards: [badgePrize('week')!], drinks: [badgePrize('month')!] });
   fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
   expect(screen.getByRole('heading', { name: 'A postcard from Alexandria' })).toBeTruthy();
-  expect(screen.getByText('For a 7-day streak.')).toBeTruthy();
+  expect(screen.getByText('For 7 glasses of tea.')).toBeTruthy();
   const card = screen.getByRole('button', { name: 'Turn the postcard over' });
   expect(card.getAttribute('aria-pressed')).toBe('false');
   fireEvent.click(card);
@@ -84,7 +93,9 @@ test('a postcard arrives, turns over on a tap to its greeting from its sender to
   expect(screen.getByRole('heading', { name: 'A month of tea' })).toBeTruthy();
   expect(screen.getByRole('img', { name: 'Ahwa' })).toBeTruthy();
   expect(screen.getByText('2ahwa mazboot?')).toBeTruthy();
-  expect(screen.getByRole('link', { name: 'Keep it' }).getAttribute('href')).toBe('#/lesson/u1l2');
+  // The last prize ends as the summary would: stopping is as easy as carrying on.
+  expect(screen.getByRole('link', { name: 'One more' }).getAttribute('href')).toBe('#/lesson/u1l2');
+  expect(screen.getByRole('link', { name: 'Done for now' })).toBeTruthy();
 });
 
 test('a new dish drops in, with its line, and Put it on the table goes to the sufra to land', () => {
@@ -99,11 +110,12 @@ test('a new dish drops in, with its line, and Put it on the table goes to the su
   expect(screen.getByRole('link', { name: 'Put it on the table' }).getAttribute('href')).toBe('#/sufra/dish-koshari');
 });
 
-test('stat tiles say their final numbers to a screen reader while they count up', () => {
-  renderWithApp(<StatTiles tiles={[{ value: 16, label: 'reviewed' }, { value: 94, label: 'right first try', unit: '%' }, { value: 5, label: 'stronger', plus: true }]} />, { content });
+test('stat tiles show their numbers straight away: nothing counts up beside the pouring tea', () => {
+  const { container } = renderWithApp(<StatTiles tiles={[{ value: 16, label: 'reviewed' }, { value: 94, label: 'right first try', unit: '%' }, { value: 5, label: 'stronger', plus: true }]} />, { content });
   expect(screen.getByLabelText('16 reviewed')).toBeTruthy();
   expect(screen.getByLabelText('94% right first try')).toBeTruthy();
   expect(screen.getByLabelText('5 stronger')).toBeTruthy();
+  expect([...container.querySelectorAll('b')].map((b) => b.textContent)).toEqual(['16', '94%', '+5']);
 });
 
 test('a breakfast plate toast slides in after a moment, then leaves', () => {

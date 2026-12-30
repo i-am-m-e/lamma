@@ -5,7 +5,8 @@ import { CHARACTER_IDS, type CharacterId, type Dialogue, type DialogueLine } fro
 import { awardBadges, earnedBadges } from '../domain/badges';
 import { awardPlates, summaryPrizes, type SummaryPrizes } from '../domain/prizes';
 import { addXp, type Progress } from '../domain/progress';
-import { DIALOGUE_XP, streak } from '../domain/streak';
+import { upNext, type UpNext } from '../domain/next';
+import { DIALOGUE_XP, glassCount } from '../domain/tea';
 import { mulberry32, shuffle } from '../practice/rng';
 import { Arabic } from './Arabic';
 import { useApp } from './ctx';
@@ -37,7 +38,7 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
   const [asking, setAsking] = useState(false);
   const [xpToday, setXpToday] = useState(0);
   const [badges, setBadges] = useState<string[]>([]);
-  const [prizes, setPrizes] = useState<{ p: SummaryPrizes; streak: number }>();
+  const [prizes, setPrizes] = useState<{ p: SummaryPrizes; glasses: number; next?: UpNext }>();
 
   useEffect(() => stopAudio, []);
 
@@ -59,13 +60,13 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
     const after = saved(progress);
     const fresh = earnedBadges(content, after, day);
     setBadges(fresh);
-    setPrizes({ p: summaryPrizes(content, progress, after, day, fresh), streak: streak(after.xpByDay, day).count });
+    setPrizes({ p: summaryPrizes(content, progress, after, day, fresh), glasses: glassCount(after.xpByDay), next: upNext(content, after, unit) });
     update((p: Progress) => awardPlates(content, awardBadges(content, saved(p), day).p, day));
     setXpToday((progress.xpByDay[day] ?? 0) + DIALOGUE_XP);
     setPhase('done');
   }
 
-  if (phase === 'done') {
+  if (phase === 'done' && prizes) {
     const right = results.filter(Boolean).length;
     let run = 0;
     let bestRun = 0;
@@ -73,14 +74,14 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
     return (
       <Summary
         title="Conversation complete"
-        baseLabel="Conversation"
-        xp={{ total: DIALOGUE_XP, base: DIALOGUE_XP, perfect: 0, runs: 0 }}
+        xp={DIALOGUE_XP}
         accuracy={results.length ? right / results.length : 1}
         bestRun={bestRun}
         xpToday={xpToday}
         badges={badges}
-        prizes={prizes?.p}
-        streak={prizes?.streak}
+        prizes={prizes.p}
+        glasses={prizes.glasses}
+        next={prizes.next}
         extra={<FazzouraLink />}
       />
     );

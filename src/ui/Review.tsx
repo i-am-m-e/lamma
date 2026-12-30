@@ -4,8 +4,8 @@ import type { Content } from '../content/types';
 import { addDays, type Day } from '../domain/dates';
 import { awardBadges, earnedBadges } from '../domain/badges';
 import { awardPlates, badgePrize, GLASS_LINE, summaryPrizes, TEA_LINE, type SummaryPrizes } from '../domain/prizes';
-import { GLASS_XP, streak } from '../domain/streak';
-import { ActionButton, MasriLine, PlateToast, PrizeFlow, StatTiles } from './Prizes';
+import { GLASS_XP, glassCount } from '../domain/tea';
+import { DONE_FOR_NOW, MasriLine, PlateToast, PrizeFlow, StatTiles } from './Prizes';
 import { FazzouraLink } from './Fazzoura';
 import { glassLine } from './Summary';
 import { TeaGlass } from './TeaGlass';
@@ -55,7 +55,7 @@ interface RoundResult {
   /** The glass's pour and what this round won (design note). */
   prizes: SummaryPrizes;
   xpToday: number;
-  streak: number;
+  glasses: number;
 }
 
 interface Tally {
@@ -92,7 +92,7 @@ export function ReviewScreen({ seed, all = false }: { seed?: number; all?: boole
     badges: [],
     prizes: { full: false, from: 0, to: 0, cubes: 0, postcards: [], drinks: [], plates: [] },
     xpToday: 0,
-    streak: 0,
+    glasses: 0,
   });
   const [won, setWon] = useState<string[]>([]);
   const [tally, setTally] = useState<Tally>(EMPTY);
@@ -130,7 +130,7 @@ export function ReviewScreen({ seed, all = false }: { seed?: number; all?: boole
       for (const id of ids) if (p.cards[id]) cards[id] = grade(p.cards[id], r.firstTry[id] ?? true, day, easy.has(id));
       return awardPlates(content, awardBadges(content, addXp(counted({ ...p, cards }, ids.length), gained, day), day, events).p, day);
     });
-    setLast({ answered: ids.length, right: ids.filter((id) => r.firstTry[id] ?? true).length, xp: xp.total, stronger, nowStrong, badges, prizes, xpToday: finished.xpByDay[day] ?? 0, streak: streak(finished.xpByDay, day).count });
+    setLast({ answered: ids.length, right: ids.filter((id) => r.firstTry[id] ?? true).length, xp: xp.total, stronger, nowStrong, badges, prizes, xpToday: finished.xpByDay[day] ?? 0, glasses: glassCount(finished.xpByDay) });
     setWon((w) => [...w, ...badges]);
     setTally((t) => ({
       answered: t.answered + ids.length,
@@ -159,9 +159,10 @@ export function ReviewScreen({ seed, all = false }: { seed?: number; all?: boole
     return (
       <PrizeFlow
         prizes={last.prizes}
-        streak={last.streak}
+        glasses={last.glasses}
         final={{ label: 'Keep going', onClick: keepGoing }}
-        summary={(main) => (
+        rest={DONE_FOR_NOW}
+        summary={(ways) => (
           <main class="screen summary round-break">
             <p class="label">Round {n + 1} done</p>
             <h1>{last.xpToday >= GLASS_XP ? 'Your glass is full' : 'Your glass is filling up'}</h1>
@@ -169,7 +170,7 @@ export function ReviewScreen({ seed, all = false }: { seed?: number; all?: boole
               {last.answered} phrases reviewed. {last.stronger} got stronger.
             </p>
             <div class="glass-stage">
-              <TeaGlass xp={last.xpToday} from={last.prizes.from} streak={last.streak} cubes={last.prizes.cubes} size={180} />
+              <TeaGlass xp={last.xpToday} from={last.prizes.from} glasses={last.glasses} cubes={last.prizes.cubes} size={180} />
             </div>
             <StatTiles
               tiles={[
@@ -194,12 +195,7 @@ export function ReviewScreen({ seed, all = false }: { seed?: number; all?: boole
             </p>
             <MasriLine line={last.xpToday >= GLASS_XP ? GLASS_LINE : TEA_LINE} />
             {plain.length > 0 && <NewBadges ids={plain} />}
-            <div class="summary-actions">
-              <ActionButton action={main} />
-              <a class="text-link" href="#/">
-                Done for now
-              </a>
-            </div>
+            <div class="summary-actions">{ways}</div>
             {last.prizes.plates.length > 0 && <PlateToast lessons={last.prizes.plates} />}
           </main>
         )}
@@ -214,12 +210,12 @@ export function ReviewScreen({ seed, all = false }: { seed?: number; all?: boole
     return (
       <PrizeFlow
         prizes={last.prizes}
-        streak={last.streak}
+        glasses={last.glasses}
         final={{ label: 'Home', href: '#/' }}
-        summary={(main) => (
+        summary={(ways) => (
           <main class="screen summary">
             <div class="glass-stage">
-              <TeaGlass xp={xpToday} from={last.prizes.from} streak={last.streak} cubes={last.prizes.cubes} size={150} />
+              <TeaGlass xp={xpToday} from={last.prizes.from} glasses={last.glasses} cubes={last.prizes.cubes} size={150} />
             </div>
             <h1>{tally.cleared ? 'All clear' : all ? 'Everything reviewed' : "That's today's review"}</h1>
             <p class="mabrook">
@@ -255,9 +251,7 @@ export function ReviewScreen({ seed, all = false }: { seed?: number; all?: boole
             {waiting > 0 && <p class="left-today">{waiting} more wait for tomorrow.</p>}
             {plain.length > 0 && <NewBadges ids={plain} />}
             <FazzouraLink />
-            <div class="summary-actions">
-              <ActionButton action={main} />
-            </div>
+            <div class="summary-actions">{ways}</div>
             {last.prizes.plates.length > 0 && <PlateToast lessons={last.prizes.plates} />}
           </main>
         )}

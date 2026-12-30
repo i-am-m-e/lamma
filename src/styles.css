@@ -1,5 +1,5 @@
 /* Lamma 1.1 look, from the Figma file "Lamma · redesign concepts (Dec 2026)".
-   Teal is the only action colour; terracotta is for labels and the streak. Light only. */
+   Teal is the only action colour; terracotta is for labels and the tea. Light only. */
 :root {
   --bg: #faf7f2;
   --surface: #ffffff;
@@ -597,26 +597,6 @@ h2 {
   font-weight: 700;
 }
 
-.streak {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  margin-top: 6px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.streak svg {
-  width: 16px;
-  height: 16px;
-  color: var(--accent);
-}
-
 .level-line {
   display: flex;
   align-items: center;
@@ -782,6 +762,18 @@ h2 {
   to {
     opacity: var(--steam-rest);
   }
+}
+
+/* The small glass beside the count of glasses. */
+.glass-icon-tea {
+  fill: var(--tea);
+}
+
+.glass-icon-rim {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 16;
+  stroke-linejoin: round;
 }
 
 /* A sugar cube: falls 700 ms in at 1700 ms, a splash ring 650 ms later, then it dissolves. */
@@ -2606,17 +2598,15 @@ main.check {
 .stat-tiles li {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 14px 8px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--sunken);
 }
 
 .stat-tiles b {
   color: var(--ink);
-  font-size: 24px;
-  font-weight: 800;
+  font-size: 17px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2679,6 +2669,7 @@ main.check {
 .summary-actions {
   display: grid;
   gap: 10px;
+  margin-bottom: 16px;
 }
 
 .text-link {
@@ -2687,6 +2678,63 @@ main.check {
   color: var(--muted);
   font-weight: 600;
   text-decoration: none;
+}
+
+/* The warm part of a finish: Tata is proud, one dish is nearly ready. */
+.summary h1 .ar {
+  color: var(--primary);
+}
+
+.tata-says {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 12px 0 16px;
+}
+
+.tata-says img {
+  border-radius: 50%;
+}
+
+.tata-says .masri-line {
+  align-items: flex-start;
+  gap: 0;
+  margin: 0;
+}
+
+.dish-near {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 14px;
+  padding: 12px 16px 12px 12px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.dish-near img {
+  flex: none;
+  border-radius: 14px;
+}
+
+.dish-near h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.dish-near p {
+  margin: 2px 0 0;
+  font-size: 15px;
+}
+
+.glass-line {
+  margin: -6px 0 16px;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 /* Typing questions: the answer box, and her answer marked like a teacher's red pen */
@@ -3013,18 +3061,6 @@ main.check {
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-}
-
-/* The halfway mark on the tea glass: the streak is safe above it */
-.tea-mark {
-  stroke: var(--muted);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 2;
-}
-
-.tea-mark.safe {
-  stroke: var(--ok);
-  stroke-dasharray: none;
 }
 
 /* My phrases: a unit's phrases with their strength */
@@ -3614,7 +3650,7 @@ main.check {
   margin-left: 4px;
 }
 
-.streak-pill {
+.glasses-pill {
   flex: none;
   gap: 6px;
   color: var(--ink);

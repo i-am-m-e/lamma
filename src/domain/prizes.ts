@@ -2,7 +2,7 @@ import type { Content } from '../content/types';
 import type { Day } from './dates';
 import type { Progress } from './progress';
 import { stageOf } from './srs';
-import { GLASS_XP } from './streak';
+import { GLASS_XP } from './tea';
 
 export type PrizeKind = 'dish' | 'drink' | 'postcard';
 
@@ -39,6 +39,8 @@ export const prize = (kind: PrizeKind, id: string, name: string, ar: string, lin
 
 /** Said with every new dish. */
 export const DISH_LINE: PrizeLine = { ar: 'بالهنا والشفا', tr: 'bel-hana wesh-shefa', en: 'Enjoy your meal!' };
+/** Tata, at the end of a lesson or a chat (from Unit 5). */
+export const PROUD_LINE: PrizeLine = { ar: 'شاطرة!', tr: 'shatra!', en: 'Clever girl! Well done!' };
 /** Said when the glass fills and a sugar cube drops in. */
 export const CUBE_LINE: PrizeLine = { ar: 'سكر زيادة!', tr: 'sokkar zeyada!', en: 'Extra sugar!' };
 /** On the round screen once the glass is full. */

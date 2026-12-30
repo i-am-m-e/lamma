@@ -75,22 +75,22 @@ test('a lesson left partway says Carry on', () => {
 
 test('the glass says how full it is; once full, more is extra', () => {
   home(withProgress({ xpByDay: { [TODAY]: 25 } }));
-  expect(within(glass()).getByRole('img', { name: "Today's glass: 25 of 40 XP. 1 day of tea in a row" })).toBeTruthy();
+  expect(within(glass()).getByRole('img', { name: "Today's glass: 25 of 40 XP. 1 glass of tea so far" })).toBeTruthy();
   expect(within(glass()).getByText('Nearly full')).toBeTruthy();
   cleanup();
   home(withProgress({ xpByDay: { [TODAY]: 55 } }));
-  expect(within(glass()).getByRole('img', { name: "Today's glass: 40 of 40 XP, full, with mint. 1 day of tea in a row. 1 sugar cube" })).toBeTruthy();
+  expect(within(glass()).getByRole('img', { name: "Today's glass: 40 of 40 XP, full, with mint. 1 glass of tea so far. 1 sugar cube" })).toBeTruthy();
   expect(within(glass()).getByText('Full. Well done!')).toBeTruthy();
   expect(within(glass()).getByText('Anything more today is extra.')).toBeTruthy();
   expect(within(glass()).getByRole('link', { name: 'Next lesson' })).toBeTruthy();
 });
 
-test('the streak pill counts the days of tea in a row, and is hidden at none', () => {
+test('the pill counts every glass of tea so far, however long ago, and is hidden at none', () => {
   const { unmount } = home(defaultProgress());
-  expect(screen.queryByRole('img', { name: /of tea in a row$/ })).toBeNull();
+  expect(screen.queryByRole('img', { name: /of tea so far$/ })).toBeNull();
   unmount();
-  home(withProgress({ xpByDay: { '2026-12-13': 20, '2026-12-14': 10 } }));
-  expect(screen.getByRole('img', { name: '1 day of tea in a row' })).toBeTruthy();
+  home(withProgress({ xpByDay: { '2026-10-02': 20, '2026-12-01': 40, '2026-12-14': 10 } }));
+  expect(screen.getByRole('img', { name: '2 glasses of tea so far' })).toBeTruthy();
 });
 
 test('all lessons done and nothing due: the tea card says so', () => {

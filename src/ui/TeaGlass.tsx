@@ -1,6 +1,6 @@
 import { useId } from 'preact/hooks';
 import { glassLevel } from '../domain/prizes';
-import { GLASS_XP } from '../domain/streak';
+import { GLASS_XP, glassesOfTea } from '../domain/tea';
 import { isCalm, useArrive } from './motion';
 
 /** The glass in its own 400 × 400 units (the design note's Figma layer tea/glass-*). */
@@ -31,8 +31,8 @@ interface Props {
   delay?: number;
   /** A sugar cube falls in, splashes and dissolves (the glass just filled). */
   drop?: boolean;
-  /** For the label: days of tea in a row and sugar cubes. */
-  streak?: number;
+  /** For the label: glasses of tea so far and sugar cubes. */
+  glasses?: number;
   cubes?: number;
   size?: number;
 }
@@ -42,14 +42,14 @@ interface Props {
  * appear; a cube can fall in. One thing moves at a time: the steam waits for the tea and the
  * cube, rises for a few breaths, then rests as faint still wisps.
  */
-export function TeaGlass({ xp, from, delay = 450, drop = false, streak = 0, cubes = 0, size = 104 }: Props) {
+export function TeaGlass({ xp, from, delay = 450, drop = false, glasses = 0, cubes = 0, size = 104 }: Props) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const shown = useArrive(from ?? xp, xp, delay);
   const full = xp >= GLASS_XP;
   const y = surfaceY(glassLevel(shown));
   const label =
     `Today's glass: ${Math.min(xp, GLASS_XP)} of ${GLASS_XP} XP${full ? ', full, with mint' : ''}` +
-    (streak > 0 ? `. ${plural(streak, 'day')} of tea in a row` : '') +
+    (glasses > 0 ? `. ${glassesOfTea(glasses)} so far` : '') +
     (cubes > 0 ? `. ${plural(cubes, 'sugar cube')}` : '');
   const falling = drop && !isCalm();
   const pours = from !== undefined && from !== xp;
@@ -117,6 +117,14 @@ export function TeaGlass({ xp, from, delay = 450, drop = false, streak = 0, cube
     </svg>
   );
 }
+
+/** A small glass of tea, for the count of glasses. */
+export const GlassIcon = ({ size = 24 }: { size?: number }) => (
+  <svg class="glass-icon" viewBox="90 50 220 310" width={size} height={size} aria-hidden="true">
+    <path class="glass-icon-tea" d="M116 130 L284 130 L262 322 Q260 336 246 336 L154 336 Q140 336 138 322 Z" />
+    <path class="glass-icon-rim" d={GLASS} />
+  </svg>
+);
 
 /** Sugar cubes for the cube count (Figma layer streak/sugar-cubes): up to five drawn. */
 export function SugarCubes({ count = 3, size = 28 }: { count?: number; size?: number }) {

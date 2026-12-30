@@ -189,8 +189,19 @@ export function Practice({ questions, encore, onFinish, onQuit, onBack, before =
 }
 
 /** Right-answer heads, taking turns so it isn't Tamam every time. */
-const PRAISE = ["Tamam! That's it.", "Kwayes! That's right."];
-export const praise = (n: number): string => PRAISE[(Math.max(1, n) - 1) % PRAISE.length];
+const PRAISE = [
+  ['Tamam!', "That's it."],
+  ['Kwayes!', "That's right."],
+];
+
+/** `how` says what she did when it took more than tapping: warmer words, never a bigger prize. */
+export function praise(n: number, how?: string): string {
+  const [word, plain] = PRAISE[(Math.max(1, n) - 1) % PRAISE.length];
+  return `${word} ${how ?? plain}`;
+}
+
+const howShe = (q: Q): string | undefined =>
+  q.kind === 'listen' ? 'You got that by ear.' : q.kind === 'type' && !q.show ? 'You remembered that yourself.' : undefined;
 
 const CHIP = ['Learning', 'Learning', 'Getting stronger', 'Strong · harder question', 'Mastered · harder question'];
 
@@ -291,7 +302,7 @@ export function Feedback({ a, onContinue, onEasy }: { a: Answered; onContinue: (
 
   return (
     <div class={a.correct ? 'bottom-bar feedback ok' : 'bottom-bar feedback bad'} role="status">
-      <p class="fb-head">{a.correct ? praise(a.run) : 'Not quite.'}</p>
+      <p class="fb-head">{a.correct ? praise(a.run, howShe(a.q)) : 'Not quite.'}</p>
       {a.correct && a.run > 0 && a.run % 5 === 0 && <p class="run">{a.run} in a row!</p>}
       {main && (!a.correct || a.q.kind === 'listen' || spell) && (
         <div class="fb-answer">

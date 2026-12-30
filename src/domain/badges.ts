@@ -2,7 +2,7 @@ import type { Content } from '../content/types';
 import { daysBetween, type Day } from './dates';
 import type { Progress } from './progress';
 import { stageOf } from './srs';
-import { streak } from './streak';
+import { glassCount, glassesOfTea } from './tea';
 
 export interface Badge {
   id: string;
@@ -17,6 +17,9 @@ export interface BadgeEvents {
   perfectRound?: boolean;
 }
 
+/** Glasses of tea in all, on any days: never a run of days to keep up. */
+const WEEK = 7;
+const MONTH = 30;
 const STRONG_STEPS = [50, 150, 300];
 const LEARNED_STEP = 50;
 /** The unit whose chat brings the Aswan postcard (design note). */
@@ -27,8 +30,8 @@ const WELCOME_BACK_DAYS = 3;
 /** Every achievement, in the order the list shows them (design 6.8). */
 export function badgeList(c: Content): Badge[] {
   return [
-    { id: 'week', title: 'First week', how: 'A 7-day streak' },
-    { id: 'month', title: 'A month of tea', how: 'A 30-day streak' },
+    { id: 'week', title: 'A week of tea', how: glassesOfTea(WEEK) },
+    { id: 'month', title: 'A month of tea', how: glassesOfTea(MONTH) },
     { id: `learned-${LEARNED_STEP}`, title: `${LEARNED_STEP} phrases`, how: `Your first ${LEARNED_STEP} phrases learned` },
     ...STRONG_STEPS.map((n) => ({ id: `strong-${n}`, title: `${n} strong`, how: `${n} phrases at Strong or better` })),
     { id: 'unit-strong', title: 'A whole unit', how: 'Every phrase in a unit at Strong' },
@@ -60,14 +63,14 @@ function cameBack(p: Progress, today: Day): boolean {
 
 /** Badges she has earned by now that she doesn't have yet. */
 export function earnedBadges(c: Content, p: Progress, today: Day, events: BadgeEvents = {}): string[] {
-  const days = streak(p.xpByDay, today).count;
+  const glasses = glassCount(p.xpByDay);
   const learned = Object.keys(p.cards).filter((id) => id in c.phrases);
   const strong = learned.filter((id) => stageOf(p.cards[id]) >= 3).length;
   const units = Object.fromEntries(c.units.map((u) => [`unit-${u.n}`, unitStrong(c, p, u.n)]));
   const chat = chatOf(c);
   const met: Record<string, boolean> = {
-    week: days >= 7,
-    month: days >= 30,
+    week: glasses >= WEEK,
+    month: glasses >= MONTH,
     [`learned-${LEARNED_STEP}`]: learned.length >= LEARNED_STEP,
     ...Object.fromEntries(STRONG_STEPS.map((n) => [`strong-${n}`, strong >= n])),
     'unit-strong': Object.values(units).some(Boolean),

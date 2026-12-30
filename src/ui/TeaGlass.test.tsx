@@ -9,9 +9,9 @@ afterEach(() => {
   document.documentElement.classList.remove('calm');
 });
 
-test("the glass says today's XP toward the full 40, the days in a row and the sugar cubes", () => {
-  render(<TeaGlass xp={25} streak={3} cubes={4} />);
-  expect(screen.getByRole('img', { name: "Today's glass: 25 of 40 XP. 3 days of tea in a row. 4 sugar cubes" })).toBeTruthy();
+test("the glass says today's XP toward the full 40, the glasses so far and the sugar cubes", () => {
+  render(<TeaGlass xp={25} glasses={3} cubes={4} />);
+  expect(screen.getByRole('img', { name: "Today's glass: 25 of 40 XP. 3 glasses of tea so far. 4 sugar cubes" })).toBeTruthy();
   render(<TeaGlass xp={0} />);
   expect(screen.getByRole('img', { name: "Today's glass: 0 of 40 XP" })).toBeTruthy();
 });

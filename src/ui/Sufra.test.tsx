@@ -50,7 +50,7 @@ test('postcards: earned ones turn over to their greeting, the rest say how to ea
   renderWithApp(<SufraScreen />, { content: c, progress: make({ badges: { week: '2026-12-12' } }) });
   // Three here: the Aswan postcard is for Unit 2's chat, and this Unit 2 has none.
   const cards = screen.getByRole('region', { name: 'Postcards 1 of 3' });
-  const alex = within(cards).getByRole('button', { name: /First week/ });
+  const alex = within(cards).getByRole('button', { name: /A week of tea/ });
   expect(alex.textContent).toMatch(/Earned 12 December/);
   expect(alex.getAttribute('aria-pressed')).toBe('false');
   fireEvent.click(alex);
@@ -68,7 +68,7 @@ test('drinks: the rest say how to earn them', () => {
   const drinks = screen.getByRole('region', { name: 'Drinks 0 of 6' });
   const locked = within(drinks).getByText('A month of tea').closest('li') as HTMLElement;
   expect(locked.classList.contains('locked')).toBe(true);
-  expect(locked.textContent).toMatch(/A 30-day streak/);
+  expect(locked.textContent).toMatch(/30 glasses of tea/);
 });
 
 test('the counts: breakfast plates and sugar cubes, which are never taken away', () => {
