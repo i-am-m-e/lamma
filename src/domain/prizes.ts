@@ -68,6 +68,7 @@ export const DISHES: Prize[] = [
   prize('dish', 'kofta', 'Kofta', 'كفتة', ['كفتة وطحينة وعيش سخن!', 'kofta w te7eena w 3eish sokhn!', 'Kofta, tahini and hot bread!'], 'Grilled fingers of spiced minced meat, eaten with bread and tahini.'),
   prize('dish', 'shorbet-ads', "Shorbet 'ads", 'شوربة عدس', ['شوربة عدس في البرد!', 'shorbet 3ads fel-bard!', 'Lentil soup for the cold!'], 'Smooth golden lentil soup with cumin and lemon: what everyone wants on a cold night.'),
   prize('dish', 'mesaqaa', "Mesa'a'a", 'مسقعة', ['المسقعة أحلى تاني يوم!', 'el-mesa22a3a a7la tani yom!', "Mesa'a'a is even better the next day!"], 'Fried aubergine and peppers in tomato sauce. Unlike the Greek one, it has no white sauce on top.'),
+  prize('dish', 'bissara', 'Bissara', 'بصارة', ['بصارة وبصل وعيش بلدي!', 'besara w basal w 3eish baladi!', 'Bissara, onions and baladi bread!'], 'A green dip of fava beans and herbs, under crispy onions.'),
 ];
 
 const from = (p: Prize, sign: string): Prize => ({ ...p, from: sign });

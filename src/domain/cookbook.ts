@@ -43,7 +43,6 @@ const RECIPES: Record<string, CookDish['recipe']> = {
 const MORE: Prize[] = [
   prize('dish', 'bamya', 'Bamya', 'بامية', ['البامية دي تحفة!', 'el-bamya di to7fa!', 'This bamya is amazing!'], 'Little okra pods and meat in tomato sauce, spooned over rice.'),
   prize('dish', 'gollash', 'Gollash', 'جلاش', ['ممكن حتة جلاش كمان؟', 'momken 7ettet gollash kaman?', 'Could I have another piece of gollash?'], 'Crisp layers of thin pastry with minced meat inside. No relation to the Hungarian stew.'),
-  prize('dish', 'bissara', 'Bissara', 'بصارة', ['بصارة وبصل وعيش بلدي!', 'besara w basal w 3eish baladi!', 'Bissara, onions and baladi bread!'], 'A green dip of fava beans and herbs, under crispy onions.'),
   prize('dish', 'kahk', 'Kahk', 'كحك', ['كحك العيد وصل!', 'ka7k el-3eed wesel!', 'The Eid kahk is here!'], 'Buttery Eid cookies under a cloud of sugar, baked by the trayful with the whole family.'),
 ];
 
