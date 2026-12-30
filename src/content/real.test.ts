@@ -81,7 +81,7 @@ describe('units 1–16 content', () => {
   });
 
   test('every lesson teaches 2 to 5 cards (a woman/man/group set is one card)', () => {
-    expect(units.map((u) => u.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+    expect(units.map((u) => u.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
     for (const u of units) {
       for (const l of u.lessons) {
         const cards = teachingItems(l, content);

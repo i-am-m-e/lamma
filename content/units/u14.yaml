@@ -145,7 +145,7 @@ lessons:
         to: any
       - id: u14-3alayya-el-marra-di
         ar: عليا المرة دي!
-        tr: 3alayya el-marra di!
+        tr: 3alaya el-marra di!
         en: It's on me this time!
         to: any
   - title: Just kidding!
@@ -171,7 +171,7 @@ lessons:
         to: any
       - id: u14-seme3ti-nokta
         ar: سمعتي آخر نكتة؟
-        tr: seme3ti akher nokta?
+        tr: sme3ti akher nokta?
         en: Have you heard the latest joke? (to a woman)
         to: f
         forms: [u14-seme3t-nokta]
@@ -344,7 +344,7 @@ glossary:
     tr: ma3eesh
     en: I don't have on me
   - ar: عليا
-    tr: 3alayya
+    tr: 3alaya
     en: on me
   - ar: المرة
     tr: el-marra
@@ -362,7 +362,7 @@ glossary:
     tr: bahazzar
     en: I'm joking
   - ar: سمعتي
-    tr: seme3ti
+    tr: sme3ti
     en: you heard (to a woman)
   - ar: آخر
     tr: akher
@@ -674,7 +674,7 @@ dialogue:
     - id: l24
       speaker: dina
       ar: شكرا! المرة الجاية عليا!
-      tr: shokran! el-marra eg-gaya 3alayya!
+      tr: shokran! el-marra eg-gaya 3alaya!
       en: Thanks! Next time's on me!
   tip: "The sugar is boiled in with the coffee, so you say how sweet when you order: sada (none), mazboot (medium) or zeyada (extra)."
   questions:
