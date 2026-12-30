@@ -637,7 +637,7 @@ dialogue:
       ar: الحمد لله! الشوربة جاية!
       tr: el-7amdulillah! esh-shorba gaya!
       en: Thank God! The soup is on its way!
-  tip: "In Egypt, the pharmacist is often the first stop for a cold or a cough. In an emergency at home, call 911."
+  tip: "A bit of trivia: in Egypt, the number for an ambulance is as easy as 1, 2, 3. It really is 123. For a cold or a cough, the first stop is often the pharmacist."
   questions:
     - q: Since when have you been ill?
       options:
