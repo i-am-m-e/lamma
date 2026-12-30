@@ -141,6 +141,11 @@ test('in the kitchen the pictures share one row and one scale, so they fit any s
     expect(css(sel)).toMatch(/var\(--u\)/);
 });
 
+// Leaving the kitchen on an iPhone, the cooks counted at their full size for a moment, and pushed the page wider than the phone.
+test('columns share the width there is, and never grow with the pictures in them', () => {
+  expect(rules.filter(([, body]) => /repeat\(\d+,\s*1fr\)/.test(body)).map(([sel]) => sel)).toEqual([]);
+});
+
 test("the kitchen's button never fades from one meaning to the next", () => {
   const own = rules.filter(([s]) => s === '.kitchen-wood > .btn-main').map(([, body]) => body).join(' ');
   expect(own).toMatch(/transition:\s*scale/);

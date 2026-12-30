@@ -2649,7 +2649,7 @@ main.check {
 
 .stat-tiles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin: 0 0 16px;
   padding: 0;
@@ -5099,7 +5099,7 @@ main.check {
 @media (min-width: 900px) {
   .cook-steps,
   .cook-dishes {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -5701,12 +5701,12 @@ main.check {
 
 .kitchen-shelf {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 9px;
 }
 
 .kitchen-shelf.four {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .kitchen-shelf[inert] {
@@ -5952,7 +5952,7 @@ main.check {
 
 .kitchen-cooks {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   max-width: 440px;
   margin: 18px 0 0;
   padding: 0;
