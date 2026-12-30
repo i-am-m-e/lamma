@@ -6,6 +6,7 @@ import { GLASS_XP } from '../domain/streak';
 import { useApp } from './ctx';
 import { MainButton } from './kit';
 import { isCalm, useCountUp } from './motion';
+import { clink } from './sfx';
 import { SugarCubes, TeaGlass } from './TeaGlass';
 
 /** "27 December". */
@@ -62,12 +63,19 @@ export function PrizeFlow({ prizes, streak, final, summary }: { prizes?: Summary
   return <NewDish key={at} dish={m.prize} unit={m.unit} />;
 }
 
-/** Today's glass fills: the tea rises, a sugar cube drops in, the count goes up by one. */
+/** When the falling cube meets the tea (cube-fall in styles.css: 1700 ms in, then 650 ms to the surface). */
+const CUBE_LANDS = 2350;
+
+/** Today's glass fills: the tea rises, a sugar cube drops in with a quiet clink, the count goes up by one. */
 function GlassFull({ prizes, streak, next }: { prizes: SummaryPrizes; streak: number; next: Action }) {
+  const { progress } = useApp();
   const [landed, setLanded] = useState(isCalm);
   useEffect(() => {
     if (landed) return;
-    const id = setTimeout(() => setLanded(true), 2400);
+    const id = setTimeout(() => {
+      setLanded(true);
+      clink(progress.settings.sfx);
+    }, CUBE_LANDS);
     return () => clearTimeout(id);
   }, []);
   const shown = landed ? prizes.cubes : Math.max(0, prizes.cubes - 1);
@@ -179,7 +187,7 @@ function NewDrink({ prize, next }: { prize: Prize; next: Action }) {
   );
 }
 
-/** A unit finished: its dish drops in under slow rays; the button carries it to the sufra. */
+/** A unit finished: its dish drops in with a soft bounce; the button carries it to the sufra. */
 function NewDish({ dish, unit }: { dish: Prize; unit: number }) {
   const { content } = useApp();
   const title = content.units.find((u) => u.n === unit)?.title;
@@ -190,7 +198,6 @@ function NewDish({ dish, unit }: { dish: Prize; unit: number }) {
       </p>
       <h1>A new dish for your sufra!</h1>
       <div class="prize-hero">
-        <div class="rays" aria-hidden="true" />
         <img class="dish-drop" src={artUrl(dish.id)} alt={dish.name} width={190} height={190} />
       </div>
       <p class="prize-name">

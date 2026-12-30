@@ -3263,7 +3263,7 @@ main.check {
   border-radius: 50%;
 }
 
-/* A dish that has just been won lands (700 ms spring, 250 ms in), then a gold ring pulses twice. */
+/* A dish that has just been won lands (700 ms spring, 250 ms in), then one gold ring widens round it. */
 .place.arrive img {
   animation: land 700ms var(--ease-spring) 250ms both;
 }
@@ -3276,7 +3276,7 @@ main.check {
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
-  animation: ring 900ms var(--ease-out) 900ms 2;
+  animation: ring 900ms var(--ease-out) 900ms;
 }
 
 @keyframes land {
@@ -4031,7 +4031,7 @@ main.check {
   }
 }
 
-/* A new dish drops in from above under slow rays; a drink pops up. */
+/* A new dish drops in from above and settles; a drink pops up. */
 .prize-hero {
   position: relative;
   display: grid;
@@ -4046,22 +4046,6 @@ main.check {
   width: 190px;
   height: 190px;
   object-fit: contain;
-}
-
-.rays {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: repeating-conic-gradient(rgb(226 162 59 / 0.24) 0deg 9deg, transparent 9deg 30deg);
-  -webkit-mask-image: radial-gradient(circle, black 25%, transparent 70%);
-  mask-image: radial-gradient(circle, black 25%, transparent 70%);
-  animation: spin 18s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .dish-drop {

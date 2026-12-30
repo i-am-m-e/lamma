@@ -73,3 +73,13 @@ test('a postcard grows to fit its message: 3:2 is its smallest shape, never a cr
   expect(body('.pc-face')).not.toMatch(/overflow:\s*hidden/);
   expect(body('.pc-front')).toMatch(/overflow:\s*hidden/);
 });
+
+test('a new dish lands on the table with one soft ring', () => {
+  const ring = rules.find(([sel]) => sel === '.place.arrive::after')?.[1];
+  expect(ring).toMatch(/animation: ring [^;]*;/);
+  expect(ring).not.toMatch(/animation: ring [^;]*(\s\d+|infinite);/);
+});
+
+test('nothing loops except the bars of a clip that is playing and the dots of someone typing', () => {
+  expect(rules.filter(([, body]) => /infinite/.test(body)).map(([sel]) => sel)).toEqual(['.bars i', '.dots i']);
+});

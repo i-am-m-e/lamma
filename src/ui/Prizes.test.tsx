@@ -6,13 +6,20 @@ import { buildContent } from '../content/load';
 import { badgePrize, dishFor, type SummaryPrizes } from '../domain/prizes';
 import { defaultProgress } from '../domain/progress';
 import { PlateToast, PrizeFlow, StatTiles } from './Prizes';
+import { clink } from './sfx';
 import { renderWithApp } from './testing';
+
+vi.mock('./sfx', () => ({ chime: vi.fn(), clink: vi.fn() }));
 
 const content = buildContent(castYaml, [miniYaml]);
 const none: SummaryPrizes = { from: 10, to: 30, full: false, cubes: 0, postcards: [], drinks: [], plates: [] };
 const named = { ...defaultProgress(), settings: { ...defaultProgress().settings, name: 'Sam' } };
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.mocked(clink).mockClear();
+  document.documentElement.classList.remove('calm');
+});
 
 function flow(prizes: SummaryPrizes, final = { label: 'Next lesson', href: '#/lesson/u1l2' }) {
   return renderWithApp(
@@ -38,6 +45,26 @@ test('a full glass: See what you earned, then the cube drops in with sokkar zeya
   expect(screen.getByRole('link', { name: 'Next lesson' }).getAttribute('href')).toBe('#/lesson/u1l2');
 });
 
+test('the sugar cube clinks once, as it lands', () => {
+  vi.useFakeTimers();
+  flow({ ...none, to: 42, full: true, cubes: 5 });
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  act(() => void vi.advanceTimersByTime(2300));
+  expect(clink).not.toHaveBeenCalled();
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(clink).toHaveBeenCalledTimes(1);
+  expect(clink).toHaveBeenCalledWith(true);
+});
+
+test('with Reduce Motion no cube falls, so nothing clinks', () => {
+  vi.useFakeTimers();
+  document.documentElement.classList.add('calm');
+  flow({ ...none, to: 42, full: true, cubes: 5 });
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(clink).not.toHaveBeenCalled();
+});
+
 test('a postcard arrives, turns over on a tap to its greeting from its sender to her, and Keep it goes on', () => {
   flow({ ...none, postcards: [badgePrize('week')!], drinks: [badgePrize('month')!] });
   fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
@@ -61,8 +88,9 @@ test('a postcard arrives, turns over on a tap to its greeting from its sender to
 });
 
 test('a new dish drops in, with its line, and Put it on the table goes to the sufra to land', () => {
-  flow({ ...none, unit: 1, dish: dishFor(1) });
+  const { container } = flow({ ...none, unit: 1, dish: dishFor(1) });
   fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  expect(container.querySelector('.prize-hero')!.children).toHaveLength(1); // the dish by itself, nothing turning behind it
   expect(screen.getByText('Unit 1 complete · The greeting round')).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'A new dish for your sufra!' })).toBeTruthy();
   expect(screen.getByRole('img', { name: 'Koshari' }).getAttribute('src')).toMatch(/art\/dish-koshari\.webp$/);

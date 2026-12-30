@@ -27,7 +27,7 @@ const Bread = () => (
 
 /**
  * The sufra tab (design note): a round table with a place for each unit, a dish on each finished
- * one. A dish that has just been won (`arriving`) lands on its place and a gold ring pulses twice.
+ * one. A dish that has just been won (`arriving`) lands on its place and a gold ring widens round it once.
  */
 export function SufraScreen({ arriving }: { arriving?: string }) {
   const { content, progress } = useApp();
