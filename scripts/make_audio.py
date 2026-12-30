@@ -575,7 +575,8 @@ def plan_clips(content_dir: Path) -> list[Clip]:
 
 
 def _plan(content_dir: Path) -> list[tuple[str, Clip]]:
-    """(character id, clip) for every clip: the fazzoura lines first (the app shows them already), then the units."""
+    """(character id, clip) for every clip: the fazzoura lines first (the app shows them already), then the units,
+    then Tata's lines in the cooking game."""
     cast = _yaml(content_dir / "cast.yaml")
 
     def voice(character: str) -> dict[str, str]:
@@ -598,6 +599,9 @@ def _plan(content_dir: Path) -> list[tuple[str, Clip]]:
             for line in dialogue.get("lines") or []:
                 text = str(line.get("voiceText") or line["ar"])
                 clips.append((line["speaker"], Clip(f"d/{dialogue['id']}/{line['id']}", text, **voice(line["speaker"]))))
+    kitchen = content_dir / "kitchen.yaml"
+    for line in _yaml(kitchen)["lines"] if kitchen.exists() else []:
+        clips.append(("tata", Clip(f"k/{line['id']}", str(line.get("voiceText") or line["ar"]), **voice("tata"))))
     return clips
 
 
@@ -842,9 +846,10 @@ def run(
 
 def redo_ids(text: str, clips: list[Clip]) -> list[str]:
     """Clip ids named in text: clip ids (p/u1-hello), or the labels the app's checking-mode notes use
-    (u1-hello, u1-dlg/l03). In lesson order."""
+    (u1-hello, u1-dlg/l03). Kitchen lines need their full id (k/better), as theirs are everyday words.
+    In lesson order."""
     words = set(re.findall(r"[A-Za-z0-9_/-]+", text))
-    return [c.clip_id for c in clips if c.clip_id in words or c.clip_id.split("/", 1)[1] in words]
+    return [c.clip_id for c in clips if c.clip_id in words or (c.clip_id[:2] != "k/" and c.clip_id.split("/", 1)[1] in words)]
 
 
 KEY_FILES = (ROOT / ".env", Path.home() / ".config" / "lamma-voices.env")
