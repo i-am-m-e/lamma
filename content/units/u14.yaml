@@ -21,9 +21,9 @@ lessons:
         tr: mafeesh gedeed
         en: Nothing new
         to: any
-      - id: u14-ed-donya-3amla-eh
-        ar: الدنيا عاملة إيه؟
-        tr: ed-donya 3amla eh?
+      - id: u14-el-7ayah-3amla-eh
+        ar: الحياة عاملة إيه؟
+        tr: el-7ayah 3amla eh?
         en: How's life?
         to: any
         replies: [u14-mashi-el-7al]
@@ -244,9 +244,9 @@ glossary:
   - ar: جديد
     tr: gedeed
     en: new
-  - ar: الدنيا
-    tr: ed-donya
-    en: the world, life
+  - ar: الحياة
+    tr: el-7ayah
+    en: life
   - ar: عاملة
     tr: 3amla
     en: doing (a feminine thing)
@@ -274,6 +274,9 @@ glossary:
   - ar: النهارده
     tr: en-naharda
     en: today
+  - ar: الدنيا
+    tr: ed-donya
+    en: "the weather, things around us (also: the world)"
   - ar: بتمطر
     tr: betmattar
     en: it's raining
