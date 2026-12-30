@@ -37,11 +37,13 @@ const RECIPES: Record<string, CookDish['recipe']> = {
   bissara: medDish('egyptian-fava-bean-dip-bissara'),
   'roz-bel-laban': amira('rice-p-easy-creamy-rice-pudding'),
   kahk: amira('kahk-eid-cookies-pistachios'),
+  // These two were checked through search listings on 30 Dec 2026.
+  'shorbet-freek': amira('freeka-freekeh-freek-soup'),
+  'roz-bel-khalta': amira('roasted-rice-with-nuts'),
 };
 
 /** Dishes that aren't on the sufra. Their lines were checked by a native speaker on 27 Dec 2026. */
 const MORE: Prize[] = [
-  prize('dish', 'bamya', 'Bamya', 'بامية', ['البامية دي تحفة!', 'el-bamya di to7fa!', 'This bamya is amazing!'], 'Little okra pods and meat in tomato sauce, spooned over rice.'),
   prize('dish', 'gollash', 'Gollash', 'جلاش', ['ممكن حتة جلاش كمان؟', 'momken 7ettet gollash kaman?', 'Could I have another piece of gollash?'], 'Crisp layers of thin pastry with minced meat inside. No relation to the Hungarian stew.'),
   prize('dish', 'kahk', 'Kahk', 'كحك', ['كحك العيد وصل!', 'ka7k el-3eed wesel!', 'The Eid kahk is here!'], 'Buttery Eid cookies under a cloud of sugar, baked by the trayful with the whole family.'),
 ];

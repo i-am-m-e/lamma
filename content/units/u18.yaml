@@ -1,0 +1,670 @@
+# Unit 18: arriving at someone's home, the rooms, small gifts and the long goodbye, ending with tea at Khalto Samia's.
+# Same rules as u1.yaml. The chat has choices: see docs/superpowers/specs/2026-12-30-chat-choices-design.md.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 18
+title: Home and visiting
+titleAr: البيت والزيارات
+canDo:
+  text: Visit someone at home, from the doorbell to the long goodbye
+  phrase: u18-menawwar-be-ahlo
+lessons:
+  - title: At the door
+    phrases:
+      - id: u18-meen-3ala-el-bab
+        ar: مين على الباب؟
+        tr: meen 3ala el-bab?
+        en: Who's at the door?
+        to: any
+      - id: u18-etfaddali-gowwa
+        ar: اتفضلي جوه!
+        tr: etfaddali gowwa!
+        en: Come on in! (to a woman)
+        to: f
+        forms: [u18-etfaddal-gowwa]
+      - id: u18-etfaddal-gowwa
+        ar: اتفضل جوه!
+        tr: etfaddal gowwa!
+        en: Come on in! (to a man)
+        to: m
+        forms: [u18-etfaddali-gowwa]
+      - id: u18-a2la3-el-gazma
+        ar: أقلع الجزمة؟
+        tr: a2la3 el-gazma?
+        en: Shall I take off my shoes?
+        to: any
+        note: Every home has its own rule, so asking is always polite.
+      - id: u18-el-beit-beitek
+        ar: البيت بيتِك!
+        tr: el-beit beitek!
+        en: Make yourself at home! (to a woman)
+        to: f
+        forms: [u18-el-beit-beitak]
+        note: "Word for word: the house is your house."
+      - id: u18-el-beit-beitak
+        ar: البيت بيتَك!
+        tr: el-beit beitak!
+        en: Make yourself at home! (to a man)
+        to: m
+        forms: [u18-el-beit-beitek]
+        note: "Word for word: the house is your house."
+  - title: A little something
+    phrases:
+      - id: u18-di-7aga-baseeta
+        ar: دي حاجة بسيطة
+        tr: di 7aga baseeta
+        en: It's just a little something
+        to: any
+        note: Say it as you hand over the box, however big the box is.
+      - id: u18-leih-ta3abti-nafsek
+        ar: ليه تعبتي نفسِك؟
+        tr: leih ta3abti nafsek?
+        en: You shouldn't have! (to a woman)
+        to: f
+        forms: [u18-leih-ta3abt-nafsak]
+        replies: [u18-mafeesh-ta3ab]
+        note: "Word for word: why did you tire yourself?"
+      - id: u18-leih-ta3abt-nafsak
+        ar: ليه تعبت نفسَك؟
+        tr: leih ta3abt nafsak?
+        en: You shouldn't have! (to a man)
+        to: m
+        forms: [u18-leih-ta3abti-nafsek]
+        replies: [u18-mafeesh-ta3ab]
+        note: "Word for word: why did you tire yourself?"
+      - id: u18-mafeesh-ta3ab
+        ar: مافيش تعب!
+        tr: mafeesh ta3ab!
+        en: It's no trouble!
+        to: any
+      - id: u18-el-hedeyya-3ashanek
+        ar: الهدية دي عشانِك
+        tr: el-hedeyya di 3ashanek
+        en: This present is for you (to a woman)
+        to: f
+        forms: [u18-el-hedeyya-3ashanak]
+      - id: u18-el-hedeyya-3ashanak
+        ar: الهدية دي عشانَك
+        tr: el-hedeyya di 3ashanak
+        en: This present is for you (to a man)
+        to: m
+        forms: [u18-el-hedeyya-3ashanek]
+  - title: Around the house
+    phrases:
+      - id: u18-es-salon
+        ar: الصالون
+        tr: es-salon
+        en: The living room
+        to: any
+        note: The good room, kept for guests. In some homes, the children have barely seen it.
+      - id: u18-el-matbakh
+        ar: المطبخ
+        tr: el-matbakh
+        en: The kitchen
+        to: any
+      - id: u18-odet-en-nom
+        ar: أوضة النوم
+        tr: odet en-nom
+        en: The bedroom
+        to: any
+      - id: u18-el-balakona
+        ar: البلكونة
+        tr: el-balakona
+        en: The balcony
+        to: any
+        note: For tea, laundry and keeping an eye on the street.
+      - id: u18-el-7ammam-fein
+        ar: الحمام فين؟
+        tr: el-7ammam fein?
+        en: Where's the bathroom?
+        to: any
+  - title: Where did I put it?
+    phrases:
+      - id: u18-el-mafatee7-fein
+        ar: المفاتيح فين؟
+        tr: el-mafatee7 fein?
+        en: Where are the keys?
+        to: any
+        replies: [u18-foo2-et-tarabeza, u18-ta7t-el-kanaba, u18-wara-el-bab]
+      - id: u18-foo2-et-tarabeza
+        ar: فوق الترابيزة
+        tr: foo2 et-tarabeza
+        en: On the table
+        to: any
+      - id: u18-ta7t-el-kanaba
+        ar: تحت الكنبة
+        tr: ta7t el-kanaba
+        en: Under the sofa
+        to: any
+      - id: u18-wara-el-bab
+        ar: ورا الباب
+        tr: wara el-bab
+        en: Behind the door
+        to: any
+      - id: u18-fel-oda-et-tanya
+        ar: في الأوضة التانية
+        tr: fel-oda et-tanya
+        en: In the other room
+        to: any
+  - title: Sit with us
+    phrases:
+      - id: u18-o23odi
+        ar: اقعدي!
+        tr: o23odi!
+        en: Sit down! (to a woman)
+        to: f
+        forms: [u18-o23od]
+      - id: u18-o23od
+        ar: اقعد!
+        tr: o23od!
+        en: Sit down! (to a man)
+        to: m
+        forms: [u18-o23odi]
+      - id: u18-khodi-ra7tek
+        ar: خدي راحتِك
+        tr: khodi ra7tek
+        en: Make yourself comfortable (to a woman)
+        to: f
+        forms: [u18-khod-ra7tak]
+        note: "Word for word: take your rest."
+      - id: u18-khod-ra7tak
+        ar: خد راحتَك
+        tr: khod ra7tak
+        en: Make yourself comfortable (to a man)
+        to: m
+        forms: [u18-khodi-ra7tek]
+        note: "Word for word: take your rest."
+      - id: u18-beitkom-7elw
+        ar: بيتكم حلو أوي!
+        tr: beitkom 7elw awi!
+        en: Your home is lovely!
+        to: pl
+      - id: u18-el-beit-nawwar
+        ar: البيت نوّر!
+        tr: el-beit nawwar!
+        en: The house lit up when you came in!
+        to: any
+        replies: [u18-menawwar-be-ahlo]
+      - id: u18-menawwar-be-ahlo
+        ar: منوّر بأهله!
+        tr: menawwar be-ahlo!
+        en: It's lit up by the people who live here!
+        to: any
+        note: The perfect answer when a host says you lit up the house. It hands the light back.
+  - title: The long goodbye
+    phrases:
+      - id: u18-lazem-arawwa7
+        ar: لازم أروّح
+        tr: lazem arawwa7
+        en: I have to head home
+        to: any
+        replies: [u18-lessa-badri, u18-khalleeki-shwayya]
+        note: Start saying it about half an hour before you want to be out of the door.
+      - id: u18-lessa-badri
+        ar: لسه بدري!
+        tr: lessa badri!
+        en: It's still early!
+        to: any
+        note: Hosts say this at any hour, midnight included.
+      - id: u18-khalleeki-shwayya
+        ar: خليكي شوية!
+        tr: khalleeki shwayya!
+        en: Stay a little longer! (to a woman)
+        to: f
+        forms: [u18-khalleek-shwayya]
+      - id: u18-khalleek-shwayya
+        ar: خليك شوية!
+        tr: khalleek shwayya!
+        en: Stay a little longer! (to a man)
+        to: m
+        forms: [u18-khalleeki-shwayya]
+      - id: u18-el-marra-eg-gaya
+        ar: المرة الجاية عندنا!
+        tr: el-marra eg-gaya 3andena!
+        en: Next time, at our place!
+        to: any
+      - id: u18-ma-tghibeesh
+        ar: ما تغيبيش علينا!
+        tr: ma tghibeesh 3aleina!
+        en: Don't be a stranger! (to a woman)
+        to: f
+        forms: [u18-ma-tghibsh]
+      - id: u18-ma-tghibsh
+        ar: ما تغيبش علينا!
+        tr: ma tghibsh 3aleina!
+        en: Don't be a stranger! (to a man)
+        to: m
+        forms: [u18-ma-tghibeesh]
+glossary:
+  - ar: مين
+    tr: meen
+    en: who
+  - ar: على
+    tr: 3ala
+    en: at, on
+  - ar: الباب
+    tr: el-bab
+    en: the door
+  - ar: اتفضلي
+    tr: etfaddali
+    en: go ahead, please (to a woman)
+  - ar: جوه
+    tr: gowwa
+    en: inside
+  - ar: اتفضل
+    tr: etfaddal
+    en: here you are (to a man)
+  - ar: أقلع
+    tr: a2la3
+    en: I take off
+  - ar: الجزمة
+    tr: el-gazma
+    en: the shoes
+  - ar: البيت
+    tr: el-beit
+    en: the house
+  - ar: بيتك
+    tr: beitek / beitak
+    en: your house (a woman / a man)
+  - ar: دي
+    tr: di
+    en: this (a feminine thing)
+  - ar: حاجة
+    tr: 7aga
+    en: thing, anything
+  - ar: بسيطة
+    tr: baseeta
+    en: small, simple
+  - ar: ليه
+    tr: leih
+    en: why
+  - ar: تعبتي
+    tr: ta3abti
+    en: you tired out (to a woman)
+  - ar: نفسك
+    tr: nafsek / nafsak
+    en: yourself (a woman / a man)
+  - ar: تعبت
+    tr: ta3abt
+    en: you tired out (to a man)
+  - ar: مافيش
+    tr: mafeesh
+    en: there isn't any
+  - ar: تعب
+    tr: ta3ab
+    en: trouble, tiredness
+  - ar: الهدية
+    tr: el-hedeyya
+    en: the present
+  - ar: عشانك
+    tr: 3ashanek / 3ashanak
+    en: for you (a woman / a man)
+  - ar: الصالون
+    tr: es-salon
+    en: the living room
+  - ar: المطبخ
+    tr: el-matbakh
+    en: the kitchen
+  - ar: أوضة
+    tr: odet
+    en: the room of
+  - ar: النوم
+    tr: en-nom
+    en: sleep
+  - ar: البلكونة
+    tr: el-balakona
+    en: the balcony
+  - ar: الحمام
+    tr: el-7ammam
+    en: the bathroom
+  - ar: فين
+    tr: fein
+    en: where
+  - ar: المفاتيح
+    tr: el-mafatee7
+    en: the keys
+  - ar: فوق
+    tr: foo2
+    en: on top of, above
+  - ar: الترابيزة
+    tr: et-tarabeza
+    en: the table
+  - ar: تحت
+    tr: ta7t
+    en: under
+  - ar: الكنبة
+    tr: el-kanaba
+    en: the sofa
+  - ar: ورا
+    tr: wara
+    en: behind
+  - ar: في
+    tr: fi
+    en: in
+  - ar: الأوضة
+    tr: el-oda
+    en: the room
+  - ar: التانية
+    tr: et-tanya
+    en: the other, the second
+  - ar: اقعدي
+    tr: o23odi
+    en: sit down (to a woman)
+  - ar: اقعد
+    tr: o23od
+    en: sit down (to a man)
+  - ar: خدي
+    tr: khodi
+    en: take (to a woman)
+  - ar: راحتك
+    tr: ra7tek / ra7tak
+    en: your comfort (a woman / a man)
+  - ar: خد
+    tr: khod
+    en: take (to a man)
+  - ar: بيتكم
+    tr: beitkom
+    en: your house (a group)
+  - ar: حلو
+    tr: 7elw
+    en: nice, lovely
+  - ar: أوي
+    tr: awi
+    en: very, so much
+  - ar: نور
+    tr: nawwar
+    en: lit up
+  - ar: منور
+    tr: menawwar
+    en: lit up, glowing
+  - ar: بأهله
+    tr: be-ahlo
+    en: by its people
+  - ar: لازم
+    tr: lazem
+    en: must, have to
+  - ar: أروح
+    tr: arawwa7
+    en: I go home
+  - ar: لسه
+    tr: lessa
+    en: still
+  - ar: بدري
+    tr: badri
+    en: early
+  - ar: خليكي
+    tr: khalleeki
+    en: stay (to a woman)
+  - ar: شوية
+    tr: shwayya
+    en: a little
+  - ar: خليك
+    tr: khalleek
+    en: stay (to a man)
+  - ar: المرة
+    tr: el-marra
+    en: the time
+  - ar: الجاية
+    tr: eg-gaya
+    en: next, coming
+  - ar: عندنا
+    tr: 3andena
+    en: at our place
+  - ar: ما
+    tr: ma
+    en: not (with -sh)
+  - ar: تغيبيش
+    tr: tghibeesh
+    en: "(ma tghibeesh: don't stay away, to a woman)"
+  - ar: علينا
+    tr: 3aleina
+    en: from us, on us
+  - ar: تغيبش
+    tr: tghibsh
+    en: "(ma tghibsh: don't stay away, to a man)"
+  - ar: أهلا
+    tr: ahlan
+    en: hello, welcome
+  - ar: وسهلا
+    tr: wa sahlan
+    en: "(ahlan wa sahlan: welcome)"
+  - ar: شكرا
+    tr: shokran
+    en: thank you
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: حبيبتي
+    tr: 7abibti
+    en: my dear (to a woman)
+  - ar: لأ
+    tr: la2
+    en: "no"
+  - ar: تسلمي
+    tr: teslami
+    en: bless you, thank you (to a woman)
+  - ar: الله
+    tr: allah
+    en: God; how lovely!
+  - ar: ذوقك
+    tr: zo2ek
+    en: your taste (a woman)
+  - ar: كريم
+    tr: Karim
+    en: Karim
+  - ar: بيعمل
+    tr: beye3mel
+    en: he's making
+  - ar: شاي
+    tr: shai
+    en: tea
+  - ar: الشاي
+    tr: esh-shai
+    en: the tea
+  - ar: جاهز
+    tr: gahez
+    en: ready
+  - ar: نشربه
+    tr: neshrabo
+    en: we drink it
+  - ar: ريت
+    tr: reit
+    en: "(ya reit: if only, yes please)"
+  - ar: معلش
+    tr: ma3lesh
+    en: sorry, never mind
+  - ar: يلا
+    tr: yalla
+    en: come on
+  - ar: الجو
+    tr: eg-gaww
+    en: the weather
+  - ar: النهارده
+    tr: en-naharda
+    en: today
+  - ar: الشمال
+    tr: esh-shemal
+    en: the left
+  - ar: بسبوسة
+    tr: basboosa
+    en: basbousa, a syrupy semolina cake
+  - ar: كمان
+    tr: kaman
+    en: too, more
+  - ar: تسلم
+    tr: teslam
+    en: be blessed
+  - ar: إيدك
+    tr: edek
+    en: your hands (a woman)
+  - ar: بس
+    tr: bas
+    en: but
+dialogue:
+  id: u18-dlg
+  title: Tea at Khalto Samia's
+  scene: "You're visiting Khalto Samia at home for the first time, with a box of sweets."
+  lines:
+    - id: l01
+      speaker: samia
+      ar: أهلاً وسهلاً! البيت نوّر!
+      tr: ahlan wa sahlan! el-beit nawwar!
+      en: Welcome! You lit up the house!
+    - id: l02
+      speaker: me
+      ar: منوّر بأهله!
+      tr: menawwar be-ahlo!
+      en: It's lit up by the people who live here!
+      or: [l03]
+      wrong:
+        - ar: لسه بدري!
+          tr: lessa badri!
+    - id: l03
+      speaker: me
+      ar: شكراً! أقلع الجزمة؟
+      tr: shokran! a2la3 el-gazma?
+      en: Thank you! Shall I take off my shoes?
+    - id: l04
+      speaker: samia
+      after: l02
+      ar: يا حبيبتي! اتفضلي جوه!
+      tr: ya 7abibti! etfaddali gowwa!
+      en: Oh, my dear! Come on in!
+    - id: l05
+      speaker: samia
+      after: l03
+      ar: لأ لأ، البيت بيتِك!
+      tr: la2 la2, el-beit beitek!
+      en: No, no, make yourself at home!
+    - id: l06
+      speaker: me
+      ar: دي حاجة بسيطة.
+      tr: di 7aga baseeta.
+      en: It's just a little something.
+      wrong:
+        - ar: المفاتيح فين؟
+          tr: el-mafatee7 fein?
+        - ar: لازم أروّح!
+          tr: lazem arawwa7!
+    - id: l07
+      speaker: samia
+      ar: ليه تعبتي نفسِك؟
+      tr: leih ta3abti nafsek?
+      en: You shouldn't have!
+    - id: l08
+      speaker: me
+      ar: مافيش تعب!
+      tr: mafeesh ta3ab!
+      en: It's no trouble!
+      or: [l09]
+      wrong:
+        - ar: الهدية دي عشانَك!
+          tr: el-hedeyya di 3ashanak!
+    - id: l09
+      speaker: me
+      ar: الهدية دي عشانِك!
+      tr: el-hedeyya di 3ashanek!
+      en: This present is for you!
+    - id: l10
+      speaker: samia
+      after: l08
+      ar: تسلمي يا حبيبتي!
+      tr: teslami ya 7abibti!
+      en: Thank you, my dear!
+    - id: l11
+      speaker: samia
+      after: l09
+      ar: الله! ذوقِك حلو أوي!
+      tr: allah! zo2ek 7elw awi!
+      en: Oh! You have such good taste!
+    - id: l12
+      speaker: samia
+      ar: اقعدي! كريم في المطبخ، بيعمل شاي.
+      tr: o23odi! Karim fel-matbakh, beye3mel shai.
+      en: Sit down! Karim's in the kitchen, making tea.
+    - id: l13
+      speaker: karim
+      ar: الشاي جاهز! نشربه في البلكونة؟
+      tr: esh-shai gahez! neshrabo fel-balakona?
+      en: The tea's ready! Shall we have it on the balcony?
+    - id: l14
+      speaker: me
+      ar: يا ريت!
+      tr: ya reit!
+      en: I'd love that!
+      or: [l15]
+      wrong:
+        - ar: تحت الكنبة!
+          tr: ta7t el-kanaba!
+    - id: l15
+      speaker: me
+      ar: معلش، الحمام فين؟
+      tr: ma3lesh, el-7ammam fein?
+      en: Sorry, where's the bathroom?
+    - id: l16
+      speaker: karim
+      after: l14
+      ar: يلا، الجو حلو النهارده!
+      tr: yalla, eg-gaww 7elw en-naharda!
+      en: Come on, it's lovely out today!
+    - id: l17
+      speaker: karim
+      after: l15
+      ar: جوه، على الشمال!
+      tr: gowwa, 3ala esh-shemal!
+      en: Inside, on the left!
+    - id: l18
+      speaker: samia
+      ar: خدي بسبوسة كمان!
+      tr: khodi basboosa kaman!
+      en: Have some more basbousa!
+    - id: l19
+      speaker: me
+      ar: تسلم إيدِك، بس لازم أروّح!
+      tr: teslam edek, bas lazem arawwa7!
+      en: Bless your hands, but I have to head home!
+      wrong:
+        - ar: تسلم إيدَك، بس لازم أروّح!
+          tr: teslam edak, bas lazem arawwa7!
+        - ar: مين على الباب؟
+          tr: meen 3ala el-bab?
+    - id: l20
+      speaker: samia
+      ar: لسه بدري! خليكي شوية!
+      tr: lessa badri! khalleeki shwayya!
+      en: It's still early! Stay a little longer!
+    - id: l21
+      speaker: me
+      ar: المرة الجاية عندنا!
+      tr: el-marra eg-gaya 3andena!
+      en: Next time, at our place!
+      wrong:
+        - ar: ليه تعبتي نفسِك؟
+          tr: leih ta3abti nafsek?
+        - ar: ورا الباب!
+          tr: wara el-bab!
+  tip: "When a host offers food, a first no often sounds like good manners. Expect to be asked again, and say yes when you'd like some."
+  questions:
+    - q: Where is Karim at first?
+      options:
+        - On the balcony
+        - In the kitchen
+        - At the door
+      answer: 1
+    - q: Where does Karim want to drink the tea?
+      options:
+        - On the balcony
+        - In the living room
+        - In the kitchen
+      answer: 0
+    - q: What does Khalto Samia offer more of?
+      options:
+        - Rice
+        - Konafa
+        - Basbousa
+      answer: 2
+    - q: What does she say when you want to leave?
+      options:
+        - It's still early
+        - Take a taxi
+        - See you on Friday
+      answer: 0

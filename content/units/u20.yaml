@@ -1,0 +1,645 @@
+# Unit 20: wedding invitations, the bride and groom, dancing, new babies and the whole family together, ending at a wedding with Salma and Khalto Samia.
+# Same rules as u1.yaml. The chat has choices: see docs/superpowers/specs/2026-12-30-chat-choices-design.md.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 20
+title: Weddings and big family days
+titleAr: الأفراح ولمّة العيلة
+canDo:
+  text: Celebrate a wedding, a new baby and a house full of family
+  phrase: u20-rabbena-yes3edkom
+lessons:
+  - title: You're invited
+    phrases:
+      - id: u20-el-fara7-emta
+        ar: الفرح إمتى؟
+        tr: el-fara7 emta?
+        en: When is the wedding?
+        to: any
+        replies: [u20-el-fara7-el-khamees]
+      - id: u20-el-fara7-el-khamees
+        ar: الفرح يوم الخميس
+        tr: el-fara7 yom el-khamees
+        en: The wedding is on Thursday
+        to: any
+        note: Thursday is a favourite, since Friday is for sleeping it off.
+      - id: u20-ana-ma3zooma
+        ar: أنا معزومة
+        tr: ana ma3zooma
+        en: I'm invited (a woman says this)
+        to: self
+      - id: u20-lazem-tigi
+        ar: لازم تيجي!
+        tr: lazem tigi!
+        en: You have to come!
+        to: any
+        replies: [u20-hagi-akeed]
+        note: The same to a woman or a man.
+      - id: u20-hagi-akeed
+        ar: هاجي أكيد!
+        tr: hagi akeed!
+        en: I'll come for sure!
+        to: any
+  - title: The bride and groom
+    phrases:
+      - id: u20-el-3aroosa
+        ar: العروسة
+        tr: el-3aroosa
+        en: The bride
+        to: any
+        note: Also the word for a doll.
+      - id: u20-el-3arees
+        ar: العريس
+        tr: el-3arees
+        en: The groom
+        to: any
+      - id: u20-el-3aroosa-zayy-el-2amar
+        ar: العروسة زي القمر!
+        tr: el-3aroosa zayy el-2amar!
+        en: The bride looks stunning!
+        to: any
+        note: "Word for word: like the moon. The moon is as good as looks get."
+      - id: u20-el-fara7-yegannen
+        ar: الفرح يجنن!
+        tr: el-fara7 yegannen!
+        en: What a gorgeous wedding!
+        to: any
+  - title: What to say to them
+    phrases:
+      - id: u20-alf-mabrook
+        ar: ألف مبروك!
+        tr: alf mabrook!
+        en: A thousand congratulations!
+        to: any
+        note: One mabrook is fine. A thousand is better.
+      - id: u20-rabbena-yes3edkom
+        ar: ربنا يسعدكم
+        tr: rabbena yes3edkom
+        en: God make you both happy
+        to: pl
+      - id: u20-rabbena-yetammem
+        ar: ربنا يتمم بخير
+        tr: rabbena yetammem bekheir
+        en: May it all go well, God willing
+        to: any
+        note: For an engagement, or any happy plan that is still on its way.
+      - id: u20-3o2balek
+        ar: عقبالِك!
+        tr: 3o2balek!
+        en: May your turn come! (to a woman)
+        to: f
+        forms: [u20-3o2balak]
+        note: Kindly meant. If you are single at a wedding, you may hear it from every table.
+      - id: u20-3o2balak
+        ar: عقبالَك!
+        tr: 3o2balak!
+        en: May your turn come! (to a man)
+        to: m
+        forms: [u20-3o2balek]
+        note: Kindly meant. If you are single at a wedding, you may hear it from every table.
+  - title: On the dance floor
+    phrases:
+      - id: u20-yalla-nor2os
+        ar: يلا نرقص!
+        tr: yalla nor2os!
+        en: Let's dance!
+        to: any
+        replies: [u20-ma-ba3rafsh-ar2os]
+      - id: u20-ma-ba3rafsh-ar2os
+        ar: ما بعرفش أرقص
+        tr: ma ba3rafsh ar2os
+        en: I can't dance
+        to: any
+        note: It is no excuse. Someone will take your hand anyway.
+      - id: u20-ba7ebb-el-oghneya-di
+        ar: بحب الأغنية دي!
+        tr: ba7ebb el-oghneya di!
+        en: I love this song!
+        to: any
+      - id: u20-zaghrati
+        ar: زغرطي!
+        tr: zaghrati!
+        en: Let out a zaghroota! (to a woman)
+        to: f
+        note: The long, high trill that women make at happy moments. Loud is good.
+      - id: u20-sawwareeni
+        ar: صوّريني!
+        tr: sawwareeni!
+        en: Take my picture! (to a woman)
+        to: f
+        forms: [u20-sawwarni]
+      - id: u20-sawwarni
+        ar: صوّرني!
+        tr: sawwarni!
+        en: Take my picture! (to a man)
+        to: m
+        forms: [u20-sawwareeni]
+  - title: A new baby
+    phrases:
+      - id: u20-walad-walla-bint
+        ar: ولد ولا بنت؟
+        tr: walad walla bint?
+        en: A boy or a girl?
+        to: any
+      - id: u20-mashallah
+        ar: ما شاء الله!
+        tr: mashallah!
+        en: How lovely, God bless!
+        to: any
+        note: Say it whenever you praise a child. It wraps the compliment in a blessing.
+      - id: u20-el-beibi-3asal
+        ar: البيبي عسل!
+        tr: el-beibi 3asal!
+        en: The baby is so sweet!
+        to: any
+        note: "Word for word: the baby is honey."
+      - id: u20-yetrabba-fi-3ezzokom
+        ar: يتربى في عزكم
+        tr: yetrabba fi 3ezzokom
+        en: May he grow up in your loving care
+        to: pl
+        note: The classic line for new parents. This one is for a baby boy.
+      - id: u20-tetrabba-fi-3ezzokom
+        ar: تتربى في عزكم
+        tr: tetrabba fi 3ezzokom
+        en: May she grow up in your loving care
+        to: pl
+        note: The same wish, for a baby girl.
+  - title: Everyone together
+    phrases:
+      - id: u20-el-3eila-kollaha-hena
+        ar: العيلة كلها هنا!
+        tr: el-3eila kollaha hena!
+        en: The whole family is here!
+        to: any
+      - id: u20-yalla-netsawwar
+        ar: يلا نتصور!
+        tr: yalla netsawwar!
+        en: Let's take a photo!
+        to: any
+        note: Allow twenty minutes. Someone is always in the kitchen.
+      - id: u20-3o2bal-meet-sana
+        ar: عقبال ميت سنة!
+        tr: 3o2bal meet sana!
+        en: Here's to a hundred years!
+        to: any
+        note: For birthdays and anniversaries.
+      - id: u20-kol-sana-w-e7na
+        ar: كل سنة وإحنا مع بعض
+        tr: kol sana w e7na ma3a ba3d
+        en: May we be together every year
+        to: any
+      - id: u20-lammetna-7elwa
+        ar: لمّتنا حلوة!
+        tr: lammetna 7elwa!
+        en: It's lovely when we're all together!
+        to: any
+        note: Lamma is the family gathered in one place. You may have seen the word before.
+glossary:
+  - ar: الفرح
+    tr: el-fara7
+    en: the wedding
+  - ar: إمتى
+    tr: emta
+    en: when
+  - ar: يوم
+    tr: yom
+    en: day
+  - ar: الخميس
+    tr: el-khamees
+    en: thursday
+  - ar: أنا
+    tr: ana
+    en: I
+  - ar: معزومة
+    tr: ma3zooma
+    en: invited (a woman)
+  - ar: لازم
+    tr: lazem
+    en: must, have to
+  - ar: تيجي
+    tr: tigi
+    en: you come
+  - ar: هاجي
+    tr: hagi
+    en: I'll come
+  - ar: أكيد
+    tr: akeed
+    en: for sure
+  - ar: العروسة
+    tr: el-3aroosa
+    en: the bride
+  - ar: العريس
+    tr: el-3arees
+    en: the groom
+  - ar: زي
+    tr: zayy
+    en: like
+  - ar: القمر
+    tr: el-2amar
+    en: the moon
+  - ar: يجنن
+    tr: yegannen
+    en: gorgeous
+  - ar: ألف
+    tr: alf
+    en: a thousand
+  - ar: مبروك
+    tr: mabrook
+    en: congratulations
+  - ar: ربنا
+    tr: rabbena
+    en: God
+  - ar: يسعدكم
+    tr: yes3edkom
+    en: make you happy (a group)
+  - ar: يتمم
+    tr: yetammem
+    en: complete, see through
+  - ar: بخير
+    tr: bekheir
+    en: well
+  - ar: عقبالك
+    tr: 3o2balek / 3o2balak
+    en: your turn next (a woman / a man)
+  - ar: يلا
+    tr: yalla
+    en: come on
+  - ar: نرقص
+    tr: nor2os
+    en: we dance
+  - ar: ما
+    tr: ma
+    en: "not; (ma sha2 allah: God bless)"
+  - ar: بعرفش
+    tr: ba3rafsh
+    en: "(ma ba3rafsh: I don't know how to)"
+  - ar: أرقص
+    tr: ar2os
+    en: I dance
+  - ar: بحب
+    tr: ba7ebb
+    en: I love
+  - ar: الأغنية
+    tr: el-oghneya
+    en: the song
+  - ar: دي
+    tr: di
+    en: this (a feminine thing)
+  - ar: زغرطي
+    tr: zaghrati
+    en: trill for joy (to a woman)
+  - ar: صوريني
+    tr: sawwareeni
+    en: take my picture (to a woman)
+  - ar: صورني
+    tr: sawwarni
+    en: take my picture (to a man)
+  - ar: ولد
+    tr: walad
+    en: a boy
+  - ar: ولا
+    tr: walla
+    en: or
+  - ar: بنت
+    tr: bint
+    en: a girl
+  - ar: شاء
+    tr: sha2
+    en: "(ma sha2 allah: God bless)"
+  - ar: الله
+    tr: allah
+    en: God
+  - ar: البيبي
+    tr: el-beibi
+    en: the baby
+  - ar: عسل
+    tr: 3asal
+    en: honey, so sweet
+  - ar: يتربى
+    tr: yetrabba
+    en: he grows up
+  - ar: في
+    tr: fi
+    en: in
+  - ar: عزكم
+    tr: 3ezzokom
+    en: your care, your plenty (a group)
+  - ar: تتربى
+    tr: tetrabba
+    en: she grows up
+  - ar: العيلة
+    tr: el-3eila
+    en: the family
+  - ar: كلها
+    tr: kollaha
+    en: all of it
+  - ar: هنا
+    tr: hena
+    en: here
+  - ar: نتصور
+    tr: netsawwar
+    en: we have our picture taken
+  - ar: عقبال
+    tr: 3o2bal
+    en: here's to
+  - ar: ميت
+    tr: meet
+    en: a hundred
+  - ar: سنة
+    tr: sana
+    en: a year
+  - ar: كل
+    tr: kol
+    en: every
+  - ar: وإحنا
+    tr: w e7na
+    en: and we
+  - ar: مع
+    tr: ma3a
+    en: with
+  - ar: بعض
+    tr: ba3d
+    en: each other
+  - ar: لمتنا
+    tr: lammetna
+    en: our gathering
+  - ar: حلوة
+    tr: 7elwa
+    en: lovely
+  - ar: أخيرا
+    tr: akheeran
+    en: at last
+  - ar: وصلتي
+    tr: weselti
+    en: you arrived (to a woman)
+  - ar: الفستان
+    tr: el-fostan
+    en: the dress
+  - ar: شكرا
+    tr: shokran
+    en: thank you
+  - ar: فين
+    tr: fein
+    en: where
+  - ar: معلش
+    tr: ma3lesh
+    en: sorry, never mind
+  - ar: الطريق
+    tr: et-taree2
+    en: the road, the way
+  - ar: كان
+    tr: kan
+    en: was
+  - ar: زحمة
+    tr: za7ma
+    en: busy, crowded
+  - ar: هناك
+    tr: henak
+    en: there
+  - ar: جنب
+    tr: ganb
+    en: next to
+  - ar: مش
+    tr: mesh
+    en: not
+  - ar: مشكلة
+    tr: moshkela
+    en: a problem
+  - ar: لسه
+    tr: lessa
+    en: still
+  - ar: بدري
+    tr: badri
+    en: early
+  - ar: بصي
+    tr: bossi
+    en: look (to a woman)
+  - ar: يسعدهم
+    tr: yes3edhom
+    en: make them happy
+  - ar: وفستانها
+    tr: w fostanha
+    en: and her dress
+  - ar: آمين
+    tr: ameen
+    en: amen
+  - ar: وعقبالك
+    tr: w 3o2balek
+    en: and your turn next (a woman)
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: سلمى
+    tr: Salma
+    en: Salma
+  - ar: بينا
+    tr: beena
+    en: "(yalla beena: let's go)"
+  - ar: بترقصي
+    tr: betor2osi
+    en: you dance (to a woman)
+  - ar: حلو
+    tr: 7elw
+    en: nicely, lovely
+  - ar: أوي
+    tr: awi
+    en: very, so much
+  - ar: سهلة
+    tr: sahla
+    en: easy
+  - ar: اعملي
+    tr: e3meli
+    en: do (to a woman)
+  - ar: زيي
+    tr: zayyi
+    en: like me
+  - ar: والعروسة
+    tr: wel-3aroosa
+    en: and the bride
+  - ar: جايين
+    tr: gayyeen
+    en: coming (a group)
+  - ar: صورينا
+    tr: sawwareena
+    en: take our picture (to a woman)
+  - ar: خالتو
+    tr: khalto
+    en: auntie
+  - ar: لأ
+    tr: la2
+    en: "no"
+  - ar: كلنا
+    tr: kollena
+    en: all of us
+  - ar: الصورة
+    tr: es-soora
+    en: the picture
+dialogue:
+  id: u20-dlg
+  title: At the wedding
+  scene: "You've just arrived at a big family wedding, where Salma and Khalto Samia are saving you a seat."
+  lines:
+    - id: l01
+      speaker: salma
+      ar: أخيراً وصلتي! الفستان يجنن!
+      tr: akheeran weselti! el-fostan yegannen!
+      en: You're here at last! Your dress is gorgeous!
+    - id: l02
+      speaker: me
+      ar: شكراً! العروسة فين؟
+      tr: shokran! el-3aroosa fein?
+      en: Thank you! Where's the bride?
+      or: [l03]
+      wrong:
+        - ar: شكراً! الفرح إمتى؟
+          tr: shokran! el-fara7 emta?
+    - id: l03
+      speaker: me
+      ar: معلش، الطريق كان زحمة!
+      tr: ma3lesh, et-taree2 kan za7ma!
+      en: Sorry, the traffic was bad!
+    - id: l04
+      speaker: salma
+      after: l02
+      ar: هناك، جنب العريس!
+      tr: henak, ganb el-3arees!
+      en: Over there, next to the groom!
+    - id: l05
+      speaker: salma
+      after: l03
+      ar: مش مشكلة، لسه بدري!
+      tr: mesh moshkela, lessa badri!
+      en: No problem, it's still early!
+    - id: l06
+      speaker: samia
+      ar: بصي! العروسة زي القمر!
+      tr: bossi! el-3aroosa zayy el-2amar!
+      en: Look! The bride looks stunning!
+    - id: l07
+      speaker: me
+      ar: ما شاء الله!
+      tr: mashallah!
+      en: How lovely, God bless!
+      or: [l08]
+      wrong:
+        - ar: ألف سلامة!
+          tr: alf salama!
+    - id: l08
+      speaker: me
+      ar: ربنا يسعدهم!
+      tr: rabbena yes3edhom!
+      en: God make them happy!
+    - id: l09
+      speaker: samia
+      after: l07
+      ar: وفستانها يجنن!
+      tr: w fostanha yegannen!
+      en: And her dress is gorgeous!
+    - id: l10
+      speaker: samia
+      after: l08
+      ar: آمين! وعقبالِك يا سلمى!
+      tr: ameen! w 3o2balek ya Salma!
+      en: Amen! And may your turn come, Salma!
+    - id: l11
+      speaker: salma
+      ar: بحب الأغنية دي! يلا نرقص!
+      tr: ba7ebb el-oghneya di! yalla nor2os!
+      en: I love this song! Let's dance!
+    - id: l12
+      speaker: me
+      ar: يلا بينا!
+      tr: yalla beena!
+      en: Let's go!
+      or: [l13]
+      wrong:
+        - ar: ما بعرفش أطبخ!
+          tr: ma ba3rafsh atbokh!
+    - id: l13
+      speaker: me
+      ar: ما بعرفش أرقص!
+      tr: ma ba3rafsh ar2os!
+      en: I can't dance!
+    - id: l14
+      speaker: salma
+      after: l12
+      ar: الله! بترقصي حلو أوي!
+      tr: allah! betor2osi 7elw awi!
+      en: Wow! You dance so well!
+    - id: l15
+      speaker: salma
+      after: l13
+      ar: سهلة! اعملي زيي!
+      tr: sahla! e3meli zayyi!
+      en: It's easy! Do what I do!
+    - id: l16
+      speaker: samia
+      ar: زغرطي يا سلمى! العريس والعروسة جايين!
+      tr: zaghrati ya Salma! el-3arees wel-3aroosa gayyeen!
+      en: Let out a zaghroota, Salma! The groom and bride are coming!
+    - id: l17
+      speaker: me
+      ar: ألف مبروك!
+      tr: alf mabrook!
+      en: A thousand congratulations!
+      wrong:
+        - ar: نعيماً!
+          tr: na3eeman!
+        - ar: ولد ولا بنت؟
+          tr: walad walla bint?
+    - id: l18
+      speaker: salma
+      ar: يلا نتصور! العيلة كلها هنا!
+      tr: yalla netsawwar! el-3eila kollaha hena!
+      en: Let's take a photo! The whole family is here!
+    - id: l19
+      speaker: me
+      ar: صوّرينا يا خالتو!
+      tr: sawwareena ya khalto!
+      en: Take our picture, Auntie!
+      wrong:
+        - ar: صوّرنا يا خالتو!
+          tr: sawwarna ya khalto!
+        - ar: أنا معزومة يا خالتو!
+          tr: ana ma3zooma ya khalto!
+    - id: l20
+      speaker: samia
+      ar: لأ، كلنا في الصورة! لمّتنا حلوة!
+      tr: la2, kollena fes-soora! lammetna 7elwa!
+      en: No, all of us in the picture! It's lovely when we're all together!
+    - id: l21
+      speaker: me
+      ar: كل سنة وإحنا مع بعض!
+      tr: kol sana w e7na ma3a ba3d!
+      en: May we be together every year!
+      wrong:
+        - ar: الفرح يوم الخميس!
+          tr: el-fara7 yom el-khamees!
+        - ar: لازم تيجي!
+          tr: lazem tigi!
+  tip: "Weddings often start later than the invitation says and run past midnight. Eat a little first, since dinner can come very late."
+  questions:
+    - q: What does Salma say about your dress?
+      options:
+        - It's too long
+        - It's gorgeous
+        - It's like hers
+      answer: 1
+    - q: What does Salma want to do when the song starts?
+      options:
+        - Dance
+        - Eat
+        - Go home
+      answer: 0
+    - q: Who is coming over?
+      options:
+        - Karim and Hany
+        - The waiter
+        - The groom and bride
+      answer: 2
+    - q: Who should be in the picture?
+      options:
+        - Only the bride
+        - All of you
+        - Just Salma
+      answer: 1

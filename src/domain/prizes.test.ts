@@ -54,9 +54,12 @@ test('the sufra: koshari, ful, ta\'meya, molokhia, feteer, basbousa for Units 1 
     'dish-shorbet-ads',
     'dish-mesaqaa',
     'dish-bissara',
+    'dish-bamya',
+    'dish-shorbet-freek',
+    'dish-roz-bel-khalta',
   ]);
   expect(dishFor(2)?.name).toBe('Ful');
-  expect(dishFor(18)).toBeUndefined();
+  expect(dishFor(21)).toBeUndefined();
   // Every unit that's written has a dish waiting for it.
   for (const u of real.units) expect(dishFor(u.n), `unit ${u.n}`).toBeTruthy();
   for (const d of DISHES) {
@@ -85,6 +88,9 @@ test("each dish, drink and the full glass has its Masri line", () => {
     'shorbet 3ads fel-bard!',
     'el-mesa22a3a a7la tani yom!',
     'besara w basal w 3eish baladi!',
+    'el-bamya di to7fa!',
+    'shorbet freek tedaffi el-2alb!',
+    'rozz bel-khalta fi kol fara7!',
   ]);
   const drinks = ['month', 'strong-50', 'strong-150', 'strong-300', 'perfect-round', 'welcome-back'];
   expect(drinks.map((id) => badgePrize(id)?.line.tr)).toEqual([

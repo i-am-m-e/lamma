@@ -69,6 +69,9 @@ export const DISHES: Prize[] = [
   prize('dish', 'shorbet-ads', "Shorbet 'ads", 'شوربة عدس', ['شوربة عدس في البرد!', 'shorbet 3ads fel-bard!', 'Lentil soup for the cold!'], 'Smooth golden lentil soup with cumin and lemon: what everyone wants on a cold night.'),
   prize('dish', 'mesaqaa', "Mesa'a'a", 'مسقعة', ['المسقعة أحلى تاني يوم!', 'el-mesa22a3a a7la tani yom!', "Mesa'a'a is even better the next day!"], 'Fried aubergine and peppers in tomato sauce. Unlike the Greek one, it has no white sauce on top.'),
   prize('dish', 'bissara', 'Bissara', 'بصارة', ['بصارة وبصل وعيش بلدي!', 'besara w basal w 3eish baladi!', 'Bissara, onions and baladi bread!'], 'A green dip of fava beans and herbs, under crispy onions.'),
+  prize('dish', 'bamya', 'Bamya', 'بامية', ['البامية دي تحفة!', 'el-bamya di to7fa!', 'This bamya is amazing!'], 'Little okra pods and meat in tomato sauce, spooned over rice.'),
+  prize('dish', 'shorbet-freek', 'Shorbet freek', 'شوربة فريك', ['شوربة فريك تدفّي القلب!', 'shorbet freek tedaffi el-2alb!', 'Freek soup warms the heart!'], 'Smoky cracked green wheat simmered in chicken broth: a hug in a bowl on a sick day.'),
+  prize('dish', 'roz-bel-khalta', 'Roz bel khalta', 'رز بالخلطة', ['رز بالخلطة في كل فرح!', 'rozz bel-khalta fi kol fara7!', 'Rice with nuts at every wedding!'], 'Golden-brown rice with toasted nuts and raisins, heaped high on wedding tables.'),
 ];
 
 const from = (p: Prize, sign: string): Prize => ({ ...p, from: sign });
