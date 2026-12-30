@@ -1,6 +1,6 @@
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { play, playingClip, playToEnd, stopAudio } from '../audio/player';
+import { play, playToEnd, stopAudio } from '../audio/player';
 import { recorded } from '../audio/recorded';
 import { plateNow } from '../domain/cookbook';
 import type { Prize } from '../domain/prizes';
@@ -116,6 +116,8 @@ interface Try {
   hop: Item[];
   tease?: Say;
   right: boolean;
+  /** The phone wouldn't play this order by itself: the speaker is outlined until she taps it. */
+  quiet?: boolean;
 }
 const FRESH: Try = { inside: [], shown: false, misses: 0, hop: [], right: false };
 
@@ -126,6 +128,8 @@ const ENTER = 480;
 const GIVE = 620;
 const GASP = 420;
 const CHEER = 420;
+/** How long a line Tata opens with stays up when the phone won't play it: time to read it. */
+const READ = 3500;
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, isCalm() ? 0 : ms));
 
 interface Spot {
@@ -175,6 +179,8 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
   const vessel = useRef<HTMLDivElement>(null);
   /** Which order this is, so nothing late (a clip, a timer) touches the next one. */
   const turn = useRef(0);
+  /** The last order she played herself: after that, a late refusal means nothing. */
+  const tapped = useRef(-1);
   const { steps } = round;
   /** All she may say this time: the card and the worktop keep room for it, so nothing jumps between orders. */
   const [room] = useState(() => {
@@ -195,20 +201,22 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
     [],
   );
 
-  // Each order says itself. If the phone won't play it, the words show, so she is never stuck.
+  // Each order says itself. If the phone won't play it, the question stays just as it is: swapping in the
+  // words would flash past her and give the answer away. The speaker is pointed out, and the words are a tap away.
   useEffect(() => {
     if (!step) return;
     const mine = ++turn.current;
     void (async () => {
       if (at === 0 && round.opening) {
-        await playToEnd(round.opening.clip, speed);
+        const heard = await playToEnd(round.opening.clip, speed);
+        if (!heard && mine === turn.current) await new Promise((done) => setTimeout(done, READ));
         if (mine !== turn.current) return;
         setOpening(false);
       }
       if (arrives) await wait(ENTER);
       if (mine !== turn.current) return;
       const ok = await play(step.say.clip, speed);
-      if (!ok && mine === turn.current && playingClip() === null) change({ shown: true });
+      if (!ok && mine === turn.current && tapped.current !== at) change({ quiet: true });
     })();
   }, [at]);
 
@@ -219,6 +227,12 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
   // The pot builds up from step to step; every guest gets a fresh glass.
   const before = dish.id === 'molokhia' ? steps.slice(0, Math.max(0, at)).flatMap((s) => Object.keys(s.needs) as Item[]) : [];
   const holds = new Set([...before, ...t.inside]);
+
+  /** She plays the order herself. */
+  const hearing = () => {
+    tapped.current = at;
+    change({ tease: undefined, quiet: false });
+  };
 
   /** The glass or the pot gives a little. */
   const give = (frames: Keyframe[], duration: number) => {
@@ -359,7 +373,8 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
           <Card
             room={room}
             about={(t.tease ?? step.say).clip}
-            hear={<PlayButton clip={step.say.clip} size="small" label="Hear it again" onPlay={() => change({ tease: undefined })} />}
+            quiet={t.quiet && !t.right}
+            hear={<PlayButton clip={step.say.clip} size="small" label="Hear it again" onPlay={hearing} />}
           >
             {t.tease ? <Words say={t.tease} /> : words ? <Words say={order} /> : <b>{step.ask}</b>}
             {!t.tease && !words && (
@@ -367,7 +382,7 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
                 <button type="button" onClick={() => change({ shown: true })}>
                   Show the words
                 </button>
-                {speed === 'n' && <SlowButton clip={step.say.clip} label="Hear it slowly" />}
+                {speed === 'n' && <SlowButton clip={step.say.clip} label="Hear it slowly" onPlay={hearing} />}
               </span>
             )}
           </Card>
@@ -445,9 +460,9 @@ const leave = () => {
 };
 
 /** Tata's card at the top of the scene: her face, then what she says or the question. */
-function Card({ room, about, hear, children }: { room: { asks: string[]; says: Say[] }; about?: string; hear?: ComponentChildren; children: ComponentChildren }) {
+function Card({ room, about, hear, quiet, children }: { room: { asks: string[]; says: Say[] }; about?: string; hear?: ComponentChildren; quiet?: boolean; children: ComponentChildren }) {
   return (
-    <section class="kitchen-card" data-about={about} aria-label="Tata">
+    <section class={quiet ? 'kitchen-card kitchen-quiet' : 'kitchen-card'} data-about={about} aria-label="Tata">
       <img src={artUrl('face-tata')} alt="" width={52} height={52} />
       <div class="kitchen-says">
         <div>{children}</div>

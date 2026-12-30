@@ -230,10 +230,48 @@ test('she never gets stuck: after two misses the words show, after three the mea
   expect(screen.getByText(kitchenSay(c, 'want-tea').en)).toBeTruthy();
 });
 
-test("if the phone won't play her voice, the words show instead", async () => {
+test("if the phone won't play her voice, the question stays until she asks for the words, and the speaker is pointed out", async () => {
   FakeAudio.fails = true;
-  await cook('tea');
-  expect(screen.getByText(kitchenSay(c, 'want-tea').ar)).toBeTruthy();
+  const { container } = await cook('tea');
+  const card = container.querySelector('.kitchen-card')!;
+  await settle(6000);
+  expect(within(card as HTMLElement).getByText('What does Tata want?')).toBeTruthy();
+  expect(card.textContent).not.toContain(tr('want-tea'));
+  const hear = screen.getByRole('button', { name: 'Hear it again' });
+  expect(hear.closest('.kitchen-quiet')).not.toBeNull();
+
+  // Her tap is what a phone waits for: it plays, and the pointer goes.
+  FakeAudio.fails = false;
+  fireEvent.click(hear);
+  await settle();
+  expect(FakeAudio.played.at(-1)).toBe('k/want-tea.s');
+  expect(container.querySelector('.kitchen-quiet')).toBeNull();
+  expect(card.textContent).not.toContain(tr('want-tea'));
+});
+
+test('on a phone that stays silent, every order still waits for her to ask, and can be read', async () => {
+  FakeAudio.fails = true;
+  const { container } = await cook('tea');
+  await press('Show the words');
+  expect(container.querySelector('.kitchen-card')!.textContent).toContain(tr('want-tea'));
+  add('tea');
+  await serve();
+  await press('Next glass');
+  await settle(6000);
+  const card = container.querySelector<HTMLElement>('.kitchen-card')!;
+  expect(within(card).getByText(/^What would .+ like\?$/)).toBeTruthy();
+  expect(within(card).getByRole('button', { name: 'Show the words' })).toBeTruthy();
+});
+
+test("a line Tata opens with stays up long enough to read when the phone won't play it", async () => {
+  FakeAudio.fails = true;
+  const { container } = renderWithApp(<KitchenScreen dish="molokhia" />, { content: c, progress: finished(12, { kitchen: { molokhia: { day: TODAY, n: 1 } } }), today: TODAY });
+  const card = () => container.querySelector('.kitchen-card')!;
+  const opening = card().getAttribute('data-about');
+  await settle(1500);
+  expect(card().getAttribute('data-about')).toBe(opening);
+  await settle(3000);
+  expect(card().getAttribute('data-about')).toBe('k/broth');
 });
 
 test('dragging something into the glass puts it in; letting go anywhere else puts it back', async () => {

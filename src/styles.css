@@ -5254,6 +5254,13 @@ main.check {
   width: 44px;
 }
 
+/* The phone won't start her voice by itself: a still outline says where to tap. */
+.kitchen-quiet .play {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 6px rgb(217 105 63 / 0.22);
+}
+
 /* Everyone at the counter, side by side in the room the card leaves. One unit, --u, sets every size: as tall
    as that room allows, or as wide (--span is how many units the whole row takes), so nothing ever touches. */
 .kitchen-stage {

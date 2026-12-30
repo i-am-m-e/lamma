@@ -119,9 +119,9 @@ export function PlayButton({ clip, speed, size = 'big', label = 'Play', onPlay }
 }
 
 /** Plays a clip slowly this once; her speed setting stays. `nudge` outlines it and shakes it briefly. */
-export function SlowButton({ clip, label, nudge = false }: { clip: string; label: string; nudge?: boolean }) {
+export function SlowButton({ clip, label, nudge = false, onPlay }: { clip: string; label: string; nudge?: boolean; onPlay?: () => void }) {
   return (
-    <button type="button" class={nudge ? 'slow-once nudge' : 'slow-once'} aria-label={label} onClick={() => void play(clip, 's')}>
+    <button type="button" class={nudge ? 'slow-once nudge' : 'slow-once'} aria-label={label} onClick={() => (onPlay?.(), void play(clip, 's'))}>
       <Gauge aria-hidden="true" />
       Slow
     </button>
