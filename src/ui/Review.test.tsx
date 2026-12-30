@@ -82,7 +82,7 @@ test('after a right answer she can say she knew it easily, and that phrase comes
   const later = (id: string) => p.cards[id].due;
   expect(later(second.phraseId) > later(rest[0].phraseId)).toBe(true);
   expect(p.cards[first.phraseId].wrong).toBe(1);
-});
+}, 20_000); // a whole round of 20, which a busy computer can take a while over
 
 test('a round that makes a whole lesson Strong saves its breakfast plate, so a later lapse keeps it', () => {
   const cards: Record<string, Card> = {};

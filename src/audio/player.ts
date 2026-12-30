@@ -38,6 +38,13 @@ export function holdFor(ms: number): void {
   quietAt = Math.max(quietAt, Date.now() + ms);
 }
 
+/** Music in the background makes way for a recording: called before one starts, it says how many ms to wait for silence. */
+let makeWay: () => number = () => 0;
+export function hushWith(fn: () => number): void {
+  makeWay = fn;
+}
+const holdBack = (): number => Math.max(quietAt - Date.now(), makeWay());
+
 /** Forget a recording that is still waiting to start; one already playing carries on. */
 export function dropWaiting(): void {
   request++;
@@ -74,7 +81,7 @@ function start(clipId: string, speed: Speed): HTMLAudioElement {
 /** Plays a clip, stopping any other. Resolves false instead of throwing when the phone refuses or the file is missing. */
 export async function play(clipId: string, speed: Speed): Promise<boolean> {
   const mine = ++request;
-  const wait = quietAt - Date.now();
+  const wait = holdBack();
   if (wait > 0 && !(await afterEffect(wait, mine))) return false;
   try {
     await start(clipId, speed).play();
@@ -91,7 +98,7 @@ export async function play(clipId: string, speed: Speed): Promise<boolean> {
  */
 export async function playToEnd(clipId: string, speed: Speed): Promise<boolean> {
   const mine = ++request;
-  const wait = quietAt - Date.now();
+  const wait = holdBack();
   if (wait > 0 && !(await afterEffect(wait, mine))) return false;
   return new Promise((resolve) => {
     let a: HTMLAudioElement;

@@ -7,6 +7,9 @@ export interface Settings {
   helper: 'always' | 'tap' | 'off';
   speed: 'n' | 's';
   sfx: boolean;
+  /** The tune in Tata's Kitchen, and how loud: above 0, up to 1. */
+  music: boolean;
+  musicVolume: number;
   /** Typing questions on the Arabic keyboard; off until she turns them on. */
   typing: boolean;
   /** She has answered Home's offer to try typing (or chosen in Settings). */
@@ -76,7 +79,7 @@ export function defaultProgress(): Progress {
     dialoguesDone: {},
     cards: {},
     xpByDay: {},
-    settings: { name: '', helper: 'always', speed: 's', sfx: true, typing: false, typingAsked: false, checking: false, welcomed: false, calm: false, startUnit: 1 },
+    settings: { name: '', helper: 'always', speed: 's', sfx: true, music: true, musicVolume: 0.5, typing: false, typingAsked: false, checking: false, welcomed: false, calm: false, startUnit: 1 },
     flags: {},
     seen: {},
     reviewsByDay: {},
@@ -200,6 +203,8 @@ function sanitize(raw: Record<string, unknown>): Progress {
       // 1.0's slow clips weren't slow, so a 1.0 save starts on the new slow speed once.
       speed: raw.version === 1 ? 's' : pick(s.speed, (x) => x === 'n' || x === 's', d.settings.speed),
       sfx: pick(s.sfx, bool, d.settings.sfx),
+      music: pick(s.music, bool, d.settings.music),
+      musicVolume: pick(s.musicVolume, (x) => typeof x === 'number' && x > 0 && x <= 1, d.settings.musicVolume),
       ...typingChoice(s, Object.keys(lessonsDone).length),
       checking: pick(s.checking, bool, d.settings.checking),
       welcomed: pick(s.welcomed, bool, Object.keys(lessonsDone).length > 0),

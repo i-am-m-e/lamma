@@ -1359,6 +1359,44 @@ input[type='password'],
   accent-color: var(--primary);
 }
 
+.music-volume {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding-left: 34px;
+  color: var(--muted);
+}
+
+.music-volume input {
+  flex: 1;
+  min-width: 0;
+  max-width: 260px;
+  height: 44px;
+  accent-color: var(--primary);
+}
+
+/* A line through the note when it is off. */
+.music-btn {
+  position: relative;
+  flex: none;
+  margin: 0 -8px;
+}
+
+.music-btn[aria-pressed='false'] {
+  color: var(--muted);
+}
+
+.music-btn[aria-pressed='false']::after {
+  content: '';
+  position: absolute;
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  rotate: 45deg;
+}
+
 .choice small {
   display: block;
   color: var(--muted);

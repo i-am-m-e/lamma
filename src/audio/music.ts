@@ -1,0 +1,137 @@
+import { hushWith, playingClip, watchPlaying } from './player';
+
+// The quiet tune in Tata's Kitchen. Tata always comes first: before a recording starts the music has
+// already faded out, and it only comes back once she has been silent for a moment.
+
+const TUNE = `${import.meta.env.BASE_URL}music/kitchen.m4a`;
+/**
+ * The loop, in seconds, inside the file: 24 bars of 8 at 104 to the minute (scripts/kitchen_tune.py).
+ * What lies outside it repeats its other end, so the join can't be heard however a phone pads the file.
+ */
+const FROM = 0.25;
+const LENGTH = (192 * 60) / 104 / 2;
+
+/** At the top of the slider: still softer than Tata. */
+const LOUDEST = 0.8;
+/** Fading out for her, and back in, in ms. */
+const OUT = 120;
+const IN = 1200;
+/** How long after her last word it comes back. */
+const REST = 700;
+/** A recording held back for the music, but never started. */
+const GIVEN_UP = 1500;
+
+let ctx: AudioContext | null = null;
+let gain: GainNode | null = null;
+let loading = false;
+let playing = false;
+let wanted = false;
+let volume = 0;
+/** Tata is speaking, or about to. */
+let hushed = false;
+let silentAt = 0;
+let back: ReturnType<typeof setTimeout> | undefined;
+let sleep: ReturnType<typeof setTimeout> | undefined;
+
+/** Glides to how loud it should be now. Ears hear loudness in steps of times, not plus, hence the square. */
+function settle(): void {
+  if (!ctx || !gain) return;
+  const to = wanted && !hushed ? LOUDEST * volume * volume : 0;
+  const now = ctx.currentTime;
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setValueAtTime(gain.gain.value, now);
+  gain.gain.linearRampToValueAtTime(to, now + (to ? IN : OUT) / 1000);
+}
+
+function hush(): void {
+  clearTimeout(back);
+  if (hushed) return;
+  hushed = true;
+  silentAt = Date.now() + OUT;
+  settle();
+}
+
+function comeBack(after: number): void {
+  clearTimeout(back);
+  back = setTimeout(() => {
+    if (playingClip() !== null) return;
+    hushed = false;
+    settle();
+  }, after);
+}
+
+/** A recording is about to start: how long it should wait for silence. */
+function makeWay(): number {
+  if (!wanted || ctx?.state !== 'running') return 0;
+  hush();
+  comeBack(GIVEN_UP);
+  return Math.max(0, silentAt - Date.now());
+}
+
+function wake(): void {
+  if (wanted && !document.hidden && ctx && ctx.state !== 'running') void ctx.resume().catch(() => {});
+}
+function look(): void {
+  if (document.hidden) void ctx?.suspend();
+  else wake();
+}
+
+function setUp(): void {
+  const AC: typeof AudioContext | undefined =
+    globalThis.AudioContext ?? (globalThis as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return;
+  ctx = new AC();
+  gain = ctx.createGain();
+  gain.gain.value = 0;
+  gain.connect(ctx.destination);
+  hushWith(makeWay);
+  watchPlaying(() => (playingClip() !== null ? hush() : comeBack(REST)));
+  document.addEventListener('visibilitychange', look);
+  // Phones only let a tap start sound: if this visit's hasn't yet, the next one does.
+  for (const type of ['touchend', 'click', 'keydown']) addEventListener(type, wake, { capture: true, passive: true });
+}
+
+async function load(): Promise<void> {
+  if (playing || loading || !ctx) return;
+  loading = true;
+  try {
+    const got = await fetch(TUNE);
+    if (!got.ok) return;
+    const tune = ctx.createBufferSource();
+    tune.buffer = await ctx.decodeAudioData(await got.arrayBuffer());
+    tune.loop = true;
+    tune.loopStart = FROM;
+    tune.loopEnd = FROM + LENGTH;
+    tune.connect(gain!);
+    tune.start(0, FROM);
+    playing = true;
+  } catch {
+    // No signal and no saved copy: no music this time.
+  } finally {
+    loading = false;
+  }
+}
+
+/** Starts the tune, or changes how loud it is (0 to 1). Never throws. */
+export function startMusic(loud: number): void {
+  try {
+    clearTimeout(sleep);
+    wanted = true;
+    volume = loud;
+    if (!ctx) setUp();
+    wake();
+    settle();
+    void load();
+  } catch {
+    // Music is a nicety; the kitchen works without it.
+  }
+}
+
+/** Fades it out, then puts the sound to sleep, which is what saves the battery. */
+export function stopMusic(): void {
+  if (!wanted) return;
+  wanted = false;
+  settle();
+  clearTimeout(sleep);
+  sleep = setTimeout(() => !wanted && void ctx?.suspend(), OUT + 100);
+}

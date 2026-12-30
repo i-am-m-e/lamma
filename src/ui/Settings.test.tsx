@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/pr
 import { beforeEach, expect, test, vi } from 'vitest';
 import { defaultProgress, exportProgress, type Progress } from '../domain/progress';
 import type { Sync, SyncState, UseCodeResult } from '../sync/sync';
+import { recorded } from '../audio/recorded';
+import { KITCHEN, kitchenClips } from '../practice/kitchen';
 import { foldSettings, openSettings, Settings } from './Settings';
 
 // Each test starts from a freshly opened Lamma: every section folded.
@@ -361,4 +363,46 @@ test('a link elsewhere can open the section it is about', () => {
   openSettings('account');
   withSync(fakeSync());
   expect(SECTIONS.filter((t) => section(t).open)).toEqual(['Name and account']);
+});
+
+test("the kitchen's music can be turned down, up or off", () => {
+  const before = new Set(recorded);
+  for (const d of KITCHEN) kitchenClips(d.id).forEach((id) => recorded.add(id));
+  try {
+    const { now } = setup();
+    const slider = screen.getByLabelText('Music volume') as HTMLInputElement;
+    expect(slider.value).toBe('50');
+    fireEvent.input(slider, { target: { value: '20' } });
+    expect(now().settings.musicVolume).toBeCloseTo(0.2);
+    fireEvent.click(screen.getByLabelText(/^Music in Tata's Kitchen/));
+    expect(now().settings.music).toBe(false);
+  } finally {
+    recorded.clear();
+    before.forEach((id) => recorded.add(id));
+  }
+});
+
+test('with the music off there is no volume to set', () => {
+  const before = new Set(recorded);
+  for (const d of KITCHEN) kitchenClips(d.id).forEach((id) => recorded.add(id));
+  try {
+    const p = defaultProgress();
+    p.settings = { ...p.settings, music: false };
+    setup(p);
+    expect(screen.queryByLabelText('Music volume')).toBeNull();
+  } finally {
+    recorded.clear();
+    before.forEach((id) => recorded.add(id));
+  }
+});
+
+test("until the kitchen opens, Settings doesn't mention its music", () => {
+  const before = new Set(recorded);
+  recorded.clear();
+  try {
+    setup();
+    expect(screen.queryByLabelText(/^Music in Tata's Kitchen/)).toBeNull();
+  } finally {
+    before.forEach((id) => recorded.add(id));
+  }
 });

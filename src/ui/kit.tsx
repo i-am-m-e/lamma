@@ -216,7 +216,7 @@ export function BackBar({ children }: { children?: ComponentChildren }) {
 }
 
 /** Close button, progress track and "3/8" count at the top of a lesson, review or chat. `onBack` goes to the step before. */
-export function LessonHeader({ step, total, onQuit, onBack }: { step: number; total: number; onQuit: () => void; onBack?: () => void }) {
+export function LessonHeader({ step, total, onQuit, onBack, children }: { step: number; total: number; onQuit: () => void; onBack?: () => void; children?: ComponentChildren }) {
   return (
     <header class="lesson-head">
       <button type="button" class="icon-btn" aria-label="Leave" onClick={onQuit}>
@@ -233,6 +233,7 @@ export function LessonHeader({ step, total, onQuit, onBack }: { step: number; to
       <span class="count" aria-hidden="true">
         {step}/{total}
       </span>
+      {children}
       <ReportFlag step={`${Math.min(step + 1, total)} of ${total}`} />
     </header>
   );

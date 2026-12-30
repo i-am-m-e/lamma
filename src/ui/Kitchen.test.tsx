@@ -11,6 +11,7 @@ import { CookbookScreen } from './Cookbook';
 import { Home } from './Home';
 import { KitchenLink, KitchenScreen } from './Kitchen';
 import { LessonsScreen } from './Lessons';
+import * as music from '../audio/music';
 import { SufraScreen } from './Sufra';
 import { renderWithApp } from './testing';
 
@@ -568,4 +569,42 @@ test('two things tapped at the very same moment both go in', async () => {
     mint.click();
   });
   expect(inside()).toEqual([ITEMS.tea, ITEMS.mint]);
+});
+
+test('the tune plays in the kitchen at her volume, and stops when she leaves', async () => {
+  const start = vi.spyOn(music, 'startMusic').mockImplementation(() => {});
+  const stop = vi.spyOn(music, 'stopMusic').mockImplementation(() => {});
+  try {
+    const app = renderWithApp(<KitchenScreen />, { content: c, progress: finished(12, {}, { musicVolume: 0.3 }), today: TODAY });
+    expect(start).toHaveBeenLastCalledWith(0.3);
+    fireEvent.input(screen.getByLabelText('Music volume'), { target: { value: '90' } });
+    expect(start).toHaveBeenLastCalledWith(0.9);
+    stop.mockClear();
+    act(() => app.unmount());
+    expect(stop).toHaveBeenCalled();
+  } finally {
+    start.mockRestore();
+    stop.mockRestore();
+  }
+});
+
+test('one tap in the middle of cooking turns the music off, and another turns it back on', async () => {
+  const start = vi.spyOn(music, 'startMusic').mockImplementation(() => {});
+  const stop = vi.spyOn(music, 'stopMusic').mockImplementation(() => {});
+  try {
+    await cook('tea');
+    add('tea');
+    const button = () => screen.getByRole('button', { name: 'Music' });
+    expect(button().getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(button());
+    expect(stop).toHaveBeenCalled();
+    expect(button().getAttribute('aria-pressed')).toBe('false');
+    expect(inside()).toEqual([ITEMS.tea]); // her glass is as it was
+    start.mockClear();
+    fireEvent.click(button());
+    expect(start).toHaveBeenCalledWith(0.5);
+  } finally {
+    start.mockRestore();
+    stop.mockRestore();
+  }
 });

@@ -21,6 +21,7 @@ import {
 import { useApp } from './ctx';
 import { BackBar, ChevronRight, LessonHeader, MainButton, PlayButton, SecondButton, SlowButton } from './kit';
 import { isCalm } from './motion';
+import { MusicButton, MusicControls, useMusic } from './Music';
 import { artUrl, dayLabel, MasriLine } from './Prizes';
 import { chime, plop } from './sfx';
 import { TabBar } from './TabBar';
@@ -34,6 +35,7 @@ const DISH_ART: Record<DishId, string> = { tea: 'kitchen-glass-mint', molokhia: 
 /** Tata's Kitchen (`#/kitchen`), the cooking game: a menu, and a round of each dish. No XP: the dish is the prize. */
 export function KitchenScreen({ dish }: { dish?: string }) {
   const { content, progress } = useApp();
+  useMusic(progress.settings);
   const [n, setN] = useState(0);
   const found = KITCHEN.find((d) => d.id === dish);
   return found && dishState(found, content, progress, recorded) === 'open' ? (
@@ -43,8 +45,15 @@ export function KitchenScreen({ dish }: { dish?: string }) {
   );
 }
 
+/** Changes the music's settings, from the menu or in the middle of cooking. */
+function useMusicSettings() {
+  const { progress, update } = useApp();
+  return { settings: progress.settings, set: (key: 'music' | 'musicVolume', value: boolean | number) => update((p) => ({ ...p, settings: { ...p.settings, [key]: value } })) };
+}
+
 function Menu() {
   const { content, progress } = useApp();
+  const music = useMusicSettings();
   return (
     <>
       <main class="screen with-tabs kitchen-menu">
@@ -84,6 +93,7 @@ function Menu() {
             );
           })}
         </ul>
+        <MusicControls {...music} />
       </main>
       <TabBar current="lessons" />
     </>
@@ -137,6 +147,7 @@ const STARTLE = ['none', 'scale(1.05, 0.93)', 'translateY(-16px) scale(0.97, 1.0
 function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
   const { content, progress, update, now } = useApp();
   const { speed, helper, sfx } = progress.settings;
+  const music = useMusicSettings();
   const [made] = useState(progress.kitchen[dish.id]?.n ?? 0);
   const [round] = useState(() => roundOf(dish.id, content, Math.random, surpriseNow(made, Math.random)));
   /** -1 is the how-to, before the first time only. */
@@ -282,7 +293,9 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
   if (!step) {
     return (
       <main class="kitchen">
-        <LessonHeader step={0} total={steps.length} onQuit={leave} />
+        <LessonHeader step={0} total={steps.length} onQuit={leave}>
+          <MusicButton {...music} />
+        </LessonHeader>
         <div class="kitchen-scene" style={behind('backdrop')}>
           <Card>
             <b>{dish.name}</b>
@@ -310,7 +323,9 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
 
   return (
     <main class="kitchen">
-      <LessonHeader step={at + (t.right ? 1 : 0)} total={steps.length} onQuit={leave} />
+      <LessonHeader step={at + (t.right ? 1 : 0)} total={steps.length} onQuit={leave}>
+        <MusicButton {...music} />
+      </LessonHeader>
       <div class="kitchen-scene" ref={scene} style={behind('backdrop')}>
         {opening && at === 0 ? (
           <Card about={round.opening!.clip}>

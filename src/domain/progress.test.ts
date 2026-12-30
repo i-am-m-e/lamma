@@ -24,7 +24,7 @@ function fakeStorage(raw: string | null): Storage {
 }
 
 test('default settings', () => {
-  expect(defaultProgress().settings).toEqual({ name: '', helper: 'always', speed: 's', sfx: true, typing: false, typingAsked: false, checking: false, welcomed: false, calm: false, startUnit: 1 });
+  expect(defaultProgress().settings).toEqual({ name: '', helper: 'always', speed: 's', sfx: true, music: true, musicVolume: 0.5, typing: false, typingAsked: false, checking: false, welcomed: false, calm: false, startUnit: 1 });
   expect(defaultProgress().seen).toEqual({});
 });
 
@@ -290,4 +290,11 @@ test("what she made in Tata's kitchen survives a save and load; damaged entries 
   expect(importProgress(JSON.stringify(older))).toMatchObject({ kitchen: {} });
   const p = { ...defaultProgress(), kitchen: { tea: { day: '2026-12-30', n: 2 }, molokhia: { day: 'soon', n: 1 }, soup: { day: '2026-12-30', n: 0 } } };
   expect(importProgress(JSON.stringify(p))).toHaveProperty('kitchen', { tea: { day: '2026-12-30', n: 2 } });
+});
+
+test('kitchen music: older saves get it on at half volume, and an odd volume is put right', () => {
+  const load = (settings: object) => loadProgress(fakeStorage(JSON.stringify({ version: 2, settings }))).settings;
+  expect(load({ sfx: false })).toMatchObject({ music: true, musicVolume: 0.5 });
+  expect(load({ music: false, musicVolume: 0.8 })).toMatchObject({ music: false, musicVolume: 0.8 });
+  for (const odd of [0, -1, 7, 'loud', null]) expect(load({ musicVolume: odd }).musicVolume).toBe(0.5);
 });

@@ -6,8 +6,11 @@ import { exportProgress, importProgress, resetProgress, type Progress, type Sett
 import { phoneAccount } from '../account';
 import { sync as phoneSync } from '../sync';
 import type { Sync, SyncState } from '../sync/sync';
+import { MusicControls } from './Music';
 import { ProgressCode, useSyncState } from './ProgressCode';
 import { ShareFeedback } from './Report';
+import { recorded } from '../audio/recorded';
+import { KITCHEN, kitchenClips } from '../practice/kitchen';
 import { clearPlace } from '../practice/place';
 import { FEEDBACK_ON } from '../report';
 import { storage } from '../state';
@@ -87,6 +90,9 @@ const HELPER = { always: 'always', tap: 'on tap', off: 'off' };
 const lessonsLine = (s: S) =>
   `Latin letters ${HELPER[s.helper]}, ${s.speed === 's' ? 'slow' : 'natural'} audio${s.typing ? ', typing' : ''}`;
 const soundLine = (s: S) => `Sound effects ${s.sfx ? 'on' : 'off'}, ${s.calm ? 'reduced' : 'full'} motion`;
+
+/** Tata's Kitchen has its lines, so it is there to play. */
+const kitchenIsIn = () => kitchenClips(KITCHEN[0].id).every((id) => recorded.has(id));
 
 function readText(file: File): Promise<string> {
   if (typeof file.text === 'function') return file.text();
@@ -219,6 +225,7 @@ export function Settings({ progress, update, today, sync = phoneSync, signOut = 
           <input type="checkbox" checked={s.sfx} onChange={(e) => set('sfx', (e.currentTarget as HTMLInputElement).checked)} />
           <span>Sound effects</span>
         </label>
+        {kitchenIsIn() && <MusicControls settings={s} set={set} />}
         <label class="choice switch">
           <input type="checkbox" checked={s.calm} onChange={(e) => set('calm', (e.currentTarget as HTMLInputElement).checked)} />
           <span>
