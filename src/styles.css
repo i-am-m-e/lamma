@@ -2731,6 +2731,10 @@ main.check {
   font-size: 15px;
 }
 
+.summary > .btn-second {
+  margin-bottom: 20px;
+}
+
 .glass-line {
   margin: -6px 0 16px;
   color: var(--muted);
