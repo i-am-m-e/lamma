@@ -128,3 +128,21 @@ test("the glass, its steam, the guest and the cook stay behind Tata's card, howe
   expect(z('.kitchen-card')).toBeGreaterThan(z('.kitchen-cook'));
   expect(rules.some(([sel]) => sel === '.kitchen-cook')).toBe(true);
 });
+
+test('in the kitchen the pictures share one row and one scale, so they fit any screen without touching', () => {
+  const css = (sel: string) => rules.filter(([s]) => s === sel).map(([, body]) => body).join(' ');
+  expect(css('.kitchen-stage')).toMatch(/container-type:\s*size/);
+  expect(css('.kitchen-stage')).toMatch(/display:\s*flex/);
+  for (const sel of ['.kitchen-vessel', '.kitchen-stage > .kitchen-cook', '.kitchen-seat']) {
+    expect(css(sel)).not.toMatch(/position:\s*(absolute|fixed)|margin[^;]*-\d/);
+    expect(css(sel)).toMatch(/flex:\s*none/);
+  }
+  for (const sel of ['.kitchen-vessel.glass', '.kitchen-vessel.pot', '.kitchen-vessel.plate', '.kitchen-stage > .kitchen-cook', '.kitchen-seat', '.kitchen-feast .prize-hero', '.kitchen-feast .kitchen-cook'])
+    expect(css(sel)).toMatch(/var\(--u\)/);
+});
+
+test("the kitchen's button never fades from one meaning to the next", () => {
+  const own = rules.filter(([s]) => s === '.kitchen-wood > .btn-main').map(([, body]) => body).join(' ');
+  expect(own).toMatch(/transition:\s*scale/);
+  expect(own).not.toMatch(/background-color/);
+});

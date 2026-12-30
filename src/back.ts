@@ -27,7 +27,8 @@ export function up(hash: string): string {
     case 'kitchen':
       return sub ? `#/${name}` : '#/lessons';
     case 'cookbook':
-      return sub ? '#/cookbook' : '#/sufra';
+    case 'said':
+      return sub ? `#/${name}` : '#/sufra';
     case 'privacy':
     case 'account':
     case 'check':

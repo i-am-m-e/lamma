@@ -2,7 +2,7 @@ import type { Content } from '../content/types';
 import type { Day } from './dates';
 import type { Progress } from './progress';
 import { stageOf } from './srs';
-import { GLASS_XP } from './tea';
+import { GLASS_XP, goldenCubes } from './tea';
 
 export type PrizeKind = 'dish' | 'drink' | 'postcard';
 
@@ -168,6 +168,8 @@ export interface SummaryPrizes {
   full: boolean;
   /** Sugar cubes after this finish. */
   cubes: number;
+  /** The cube this finish brought is a golden one. */
+  golden?: true;
   /** A unit this finish completed, and its dish. */
   unit?: number;
   dish?: Prize;
@@ -184,11 +186,14 @@ export function summaryPrizes(c: Content, before: Progress, after: Progress, tod
   const from = before.xpByDay[today] ?? 0;
   const to = after.xpByDay[today] ?? 0;
   const plated = new Set(platesOf(c, before));
+  const full = from < GLASS_XP && to >= GLASS_XP;
+  const cubes = sugarCubeCount(after.xpByDay);
   return {
     from,
     to,
-    full: from < GLASS_XP && to >= GLASS_XP,
-    cubes: sugarCubeCount(after.xpByDay),
+    full,
+    cubes,
+    ...(full && goldenCubes(cubes) > goldenCubes(cubes - 1) ? { golden: true as const } : {}),
     ...(unit && dish ? { unit, dish } : {}),
     postcards: fresh.map((id) => POSTCARD_FOR[id]).filter((p) => p !== undefined),
     drinks: fresh.map((id) => DRINKS[id]).filter((p) => p !== undefined),

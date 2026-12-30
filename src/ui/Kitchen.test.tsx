@@ -706,3 +706,68 @@ test('every pose of every cook is there, and together they stay light', () => {
   expect(files.reduce((sum, f) => sum + statSync(f).size, 0)).toBeLessThan(330_000);
   expect(readFileSync('vite.config.ts', 'utf8')).toContain("'art/cook-*.webp'"); // saved for offline
 });
+
+/** What the card or the worktop keeps room for, unseen. */
+const roomFor = (el: Element, where: string) => [...el.querySelectorAll(`${where} .held [data-w]`)].map((x) => x.getAttribute('data-w'));
+
+test('the card has room for everything Tata will say this round, so it never changes size', async () => {
+  const { container } = await cook('tea');
+  for (let glass = 1; glass <= 4; glass++) {
+    const { ar, tr: helper, en } = kitchenSay(c, order());
+    for (const words of [ar, helper, en, 'What does Tata want?', tr('salt-tea'), tr('enough')]) expect(roomFor(container, '.kitchen-card')).toContain(words);
+    const kept = roomFor(container, '.kitchen-card').length;
+    add(...ANSWERS[order()]);
+    await serve();
+    expect(roomFor(container, '.kitchen-card')).toHaveLength(kept);
+    if (glass < 4) await press('Next glass');
+  }
+});
+
+test('nor does the worktop: the praise and the gasp have their room from the start', async () => {
+  const { container } = await cook('molokhia');
+  const kept = roomFor(container, '.kitchen-work');
+  expect(kept).toContain(tr('right'));
+  expect(kept.some((w) => w!.includes('Every Egyptian cook'))).toBe(true);
+});
+
+test('what is kept room for stays a secret, from the eye and from a screen reader', async () => {
+  const { container } = await cook('tea');
+  const held = [...container.querySelectorAll('.held')];
+  expect(held.length).toBeGreaterThan(4);
+  expect(held.every((h) => h.textContent === '' && h.getAttribute('aria-hidden') === 'true')).toBe(true);
+});
+
+test('the cook, the glass and the guest stand in one row, and the guest has a place before anyone is there', async () => {
+  const { container } = await cook('tea');
+  const row = () => [...container.querySelector('.kitchen-stage')!.children].map((x) => x.classList[0]);
+  expect(row()).toEqual(['kitchen-cook', 'kitchen-vessel', 'kitchen-seat']);
+  add('tea');
+  await serve();
+  await press('Next glass');
+  expect(row()).toEqual(['kitchen-cook', 'kitchen-vessel', 'kitchen-seat']);
+  expect(container.querySelector('.kitchen-seat .kitchen-guest')).toBeTruthy();
+});
+
+const playTea = async () => {
+  for (let glass = 1; glass <= 4; glass++) {
+    add(...ANSWERS[order()]);
+    await serve();
+    await press(glass < 4 ? 'Next glass' : 'All done');
+  }
+};
+
+test('now and then Tata sends a plate home: it is on the last screen, with no word of it before', async () => {
+  const { container } = await cook('tea', finished(12, { kitchen: { tea: { day: '2026-12-20', n: 2 }, molokhia: { day: '2026-12-20', n: 1 } } }));
+  expect(container.textContent).not.toMatch(/gollash|plate/i);
+  await playTea();
+  const plate = within(screen.getByRole('region', { name: 'A plate from Tata' }));
+  expect(plate.getByText('Gollash')).toBeTruthy();
+  expect(plate.getByText('جلاش')).toBeTruthy();
+});
+
+test('most times there is no plate, and nothing says so', async () => {
+  const { container } = await cook('tea', finished(12, { kitchen: { tea: { day: '2026-12-20', n: 4 } } }));
+  await playTea();
+  expect(container.querySelector('.kitchen-served')).toBeTruthy();
+  expect(container.textContent).not.toMatch(/plate|gollash|kahk/i);
+});

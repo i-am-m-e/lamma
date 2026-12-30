@@ -119,17 +119,17 @@ function GlassFull({ prizes, glasses, foot }: { prizes: SummaryPrizes; glasses: 
       <p class="sub">{prizes.cubes > 1 ? `That's ${glassesOfTea(glasses)} so far.` : "That's your first full glass."}</p>
       <div class="glass-stage">
         <div class="glow" aria-hidden="true" />
-        <TeaGlass xp={GLASS_XP} from={Math.min(prizes.from, GLASS_XP)} delay={400} drop glasses={glasses} cubes={prizes.cubes} size={220} />
+        <TeaGlass xp={GLASS_XP} from={Math.min(prizes.from, GLASS_XP)} delay={400} drop golden={prizes.golden} glasses={glasses} cubes={prizes.cubes} size={220} />
       </div>
       <p class="pill cube-pill" aria-label={plural(prizes.cubes, 'sugar cube')}>
-        <SugarCubes count={Math.min(2, prizes.cubes)} size={36} />
+        <SugarCubes count={Math.min(2, prizes.cubes)} golden={landed && prizes.golden ? 1 : 0} size={36} />
         <b class={landed && !isCalm() ? 'count-pop' : ''} key={shown} aria-hidden="true">
           {shown}
         </b>
         <span aria-hidden="true">{prizes.cubes === 1 ? 'sugar cube' : 'sugar cubes'}</span>
       </p>
       <MasriLine line={CUBE_LINE} />
-      <p class="sub">Missing a day never takes a cube away.</p>
+      <p class="sub">{landed && prizes.golden ? 'This one is golden.' : 'Missing a day never takes a cube away.'}</p>
       <div class="moment-foot">{foot}</div>
     </main>
   );

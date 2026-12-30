@@ -54,6 +54,27 @@ test("the very first full glass says so", () => {
   expect(screen.getByText("That's your first full glass.")).toBeTruthy();
 });
 
+test('a golden cube falls like any other, and is only spoken of once it has landed', () => {
+  vi.useFakeTimers();
+  const { container } = flow({ ...none, to: 42, full: true, cubes: 4, golden: true });
+  expect(container.textContent).not.toMatch(/gold/i);
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  expect(container.querySelector('.cube-fall.gold')).toBeTruthy();
+  expect(container.textContent).not.toMatch(/gold/i);
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(screen.getByText('This one is golden.')).toBeTruthy();
+  expect(container.querySelectorAll('.cube-pill .sugar-cube.gold')).toHaveLength(1);
+});
+
+test('an ordinary cube says nothing of golden ones', () => {
+  vi.useFakeTimers();
+  const { container } = flow({ ...none, to: 42, full: true, cubes: 5 });
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(container.querySelector('.gold')).toBeNull();
+  expect(container.textContent).not.toMatch(/gold/i);
+});
+
 test('the sugar cube clinks once, as it lands', () => {
   vi.useFakeTimers();
   flow({ ...none, to: 42, full: true, cubes: 5 });

@@ -187,6 +187,13 @@ test('summary prizes: the pour, the glass filling now, the cubes, the dish, the 
   expect(quiet.dish).toBeUndefined();
 });
 
+test('a golden cube is marked on the finish that brings it, and only that one', () => {
+  const days = (n: number, today: number) => make({ xpByDay: { ...Object.fromEntries(Array.from({ length: n }, (_, i) => [addDays(TODAY, -1 - i), 45])), [TODAY]: today } });
+  expect(summaryPrizes(c, days(3, 30), days(3, 50), TODAY, []).golden).toBe(true);
+  expect(summaryPrizes(c, days(3, 50), days(3, 70), TODAY, []).golden).toBeUndefined();
+  expect(summaryPrizes(c, days(4, 30), days(4, 50), TODAY, []).golden).toBeUndefined();
+});
+
 test('the moments after a finish: the full glass, postcards, drinks, and the dish last', () => {
   const p = { from: 30, to: 45, full: true, cubes: 3, unit: 2, dish: dishFor(2), postcards: [badgePrize('week')!], drinks: [badgePrize('month')!], plates: [] };
   expect(momentsOf(p).map((m) => m.kind)).toEqual(['full', 'postcard', 'drink', 'dish']);

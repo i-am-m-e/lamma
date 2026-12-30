@@ -62,6 +62,8 @@ export interface Progress {
   cooked: Record<string, Day>;
   /** What she has made in Tata's kitchen, the game. */
   kitchen: Record<string, KitchenMade>;
+  /** Phrases she has used with someone in real life, by phrase id, with the first day. */
+  said: Record<string, Day>;
   /** When she last reset her progress (ISO time). What came before it is never merged back in. */
   resetAt?: string;
 }
@@ -89,6 +91,7 @@ export function defaultProgress(): Progress {
     fazzouras: {},
     cooked: {},
     kitchen: {},
+    said: {},
   };
 }
 
@@ -221,12 +224,13 @@ function sanitize(raw: Record<string, unknown>): Progress {
     fazzouras: entries(raw.fazzouras, day),
     cooked: entries(raw.cooked, day),
     kitchen: entries(raw.kitchen, made),
+    said: entries(raw.said, day),
     ...(typeof raw.resetAt === 'string' && !Number.isNaN(Date.parse(raw.resetAt)) ? { resetAt: raw.resetAt } : {}),
   };
 }
 
 /**
- * Move saved progress from renamed phrase ids to their new ids (review cards and sound flags).
+ * Move saved progress from renamed phrase ids to their new ids (review cards, sound flags and what she has said for real).
  * When both ids have a card, the one further along (higher box, then later due day) is kept.
  */
 export function migrate(p: Progress, renamed: Record<string, string>): Progress {
@@ -242,7 +246,12 @@ export function migrate(p: Progress, renamed: Record<string, string>): Progress 
     const to = m && renamed[m[1]] ? `p/${renamed[m[1]]}` : clip;
     flags[to] = { ...flags[to], ...flag };
   }
-  return { ...p, cards, flags };
+  const said: Record<string, Day> = {};
+  for (const [id, on] of Object.entries(p.said)) {
+    const to = renamed[id] ?? id;
+    said[to] = said[to] && said[to] < on ? said[to] : on;
+  }
+  return { ...p, cards, flags, said };
 }
 
 /** Never throws: anything unreadable gives the defaults. */

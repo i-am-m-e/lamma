@@ -143,6 +143,9 @@ export function kitchenSay(c: Content, id: string): Say {
   return { clip: `k/${id}`, ar, tr, en };
 }
 
+/** Every way she sends something back (taste, below). */
+export const teases = (dish: DishId, c: Content): Say[] => ['what', ...(dish === 'tea' ? ['salt-tea', 'lunch'] : ['sugar-soup']), 'more', 'enough'].map((id) => kitchenSay(c, id));
+
 /** One of Tata's lines in the Unit 12 chat. */
 function chatSay(c: Content, id: string): Say {
   const chat = c.units.find((u) => u.n === CHAT.unit)!.dialogue!;

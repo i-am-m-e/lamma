@@ -21,6 +21,7 @@ import { PhrasesScreen } from './ui/Phrases';
 import { PrivacyScreen } from './ui/Privacy';
 import { SufraScreen } from './ui/Sufra';
 import { ReviewScreen } from './ui/Review';
+import { SaidScreen } from './ui/Said';
 import { Settings } from './ui/Settings';
 import { SpellingScreen } from './ui/Spelling';
 import { StartScreen } from './ui/Start';
@@ -39,6 +40,7 @@ export type Route =
   | { name: 'phrases'; unit: number }
   | { name: 'sufra'; arriving?: string }
   | { name: 'cookbook'; dish?: string }
+  | { name: 'said'; id?: string }
   | { name: 'spelling'; kind?: SpellKind }
   | { name: 'grammar'; topic?: string }
   | { name: 'chats'; id?: string }
@@ -72,6 +74,8 @@ export function parseRoute(hash: string): Route {
       return parts[1] ? { name: 'sufra', arriving: decodeURIComponent(parts[1]) } : { name: 'sufra' };
     case 'cookbook':
       return parts[1] ? { name: 'cookbook', dish: decodeURIComponent(parts[1]) } : { name: 'cookbook' };
+    case 'said':
+      return parts[1] ? { name: 'said', id: decodeURIComponent(parts[1]) } : { name: 'said' };
     case 'spelling': {
       const kind = SPELL_KINDS.find((k) => k === parts[1]);
       return kind ? { name: 'spelling', kind } : { name: 'spelling' };
@@ -173,6 +177,8 @@ function Screen({ route }: { route: Route }) {
       );
     case 'cookbook':
       return <CookbookScreen dish={route.dish} />;
+    case 'said':
+      return <SaidScreen id={route.id} />;
     case 'spelling':
       return <SpellingScreen kind={route.kind} />;
     case 'grammar':

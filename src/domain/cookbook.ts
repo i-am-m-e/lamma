@@ -51,6 +51,21 @@ const MORE: Prize[] = [
   prize('dish', 'kahk', 'Kahk', 'كحك', ['كحك العيد وصل!', 'ka7k el-3eed wesel!', 'The Eid kahk is here!'], 'Buttery Eid cookies under a cloud of sugar, baked by the trayful with the whole family.'),
 ];
 
+/** Plates Tata sends home, and after how many times in her kitchen, whatever was made. Kept out of DISHES, so no unit gives one away. */
+const PLATES = [
+  { after: 4, id: 'dish-gollash' },
+  { after: 9, id: 'dish-kahk' },
+];
+
+/** Tata's plates so far. Like the golden cubes: worked out from what is saved, never lost, never announced. */
+export function tataPlates(p: Progress): Prize[] {
+  const times = Object.values(p.kitchen).reduce((sum, k) => sum + k.n, 0);
+  return PLATES.filter((x) => times >= x.after).map((x) => MORE.find((d) => d.id === x.id)!);
+}
+
+/** The plate this time in the kitchen brought, if any. */
+export const plateNow = (before: Progress, after: Progress): Prize | undefined => tataPlates(after)[tataPlates(before).length];
+
 export const COOKBOOK: CookDish[] = [...DISHES, ...MORE].map((p) => {
   const id = p.id.replace(/^dish-/, '');
   return { id, prize: p, recipe: RECIPES[id] };

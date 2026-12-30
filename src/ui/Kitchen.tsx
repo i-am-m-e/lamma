@@ -2,6 +2,8 @@ import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { play, playingClip, playToEnd, stopAudio } from '../audio/player';
 import { recorded } from '../audio/recorded';
+import { plateNow } from '../domain/cookbook';
+import type { Prize } from '../domain/prizes';
 import {
   dishState,
   ITEMS,
@@ -13,6 +15,7 @@ import {
   roundOf,
   surpriseNow,
   taste,
+  teases,
   type Dish,
   type DishId,
   type Item,
@@ -146,6 +149,7 @@ interface Flight {
   back: boolean;
 }
 
+const BY_EAR = 'You got that by ear.';
 const SQUASH = ['none', 'scale(1.07, 0.92)', 'scale(0.97, 1.04)', 'none'].map((transform) => ({ transform }));
 const STARTLE = ['none', 'scale(1.05, 0.93)', 'translateY(-16px) scale(0.97, 1.05)', 'scale(1.05, 0.95)', 'none'].map((transform) => ({ transform }));
 
@@ -157,6 +161,8 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
   const [round] = useState(() => roundOf(dish.id, content, Math.random, surpriseNow(made, Math.random)));
   /** -1 is the how-to, before the first time only. */
   const [at, setAt] = useState(made ? 0 : -1);
+  /** A plate Tata sends home this time. Nothing shows it until the end. */
+  const [gift] = useState(() => plateNow(progress, markMade(progress, dish.id, now())));
   const [opening, setOpening] = useState(!!round.opening);
   const [t, setTry] = useState<Try>(FRESH);
   const [ears, setEars] = useState(0);
@@ -170,6 +176,11 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
   /** Which order this is, so nothing late (a clip, a timer) touches the next one. */
   const turn = useRef(0);
   const { steps } = round;
+  /** All she may say this time: the card and the worktop keep room for it, so nothing jumps between orders. */
+  const [room] = useState(() => {
+    const says = [round.opening, ...steps.map((s) => s.say), ...teases(dish.id, content)].filter((s) => !!s);
+    return { asks: steps.map((s) => s.ask), says: helper === 'off' ? says.map((s) => ({ ...s, tr: '' })) : says, praise: [...new Map(steps.map((s) => [s.praise!.clip, s.praise!])).values()], fun: steps.flatMap((s) => s.fun ?? []) };
+  });
   const step = steps[at];
   const plate = step?.say.clip === 'k/serve';
   /** A new glass, guest or plate comes in for this order. The pot just stays where it is. */
@@ -201,7 +212,7 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
     })();
   }, [at]);
 
-  if (served) return <Served dish={dish} first={made === 0} ears={ears} asked={steps.filter((s) => !s.fun).length} guests={dish.id === 'tea' ? steps.map((s) => s.guest ?? 'tata') : []} ending={round.ending} onAgain={onAgain} />;
+  if (served) return <Served dish={dish} first={made === 0} ears={ears} asked={steps.filter((s) => !s.fun).length} guests={dish.id === 'tea' ? steps.map((s) => s.guest ?? 'tata') : []} ending={round.ending} gift={gift} onAgain={onAgain} />;
 
   const last = at === steps.length - 1;
 
@@ -302,12 +313,15 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
           <MusicButton {...music} />
         </LessonHeader>
         <div class="kitchen-scene" style={behind('backdrop')}>
-          <Card>
+          <Card room={room}>
             <b>{dish.name}</b>
             <span>{dish.about}</span>
           </Card>
-          <Helper who={HELPERS[dish.id][0]} pose="idle" />
-          {picture}
+          <div class={`kitchen-stage ${dish.id}`}>
+            <Helper who={HELPERS[dish.id][0]} pose="idle" />
+            {picture}
+            {dish.id === 'tea' && <div class="kitchen-seat" />}
+          </div>
         </div>
         <div class="kitchen-wood" style={behind('wood')}>
           <ol class="kitchen-how">
@@ -338,11 +352,12 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
       </LessonHeader>
       <div class="kitchen-scene" ref={scene} style={behind('backdrop')}>
         {opening && at === 0 ? (
-          <Card about={round.opening!.clip}>
+          <Card room={room} about={round.opening!.clip}>
             <Words say={round.opening!} />
           </Card>
         ) : (
           <Card
+            room={room}
             about={(t.tease ?? step.say).clip}
             hear={<PlayButton clip={step.say.clip} size="small" label="Hear it again" onPlay={() => change({ tease: undefined })} />}
           >
@@ -357,9 +372,13 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
             )}
           </Card>
         )}
-        <Helper key={who} who={who} pose={pose} how={move} />
-        {step.guest && <img key={at} class={t.right ? 'kitchen-guest happy' : 'kitchen-guest'} src={artUrl(`face-${step.guest}`)} alt="" />}
-        {picture}
+        <div class={`kitchen-stage ${dish.id}`}>
+          <Helper key={who} who={who} pose={pose} how={move} />
+          {picture}
+          {dish.id === 'tea' && (
+            <div class="kitchen-seat">{step.guest && <img key={at} class={t.right ? 'kitchen-guest happy' : 'kitchen-guest'} src={artUrl(`face-${step.guest}`)} alt="" />}</div>
+          )}
+        </div>
       </div>
       <div class="kitchen-wood" style={behind('wood')}>
         <div class="kitchen-in">
@@ -382,10 +401,23 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
             {t.right && (
               <div class="kitchen-praise">
                 <MasriLine line={step.praise!} />
-                {byEar && <p>You got that by ear.</p>}
+                {byEar && <p>{BY_EAR}</p>}
               </div>
             )}
           </div>
+          {room.praise.map((say) => (
+            <div key={say.clip} class="kitchen-praise held" aria-hidden="true">
+              <p class="masri-line">
+                <HeldWords say={say} />
+              </p>
+              <p data-w={BY_EAR} />
+            </div>
+          ))}
+          {room.fun.map((why) => (
+            <p key={why} class="kitchen-fun held" aria-hidden="true">
+              <span data-w={why} />
+            </p>
+          ))}
         </div>
         {t.right ? (
           <MainButton key="go" label={last ? 'All done' : dish.next} onClick={next} />
@@ -413,15 +445,37 @@ const leave = () => {
 };
 
 /** Tata's card at the top of the scene: her face, then what she says or the question. */
-function Card({ about, hear, children }: { about?: string; hear?: ComponentChildren; children: ComponentChildren }) {
+function Card({ room, about, hear, children }: { room: { asks: string[]; says: Say[] }; about?: string; hear?: ComponentChildren; children: ComponentChildren }) {
   return (
     <section class="kitchen-card" data-about={about} aria-label="Tata">
       <img src={artUrl('face-tata')} alt="" width={52} height={52} />
-      <div>{children}</div>
-      {hear}
+      <div class="kitchen-says">
+        <div>{children}</div>
+        {room.asks.map((ask) => (
+          <div key={ask} class="held" aria-hidden="true">
+            <b data-w={ask} />
+            <span class="kitchen-help" />
+          </div>
+        ))}
+        {room.says.map((say) => (
+          <div key={say.clip} class="held" aria-hidden="true">
+            <HeldWords say={say} />
+          </div>
+        ))}
+      </div>
+      {hear ?? <span class="kitchen-hear" />}
     </section>
   );
 }
+
+/** Words she can't see yet, taking up their room: styles.css draws them, unseen, and they are not text on the page. */
+const HeldWords = ({ say }: { say: Omit<Say, 'clip'> }) => (
+  <>
+    <span class="ar" lang="ar" dir="rtl" data-w={say.ar} />
+    {say.tr && <span class="tr" data-w={say.tr} />}
+    <span class="en" data-w={say.en} />
+  </>
+);
 
 const Words = ({ say }: { say: Omit<Say, 'clip'> }) => (
   <>
@@ -608,11 +662,13 @@ interface ServedProps {
   /** The faces of everyone who had some. */
   guests: string[];
   ending: Say;
+  /** A plate Tata sends home. */
+  gift?: Prize;
   onAgain: () => void;
 }
 
 /** Everything is served: everyone gathers, then Tata's last word, and the way on. */
-function Served({ dish, first, ears, asked, guests, ending, onAgain }: ServedProps) {
+function Served({ dish, first, ears, asked, guests, ending, gift, onAgain }: ServedProps) {
   const { content, progress } = useApp();
   useEffect(() => {
     scrollTo(0, 0);
@@ -620,19 +676,19 @@ function Served({ dish, first, ears, asked, guests, ending, onAgain }: ServedPro
     void wait(GATHER).then(() => here && play(ending.clip, progress.settings.speed));
     return () => void (here = false);
   }, []);
+  const [left, right] = HELPERS[dish.id];
   const other = KITCHEN.find((d) => d.id !== dish.id && !progress.kitchen[d.id]);
   const waits = other && dishState(other, content, progress, recorded);
   return (
     <main class="screen moment kitchen-served" data-about={ending.clip}>
       <p class="label">Tata's Kitchen</p>
       <h1>{dish.id === 'tea' ? "The guests have their tea" : 'You made molokhia!'}</h1>
-      <div class="kitchen-feast">
+      <div class={`kitchen-feast ${dish.id}`}>
+        <Helper who={left} pose="cheer" how="hops" still />
         <div class="prize-hero">
-          <img class="dish-drop" src={artUrl(DISH_ART[dish.id])} alt="" width={190} height={190} />
+          <img class="dish-drop" src={artUrl(DISH_ART[dish.id])} alt="" />
         </div>
-        {HELPERS[dish.id].map((who) => (
-          <Helper key={who} who={who} pose="cheer" how="hops" still />
-        ))}
+        {right && <Helper who={right} pose="cheer" how="hops" still />}
       </div>
       {guests.length > 0 && (
         <div class="kitchen-guests" aria-hidden="true">
@@ -644,6 +700,17 @@ function Served({ dish, first, ears, asked, guests, ending, onAgain }: ServedPro
       <MasriLine line={ending} />
       <PlayButton clip={ending.clip} size="small" label={`Play ${ending.tr}`} />
       {ears > 0 && <p class="kitchen-ears">{ears === asked ? `You got all ${IN_WORDS[asked] ?? asked} by ear.` : `You got ${ears} of ${asked} by ear.`}</p>}
+      {gift && (
+        <section class="kitchen-plate" aria-label="A plate from Tata">
+          <img src={artUrl(gift.id)} alt="" width={64} height={64} />
+          <p>
+            And a plate from Tata: <b>{gift.name}</b>{' '}
+            <span class="ar" lang="ar" dir="rtl">
+              {gift.ar}
+            </span>
+          </p>
+        </section>
+      )}
       <div class="moment-foot">
         {other && waits !== 'soon' && (
           <p class="sub">

@@ -254,6 +254,9 @@ function PhrasesCard({ content, progress, today, learned }: { content: Content; 
       <a class="text-link" href={`#/phrases/${unit}`}>
         See every phrase
       </a>
+      <a class="text-link" href="#/said">
+        I said one for real
+      </a>
     </section>
   );
 }

@@ -298,3 +298,13 @@ test('kitchen music: older saves get it on at half volume, and an odd volume is 
   expect(load({ music: false, musicVolume: 0.8 })).toMatchObject({ music: false, musicVolume: 0.8 });
   for (const odd of [0, -1, 7, 'loud', null]) expect(load({ musicVolume: odd }).musicVolume).toBe(0.5);
 });
+
+test('what she has said for real survives a save and load, and follows a renamed phrase', () => {
+  const { said: _, ...older } = defaultProgress();
+  expect(importProgress(JSON.stringify(older))).toMatchObject({ said: {} });
+  const p = { ...defaultProgress(), said: { 'u1-old': '2026-12-30', 'u1-bad': 'soon' } };
+  const loaded = importProgress(JSON.stringify(p)) as typeof p;
+  expect(loaded.said).toEqual({ 'u1-old': '2026-12-30' });
+  expect(migrate(loaded, { 'u1-old': 'u1-new' }).said).toEqual({ 'u1-new': '2026-12-30' });
+  expect(migrate({ ...loaded, said: { 'u1-old': '2026-12-20', 'u1-new': '2026-12-30' } }, { 'u1-old': 'u1-new' }).said).toEqual({ 'u1-new': '2026-12-20' });
+});

@@ -824,6 +824,16 @@ h2 {
   }
 }
 
+.gold .cube-face,
+.cube-dissolve.gold,
+.sugar-cubes .gold .cube-top {
+  fill: var(--gold);
+}
+
+.sugar-cubes .gold .cube-side {
+  fill: var(--table-rim);
+}
+
 .cube-dissolve {
   fill: var(--surface);
   opacity: 0;
@@ -5116,7 +5126,8 @@ main.check {
 .kitchen {
   --tile: clamp(66px, 11.5dvh, 96px);
   display: grid;
-  grid-template-rows: auto minmax(236px, 1fr) auto;
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
+  box-sizing: border-box;
   min-height: 100dvh;
   padding-top: calc(env(safe-area-inset-top) + 12px);
 }
@@ -5129,6 +5140,8 @@ main.check {
 
 .kitchen-scene {
   position: relative;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   overflow: hidden;
   background-color: var(--bg);
   background-position: 50% 100%;
@@ -5211,29 +5224,80 @@ main.check {
   cursor: pointer;
 }
 
+/* The card and the worktop keep room for the longest thing they will hold this round, so neither changes size. */
+.kitchen-card > .kitchen-says {
+  display: grid;
+  align-items: center;
+}
+
+.kitchen-card > .kitchen-says > * {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.held {
+  visibility: hidden;
+}
+
+.held [data-w]::before {
+  content: attr(data-w);
+}
+
+.held .kitchen-help {
+  height: 44px;
+}
+
+.kitchen-hear {
+  flex: none;
+  width: 44px;
+}
+
+/* Everyone at the counter, side by side in the room the card leaves. One unit, --u, sets every size: as tall
+   as that room allows, or as wide (--span is how many units the whole row takes), so nothing ever touches. */
+.kitchen-stage {
+  --span: 1.8;
+  --u: min(24vw, 17vh);
+  container-type: size;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  min-height: 118px;
+  padding: 0 8px 20px;
+}
+
+.kitchen-stage.molokhia {
+  --span: 1.96;
+}
+
+@supports (width: 1cqw) {
+  .kitchen-stage {
+    --u: min(90cqh, 100cqw / var(--span), 300px);
+  }
+}
+
 /* The glass, the pot and the plate: pictures of the same thing, one over another. */
 .kitchen-vessel {
-  position: absolute;
-  bottom: 7%;
-  left: 50%;
+  position: relative;
   z-index: 1;
-  transform: translateX(-50%);
+  flex: none;
   transition: translate 420ms var(--ease-out);
 }
 
-/* A new glass slides along the counter; a finished one slides over to the guest. */
+/* A new glass is set down in its place; a finished one moves a little towards the guest. */
 .kitchen-vessel.enters {
   animation: glass-in 420ms var(--ease-out) both;
 }
 
 .kitchen-vessel.given {
-  translate: 20% 0;
+  translate: 5% 0;
 }
 
 @keyframes glass-in {
   from {
     opacity: 0;
-    translate: -120% 0;
+    translate: 0 -9%;
   }
 }
 
@@ -5262,18 +5326,17 @@ main.check {
 }
 
 .kitchen-vessel.glass {
-  height: min(52%, 240px);
-  aspect-ratio: 4 / 5;
+  height: var(--u);
+  aspect-ratio: 344 / 460;
 }
 
 .kitchen-vessel.pot {
-  left: 55%; /* room for Hodhod */
-  height: min(50%, 270px);
-  aspect-ratio: 5 / 4;
+  height: var(--u);
+  aspect-ratio: 560 / 442;
 }
 
 .kitchen-vessel.plate {
-  height: min(42%, 220px);
+  height: calc(var(--u) * 0.79);
   aspect-ratio: 8 / 5;
 }
 
@@ -5419,24 +5482,21 @@ main.check {
 }
 
 /* The guest at the counter: walks up, then rests. A small bounce once the glass reaches them. */
+.kitchen-seat {
+  flex: none;
+  width: calc(var(--u) * 0.46);
+  margin-bottom: calc(var(--u) * 0.32);
+}
+
 .kitchen-guest {
-  position: absolute;
-  right: 4%;
-  bottom: 27%;
-  width: clamp(72px, 21%, 112px);
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
   height: auto;
   border: 3px solid var(--surface);
   border-radius: 50%;
   box-shadow: 0 5px 12px rgb(80 50 25 / 0.28);
   animation: guest-in 460ms var(--ease-out) both;
-}
-
-/* On a short screen they stand lower, clear of the card. */
-@media (max-height: 620px) {
-  .kitchen-guest {
-    bottom: 10%;
-    width: 60px;
-  }
 }
 
 .kitchen-guest.happy {
@@ -5477,19 +5537,11 @@ main.check {
   opacity: 1;
 }
 
-.kitchen-scene > .kitchen-cook {
-  position: absolute;
-  bottom: 23%;
-  left: 2%;
-  height: min(36%, 200px);
+.kitchen-stage > .kitchen-cook {
+  flex: none;
+  height: calc(var(--u) * 0.86);
+  margin-bottom: calc(var(--u) * 0.12);
   filter: drop-shadow(0 5px 4px rgb(70 35 10 / 0.28));
-}
-
-@media (max-height: 620px) {
-  .kitchen-scene > .kitchen-cook {
-    bottom: 7%;
-    height: 28%;
-  }
 }
 
 .kitchen-cook.enters {
@@ -5732,13 +5784,30 @@ main.check {
   padding-left: 40px;
 }
 
+/* It says and means something else at once, so its colour changes at once too. */
 .kitchen-wood > .btn-main {
   margin: 12px 0 0;
+  transition: scale 0.14s var(--ease-out);
 }
 
 .kitchen-wood > .btn-main:disabled {
   background: var(--table-top);
   color: var(--ink);
+}
+
+/* A short phone gives the room to the words and the pictures: smaller things to tap, and no face beside them. */
+@media (max-height: 700px) and (max-width: 899px) {
+  .kitchen {
+    --tile: clamp(58px, 10.5dvh, 66px);
+  }
+
+  .kitchen-card > img {
+    display: none;
+  }
+
+  .kitchen-stage {
+    padding-bottom: 12px;
+  }
 }
 
 /* On a phone the longest order still leaves the glass in view. */
@@ -5768,10 +5837,11 @@ main.check {
   }
 }
 
-@media (min-width: 900px) {
+/* A wide screen, or a phone on its side: the counter on the left, the worktop on the right. */
+@media (min-width: 900px), (min-width: 560px) and (max-height: 520px) {
   .kitchen {
     --tile: clamp(84px, 15dvh, 136px);
-    grid-template: auto minmax(0, 620px) / minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template: auto minmax(min-content, min(620px, 100dvh - 92px)) / minmax(0, 1.15fr) minmax(0, 1fr);
     align-content: center;
     box-sizing: border-box;
     max-width: 1040px;
@@ -5811,6 +5881,58 @@ main.check {
   .kitchen-steam {
     width: 92px;
   }
+
+  .kitchen-stage {
+    padding: 0 20px 44px;
+  }
+}
+
+@media (min-width: 560px) and (max-height: 520px) {
+  .kitchen {
+    --tile: 58px;
+    grid-template-rows: auto minmax(min-content, calc(100dvh - 72px));
+    padding: 6px calc(env(safe-area-inset-right) + 12px) 6px calc(env(safe-area-inset-left) + 12px);
+  }
+
+  .kitchen .lesson-head {
+    padding-bottom: 6px;
+  }
+
+  .kitchen-card {
+    margin-top: 8px;
+    padding: 8px 12px;
+  }
+
+  .kitchen-card > img {
+    display: none;
+  }
+
+  .kitchen-card .ar {
+    font-size: 18px;
+    line-height: 1.45;
+  }
+
+  .kitchen-card .tr,
+  .kitchen-card .en {
+    font-size: 13px;
+  }
+
+  .kitchen-stage {
+    padding-bottom: 14px;
+  }
+
+  .kitchen-wood {
+    padding: 8px 16px;
+  }
+
+  .kitchen-in {
+    height: 44px;
+    margin-bottom: 4px;
+  }
+
+  .kitchen-praise {
+    padding: 10px 18px;
+  }
 }
 
 /* The kitchen's menu, its links, and what she made on the table. */
@@ -5845,19 +5967,41 @@ main.check {
   font-size: 17px;
 }
 
-/* The end: what she made, with whoever helped beside it. */
+/* The end: what she made, with whoever helped beside it. Sized as one row too, from the width there is. */
 .kitchen-feast {
+  --u: min(150px, 24dvh, 34vw);
+  container-type: inline-size;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  margin: 10px 0 12px;
+  gap: 8px;
+  width: 100%;
+  margin: 14px 0;
+}
+
+.kitchen-feast.molokhia {
+  --u: min(150px, 24dvh, 32vw);
+}
+
+@supports (width: 1cqw) {
+  .kitchen-feast {
+    --u: min(190px, 26dvh, (100cqw - 8px) / 1.2);
+  }
+
+  .kitchen-feast.molokhia {
+    --u: min(170px, 26dvh, (100cqw - 16px) / 2.42);
+  }
 }
 
 .kitchen-feast .prize-hero {
-  order: 1;
-  width: min(44vw, 200px);
-  height: min(44vw, 200px);
-  margin: 0 -6px;
+  flex: none;
+  width: calc(var(--u) * 0.75);
+  height: var(--u);
+  margin: 0;
+}
+
+.kitchen-feast.molokhia .prize-hero {
+  width: calc(var(--u) * 1.27);
 }
 
 .kitchen-feast .prize-hero img {
@@ -5866,15 +6010,12 @@ main.check {
 }
 
 .kitchen-feast .kitchen-cook {
-  height: min(31vw, 160px);
+  flex: none;
+  height: calc(var(--u) * 0.8);
 }
 
 .kitchen-feast .hops {
   animation-delay: 740ms;
-}
-
-.kitchen-feast .kitchen-cook:last-child:not(:nth-child(2)) {
-  order: 2;
 }
 
 .kitchen-dishes {
@@ -5994,15 +6135,139 @@ main.check {
   filter: drop-shadow(0 0 4px var(--gold)) drop-shadow(0 0 2px var(--gold));
 }
 
+/* Side by side on the cloth, clear of each other, of the bread and of the plates round the edge. */
 .from-kitchen.tea {
-  top: 28%;
-  left: 52%;
+  bottom: 38%;
+  left: 54.5%;
+  width: 17%;
 }
 
 .from-kitchen.molokhia {
-  top: 48%;
-  left: 29%;
+  bottom: 38%;
+  left: 28.5%;
   width: 24%;
+}
+
+.bread.aside {
+  top: 34%;
+  left: 41%;
+  width: 17%;
+}
+
+/* A plate Tata sends home: there at the end, once the rest has settled. */
+.kitchen-plate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px auto 0;
+  padding: 10px 16px 10px 10px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: left;
+  animation: settle-in 520ms var(--ease-out) 1500ms both;
+}
+
+.kitchen-plate p {
+  margin: 0;
+}
+
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* Her tray, and what Tata has sent. */
+.tray {
+  margin: 0 0 24px;
+}
+
+.tray ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tray li a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 12px 8px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.tray li img {
+  width: auto;
+  height: 68px;
+}
+
+/* The dishes are painted on their own tablecloth: cut round, like a plate. */
+.from-tata li img,
+.kitchen-plate img {
+  border-radius: 50%;
+}
+
+.tray .text-link {
+  display: block;
+  text-align: center;
+}
+
+.tray li .ar {
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+.tray li small {
+  color: var(--muted);
+}
+
+/* Said for real */
+.said-find {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 14px 0 18px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.said a.phrase-row {
+  color: inherit;
+  text-decoration: none;
+}
+
+.said-tr {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.said-one {
+  text-align: center;
+}
+
+.said-one .prize-hero img {
+  width: auto;
+  height: min(230px, 32dvh);
+}
+
+.said-one .play {
+  margin: 14px auto;
 }
 
 .from-kitchen.arrive img {

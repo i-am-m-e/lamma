@@ -31,6 +31,8 @@ interface Props {
   delay?: number;
   /** A sugar cube falls in, splashes and dissolves (the glass just filled). */
   drop?: boolean;
+  /** The falling cube is a golden one. */
+  golden?: boolean;
   /** For the label: glasses of tea so far and sugar cubes. */
   glasses?: number;
   cubes?: number;
@@ -42,7 +44,7 @@ interface Props {
  * appear; a cube can fall in. One thing moves at a time: the steam waits for the tea and the
  * cube, rises for a few breaths, then rests as faint still wisps.
  */
-export function TeaGlass({ xp, from, delay = 450, drop = false, glasses = 0, cubes = 0, size = 104 }: Props) {
+export function TeaGlass({ xp, from, delay = 450, drop = false, golden = false, glasses = 0, cubes = 0, size = 104 }: Props) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const shown = useArrive(from ?? xp, xp, delay);
   const full = xp >= GLASS_XP;
@@ -89,10 +91,10 @@ export function TeaGlass({ xp, from, delay = 450, drop = false, glasses = 0, cub
           <ellipse class="tea-surface" cx="200" cy="0" rx="150" ry="9" />
           {falling && <ellipse class="splash" cx="200" cy="0" rx="34" ry="6" />}
         </g>
-        {falling && <rect class="cube-dissolve" x="186" y="306" width="28" height="24" rx="5" />}
+        {falling && <rect class={golden ? 'cube-dissolve gold' : 'cube-dissolve'} x="186" y="306" width="28" height="24" rx="5" />}
       </g>
       {falling && (
-        <g class="cube-fall" style={{ '--land': `${surfaceY(glassLevel(xp)) - 40}px` }}>
+        <g class={golden ? 'cube-fall gold' : 'cube-fall'} style={{ '--land': `${surfaceY(glassLevel(xp)) - 40}px` }}>
           <rect x="180" y="0" width="40" height="36" rx="7" class="cube-face" />
         </g>
       )}
@@ -126,8 +128,8 @@ export const GlassIcon = ({ size = 24 }: { size?: number }) => (
   </svg>
 );
 
-/** Sugar cubes for the cube count (Figma layer streak/sugar-cubes): up to five drawn. */
-export function SugarCubes({ count = 3, size = 28 }: { count?: number; size?: number }) {
+/** Sugar cubes for the cube count (Figma layer streak/sugar-cubes): up to five drawn, the last `golden` of them gold. */
+export function SugarCubes({ count = 3, golden = 0, size = 28 }: { count?: number; golden?: number; size?: number }) {
   const at = [
     [60, 110],
     [104, 110],
@@ -138,7 +140,7 @@ export function SugarCubes({ count = 3, size = 28 }: { count?: number; size?: nu
   return (
     <svg class="sugar-cubes" viewBox="0 0 200 180" width={size} height={Math.round(size * 0.9)} aria-hidden="true">
       {at.map(([x, y], i) => (
-        <g key={i} class="sugar-cube">
+        <g key={i} class={i >= at.length - golden ? 'sugar-cube gold' : 'sugar-cube'}>
           <path class="cube-top" d={`M${x} ${y} l20 -10 l20 10 l0 30 l-20 10 l-20 -10 Z`} />
           <path class="cube-side" d={`M${x + 20} ${y + 10} l20 -10 l0 30 l-20 10 Z`} />
           <path class="cube-edge" d={`M${x} ${y} l20 10 l20 -10 M${x + 20} ${y + 10} l0 30`} />

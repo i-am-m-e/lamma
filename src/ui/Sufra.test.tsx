@@ -81,3 +81,29 @@ test('a breakfast plate she has earned stays on the count after a phrase in it l
   renderWithApp(<SufraScreen />, { content: c, progress: make({ plates: { u1l1: '2026-12-10' } }) });
   expect(screen.getByLabelText('1 breakfast plate')).toBeTruthy();
 });
+
+const daysFull = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`2026-11-${String(i + 1).padStart(2, '0')}`, 45]));
+
+test('golden cubes and plates from Tata show once she has them; before that nothing hints at them', () => {
+  const none = renderWithApp(<SufraScreen />, { content: c, progress: make({ xpByDay: daysFull(3) }) });
+  expect(none.container.textContent).not.toMatch(/gold|from tata/i);
+  none.unmount();
+  const some = renderWithApp(<SufraScreen />, { content: c, progress: make({ xpByDay: daysFull(9), kitchen: { tea: { day: TODAY, n: 4 } } }) });
+  expect(screen.getByLabelText('9 sugar cubes, 2 of them golden')).toBeTruthy();
+  const plates = within(screen.getByRole('region', { name: 'From Tata' }));
+  expect(plates.getByRole('link', { name: /Gollash/ }).getAttribute('href')).toBe('#/cookbook/gollash');
+  expect(plates.getAllByRole('link')).toHaveLength(1);
+  expect(some.container.textContent).not.toMatch(/kahk|1 of 2/i);
+});
+
+test('her tray: a gold-rimmed glass for each phrase she has said for real, and a quiet way to add one', () => {
+  const { unmount } = renderWithApp(<SufraScreen />, { content: c, progress: make(unit1Done) });
+  expect(screen.getByRole('link', { name: /Said one for real/ }).getAttribute('href')).toBe('#/said');
+  unmount();
+  renderWithApp(<SufraScreen />, { content: c, progress: make({ ...unit1Done, said: { 'u1-ezzayek': TODAY, gone: TODAY } }) });
+  const tray = within(screen.getByRole('region', { name: 'Said for real' }));
+  const glasses = tray.getAllByRole('listitem');
+  expect(glasses).toHaveLength(1);
+  expect(within(glasses[0]).getByRole('link').getAttribute('href')).toBe('#/said/u1-ezzayek');
+  expect(tray.getByRole('link', { name: 'Add another' }).getAttribute('href')).toBe('#/said');
+});
