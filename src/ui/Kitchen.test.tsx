@@ -427,3 +427,21 @@ test('with Reduce Motion a wrong thing is simply back in its place: nothing hops
     document.documentElement.classList.remove('calm');
   }
 });
+
+test('every guest gets a fresh glass, but the pot keeps what is already cooked', async () => {
+  const showing = (c: Element) => [...c.querySelectorAll('.kitchen-vessel .on')].map((i) => /kitchen-(.+)\.webp/.exec(i.getAttribute('src')!)![1]);
+  const tea = await cook('tea');
+  for (let glass = 1; glass <= 2; glass++) {
+    expect(showing(tea.container)).toEqual(['glass-empty']);
+    add(...ANSWERS[order()]);
+    await serve();
+    await press('Next glass');
+  }
+  expect(showing(tea.container)).toEqual(['glass-empty']);
+  tea.unmount();
+  const pot = await cook('molokhia');
+  add('broth');
+  await serve();
+  await press("What's next?");
+  expect(showing(pot.container)).toEqual(['pot-empty', 'pot-broth']);
+});

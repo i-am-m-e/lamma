@@ -203,7 +203,8 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
     setAt(at + 1);
   }
 
-  const before = steps.slice(0, Math.max(0, at)).flatMap((s) => Object.keys(s.needs) as Item[]);
+  // The pot builds up from step to step; every guest gets a fresh glass.
+  const before = dish.id === 'molokhia' ? steps.slice(0, Math.max(0, at)).flatMap((s) => Object.keys(s.needs) as Item[]) : [];
   const picture = <Vessel dish={dish.id} plate={step?.say.clip === 'k/serve'} inside={new Set([...before, ...t.inside])} />;
 
   if (!step) {

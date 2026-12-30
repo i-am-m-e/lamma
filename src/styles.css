@@ -5438,6 +5438,33 @@ main.check {
   color: var(--ink);
 }
 
+/* On a phone the longest order still leaves the glass in view. */
+@media (max-width: 480px) {
+  .kitchen-card {
+    gap: 10px;
+    margin-top: 8px;
+    padding: 8px 10px;
+  }
+
+  .kitchen-card > img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .kitchen-card .ar {
+    font-size: 18px;
+    line-height: 1.45;
+  }
+
+  .kitchen-card .tr {
+    font-size: 14px;
+  }
+
+  .kitchen-card .en {
+    font-size: 13px;
+  }
+}
+
 @media (min-width: 900px) {
   .kitchen {
     --tile: clamp(84px, 15dvh, 136px);
