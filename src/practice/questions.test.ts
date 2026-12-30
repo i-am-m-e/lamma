@@ -120,6 +120,12 @@ describe('whoToTargets', () => {
     expect(targets).toContainEqual({ label: 'Farida and Youssef', audience: 'pl' });
     expect(targets).toContainEqual({ label: 'Hany and Mai', audience: 'pl' });
     expect(targets.some((t) => t.label === 'You')).toBe(false);
+    expect(targets).toHaveLength(11);
+  });
+
+  test('nor a stranger from a chat', () => {
+    const waiter = { id: 'waiter' as const, name: 'The waiter', ar: 'الجرسون', gender: 'm' as const, stranger: true, voice: 'x' };
+    expect(whoToTargets({ ...c, cast: { ...c.cast, waiter } })).toEqual(whoToTargets(c));
   });
 });
 

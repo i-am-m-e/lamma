@@ -10,3 +10,6 @@ hany: { name: Hany, ar: هاني, gender: m, voice: Iapetus, fallback: cjVigY5qz
 mai: { name: Mai, ar: مي, gender: f, voice: Aoede, fallback: Xb7hH8MSUJpSbSDYk0k2 }
 farida: { name: Farida, ar: فريدة, gender: f, child: true, voice: Leda, fallback: cgSgspJ2msm6clMCkdW9, style: a seven-year-old girl }
 youssef: { name: Youssef, ar: يوسف, gender: m, child: true, voice: Puck, fallback: TX3LPaxmHKxFdv7VOQHJ, style: a seven-year-old boy }
+# People outside the family, met in a chat (stranger: true). Practice never asks what to say to them.
+waiter: { name: The waiter, ar: الجرسون, gender: m, stranger: true, voice: Algenib, style: a quick and friendly waiter in a Cairo coffee house }
+seller: { name: The shop assistant, ar: البياعة, gender: f, stranger: true, voice: Callirrhoe, style: a cheerful assistant in a clothes shop }

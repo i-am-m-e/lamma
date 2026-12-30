@@ -148,6 +148,7 @@ export function buildContent(castYaml: string, unitYamls: string[], renamedYaml 
       ar: str(c?.ar),
       gender: c?.gender === 'm' ? 'm' : 'f',
       ...(c?.child ? { child: true } : {}),
+      ...(c?.stranger ? { stranger: true } : {}),
       voice: str(c?.voice),
     };
   }
@@ -213,7 +214,10 @@ export function buildContent(castYaml: string, unitYamls: string[], renamedYaml 
           ...(Array.isArray(l?.wrong)
             ? { wrong: l.wrong.map((w: any) => ({ ar: str(w?.ar), tr: str(w?.tr) })) }
             : {}),
+          ...(optionalIds(l?.or) ? { or: optionalIds(l.or) } : {}),
+          ...(l?.after ? { after: str(l.after) } : {}),
         })),
+        ...(d.tip ? { tip: str(d.tip) } : {}),
         questions: (list(d.questions) as any[]).map((q) => ({
           q: str(q?.q),
           options: list(q?.options).map(str),
@@ -309,13 +313,23 @@ export function validateContent(c: Content, clipIndex?: Set<string>): string[] {
     }
     const d = unit.dialogue;
     if (!d) continue;
-    for (const line of d.lines) {
+    const others = new Set<string>(); // second right replies: their turn's wrong reply is on the first
+    const choices = new Set<string>(); // every reply at a choice so far
+    for (const [i, line] of d.lines.entries()) {
+      if (line.after && !choices.has(line.after)) problems.push(`dialogue ${d.id} line ${line.id}: follows from ${line.after}, which isn't an earlier choice`);
+      for (const [k, id] of (line.or ?? []).entries()) {
+        const other = d.lines[i + 1 + k];
+        if (other?.id !== id || other.speaker !== 'me' || line.speaker !== 'me') problems.push(`dialogue ${d.id} line ${line.id}: ${id} must be the learner's line right after it`);
+        others.add(id);
+      }
+      if (line.or) for (const id of [line.id, ...line.or]) choices.add(id);
       for (const field of ['ar', 'tr', 'en'] as const) {
         if (!line[field].trim()) problems.push(`dialogue ${d.id} line ${line.id}: empty ${field}`);
       }
       if (!known(line.speaker)) problems.push(`dialogue ${d.id} line ${line.id}: unknown speaker "${line.speaker}"`);
       if (line.speaker === 'me') {
-        if ((line.wrong ?? []).length !== 2) problems.push(`dialogue ${d.id} line ${line.id}: learner lines need exactly 2 wrong options`);
+        const need = others.has(line.id) ? 0 : line.or ? 1 : 2;
+        if ((line.wrong ?? []).length !== need) problems.push(`dialogue ${d.id} line ${line.id}: this learner line needs exactly ${need} wrong options`);
       } else if (line.wrong) {
         problems.push(`dialogue ${d.id} line ${line.id}: only learner lines can have wrong options`);
       }

@@ -1,8 +1,10 @@
 export type CharacterId =
-  | 'me' | 'tata' | 'samia' | 'dina' | 'salma' | 'karim' | 'hany' | 'mai' | 'farida' | 'youssef';
+  | 'me' | 'tata' | 'samia' | 'dina' | 'salma' | 'karim' | 'hany' | 'mai' | 'farida' | 'youssef'
+  | 'waiter' | 'seller';
 
 export const CHARACTER_IDS: readonly CharacterId[] = [
   'me', 'tata', 'samia', 'dina', 'salma', 'karim', 'hany', 'mai', 'farida', 'youssef',
+  'waiter', 'seller',
 ];
 
 /** Who a phrase is said to: a woman, a man, a group, the learner about herself, or anyone. */
@@ -16,6 +18,8 @@ export interface Character {
   ar: string;
   gender: 'f' | 'm';
   child?: boolean;
+  /** Someone outside the family, met in a chat. Practice never asks what to say to them. */
+  stranger?: boolean;
   voice: string;
 }
 
@@ -56,8 +60,12 @@ export interface DialogueLine {
   tr: string;
   en: string;
   voiceText?: string;
-  /** Only on the learner's lines: two plausible but wrong replies for "Your turn". */
+  /** Only on the learner's lines: two plausible but wrong replies for "Your turn", or one at a choice. */
   wrong?: WrongOption[];
+  /** Only on the learner's lines: the ids of the lines right after it that are right replies here too. */
+  or?: string[];
+  /** Only said if she picked this reply at a choice. */
+  after?: string;
 }
 
 export interface DialogueQuestion {
@@ -72,7 +80,10 @@ export interface Dialogue {
   title: string;
   /** Where she is and what is going on, shown before anyone speaks. */
   scene?: string;
+  /** Every line, whichever way the chat goes: see domain/chat.ts. */
   lines: DialogueLine[];
+  /** One thing worth knowing about the place or the custom, shown when the chat is over. */
+  tip?: string;
   questions: DialogueQuestion[];
 }
 
