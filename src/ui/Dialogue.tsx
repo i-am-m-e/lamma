@@ -336,7 +336,7 @@ function Tip({ text, choices }: { text: string; choices: boolean }) {
     <section ref={ref} class="scene chat-tip" aria-label="Good to know">
       <h2>Good to know</h2>
       <p>{text}</p>
-      {choices && <p class="again">Play this chat again and pick differently: it goes another way.</p>}
+      {choices && <p class="replay">Play this chat again and pick differently: it goes another way.</p>}
     </section>
   );
 }

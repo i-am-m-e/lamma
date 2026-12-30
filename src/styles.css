@@ -2184,7 +2184,7 @@ input[type='password'],
   font-size: 15px;
 }
 
-.chat-tip .again {
+.chat-tip .replay {
   margin-top: 8px;
   color: var(--muted);
   font-size: 14px;
