@@ -116,14 +116,18 @@ export function SufraScreen({ arriving }: { arriving?: string }) {
             <b aria-hidden="true">{plates}</b>
             <span aria-hidden="true">breakfast {plates === 1 ? 'plate' : 'plates'}</span>
           </li>
-          <li aria-label={plural(cubes, 'sugar cube') + (golden ? `, ${golden} of them golden` : '')}>
-            <SugarCubes count={3} golden={Math.min(1, golden)} size={44} />
+          <li aria-label={plural(cubes, 'sugar cube')}>
+            <SugarCubes count={3} size={44} />
             <b aria-hidden="true">{cubes}</b>
-            <span aria-hidden="true">
-              sugar {cubes === 1 ? 'cube' : 'cubes'}
-              {golden > 0 && `, ${golden} golden`}
-            </span>
+            <span aria-hidden="true">sugar {cubes === 1 ? 'cube' : 'cubes'}</span>
           </li>
+          {golden > 0 && (
+            <li class="golden" aria-label={`${golden} of them golden`}>
+              <img src={artUrl('kitchen-cube-gold')} alt="" width={48} height={48} />
+              <b aria-hidden="true">{golden}</b>
+              <span aria-hidden="true">golden sugar {golden === 1 ? 'cube' : 'cubes'}</span>
+            </li>
+          )}
         </ul>
         <Tray />
         {fromTata.length > 0 && (

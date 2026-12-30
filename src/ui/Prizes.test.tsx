@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { act, fireEvent, screen, within } from '@testing-library/preact';
 import { afterEach, expect, test, vi } from 'vitest';
 import castYaml from '../content/__fixtures__/cast.yaml?raw';
@@ -59,11 +60,21 @@ test('a golden cube falls like any other, and is only spoken of once it has land
   const { container } = flow({ ...none, to: 42, full: true, cubes: 4, golden: true });
   expect(container.textContent).not.toMatch(/gold/i);
   fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
-  expect(container.querySelector('.cube-fall.gold')).toBeTruthy();
+  expect(container.querySelector('.cube-fall image')).toBeTruthy();
   expect(container.textContent).not.toMatch(/gold/i);
   act(() => void vi.advanceTimersByTime(5000));
-  expect(screen.getByText('This one is golden.')).toBeTruthy();
-  expect(container.querySelectorAll('.cube-pill .sugar-cube.gold')).toHaveLength(1);
+  const find = within(screen.getByLabelText('A golden sugar cube! 4 sugar cubes now'));
+  expect(find.getByText('A golden sugar cube!')).toBeTruthy();
+  expect(container.querySelector('.cube-pill img')?.getAttribute('src')).toMatch(/kitchen-cube-gold/);
+  expect(existsSync('public/art/kitchen-cube-gold.webp')).toBe(true);
+});
+
+test('a golden cube is hers to keep: it never dissolves in the tea', () => {
+  vi.useFakeTimers();
+  const { container } = flow({ ...none, to: 42, full: true, cubes: 4, golden: true });
+  fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
+  expect(container.querySelector('.cube-fall image')?.getAttribute('href')).toMatch(/kitchen-cube-gold/);
+  expect(container.querySelector('.cube-dissolve')).toBeNull();
 });
 
 test('an ordinary cube says nothing of golden ones', () => {

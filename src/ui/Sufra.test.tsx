@@ -89,7 +89,8 @@ test('golden cubes and plates from Tata show once she has them; before that noth
   expect(none.container.textContent).not.toMatch(/gold|from tata/i);
   none.unmount();
   const some = renderWithApp(<SufraScreen />, { content: c, progress: make({ xpByDay: daysFull(9), kitchen: { tea: { day: TODAY, n: 4 } } }) });
-  expect(screen.getByLabelText('9 sugar cubes, 2 of them golden')).toBeTruthy();
+  expect(screen.getByLabelText('9 sugar cubes')).toBeTruthy();
+  expect(screen.getByLabelText('2 of them golden').querySelector('img')?.getAttribute('src')).toMatch(/kitchen-cube-gold/);
   const plates = within(screen.getByRole('region', { name: 'From Tata' }));
   expect(plates.getByRole('link', { name: /Gollash/ }).getAttribute('href')).toBe('#/cookbook/gollash');
   expect(plates.getAllByRole('link')).toHaveLength(1);

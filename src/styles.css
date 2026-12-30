@@ -824,16 +824,6 @@ h2 {
   }
 }
 
-.gold .cube-face,
-.cube-dissolve.gold,
-.sugar-cubes .gold .cube-top {
-  fill: var(--gold);
-}
-
-.sugar-cubes .gold .cube-side {
-  fill: var(--table-rim);
-}
-
 .cube-dissolve {
   fill: var(--surface);
   opacity: 0;
@@ -3449,11 +3439,15 @@ main.check {
 
 .sufra-counts {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin: 0 0 24px;
   padding: 0;
   list-style: none;
+}
+
+.sufra-counts .golden {
+  grid-column: 1 / -1;
 }
 
 .sufra-counts li {
@@ -3469,6 +3463,18 @@ main.check {
 
 .sufra-counts li > :first-child {
   grid-row: span 2;
+}
+
+@media (max-width: 359px) {
+  .sufra-counts li {
+    column-gap: 8px;
+    padding: 12px 8px;
+  }
+
+  .sufra-counts li > :first-child {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 .sufra-counts b {
@@ -4122,6 +4128,50 @@ main.check {
   background: var(--surface);
   box-shadow: var(--shadow);
   font-weight: 700;
+}
+
+/* A golden cube takes the count's place as it lands. Its room is there from the start, so nothing below moves. */
+.cube-spot.golden {
+  display: grid;
+  place-items: center;
+  min-height: 88px;
+}
+
+.cube-pill.find {
+  gap: 12px;
+  padding: 10px 24px 10px 14px;
+  text-align: left;
+}
+
+.cube-pill.find b,
+.cube-pill.find small {
+  display: block;
+}
+
+.cube-pill.find b {
+  font-size: 18px;
+}
+
+.cube-pill.find small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@media (max-width: 359px) {
+  .cube-pill.find {
+    gap: 8px;
+    padding: 8px 16px 8px 10px;
+  }
+
+  .cube-pill.find img {
+    width: 52px;
+    height: 52px;
+  }
+
+  .cube-pill.find b {
+    font-size: 16px;
+  }
 }
 
 .count-pop {

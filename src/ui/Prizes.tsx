@@ -112,6 +112,7 @@ function GlassFull({ prizes, glasses, foot }: { prizes: SummaryPrizes; glasses: 
     return () => clearTimeout(id);
   }, []);
   const shown = landed ? prizes.cubes : Math.max(0, prizes.cubes - 1);
+  const golden = prizes.golden && artUrl('kitchen-cube-gold');
   return (
     <main class="screen moment">
       <p class="label">Today's tea</p>
@@ -119,17 +120,29 @@ function GlassFull({ prizes, glasses, foot }: { prizes: SummaryPrizes; glasses: 
       <p class="sub">{prizes.cubes > 1 ? `That's ${glassesOfTea(glasses)} so far.` : "That's your first full glass."}</p>
       <div class="glass-stage">
         <div class="glow" aria-hidden="true" />
-        <TeaGlass xp={GLASS_XP} from={Math.min(prizes.from, GLASS_XP)} delay={400} drop golden={prizes.golden} glasses={glasses} cubes={prizes.cubes} size={220} />
+        <TeaGlass xp={GLASS_XP} from={Math.min(prizes.from, GLASS_XP)} delay={400} drop golden={golden} glasses={glasses} cubes={prizes.cubes} size={220} />
       </div>
-      <p class="pill cube-pill" aria-label={plural(prizes.cubes, 'sugar cube')}>
-        <SugarCubes count={Math.min(2, prizes.cubes)} golden={landed && prizes.golden ? 1 : 0} size={36} />
-        <b class={landed && !isCalm() ? 'count-pop' : ''} key={shown} aria-hidden="true">
-          {shown}
-        </b>
-        <span aria-hidden="true">{prizes.cubes === 1 ? 'sugar cube' : 'sugar cubes'}</span>
-      </p>
+      <div class={golden ? 'cube-spot golden' : 'cube-spot'}>
+        {golden && landed ? (
+          <p class="pill cube-pill find" aria-label={`A golden sugar cube! ${plural(prizes.cubes, 'sugar cube')} now`}>
+            <img class={isCalm() ? '' : 'count-pop'} src={golden} alt="" width={64} height={64} />
+            <span aria-hidden="true">
+              <b>A golden sugar cube!</b>
+              <small>That makes {plural(prizes.cubes, 'sugar cube')}.</small>
+            </span>
+          </p>
+        ) : (
+          <p class="pill cube-pill" aria-label={plural(prizes.cubes, 'sugar cube')}>
+            <SugarCubes count={Math.min(2, prizes.cubes)} size={36} />
+            <b class={landed && !isCalm() ? 'count-pop' : ''} key={shown} aria-hidden="true">
+              {shown}
+            </b>
+            <span aria-hidden="true">{prizes.cubes === 1 ? 'sugar cube' : 'sugar cubes'}</span>
+          </p>
+        )}
+      </div>
       <MasriLine line={CUBE_LINE} />
-      <p class="sub">{landed && prizes.golden ? 'This one is golden.' : 'Missing a day never takes a cube away.'}</p>
+      <p class="sub">Missing a day never takes a cube away.</p>
       <div class="moment-foot">{foot}</div>
     </main>
   );
