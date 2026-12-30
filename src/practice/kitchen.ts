@@ -53,6 +53,8 @@ export interface Step {
   ask: string;
   needs: Needs;
   shelf: Item[];
+  /** Who it's for, by their face (public/art/face-<guest>.webp). Not there when it's Tata's own. */
+  guest?: string;
   /** What she says when it's right. */
   praise?: Say;
   /** Nothing to put in: just for fun, and this says why. */
@@ -155,7 +157,8 @@ export function roundOf(dish: DishId, c: Content, rand: () => number, surprise =
   const step = ([line, ask, needs]: Order, shelf: Item[]): Step => ({ say: say(line), ask, needs, shelf, praise: say('right') });
   if (dish === 'tea') {
     const shelf = shuffle(TEA_SHELF, rand);
-    const steps = [...TEA.easy, pick(TEA.amounts), pick(TEA.without)].map((o) => step(o, shelf));
+    // A guest's order is recorded under their name.
+    const steps = [...TEA.easy, pick(TEA.amounts), pick(TEA.without)].map((o) => ({ ...step(o, shelf), guest: o[0] === 'want-tea' ? undefined : o[0] }));
     return { steps, ending: say(surprise ? 'better' : 'best-tea') };
   }
   const shelf = shuffle(POT_SHELF, rand);

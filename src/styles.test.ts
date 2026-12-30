@@ -116,3 +116,13 @@ test('a wrong answer never moves; a right one only settles its tick, and a match
   const answer = rules.filter(([sel, body]) => /\.(option|tile)\b/.test(sel) && /animation/.test(body));
   expect(answer.map(([sel]) => sel.replace(/\s+/g, ' '))).toEqual(['.option.picked.right .radio, .tile.en.matched']);
 });
+
+test('what flies across the kitchen never catches a tap', () => {
+  expect(rules.find(([sel]) => sel === '.kitchen-fly')?.[1]).toMatch(/pointer-events:\s*none/);
+});
+
+test("the glass, its steam and the guest stay behind Tata's card, however small the phone", () => {
+  const z = (sel: string) => Number(/z-index:\s*(\d+)/.exec(rules.filter(([s]) => s === sel).map(([, body]) => body).join(' '))?.[1] ?? 0);
+  expect(z('.kitchen-card')).toBeGreaterThan(z('.kitchen-vessel'));
+  expect(z('.kitchen-card')).toBeGreaterThan(z('.kitchen-guest'));
+});

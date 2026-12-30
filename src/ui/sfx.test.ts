@@ -187,3 +187,14 @@ test('something dropping into the glass is quieter than an answer, never covers 
   plop(true);
   expect(notes).toEqual([]);
 });
+
+test('a drop can be set to sound when it lands, not when she taps', async () => {
+  const { plop } = await fresh();
+  plop(true);
+  await Promise.resolve();
+  const now = Math.min(...notes.map((n) => n.start));
+  notes = [];
+  plop(true, 300);
+  await Promise.resolve();
+  expect(Math.min(...notes.map((n) => n.start)) - now).toBeCloseTo(0.3, 2);
+});

@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { play, playingClip, playToEnd, stopAudio } from '../audio/player';
 import { recorded } from '../audio/recorded';
@@ -102,8 +102,37 @@ interface Try {
 }
 const FRESH: Try = { inside: [], shown: false, misses: 0, hop: [], right: false };
 
-/** How long a wrong thing takes to hop out (kitchen-hop in styles.css). Tata speaks once it has. */
+/** How long each small move takes, as in styles.css. Tata speaks once it's over: nothing moves while she is being listened to. */
+const FLY = 340;
 const HOP = 450;
+const ENTER = 480;
+const GIVE = 620;
+const GASP = 420;
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, isCalm() ? 0 : ms));
+
+interface Spot {
+  x: number;
+  y: number;
+}
+/** The middle of something on the page, or `down` of the way down it. */
+function middle(el: Element | null, down = 0.5): Spot {
+  const r = el?.getBoundingClientRect();
+  return r ? { x: r.left + r.width / 2, y: r.top + r.height * down } : { x: 0, y: 0 };
+}
+
+const isFull = (inside: Item[], item: Item) => inside.filter((i) => i === item).length >= mostOf(item);
+
+/** Something on its way into the glass, or back to its place. */
+interface Flight {
+  id: number;
+  item: Item;
+  from: Spot;
+  to: Spot;
+  back: boolean;
+}
+
+const SQUASH = ['none', 'scale(1.07, 0.92)', 'scale(0.97, 1.04)', 'none'].map((transform) => ({ transform }));
+const STARTLE = ['none', 'scale(1.05, 0.93)', 'translateY(-16px) scale(0.97, 1.05)', 'scale(1.05, 0.95)', 'none'].map((transform) => ({ transform }));
 
 function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
   const { content, progress, update, now } = useApp();
@@ -117,11 +146,18 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
   const [ears, setEars] = useState(0);
   const [steam, setSteam] = useState(false);
   const [served, setServed] = useState(false);
+  const [flights, setFlights] = useState<Flight[]>([]);
+  const flown = useRef(0);
+  const [splash, setSplash] = useState(0);
   const scene = useRef<HTMLDivElement>(null);
+  const vessel = useRef<HTMLDivElement>(null);
   /** Which order this is, so nothing late (a clip, a timer) touches the next one. */
   const turn = useRef(0);
   const { steps } = round;
   const step = steps[at];
+  const plate = step?.say.clip === 'k/serve';
+  /** A new glass, guest or plate comes in for this order. The pot just stays where it is. */
+  const arrives = at > 0 && (dish.id === 'tea' || plate);
   const change = (more: Partial<Try>) => setTry((old) => ({ ...old, ...more }));
 
   useEffect(
@@ -142,23 +178,50 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
         if (mine !== turn.current) return;
         setOpening(false);
       }
+      if (arrives) await wait(ENTER);
+      if (mine !== turn.current) return;
       const ok = await play(step.say.clip, speed);
       if (!ok && mine === turn.current && playingClip() === null) change({ shown: true });
     })();
   }, [at]);
 
-  if (served) return <Served dish={dish} first={made === 0} ears={ears} asked={steps.filter((s) => !s.fun).length} ending={round.ending} onAgain={onAgain} />;
+  if (served) return <Served dish={dish} first={made === 0} ears={ears} asked={steps.filter((s) => !s.fun).length} guests={dish.id === 'tea' ? steps.map((s) => s.guest ?? 'tata') : []} ending={round.ending} onAgain={onAgain} />;
 
   const last = at === steps.length - 1;
 
-  function add(item: Item) {
-    if (t.right || t.inside.filter((i) => i === item).length >= mostOf(item)) return;
-    plop(sfx);
-    change({ inside: [...t.inside, item], tease: undefined });
+  // The pot builds up from step to step; every guest gets a fresh glass.
+  const before = dish.id === 'molokhia' ? steps.slice(0, Math.max(0, at)).flatMap((s) => Object.keys(s.needs) as Item[]) : [];
+  const holds = new Set([...before, ...t.inside]);
+
+  /** The glass or the pot gives a little. */
+  const give = (frames: Keyframe[], duration: number) => {
+    if (!isCalm()) vessel.current?.querySelector('.kitchen-layers')?.animate?.(frames, { duration, easing: 'ease-out' });
+  };
+
+  /** It counts at once, and flies over while she carries on. */
+  function add(item: Item, from: Spot) {
+    if (t.right || isFull(t.inside, item)) return;
+    plop(sfx, isCalm() ? 0 : FLY);
+    // From what is in by then: a second finger can land before the screen has caught up.
+    setTry((old) => (isFull(old.inside, item) ? old : { ...old, inside: [...old.inside, item], tease: undefined }));
+    if (isCalm()) return;
+    const mine = turn.current;
+    const id = ++flown.current;
+    const wet = !plate && holds.has(dish.id === 'tea' ? 'tea' : 'broth');
+    setFlights((all) => [...all, { id, item, from, to: middle(vessel.current, 0.25), back: false }]);
+    setTimeout(() => {
+      if (turn.current === -1) return;
+      setFlights((all) => all.filter((f) => f.id !== id));
+      if (mine !== turn.current) return;
+      give(SQUASH, 300);
+      if (wet) setSplash(id);
+    }, FLY);
   }
 
-  function praise() {
+  async function praise(after = 0) {
     const mine = turn.current;
+    if (after) await wait(after);
+    if (mine !== turn.current) return;
     void playToEnd(step.praise!.clip, speed).then(() => mine === turn.current && setSteam(true));
   }
 
@@ -170,7 +233,7 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
       if (last) update((p) => markMade(p, dish.id, now()));
       change({ right: true, tease: undefined });
       chime(true, sfx);
-      praise();
+      void praise(step.guest ? GIVE : 0);
       return;
     }
     const { back } = verdict;
@@ -178,17 +241,22 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
     change({ inside: t.inside.filter((i) => !back.includes(i)), hop: back, misses: t.misses + 1, tease: undefined });
     const mine = turn.current;
     const say = () => {
+      if (turn.current !== -1) setFlights((all) => all.filter((f) => !f.back));
       if (mine !== turn.current) return;
       change({ hop: [], tease });
       void play(tease.clip, speed);
     };
-    if (back.length && !isCalm()) setTimeout(say, HOP);
-    else say();
+    if (!back.length || isCalm()) return say();
+    const from = middle(vessel.current, 0.25);
+    const place = (item: Item) => middle(document.querySelector(`.kitchen-shelf [data-item="${item}"]`));
+    setFlights((all) => [...all, ...back.map((item) => ({ id: ++flown.current, item, from, to: place(item), back: true }))]);
+    setTimeout(say, HOP);
   }
 
   function gasp() {
     change({ right: true });
-    praise();
+    give(STARTLE, GASP);
+    void praise(GASP);
   }
 
   function next() {
@@ -199,13 +267,17 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
       return;
     }
     setSteam(false);
+    setSplash(0);
     setTry(FRESH);
     setAt(at + 1);
   }
 
-  // The pot builds up from step to step; every guest gets a fresh glass.
-  const before = dish.id === 'molokhia' ? steps.slice(0, Math.max(0, at)).flatMap((s) => Object.keys(s.needs) as Item[]) : [];
-  const picture = <Vessel dish={dish.id} plate={step?.say.clip === 'k/serve'} inside={new Set([...before, ...t.inside])} />;
+  const picture = (
+    <Vessel key={dish.id === 'tea' ? at : `${plate}`} at={vessel} dish={dish.id} plate={plate} inside={holds} how={`${arrives ? 'enters' : ''} ${t.right && step.guest ? 'given' : ''}`}>
+      {splash > 0 && <Splash key={splash} />}
+      {steam && <Steam />}
+    </Vessel>
+  );
 
   if (!step) {
     return (
@@ -222,7 +294,7 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
           <ol class="kitchen-how">
             <li>Listen to what Tata wants.</li>
             <li>Tap what goes in, or drag it. Tap it again to take it out.</li>
-            <li>Then give it to her. A wrong guess costs nothing.</li>
+            <li>Then tap "Here you go".</li>
           </ol>
           <MainButton label="Start" onClick={() => setAt(0)} />
         </div>
@@ -260,9 +332,8 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
             )}
           </Card>
         )}
+        {step.guest && <img key={at} class={t.right ? 'kitchen-guest happy' : 'kitchen-guest'} src={artUrl(`face-${step.guest}`)} alt="" />}
         {picture}
-        {steam && <Steam />}
-        {t.hop.length > 0 && !isCalm() && <img key={t.misses} class="kitchen-hop" src={itemArt(t.hop[0])} alt="" />}
       </div>
       <div class="kitchen-wood" style={behind('wood')}>
         <div class="kitchen-in">
@@ -279,7 +350,7 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
           ))}
         </div>
         <div class="kitchen-work">
-          {wants && <Shelf items={wants} inside={t.inside} over={scene} resting={t.right} onAdd={add} />}
+          {wants && <Shelf items={wants} inside={t.inside} away={t.hop} over={scene} resting={t.right} onAdd={add} />}
           {step.fun && !t.right && <p class="kitchen-fun">{step.fun}</p>}
           <div role="status">
             {t.right && (
@@ -298,6 +369,15 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
           <MainButton key="go" label="Here you go" disabled={t.inside.length === 0} onClick={hand} />
         )}
       </div>
+      {flights.map(({ id, item, from, to, back }) => (
+        <span
+          key={id}
+          class={back ? 'kitchen-fly kitchen-hop' : 'kitchen-fly'}
+          style={{ left: `${to.x}px`, top: `${to.y}px`, '--dx': `${from.x - to.x}px`, '--dy': `${from.y - to.y}px` }}
+        >
+          <img src={inArt(item)} alt="" />
+        </span>
+      ))}
     </main>
   );
 }
@@ -331,36 +411,68 @@ const Words = ({ say }: { say: Omit<Say, 'clip'> }) => (
  * The glass, the pot or the plate, with what is in it so far. Each picture lies over the one below and
  * fits it exactly, so the glass can fill from the bottom and the pot can change without moving.
  */
-function Vessel({ dish, plate, inside }: { dish: DishId; plate: boolean; inside: ReadonlySet<Item> }) {
+function Vessel({ dish, ...rest }: VesselProps) {
+  const kind = dish === 'tea' ? 'glass' : rest.plate ? 'plate' : 'pot';
+  return (
+    <div ref={rest.at} class={`kitchen-vessel ${kind} ${rest.how}`} aria-hidden="true">
+      <div class="kitchen-layers">
+        <Layers dish={dish} {...rest} />
+      </div>
+      {rest.children}
+    </div>
+  );
+}
+
+interface VesselProps {
+  at: Ref<HTMLDivElement>;
+  dish: DishId;
+  plate: boolean;
+  inside: ReadonlySet<Item>;
+  /** enters: slides in for this order. given: slides over to the guest. */
+  how: string;
+  children?: ComponentChildren;
+}
+
+function Layers({ dish, plate, inside }: Pick<VesselProps, 'dish' | 'plate' | 'inside'>) {
   const layer = (name: string, on: boolean, how = '') => <img key={name} class={`${on ? 'on' : ''} ${how}`.trim()} src={artUrl(`kitchen-${name}`)} alt="" draggable={false} />;
   if (dish === 'tea') {
     const tea = inside.has('tea');
     return (
-      <div class="kitchen-vessel glass" aria-hidden="true">
+      <>
         {layer('glass-empty', true)}
         {layer('glass-tea', tea, 'fills')}
         {layer('glass-mint', tea && inside.has('mint'))}
-      </div>
+      </>
     );
   }
   if (plate) {
     return (
-      <div class="kitchen-vessel plate" aria-hidden="true">
+      <>
         {layer('plate', true)}
         {layer('rice', inside.has('rice'), 'left')}
         {layer('chicken', inside.has('chicken'), 'right')}
-      </div>
+      </>
     );
   }
   return (
-    <div class="kitchen-vessel pot" aria-hidden="true">
+    <>
       {layer('pot-empty', true)}
       {layer('pot-broth', inside.has('broth'))}
       {layer('pot-molokhia', inside.has('broth') && inside.has('molokhia'))}
       {layer('pot-garlic', inside.has('molokhia') && inside.has('garlic'))}
-    </div>
+    </>
   );
 }
+
+/** Two ripples and a few drops where something fell in. */
+const Splash = () => (
+  <svg class="kitchen-splash" viewBox="0 0 100 60" aria-hidden="true">
+    <ellipse cx="50" cy="44" rx="30" ry="8" />
+    <circle cx="38" cy="38" r="2.6" />
+    <circle cx="50" cy="34" r="3.2" />
+    <circle cx="63" cy="38" r="2.4" />
+  </svg>
+);
 
 /** Three wisps for a few breaths, then still; only once Tata has finished talking. */
 const Steam = () => (
@@ -374,25 +486,27 @@ const Steam = () => (
 interface ShelfProps {
   items: Item[];
   inside: Item[];
+  /** On their way back: their places wait empty. */
+  away: Item[];
   /** Letting go over this drops a thing in. */
   over: { current: HTMLElement | null };
   /** The order is right: out of sight, but keeping its room so the kitchen doesn't jump. */
   resting: boolean;
-  onAdd: (item: Item) => void;
+  onAdd: (item: Item, from: Spot) => void;
 }
 
 /** Further than this and a press is a drag, not a tap. */
 const DRAG = 10;
 
 /** The ingredients: tap one, drag it up, or press Enter on it. They have no labels to read: only a screen reader names them. */
-function Shelf({ items, inside, over, resting, onAdd }: ShelfProps) {
+function Shelf({ items, inside, away, over, resting, onAdd }: ShelfProps) {
   const held = useRef<{ item: Item; x: number; y: number; moving: boolean } | null>(null);
   const spot = useRef('');
   const ghost = useRef<HTMLImageElement>(null);
   /** A drag also ends in a click on some browsers; that one isn't a tap. */
   const dragged = useRef(false);
   const [carrying, setCarrying] = useState<Item | null>(null);
-  const full = (item: Item) => inside.filter((i) => i === item).length >= mostOf(item);
+  const full = (item: Item) => isFull(inside, item);
 
   function down(e: PointerEvent, item: Item) {
     dragged.current = false;
@@ -420,7 +534,7 @@ function Shelf({ items, inside, over, resting, onAdd }: ShelfProps) {
     dragged.current = true;
     setCarrying(null);
     const r = over.current?.getBoundingClientRect();
-    if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) onAdd(h.item);
+    if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) onAdd(h.item, { x: e.clientX, y: e.clientY - 18 }); // where the picture is, just above her finger
   }
   function cancel() {
     held.current = null;
@@ -434,6 +548,8 @@ function Shelf({ items, inside, over, resting, onAdd }: ShelfProps) {
           <button
             key={item}
             type="button"
+            data-item={item}
+            class={away.includes(item) ? 'away' : ''}
             aria-label={ITEMS[item]}
             aria-disabled={full(item)}
             onPointerDown={(e) => down(e, item)}
@@ -442,7 +558,7 @@ function Shelf({ items, inside, over, resting, onAdd }: ShelfProps) {
             onPointerCancel={cancel}
             onClick={(e) => {
               if (dragged.current && e.detail > 0) return;
-              onAdd(item);
+              onAdd(item, middle(e.currentTarget));
             }}
           >
             <img src={itemArt(item)} alt="" draggable={false} />
@@ -454,14 +570,29 @@ function Shelf({ items, inside, over, resting, onAdd }: ShelfProps) {
   );
 }
 
+/** How long the dish and the guests take to settle at the end. */
+const GATHER = 1150;
 const IN_WORDS: Record<number, string> = { 4: 'four', 5: 'five' };
 
-/** Everything is served: Tata's last word, and the way on. */
-function Served({ dish, first, ears, asked, ending, onAgain }: { dish: Dish; first: boolean; ears: number; asked: number; ending: Say; onAgain: () => void }) {
+interface ServedProps {
+  dish: Dish;
+  first: boolean;
+  ears: number;
+  asked: number;
+  /** The faces of everyone who had some. */
+  guests: string[];
+  ending: Say;
+  onAgain: () => void;
+}
+
+/** Everything is served: everyone gathers, then Tata's last word, and the way on. */
+function Served({ dish, first, ears, asked, guests, ending, onAgain }: ServedProps) {
   const { content, progress } = useApp();
   useEffect(() => {
     scrollTo(0, 0);
-    void play(ending.clip, progress.settings.speed);
+    let here = true;
+    void wait(GATHER).then(() => here && play(ending.clip, progress.settings.speed));
+    return () => void (here = false);
   }, []);
   const other = KITCHEN.find((d) => d.id !== dish.id && !progress.kitchen[d.id]);
   const waits = other && dishState(other, content, progress, recorded);
@@ -472,6 +603,13 @@ function Served({ dish, first, ears, asked, ending, onAgain }: { dish: Dish; fir
       <div class="prize-hero">
         <img class="dish-drop" src={artUrl(DISH_ART[dish.id])} alt="" width={190} height={190} />
       </div>
+      {guests.length > 0 && (
+        <div class="kitchen-guests" aria-hidden="true">
+          {guests.map((g) => (
+            <img key={g} src={artUrl(`face-${g}`)} alt="" width={52} height={52} />
+          ))}
+        </div>
+      )}
       <MasriLine line={ending} />
       <PlayButton clip={ending.clip} size="small" label={`Play ${ending.tr}`} />
       {ears > 0 && <p class="kitchen-ears">{ears === asked ? `You got all ${IN_WORDS[asked] ?? asked} by ear.` : `You got ${ears} of ${asked} by ear.`}</p>}

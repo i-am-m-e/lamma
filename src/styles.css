@@ -5087,7 +5087,7 @@ main.check {
 
 .kitchen-card {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -5166,11 +5166,35 @@ main.check {
   position: absolute;
   bottom: 7%;
   left: 50%;
+  z-index: 1;
   transform: translateX(-50%);
-  filter: drop-shadow(0 7px 5px rgb(70 35 10 / 0.32));
+  transition: translate 420ms var(--ease-out);
 }
 
-.kitchen-vessel > img {
+/* A new glass slides along the counter; a finished one slides over to the guest. */
+.kitchen-vessel.enters {
+  animation: glass-in 420ms var(--ease-out) both;
+}
+
+.kitchen-vessel.given {
+  translate: 20% 0;
+}
+
+@keyframes glass-in {
+  from {
+    opacity: 0;
+    translate: -120% 0;
+  }
+}
+
+.kitchen-layers {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 7px 5px rgb(70 35 10 / 0.32));
+  transform-origin: 50% 100%;
+}
+
+.kitchen-layers > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -5181,8 +5205,10 @@ main.check {
   transition: opacity 0.5s ease;
 }
 
-.kitchen-vessel > .on {
+/* What went in shows once it has landed (FLY in Kitchen.tsx). */
+.kitchen-layers > .on {
   opacity: 1;
+  transition-delay: 300ms;
 }
 
 .kitchen-vessel.glass {
@@ -5201,33 +5227,49 @@ main.check {
 }
 
 /* The tea rises from the bottom of the glass. */
-.kitchen-vessel > .fills {
+.kitchen-layers > .fills {
   clip-path: inset(100% 0 0);
   transition: clip-path 0.9s var(--ease-out);
   opacity: 1;
 }
 
-.kitchen-vessel > .fills.on {
+.kitchen-layers > .fills.on {
   clip-path: inset(0);
 }
 
-.kitchen-vessel > .left {
+.kitchen-layers > .left {
   inset: 2% 42% 26% 12%;
   width: auto;
   max-width: 46%;
   height: 72%;
+  translate: 0 -34px;
+  transition:
+    opacity 0.2s ease,
+    translate 0.42s var(--ease-spring);
 }
 
-.kitchen-vessel > .right {
+.kitchen-layers > .left.on {
+  translate: none;
+}
+
+.kitchen-layers > .right {
   inset: 2% 12% 26% 42%;
   width: auto;
   max-width: 46%;
   height: 72%;
+  translate: 0 -34px;
+  transition:
+    opacity 0.2s ease,
+    translate 0.42s var(--ease-spring);
+}
+
+.kitchen-layers > .right.on {
+  translate: none;
 }
 
 .kitchen-steam {
   position: absolute;
-  bottom: 54%;
+  bottom: 92%;
   left: 50%;
   width: 76px;
   transform: translateX(-50%);
@@ -5260,25 +5302,173 @@ main.check {
   opacity: var(--steam-rest);
 }
 
-/* A wrong thing hops out and back down to its place (as long as HOP in Kitchen.tsx). */
-.kitchen-hop {
+/* Rings and drops where something fell into the tea or the pot. */
+.kitchen-splash {
   position: absolute;
-  bottom: 22%;
+  top: 2%;
   left: 50%;
-  width: 72px;
-  animation: kitchen-hop 450ms ease-in both;
+  width: 62%;
+  transform: translateX(-50%);
 }
 
-@keyframes kitchen-hop {
-  0% {
-    transform: translate(-50%, 0) scale(0.8);
+.pot .kitchen-splash {
+  top: 6%;
+}
+
+.kitchen-splash > * {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.kitchen-splash ellipse {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 2.5;
+  animation: kitchen-ring 520ms ease-out;
+}
+
+.kitchen-splash circle {
+  fill: var(--bg);
+  animation: kitchen-drop 420ms ease-out;
+}
+
+.kitchen-splash circle:nth-of-type(1) {
+  --out: -12px;
+}
+
+.kitchen-splash circle:nth-of-type(3) {
+  --out: 12px;
+}
+
+@keyframes kitchen-ring {
+  from {
+    opacity: 0.8;
+    transform: scale(0.35);
   }
-  40% {
-    transform: translate(10%, -46px) rotate(14deg);
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes kitchen-drop {
+  0% {
+    opacity: 0.9;
+    transform: none;
+  }
+  45% {
+    opacity: 0.9;
+    transform: translate(calc(var(--out, 0px) * 0.7), -20px);
   }
   100% {
     opacity: 0;
-    transform: translate(70%, 150px) rotate(26deg);
+    transform: translate(var(--out, 0px), 4px);
+  }
+}
+
+/* The guest at the counter: walks up, then rests. A small bounce once the glass reaches them. */
+.kitchen-guest {
+  position: absolute;
+  right: 4%;
+  bottom: 27%;
+  width: clamp(72px, 21%, 112px);
+  height: auto;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 5px 12px rgb(80 50 25 / 0.28);
+  animation: guest-in 460ms var(--ease-out) both;
+}
+
+/* On a short screen they stand lower, clear of the card. */
+@media (max-height: 620px) {
+  .kitchen-guest {
+    bottom: 10%;
+    width: 60px;
+  }
+}
+
+.kitchen-guest.happy {
+  animation: guest-happy 380ms ease-out 220ms;
+}
+
+@keyframes guest-in {
+  from {
+    transform: translateX(150%);
+  }
+}
+
+@keyframes guest-happy {
+  35% {
+    transform: translateY(-10px) rotate(-4deg);
+  }
+  70% {
+    transform: translateY(1px) rotate(2deg);
+  }
+}
+
+/* From the shelf into the glass in an arc, or back to its place (FLY and HOP in Kitchen.tsx). The span goes across, the picture up and down. */
+.kitchen-fly {
+  position: fixed;
+  z-index: 9;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  pointer-events: none;
+  animation: fly-across 340ms linear both;
+}
+
+.kitchen-fly img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: fly-in 340ms both;
+}
+
+.kitchen-hop {
+  animation-duration: 430ms;
+}
+
+.kitchen-hop img {
+  animation: fly-back 430ms both;
+}
+
+@keyframes fly-across {
+  from {
+    transform: translateX(var(--dx));
+  }
+}
+
+@keyframes fly-in {
+  0% {
+    transform: translateY(var(--dy));
+    animation-timing-function: ease-out;
+  }
+  62% {
+    transform: translateY(-54px) rotate(-8deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: scale(0.55);
+  }
+}
+
+@keyframes fly-back {
+  0% {
+    transform: translateY(var(--dy)) scale(0.6);
+    animation-timing-function: ease-out;
+  }
+  32% {
+    transform: translateY(calc(var(--dy) - 56px)) rotate(12deg);
+    animation-timing-function: ease-in;
+  }
+  84% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  92% {
+    transform: translateY(-9px);
+    animation-timing-function: ease-in;
   }
 }
 
@@ -5313,7 +5503,7 @@ main.check {
   aspect-ratio: 1;
   align-self: center;
   cursor: pointer;
-  animation: kitchen-in 260ms var(--ease-spring) both;
+  animation: kitchen-in 260ms var(--ease-spring) 300ms both;
 }
 
 .kitchen-in img {
@@ -5382,6 +5572,7 @@ main.check {
   cursor: default;
 }
 
+.kitchen-shelf .away img,
 .kitchen-shelf [aria-disabled='true'] img {
   opacity: 0.2;
 }
@@ -5569,6 +5760,43 @@ main.check {
 
 .kitchen-served .play {
   margin: 14px auto 0;
+}
+
+.kitchen-guests {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+
+.kitchen-guests img {
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgb(80 50 25 / 0.2);
+  animation: guest-up 320ms var(--ease-spring) both;
+}
+
+.kitchen-guests img:nth-child(1) {
+  animation-delay: 540ms;
+}
+
+.kitchen-guests img:nth-child(2) {
+  animation-delay: 630ms;
+}
+
+.kitchen-guests img:nth-child(3) {
+  animation-delay: 720ms;
+}
+
+.kitchen-guests img:nth-child(4) {
+  animation-delay: 810ms;
+}
+
+@keyframes guest-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.7);
+  }
 }
 
 .kitchen-ears {

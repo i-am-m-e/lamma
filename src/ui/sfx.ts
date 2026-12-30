@@ -30,7 +30,7 @@ const PLOP: Tone[] = [
  * Plays the notes, unless a recording is playing: a sound effect never covers the Arabic. A recording
  * asked for meanwhile waits until they are over. Never throws.
  */
-function sound(tones: Tone[], wake: boolean): void {
+function sound(tones: Tone[], wake: boolean, after = 0): void {
   if (speaking()) return;
   try {
     const AC: typeof AudioContext | undefined =
@@ -43,7 +43,7 @@ function sound(tones: Tone[], wake: boolean): void {
     const on = ctx!;
     let end = 0;
     for (const { freq, at, peak, rise, fade } of tones) {
-      const t = on.currentTime + at;
+      const t = on.currentTime + after + at;
       const osc = on.createOscillator();
       const gain = on.createGain();
       osc.type = 'sine';
@@ -54,7 +54,7 @@ function sound(tones: Tone[], wake: boolean): void {
       osc.connect(gain).connect(on.destination);
       osc.start(t);
       osc.stop(t + rise + fade + 0.02);
-      end = Math.max(end, at + rise + fade + 0.02);
+      end = Math.max(end, after + at + rise + fade + 0.02);
     }
     holdFor(end * 1000);
   } catch {
@@ -67,9 +67,9 @@ export function chime(ok: boolean, enabled = true): void {
   if (enabled) sound(ok ? RIGHT : WRONG, true);
 }
 
-/** Something goes into the glass or the pot in Tata's Kitchen. */
-export function plop(enabled = true): void {
-  if (enabled) sound(PLOP, true);
+/** Something goes into the glass or the pot in Tata's Kitchen. Set at the tap (a phone needs that), it sounds `after` ms later, as it lands. */
+export function plop(enabled = true, after = 0): void {
+  if (enabled) sound(PLOP, true, after / 1000);
 }
 
 /**

@@ -445,3 +445,127 @@ test('every guest gets a fresh glass, but the pot keeps what is already cooked',
   await press("What's next?");
   expect(showing(pot.container)).toEqual(['pot-empty', 'pot-broth']);
 });
+
+/** Straight after a tap, before anything has had time to land. */
+const soon = () => settle(20);
+
+test('the how-to is three short steps, with no talk of wrong guesses', async () => {
+  renderWithApp(<KitchenScreen dish="tea" />, { content: c, progress: finished(12), today: TODAY });
+  expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  expect(document.body.textContent).not.toMatch(/wrong|costs/i);
+});
+
+test('what she taps flies over, and is gone once it has landed', async () => {
+  const { container } = await cook('tea');
+  add('tea');
+  expect(inside()).toEqual([ITEMS.tea]); // it counts straight away: she never waits for it
+  expect(container.querySelector('.kitchen-fly img')?.getAttribute('src')).toMatch(/kitchen-tea/);
+  await settle();
+  expect(container.querySelector('.kitchen-fly')).toBeNull();
+});
+
+test('a sugar cube flies, not the whole bowl', async () => {
+  const { container } = await cook('tea');
+  add('sugar');
+  expect(container.querySelector('.kitchen-fly img')?.getAttribute('src')).toMatch(/kitchen-cube/);
+});
+
+test('everything wrong flies back to the shelf, and its place waits empty until then', async () => {
+  const { container } = await cook('tea');
+  add('tea', 'salt', 'onion');
+  await settle();
+  fireEvent.click(screen.getByRole('button', { name: 'Here you go' }));
+  await soon();
+  expect([...container.querySelectorAll('.kitchen-hop img')].map((i) => /kitchen-(\w+)/.exec(i.getAttribute('src')!)![1])).toEqual(['salt', 'onion']);
+  const salt = within(shelf()).getByRole('button', { name: ITEMS.salt });
+  expect(salt.classList.contains('away')).toBe(true);
+  await settle();
+  expect(container.querySelector('.kitchen-hop')).toBeNull();
+  expect(salt.classList.contains('away')).toBe(false);
+});
+
+const guest = (el: Element) => /face-(\w+)/.exec(el.querySelector('.kitchen-guest')?.getAttribute('src') ?? '')?.[1];
+
+test('each guest comes to the counter, and Tata only speaks once they are there', async () => {
+  const { container } = await cook('tea');
+  expect(guest(container)).toBeUndefined(); // the first glass is Tata's own
+  add('tea');
+  await serve();
+  const heard = FakeAudio.played.length;
+  fireEvent.click(screen.getByRole('button', { name: 'Next glass' }));
+  await soon();
+  expect(guest(container)).toBe('dina');
+  expect(FakeAudio.played).toHaveLength(heard);
+  await settle();
+  expect(FakeAudio.played.at(-1)).toBe('k/dina.s');
+});
+
+test('the glass slides over to a happy guest before Tata says anything', async () => {
+  const { container } = await cook('tea');
+  add('tea');
+  await serve();
+  await press('Next glass');
+  add('tea', 'mint');
+  await settle();
+  const heard = FakeAudio.played.length;
+  fireEvent.click(screen.getByRole('button', { name: 'Here you go' }));
+  await soon();
+  expect(container.querySelector('.kitchen-vessel')!.classList.contains('given')).toBe(true);
+  expect(container.querySelector('.kitchen-guest')!.classList.contains('happy')).toBe(true);
+  expect(FakeAudio.played).toHaveLength(heard);
+  await settle();
+  expect(FakeAudio.played.at(-1)).toBe('k/right.s');
+  expect(container.querySelector('.kitchen-vessel .kitchen-steam')).toBeTruthy(); // the steam went with it
+});
+
+test('leaving while a guest is on the way in, nothing speaks afterwards', async () => {
+  const app = await cook('tea');
+  add('tea');
+  await serve();
+  fireEvent.click(screen.getByRole('button', { name: 'Next glass' }));
+  const heard = FakeAudio.played.length;
+  app.unmount();
+  await settle();
+  expect(FakeAudio.played).toHaveLength(heard);
+});
+
+test('at the end, everyone who had tea is there', async () => {
+  const { container } = await cook('tea');
+  const had = ['tata'];
+  for (let glass = 1; glass <= 4; glass++) {
+    if (glass > 1) had.push(order());
+    add(...ANSWERS[order()]);
+    await serve();
+    await press(glass < 4 ? 'Next glass' : 'All done');
+  }
+  expect([...container.querySelectorAll('.kitchen-guests img')].map((i) => /face-(\w+)/.exec(i.getAttribute('src')!)![1])).toEqual(had);
+});
+
+test('with Reduce Motion nothing flies, and nobody is waited for', async () => {
+  document.documentElement.classList.add('calm');
+  try {
+    const { container } = await cook('tea', finished(12, {}, { calm: true }));
+    add('tea');
+    expect(container.querySelector('.kitchen-fly')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Here you go' }));
+    await soon();
+    expect(FakeAudio.played.at(-1)).toBe('k/right.s');
+    fireEvent.click(screen.getByRole('button', { name: 'Next glass' }));
+    await soon();
+    expect(guest(container)).toBe('dina');
+    expect(FakeAudio.played.at(-1)).toBe('k/dina.s');
+  } finally {
+    document.documentElement.classList.remove('calm');
+  }
+});
+
+test('two things tapped at the very same moment both go in', async () => {
+  await cook('tea');
+  const thing = (i: Item) => within(shelf()).getByRole('button', { name: ITEMS[i] });
+  const [tea, mint] = [thing('tea'), thing('mint')];
+  act(() => {
+    tea.click();
+    mint.click();
+  });
+  expect(inside()).toEqual([ITEMS.tea, ITEMS.mint]);
+});
