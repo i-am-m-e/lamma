@@ -27,6 +27,12 @@ export interface Flag {
   note?: string;
 }
 
+/** A dish made in the game: the first day, and how many times. */
+export interface KitchenMade {
+  day: Day;
+  n: number;
+}
+
 export interface Progress {
   /** 1 was release 1.0; 2 adds `seen`, `checking`, `welcomed`, and slow as the default speed. */
   version: 2;
@@ -51,6 +57,8 @@ export interface Progress {
   fazzouras: Record<string, Day>;
   /** Cookbook dishes she has cooked, with the first day. */
   cooked: Record<string, Day>;
+  /** What she has made in Tata's kitchen, the game. */
+  kitchen: Record<string, KitchenMade>;
   /** When she last reset her progress (ISO time). What came before it is never merged back in. */
   resetAt?: string;
 }
@@ -77,6 +85,7 @@ export function defaultProgress(): Progress {
     spelling: {},
     fazzouras: {},
     cooked: {},
+    kitchen: {},
   };
 }
 
@@ -121,6 +130,11 @@ function card(v: unknown): Card | undefined {
 function spellScore(v: unknown): SpellScore | undefined {
   if (!isObject(v) || !isCount(v.n) || !isNumber(v.miss) || v.miss < 0 || v.miss > 1) return undefined;
   return { n: v.n, miss: v.miss };
+}
+
+function made(v: unknown): KitchenMade | undefined {
+  if (!isObject(v) || !isDay(v.day) || !isCount(v.n) || v.n < 1) return undefined;
+  return { day: v.day, n: v.n };
 }
 
 function flag(v: unknown): Flag | undefined {
@@ -201,6 +215,7 @@ function sanitize(raw: Record<string, unknown>): Progress {
     spelling: entries(raw.spelling, spellScore),
     fazzouras: entries(raw.fazzouras, day),
     cooked: entries(raw.cooked, day),
+    kitchen: entries(raw.kitchen, made),
     ...(typeof raw.resetAt === 'string' && !Number.isNaN(Date.parse(raw.resetAt)) ? { resetAt: raw.resetAt } : {}),
   };
 }

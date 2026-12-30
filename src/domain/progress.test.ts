@@ -284,3 +284,10 @@ test('dishes she has cooked survive a save and load; damaged ones are dropped, a
   const p = { ...defaultProgress(), cooked: { koshari: '2026-12-20', ful: 'soon' } };
   expect(importProgress(JSON.stringify(p))).toHaveProperty('cooked', { koshari: '2026-12-20' });
 });
+
+test("what she made in Tata's kitchen survives a save and load; damaged entries are dropped, and older saves start empty", () => {
+  const { kitchen: _, ...older } = defaultProgress();
+  expect(importProgress(JSON.stringify(older))).toMatchObject({ kitchen: {} });
+  const p = { ...defaultProgress(), kitchen: { tea: { day: '2026-12-30', n: 2 }, molokhia: { day: 'soon', n: 1 }, soup: { day: '2026-12-30', n: 0 } } };
+  expect(importProgress(JSON.stringify(p))).toHaveProperty('kitchen', { tea: { day: '2026-12-30', n: 2 } });
+});

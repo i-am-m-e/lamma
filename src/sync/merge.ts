@@ -31,6 +31,7 @@ export function mergeProgress(local: Progress, remote: Progress): Progress {
     plates: both(local.plates, remote.plates, earlier),
     fazzouras: both(local.fazzouras, remote.fazzouras, earlier),
     cooked: both(local.cooked, remote.cooked, earlier),
+    kitchen: both(local.kitchen, remote.kitchen, (l, r) => ({ day: earlier(l.day, r.day), n: Math.max(l.n, r.n) })),
     spelling: both(local.spelling, remote.spelling, (l, r) => (r.n > l.n ? r : l)),
     seen: { ...remote.seen, ...local.seen },
     flags: both<Flag>(local.flags, remote.flags, (l, r) => ({ ...r, ...l })),
