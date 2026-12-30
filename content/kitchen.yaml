@@ -1,0 +1,30 @@
+# What Tata says in Tata's Kitchen, the cooking game. Recorded in her voice, as clips k/<id>.
+# The game's rules (what each order needs) are in the app; this file is only the lines.
+lines:
+  # Tea for the guests: her orders
+  - { id: want-tea, ar: "أنا عايزة شاي.", tr: "ana 3ayza shai.", en: "I want tea." }
+  - { id: dina, ar: "دينا عايزة شاي بالنعناع.", tr: "Dina 3ayza shai ben-ne3na3.", en: "Dina wants tea with mint." }
+  - { id: mai, ar: "مي عايزة شاي بمعلقة سكر.", tr: "Mai 3ayza shai be-ma3la2et sokkar.", en: "Mai wants tea with one spoon of sugar." }
+  - { id: samia, ar: "سامية عايزة شاي بمعلقتين سكر.", tr: "Samia 3ayza shai be-ma3la2tein sokkar.", en: "Samia wants tea with two spoons of sugar." }
+  - { id: hany, ar: "هاني عايز شاي بتلات معالق سكر!", tr: "Hany 3ayez shai be-talat ma3ale2 sokkar!", en: "Hany wants tea with three spoons of sugar!" }
+  - { id: karim, ar: "كريم عايز شاي بالنعناع، من غير سكر.", tr: "Karim 3ayez shai ben-ne3na3, men gheir sokkar.", en: "Karim wants tea with mint, without sugar." }
+  - { id: salma, ar: "سلمى عايزة شاي بمعلقة سكر، من غير نعناع.", tr: "Salma 3ayza shai be-ma3la2et sokkar, men gheir ne3na3.", en: "Salma wants tea with one spoon of sugar, without mint." }
+  # Molokhia: her orders
+  - { id: broth, ar: "الأول، حطي الشوربة.", tr: "el-awwel, 7otti esh-shorba.", en: "First, put in the broth." }
+  - { id: salt, ar: "ومعلقتين ملح.", tr: "w ma3la2tein mal7.", en: "And two spoons of salt." }
+  - { id: leaves, ar: "دلوقتي الملوخية، شوية شوية.", tr: "delwa2ti el-molokheyya, shwayya shwayya.", en: "Now the molokhia, little by little." }
+  - { id: garlic, ar: "وبعدين توم وكزبرة.", tr: "w ba3dein toom w kozbara.", en: "And then garlic and coriander." }
+  - { id: gasp, ar: "وما تنسيش الشهقة!", tr: "w ma tenseesh esh-shah2a!", en: "And don't forget the gasp!" }
+  - { id: serve, ar: "عايزة رز وفراخ، من غير عيش.", tr: "3ayza rozz w ferakh, men gheir 3eish.", en: "I want rice and chicken, without bread." }
+  # What she says back
+  - { id: right, ar: "أيوه كده!", tr: "aywa keda!", en: "Yes, that's it!" }
+  - { id: what, ar: "استني استني! إيه ده؟", tr: "estanni estanni! eh da?", en: "Wait, wait! What's this?" }
+  - { id: salt-tea, ar: "يا لهوي! ملح في الشاي؟!", tr: "ya lahwi! mal7 fesh-shai?!", en: "Oh no! Salt in the tea?!" }
+  - { id: sugar-soup, ar: "سكر في الملوخية؟!", tr: "sokkar fel-molokheyya?!", en: "Sugar in the molokhia?!" }
+  - { id: lunch, ar: "ده للغدا يا حبيبتي!", tr: "da lel-ghada ya 7abibti!", en: "That's for lunch, dear!" }
+  - { id: more, ar: "لسه، كمان شوية!", tr: "lessa, kaman shwayya!", en: "Not yet, a bit more!" }
+  - { id: enough, ar: "كفاية كفاية!", tr: "kefaya, kefaya!", en: "Enough, enough!" }
+  - { id: best-tea, ar: "الله! أحلى كباية شاي!", tr: "allah! a7la kobbayet shai!", en: "Wow! The best glass of tea!" }
+  - { id: smell, ar: "ريحتها تجنن!", tr: "ree7etha tegannen!", en: "It smells amazing!" }
+  - { id: neighbours, ar: "الجيران شموا الريحة!", tr: "el-geeran shammo er-ree7a!", en: "The neighbours can smell it!" }
+  - { id: better, ar: "إنتي أشطر مني!", tr: "enti ashtar menni!", en: "You're better at this than me!" }
