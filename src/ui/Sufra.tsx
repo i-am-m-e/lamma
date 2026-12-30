@@ -67,10 +67,15 @@ export function SufraScreen({ arriving }: { arriving?: string }) {
             {places.map((p, i) => (
               <li key={p.n} class={`place${p.dish ? ' won' : ''}${p.dish && p.dish.id === arriving ? ' arrive' : ''}`} style={seat(i, places.length)}>
                 {p.dish ? (
-                  <button type="button" aria-label={p.dish.name} aria-pressed={!made && pick?.id === p.dish.id} onClick={() => {
+                  <button
+                    type="button"
+                    aria-label={p.dish.name}
+                    aria-pressed={!made && pick?.id === p.dish.id}
+                    onClick={() => {
                       setPick(p.dish);
                       setMade(undefined);
-                    }}>
+                    }}
+                  >
                     <img src={artUrl(p.dish.id)} alt={p.dish.name} />
                   </button>
                 ) : (

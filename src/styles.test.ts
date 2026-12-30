@@ -84,6 +84,15 @@ test('nothing loops except the bars of a clip that is playing and the dots of so
   expect(rules.filter(([, body]) => /infinite/.test(body)).map(([sel]) => sel)).toEqual(['.bars i', '.dots i']);
 });
 
+test('dragging an ingredient never scrolls the page, and what is under the finger does not catch it', () => {
+  expect(rules.find(([sel]) => sel === '.kitchen-shelf button')?.[1]).toMatch(/touch-action:\s*none/);
+  expect(rules.find(([sel]) => sel === '.kitchen-ghost')?.[1]).toMatch(/pointer-events:\s*none/);
+});
+
+test('nothing in the kitchen moves inside the card with the Arabic', () => {
+  expect(rules.filter(([sel, body]) => /kitchen-(card|praise|fun)/.test(sel) && /animation|transition/.test(body)).map(([sel]) => sel)).toEqual([]);
+});
+
 const PRESS = ':where(button:not(.word), summary, a)';
 
 test('everything she can tap gives a little when pressed, except the words of a phrase', () => {

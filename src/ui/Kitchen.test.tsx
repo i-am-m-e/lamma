@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, within } from '@testing-library/preact';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { recorded } from '../audio/recorded';
 import { stopAudio } from '../audio/player';
@@ -152,6 +152,21 @@ test('the tease gives way to the question again as soon as she carries on', asyn
   add('tea');
   expect(screen.queryByText(tr('lunch'))).toBeNull();
   expect(screen.getByText('What does Tata want?')).toBeTruthy();
+});
+
+test('every picture is there, and together they stay light', () => {
+  const names = [...Object.keys(ITEMS), 'glass-empty', 'glass-tea', 'glass-mint', 'pot-empty', 'pot-broth', 'pot-molokhia', 'pot-garlic', 'plate', 'backdrop', 'wood'];
+  const files = names.map((n) => `public/art/kitchen-${n}.webp`);
+  expect(files.filter((f) => !existsSync(f))).toEqual([]);
+  expect(files.reduce((sum, f) => sum + statSync(f).size, 0)).toBeLessThan(700_000);
+});
+
+test('once she is right, the ingredients rest and only the way on is left to press', async () => {
+  await cook('tea');
+  add('tea');
+  await serve();
+  expect(shelf().hasAttribute('inert')).toBe(true);
+  expect(screen.queryByRole('button', { name: 'Here you go' })).toBeNull();
 });
 
 test('she can hear the order again at any time', async () => {
@@ -397,4 +412,18 @@ test('Today, Lessons and the table all lead to the kitchen', () => {
   app.unmount();
   show(<SufraScreen />, done);
   expect(way()).toBe('#/kitchen');
+});
+
+test('with Reduce Motion a wrong thing is simply back in its place: nothing hops', async () => {
+  document.documentElement.classList.add('calm');
+  try {
+    const { container } = await cook('tea', finished(12, {}, { calm: true }));
+    add('salt');
+    fireEvent.click(screen.getByRole('button', { name: 'Here you go' }));
+    expect(container.querySelector('.kitchen-hop')).toBeNull();
+    await settle(50);
+    expect(screen.getByText(tr('salt-tea'))).toBeTruthy();
+  } finally {
+    document.documentElement.classList.remove('calm');
+  }
 });

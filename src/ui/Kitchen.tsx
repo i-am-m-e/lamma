@@ -25,7 +25,10 @@ import { artUrl, dayLabel, MasriLine } from './Prizes';
 import { chime, plop } from './sfx';
 import { TabBar } from './TabBar';
 
+const behind = (name: string) => ({ backgroundImage: `url(${artUrl(`kitchen-${name}`)})` });
 const itemArt = (item: Item) => artUrl(`kitchen-${item}`);
+/** Once in, sugar is a cube; its bowl stays on the shelf. */
+const inArt = (item: Item) => (item === 'sugar' ? artUrl('kitchen-cube') : itemArt(item));
 const DISH_ART: Record<DishId, string> = { tea: 'kitchen-glass-mint', molokhia: 'kitchen-pot-garlic' };
 
 /** Tata's Kitchen (`#/kitchen`), the cooking game: a menu, and a round of each dish. No XP: the dish is the prize. */
@@ -207,14 +210,14 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
     return (
       <main class="kitchen">
         <LessonHeader step={0} total={steps.length} onQuit={leave} />
-        <div class="kitchen-scene">
+        <div class="kitchen-scene" style={behind('backdrop')}>
           <Card>
             <b>{dish.name}</b>
             <span>{dish.about}</span>
           </Card>
           {picture}
         </div>
-        <div class="kitchen-wood">
+        <div class="kitchen-wood" style={behind('wood')}>
           <ol class="kitchen-how">
             <li>Listen to what Tata wants.</li>
             <li>Tap what goes in, or drag it. Tap it again to take it out.</li>
@@ -235,7 +238,7 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
   return (
     <main class="kitchen">
       <LessonHeader step={at + (t.right ? 1 : 0)} total={steps.length} onQuit={leave} />
-      <div class="kitchen-scene" ref={scene}>
+      <div class="kitchen-scene" ref={scene} style={behind('backdrop')}>
         {opening && at === 0 ? (
           <Card about={round.opening!.clip}>
             <Words say={round.opening!} />
@@ -260,7 +263,7 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
         {steam && <Steam />}
         {t.hop.length > 0 && !isCalm() && <img key={t.misses} class="kitchen-hop" src={itemArt(t.hop[0])} alt="" />}
       </div>
-      <div class="kitchen-wood">
+      <div class="kitchen-wood" style={behind('wood')}>
         <div class="kitchen-in">
           {t.inside.map((item, i) => (
             <button
@@ -270,20 +273,22 @@ function Cook({ dish, onAgain }: { dish: Dish; onAgain: () => void }) {
               disabled={t.right}
               onClick={() => change({ inside: t.inside.filter((_, j) => j !== i), tease: undefined })}
             >
-              <img src={itemArt(item)} alt="" draggable={false} />
+              <img src={inArt(item)} alt="" draggable={false} />
             </button>
           ))}
         </div>
-        <div class="kitchen-space" role="status">
-          {t.right && (
-            <div class="kitchen-praise">
-              <MasriLine line={step.praise!} />
-              {byEar && <p>You got that by ear.</p>}
-            </div>
-          )}
+        <div class="kitchen-work">
+          {wants && <Shelf items={wants} inside={t.inside} over={scene} resting={t.right} onAdd={add} />}
           {step.fun && !t.right && <p class="kitchen-fun">{step.fun}</p>}
+          <div role="status">
+            {t.right && (
+              <div class="kitchen-praise">
+                <MasriLine line={step.praise!} />
+                {byEar && <p>You got that by ear.</p>}
+              </div>
+            )}
+          </div>
         </div>
-        {wants && !t.right && <Shelf items={wants} inside={t.inside} over={scene} onAdd={add} />}
         {t.right ? (
           <MainButton key="go" label={last ? 'All done' : dish.next} onClick={next} />
         ) : step.fun ? (
@@ -370,6 +375,8 @@ interface ShelfProps {
   inside: Item[];
   /** Letting go over this drops a thing in. */
   over: { current: HTMLElement | null };
+  /** The order is right: out of sight, but keeping its room so the kitchen doesn't jump. */
+  resting: boolean;
   onAdd: (item: Item) => void;
 }
 
@@ -377,7 +384,7 @@ interface ShelfProps {
 const DRAG = 10;
 
 /** The ingredients: tap one, drag it up, or press Enter on it. They have no labels to read: only a screen reader names them. */
-function Shelf({ items, inside, over, onAdd }: ShelfProps) {
+function Shelf({ items, inside, over, resting, onAdd }: ShelfProps) {
   const held = useRef<{ item: Item; x: number; y: number; moving: boolean } | null>(null);
   const spot = useRef('');
   const ghost = useRef<HTMLImageElement>(null);
@@ -421,7 +428,7 @@ function Shelf({ items, inside, over, onAdd }: ShelfProps) {
 
   return (
     <>
-      <div class={items.length > 6 ? 'kitchen-shelf four' : 'kitchen-shelf'} role="group" aria-label="Ingredients">
+      <div class={items.length > 6 ? 'kitchen-shelf four' : 'kitchen-shelf'} role="group" aria-label="Ingredients" inert={resting}>
         {items.map((item) => (
           <button
             key={item}
