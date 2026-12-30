@@ -10,6 +10,17 @@ const BOTTOM = 336;
 /** Where the tea's surface sits for a level from 0 to 1. */
 const surfaceY = (level: number) => BOTTOM - level * (BOTTOM - TOP);
 
+/** How long the tea takes to rise (styles.css, .tea-level), and when the falling cube's splash is over. */
+const POUR = 1200;
+const SPLASH_OVER = 2950;
+
+/** The steam's wisps, from just above the lip upwards; each stroke fades out at both ends. */
+const WISPS = [
+  'M152 58 C130 36 174 16 152 -8 C144 -18 148 -28 154 -36',
+  'M190 60 C166 36 212 12 190 -14 C180 -26 186 -38 194 -48',
+  'M228 60 C208 42 246 24 228 2 C220 -8 224 -16 229 -22',
+];
+
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 interface Props {
@@ -28,7 +39,8 @@ interface Props {
 
 /**
  * An Egyptian tea glass on a saucer that fills with the day's tea. Once full, mint and steam
- * appear; a cube can fall in. Steam and mint move gently on summary and home screens only.
+ * appear; a cube can fall in. One thing moves at a time: the steam waits for the tea and the
+ * cube, rises for a few breaths, then rests as faint still wisps.
  */
 export function TeaGlass({ xp, from, delay = 450, drop = false, streak = 0, cubes = 0, size = 104 }: Props) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -40,9 +52,20 @@ export function TeaGlass({ xp, from, delay = 450, drop = false, streak = 0, cube
     (streak > 0 ? `. ${plural(streak, 'day')} of tea in a row` : '') +
     (cubes > 0 ? `. ${plural(cubes, 'sugar cube')}` : '');
   const falling = drop && !isCalm();
+  const pours = from !== undefined && from !== xp;
+  const wait = drop ? SPLASH_OVER : pours ? delay + POUR : 300;
 
   return (
-    <svg class="tea-glass" viewBox="0 0 400 400" width={size} height={size} role="img" aria-label={label} overflow="visible">
+    <svg
+      class="tea-glass"
+      style={{ '--steam-wait': `${wait}ms` }}
+      viewBox="0 0 400 400"
+      width={size}
+      height={size}
+      role="img"
+      aria-label={label}
+      overflow="visible"
+    >
       <defs>
         <clipPath id={`g${uid}`}>
           <path d={GLASS} />
@@ -51,12 +74,17 @@ export function TeaGlass({ xp, from, delay = 450, drop = false, streak = 0, cube
           <stop offset="0" class="tea-top" />
           <stop offset="1" class="tea-bottom" />
         </linearGradient>
+        <linearGradient id={`s${uid}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="62" y2="-50">
+          <stop offset="0" class="steam-stop" stop-opacity="0" />
+          <stop offset="0.3" class="steam-stop" stop-opacity="1" />
+          <stop offset="1" class="steam-stop" stop-opacity="0" />
+        </linearGradient>
       </defs>
       <ellipse class="saucer" cx="200" cy="350" rx="120" ry="18" />
       <ellipse class="saucer-in" cx="200" cy="346" rx="96" ry="11" />
       <path class="glass-body" d={GLASS} />
       <g clip-path={`url(#g${uid})`}>
-        <g class={`tea-level${from !== undefined && from !== xp ? ' poured' : ''}`} style={{ transform: `translateY(${y}px)` }}>
+        <g class={`tea-level${pours ? ' poured' : ''}`} style={{ transform: `translateY(${y}px)` }}>
           <rect x="60" y="0" width="280" height="400" fill={`url(#t${uid})`} />
           <ellipse class="tea-surface" cx="200" cy="0" rx="150" ry="9" />
           {falling && <ellipse class="splash" cx="200" cy="0" rx="34" ry="6" />}
@@ -81,9 +109,9 @@ export function TeaGlass({ xp, from, delay = 450, drop = false, streak = 0, cube
       )}
       {full && (
         <g class="tea-steam">
-          <path d="M170 52 Q158 36 170 20 Q182 4 170 -12" />
-          <path d="M200 52 Q188 34 200 16 Q212 0 200 -16" />
-          <path d="M230 52 Q218 36 230 20 Q242 4 230 -12" />
+          {WISPS.map((d) => (
+            <path key={d} d={d} stroke={`url(#s${uid})`} />
+          ))}
         </g>
       )}
     </svg>

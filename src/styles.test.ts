@@ -44,6 +44,22 @@ test('the lesson and chat header (close button and progress) stays at the top wh
   expect(head?.[1]).toMatch(/background:\s*var\(--bg\)/);
 });
 
+test('the tea rests: nothing on the glass moves for ever', () => {
+  const glass = rules.filter(([sel]) => /\.(tea-(glass|mint|steam|level|surface))\b/.test(sel));
+  expect(glass.some(([, body]) => /animation/.test(body))).toBe(true);
+  expect(glass.filter(([, body]) => /infinite/.test(body)).map(([sel]) => sel)).toEqual([]);
+});
+
+test("steam is pale on the green card, where the glass's own green would vanish", () => {
+  const card = rules.find(([sel]) => sel === '.tea-card .tea-glass')?.[1];
+  expect(card).toMatch(/--steam:\s*var\(--surface\)/);
+});
+
+test('the steam has room above the glass: the top of the page used to cut it off after a lesson', () => {
+  const margin = rules.find(([sel]) => sel === '.glass-stage')?.[1].match(/margin:\s*(\d+)px/)?.[1];
+  expect(Number(margin)).toBeGreaterThanOrEqual(28);
+});
+
 test('a postcard grows to fit its message: 3:2 is its smallest shape, never a crop', () => {
   const body = (sel: string) => rules.filter(([s]) => s === sel).map(([, b]) => b).join(';');
   // A fixed ratio on the outer card, with faces pinned inside it, cut long messages off (Luxor, 18 Dec).

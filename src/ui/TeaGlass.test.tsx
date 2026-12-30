@@ -22,8 +22,21 @@ test('mint and steam come once the glass is full, not before', () => {
   expect(container.querySelector('.tea-steam')).toBeNull();
   rerender(<TeaGlass xp={40} />);
   expect(container.querySelector('.tea-mint')).toBeTruthy();
-  expect(container.querySelectorAll('.tea-steam path')).toHaveLength(3);
+  expect(container.querySelector('.tea-steam')).toBeTruthy();
   expect(screen.getByRole('img', { name: "Today's glass: 40 of 40 XP, full, with mint" })).toBeTruthy();
+});
+
+test('steam is three soft wisps', () => {
+  const { container } = render(<TeaGlass xp={40} />);
+  expect(container.querySelectorAll('.tea-steam path')).toHaveLength(3);
+});
+
+test('one thing moves at a time: steam waits for the pour, and for the sugar cube to land', () => {
+  const wait = (c: Element) => (c.querySelector('.tea-glass') as SVGElement).style.getPropertyValue('--steam-wait');
+  expect(wait(render(<TeaGlass xp={40} />).container)).toBe('300ms');
+  expect(wait(render(<TeaGlass xp={40} from={40} />).container)).toBe('300ms'); // nothing to pour
+  expect(wait(render(<TeaGlass xp={40} from={20} delay={450} />).container)).toBe('1650ms'); // 450 + the 1200 ms pour
+  expect(wait(render(<TeaGlass xp={40} from={20} delay={400} drop />).container)).toBe('2950ms'); // the splash ends
 });
 
 test('it pours from the XP before a finish to the XP after, once the delay has passed', () => {
