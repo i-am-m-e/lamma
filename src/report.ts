@@ -70,6 +70,8 @@ export function describeItem(id: string, content: Content): string {
     const it = items.find((x) => x.key === id);
     if (it) return `${it.tr} | ${it.ar} | ${it.en} [${id}]`;
   }
+  const line = /^k\/(.+)$/.exec(id) && content.kitchen[id.slice(2)];
+  if (line) return `${line.tr} | ${line.ar} | ${line.en} [${id}]`;
   const f = content.fazzouras.find((x) => `f/${x.id}` === id);
   return f ? `${f.ask} [${id}]` : `[${id}]`;
 }

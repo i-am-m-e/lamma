@@ -85,10 +85,12 @@ interface PlayProps {
   speed?: Speed;
   size?: 'huge' | 'big' | 'small';
   label?: string;
+  /** Also on a tap, before the clip. */
+  onPlay?: () => void;
 }
 
 /** A round speaker button; sound bars while its clip plays. Every tap plays at her chosen speed. */
-export function PlayButton({ clip, speed, size = 'big', label = 'Play' }: PlayProps) {
+export function PlayButton({ clip, speed, size = 'big', label = 'Play', onPlay }: PlayProps) {
   const { progress } = useApp();
   const playing = usePlaying(clip);
   return (
@@ -98,7 +100,10 @@ export function PlayButton({ clip, speed, size = 'big', label = 'Play' }: PlayPr
       data-about={clip}
       data-playing={playing ? '' : undefined}
       aria-label={label}
-      onClick={() => void play(clip, speed ?? progress.settings.speed)}
+      onClick={() => {
+        onPlay?.();
+        void play(clip, speed ?? progress.settings.speed);
+      }}
     >
       {playing ? (
         <span class="bars" aria-hidden="true">

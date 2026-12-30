@@ -49,6 +49,8 @@ test('every page belongs under another', () => {
   expect(up('#/fazzoura/today')).toBe('#/fazzoura');
   expect(up('#/cookbook/ful')).toBe('#/cookbook');
   expect(up('#/cookbook')).toBe('#/sufra');
+  expect(up('#/kitchen/tea')).toBe('#/kitchen');
+  expect(up('#/kitchen')).toBe('#/lessons');
   expect(up('#/start/check')).toBe('#/start');
   expect(up('#/account/forgot')).toBe('#/settings');
   expect(up('#/privacy')).toBe('#/settings');

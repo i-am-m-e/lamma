@@ -10,6 +10,7 @@ import { todaysList, waitingCount } from '../practice/today';
 import { storage } from '../state';
 import { useApp } from './ctx';
 import { ChevronRight, MainButton, PlayButton, SecondButton } from './kit';
+import { KitchenLink } from './Kitchen';
 import { LessonRows } from './LessonRows';
 import { artUrl } from './Prizes';
 import { nextBack } from './Review';
@@ -84,6 +85,8 @@ export function Home({ content, progress, today }: { content: Content; progress:
       />
 
       <FazzouraLink />
+
+      <KitchenLink fresh />
 
       {offerTyping(progress) && <TypingOffer />}
 

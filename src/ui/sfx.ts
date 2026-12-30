@@ -20,6 +20,11 @@ const CLINK: Tone[] = [
   { freq: 2637, at: 0, peak: 0.035, rise: 0.004, fade: 0.2 },
   { freq: 4186, at: 0.012, peak: 0.018, rise: 0.004, fade: 0.12 },
 ];
+/** Something dropped into the glass or the pot: a small, round, low drop. */
+const PLOP: Tone[] = [
+  { freq: 392, at: 0, peak: 0.05, rise: 0.004, fade: 0.07 },
+  { freq: 587, at: 0.045, peak: 0.035, rise: 0.004, fade: 0.09 },
+];
 
 /**
  * Plays the notes, unless a recording is playing: a sound effect never covers the Arabic. A recording
@@ -60,6 +65,11 @@ function sound(tones: Tone[], wake: boolean): void {
 /** For a right or wrong answer. Silent when sound effects are off. */
 export function chime(ok: boolean, enabled = true): void {
   if (enabled) sound(ok ? RIGHT : WRONG, true);
+}
+
+/** Something goes into the glass or the pot in Tata's Kitchen. */
+export function plop(enabled = true): void {
+  if (enabled) sound(PLOP, true);
 }
 
 /**

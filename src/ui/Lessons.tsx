@@ -9,6 +9,7 @@ import { storage } from '../state';
 import { useApp } from './ctx';
 import { nextLesson } from './Home';
 import { ChevronRight } from './kit';
+import { KitchenLink } from './Kitchen';
 import { LessonRows } from './LessonRows';
 import { Stars } from './Stars';
 
@@ -43,6 +44,7 @@ export function LessonsScreen() {
       ) : (
         <p class="all-done">Every lesson is done. Mabrook!</p>
       )}
+      <KitchenLink />
       <a class="row spelling-link" href="#/spelling">
         <span class="row-mark ar" lang="ar" aria-hidden="true">
           ص

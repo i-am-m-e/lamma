@@ -14,6 +14,7 @@ import { FazzouraScreen } from './ui/Fazzoura';
 import { GrammarScreen } from './ui/Grammar';
 import { GroupChatsScreen } from './ui/GroupChats';
 import { Home } from './ui/Home';
+import { KitchenScreen } from './ui/Kitchen';
 import { LessonScreen } from './ui/Lesson';
 import { LessonsScreen } from './ui/Lessons';
 import { PhrasesScreen } from './ui/Phrases';
@@ -42,6 +43,7 @@ export type Route =
   | { name: 'grammar'; topic?: string }
   | { name: 'chats'; id?: string }
   | { name: 'fazzoura'; today?: boolean }
+  | { name: 'kitchen'; dish?: string }
   | { name: 'settings' }
   | { name: 'privacy' }
   | { name: 'account'; screen: AccountScreenName }
@@ -80,6 +82,8 @@ export function parseRoute(hash: string): Route {
       return parts[1] ? { name: 'chats', id: decodeURIComponent(parts[1]) } : { name: 'chats' };
     case 'fazzoura':
       return parts[1] === 'today' ? { name: 'fazzoura', today: true } : { name: 'fazzoura' };
+    case 'kitchen':
+      return parts[1] ? { name: 'kitchen', dish: decodeURIComponent(parts[1]) } : { name: 'kitchen' };
     case 'settings':
       return { name: 'settings' };
     case 'privacy':
@@ -177,6 +181,8 @@ function Screen({ route }: { route: Route }) {
       return <GroupChatsScreen id={route.id} />;
     case 'fazzoura':
       return <FazzouraScreen today={route.today} />;
+    case 'kitchen':
+      return <KitchenScreen dish={route.dish} />;
     case 'privacy':
       return <PrivacyScreen />;
     case 'check':

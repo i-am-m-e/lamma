@@ -1,0 +1,400 @@
+import { act, fireEvent, screen, within } from '@testing-library/preact';
+import { readFileSync } from 'node:fs';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
+import { recorded } from '../audio/recorded';
+import { stopAudio } from '../audio/player';
+import { buildContent } from '../content/load';
+import type { Content } from '../content/types';
+import { defaultProgress, type Progress, type Settings } from '../domain/progress';
+import { ITEMS, KITCHEN, kitchenClips, kitchenSay, type DishId, type Item } from '../practice/kitchen';
+import { CookbookScreen } from './Cookbook';
+import { Home } from './Home';
+import { KitchenLink, KitchenScreen } from './Kitchen';
+import { LessonsScreen } from './Lessons';
+import { SufraScreen } from './Sufra';
+import { renderWithApp } from './testing';
+
+/** Each clip "ends" straight away. `fails` stands for a phone that won't play. */
+class FakeAudio extends EventTarget {
+  static played: string[] = [];
+  static fails = false;
+  src = '';
+  paused = true;
+  ended = false;
+  play() {
+    if (FakeAudio.fails) return Promise.reject(new Error('blocked'));
+    FakeAudio.played.push(/audio\/(.+)\.mp3/.exec(this.src)?.[1] ?? this.src);
+    queueMicrotask(() => this.dispatchEvent(new Event('ended')));
+    return Promise.resolve();
+  }
+  pause() {}
+}
+
+const file = (f: string) => readFileSync(`content/${f}`, 'utf8');
+const c: Content = buildContent(file('cast.yaml'), Array.from({ length: 12 }, (_, i) => file(`units/u${i + 1}.yaml`)), '', '', '', '', '', file('kitchen.yaml'));
+const TODAY = '2026-12-30';
+
+function finished(upTo: number, more: Partial<Progress> = {}, settings: Partial<Settings> = {}): Progress {
+  const p = defaultProgress();
+  const units = c.units.filter((u) => u.n <= upTo);
+  return {
+    ...p,
+    lessonsDone: Object.fromEntries(units.flatMap((u) => u.lessons.map((l) => [l.id, TODAY]))),
+    dialoguesDone: Object.fromEntries(units.map((u) => [u.dialogue!.id, TODAY])),
+    settings: { ...p.settings, ...settings },
+    ...more,
+  };
+}
+
+const before = new Set(recorded);
+beforeAll(() => {
+  vi.stubGlobal('Audio', FakeAudio);
+  for (const d of KITCHEN) kitchenClips(d.id).forEach((id) => recorded.add(id));
+});
+afterAll(() => {
+  vi.unstubAllGlobals();
+  recorded.clear();
+  before.forEach((id) => recorded.add(id));
+});
+beforeEach(() => {
+  vi.useFakeTimers();
+  FakeAudio.played = [];
+  FakeAudio.fails = false;
+});
+afterEach(() => {
+  stopAudio();
+  vi.useRealTimers();
+});
+
+const settle = (ms = 1500) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+const cook = async (dish: DishId, progress = finished(12)) => {
+  const app = renderWithApp(<KitchenScreen dish={dish} />, { content: c, progress, today: TODAY });
+  const start = screen.queryByRole('button', { name: 'Start' });
+  if (start) fireEvent.click(start);
+  await settle();
+  return app;
+};
+const shelf = () => screen.getByRole('group', { name: 'Ingredients' });
+const add = (...items: Item[]) => items.forEach((i) => fireEvent.click(within(shelf()).getByRole('button', { name: ITEMS[i] })));
+const inside = () => screen.queryAllByRole('button', { name: /^Take out: / }).map((b) => b.getAttribute('aria-label')!.slice('Take out: '.length));
+const serve = async () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Here you go' }));
+  await settle();
+};
+const press = async (name: string) => {
+  fireEvent.click(screen.getByRole('button', { name }));
+  await settle();
+};
+const tr = (id: string) => kitchenSay(c, id).tr;
+
+/** What to put in for the order just played. */
+const ANSWERS: Record<string, Item[]> = {
+  'want-tea': ['tea'],
+  dina: ['tea', 'mint'],
+  mai: ['tea', 'sugar'],
+  samia: ['tea', 'sugar', 'sugar'],
+  hany: ['tea', 'sugar', 'sugar', 'sugar'],
+  karim: ['tea', 'mint'],
+  salma: ['tea', 'sugar'],
+  broth: ['broth'],
+  salt: ['salt', 'salt'],
+  leaves: ['molokhia', 'molokhia', 'molokhia'],
+  garlic: ['garlic', 'coriander'],
+  serve: ['rice', 'chicken'],
+};
+const order = () => FakeAudio.played.map((p) => /^k\/(.+)\.[ns]$/.exec(p)?.[1]).findLast((id) => id && id in ANSWERS)!;
+
+test('Tata says it, and the screen gives nothing away: no words, no names on things, no numbers', async () => {
+  const { container } = await cook('tea');
+  expect(FakeAudio.played).toEqual(['k/want-tea.s']);
+  expect(screen.getByText('What does Tata want?')).toBeTruthy();
+  expect(container.textContent).not.toContain(tr('want-tea'));
+  expect(shelf().textContent).toBe('');
+  expect(within(shelf()).getAllByRole('button')).toHaveLength(6);
+});
+
+test('all four glasses, by ear: each is praised, and the tea goes on the table', async () => {
+  const app = await cook('tea');
+  for (let glass = 1; glass <= 4; glass++) {
+    const id = order();
+    add(...ANSWERS[id]);
+    await serve();
+    expect(FakeAudio.played.at(-1)).toBe('k/right.s');
+    expect(screen.getByText('You got that by ear.')).toBeTruthy();
+    expect(screen.getByText(kitchenSay(c, id).en)).toBeTruthy(); // now she can see what it was
+    await press(glass < 4 ? 'Next glass' : 'All done');
+  }
+  expect(app.progress().kitchen).toEqual({ tea: { day: TODAY, n: 1 } });
+  expect(app.progress().xpByDay).toEqual({});
+  expect(FakeAudio.played.at(-1)).toBe('k/best-tea.s');
+  expect(screen.getByText('You got all four by ear.')).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Put it on the table' }).getAttribute('href')).toBe('#/sufra/tea');
+});
+
+test('a wrong thing goes back to its place with a tease, and what was right stays in', async () => {
+  await cook('tea');
+  add('salt', 'tea');
+  expect(inside()).toEqual([ITEMS.salt, ITEMS.tea]);
+  await serve();
+  expect(FakeAudio.played.at(-1)).toBe('k/salt-tea.s');
+  expect(screen.getByText(tr('salt-tea'))).toBeTruthy();
+  expect(inside()).toEqual([ITEMS.tea]);
+  await serve();
+  expect(FakeAudio.played.at(-1)).toBe('k/right.s');
+  expect(screen.queryByText('You got that by ear.')).toBeNull();
+});
+
+test('the tease gives way to the question again as soon as she carries on', async () => {
+  await cook('tea');
+  add('onion');
+  await serve();
+  expect(screen.getByText(tr('lunch'))).toBeTruthy();
+  add('tea');
+  expect(screen.queryByText(tr('lunch'))).toBeNull();
+  expect(screen.getByText('What does Tata want?')).toBeTruthy();
+});
+
+test('she can hear the order again at any time', async () => {
+  await cook('tea');
+  await press('Hear it again');
+  expect(FakeAudio.played).toEqual(['k/want-tea.s', 'k/want-tea.s']);
+});
+
+test('tapping something that went in takes it out; a thing used once waits until then', async () => {
+  await cook('tea');
+  const mint = within(shelf()).getByRole('button', { name: ITEMS.mint });
+  add('mint', 'mint');
+  expect(inside()).toEqual([ITEMS.mint]);
+  expect(mint.getAttribute('aria-disabled')).toBe('true');
+  fireEvent.click(screen.getByRole('button', { name: `Take out: ${ITEMS.mint}` }));
+  expect(inside()).toEqual([]);
+  expect(mint.getAttribute('aria-disabled')).toBe('false');
+  add('sugar', 'sugar', 'sugar', 'sugar', 'sugar', 'sugar');
+  expect(inside()).toHaveLength(5);
+});
+
+test('there is nothing to hand over until something is in', async () => {
+  await cook('tea');
+  expect((screen.getByRole('button', { name: 'Here you go' }) as HTMLButtonElement).disabled).toBe(true);
+  add('tea');
+  expect((screen.getByRole('button', { name: 'Here you go' }) as HTMLButtonElement).disabled).toBe(false);
+});
+
+test('"Show the words" shows the Arabic and the helper letters; then it was not by ear', async () => {
+  await cook('tea');
+  await press('Show the words');
+  expect(screen.getByText(kitchenSay(c, 'want-tea').ar)).toBeTruthy();
+  expect(screen.getByText(tr('want-tea'))).toBeTruthy();
+  expect(screen.queryByText(kitchenSay(c, 'want-tea').en)).toBeNull();
+  add('tea');
+  await serve();
+  expect(screen.queryByText('You got that by ear.')).toBeNull();
+});
+
+test('the helper letters follow her setting', async () => {
+  await cook('tea', finished(12, {}, { helper: 'off' }));
+  await press('Show the words');
+  expect(screen.getByText(kitchenSay(c, 'want-tea').ar)).toBeTruthy();
+  expect(screen.queryByText(tr('want-tea'))).toBeNull();
+});
+
+test('she never gets stuck: after two misses the words show, after three the meaning', async () => {
+  await cook('tea');
+  const miss = async () => {
+    add('mint');
+    await serve();
+    await press('Hear it again');
+  };
+  await miss();
+  expect(screen.queryByText(tr('want-tea'))).toBeNull();
+  await miss();
+  expect(screen.getByText(tr('want-tea'))).toBeTruthy();
+  expect(screen.queryByText(kitchenSay(c, 'want-tea').en)).toBeNull();
+  await miss();
+  expect(screen.getByText(kitchenSay(c, 'want-tea').en)).toBeTruthy();
+});
+
+test("if the phone won't play her voice, the words show instead", async () => {
+  FakeAudio.fails = true;
+  await cook('tea');
+  expect(screen.getByText(kitchenSay(c, 'want-tea').ar)).toBeTruthy();
+});
+
+test('dragging something into the glass puts it in; letting go anywhere else puts it back', async () => {
+  const { container } = await cook('tea');
+  const scene = container.querySelector('.kitchen-scene')!;
+  scene.getBoundingClientRect = () => ({ left: 0, right: 375, top: 0, bottom: 400, width: 375, height: 400, x: 0, y: 0, toJSON: () => '' });
+  const tea = within(shelf()).getByRole('button', { name: ITEMS.tea });
+  const drag = (x: number, y: number) => {
+    fireEvent.pointerDown(tea, { button: 0, pointerId: 1, clientX: 50, clientY: 500 });
+    fireEvent.pointerMove(tea, { pointerId: 1, clientX: 80, clientY: 450 });
+    fireEvent.pointerMove(tea, { pointerId: 1, clientX: x, clientY: y });
+    fireEvent.pointerUp(tea, { pointerId: 1, clientX: x, clientY: y });
+    fireEvent.click(tea, { detail: 1 }); // browsers send this after a drag that ends on the same button
+  };
+  drag(200, 600);
+  expect(inside()).toEqual([]);
+  drag(190, 220);
+  expect(inside()).toEqual([ITEMS.tea]);
+  fireEvent.click(screen.getByRole('button', { name: `Take out: ${ITEMS.tea}` }));
+  fireEvent.click(tea); // and an ordinary tap still works
+  expect(inside()).toEqual([ITEMS.tea]);
+});
+
+test('the molokhia, start to finish: her chat lines around it, the gasp for fun, and a full table', async () => {
+  const app = await cook('molokhia');
+  expect(FakeAudio.played).toEqual(['d/u12-dlg/l01.s', 'k/broth.s']);
+  for (const id of ['broth', 'salt', 'leaves', 'garlic']) {
+    expect(order()).toBe(id);
+    add(...ANSWERS[id]);
+    await serve();
+    expect(FakeAudio.played.at(-1)).toBe(id === 'garlic' ? 'k/smell.s' : 'k/right.s');
+    await press("What's next?");
+  }
+  expect(FakeAudio.played.at(-1)).toBe('k/gasp.s');
+  expect(screen.queryByRole('group', { name: 'Ingredients' })).toBeNull();
+  expect(screen.getByText(/Every Egyptian cook gasps/)).toBeTruthy();
+  await press('Gasp!');
+  await press("What's next?");
+  add('chicken', 'rice');
+  await serve();
+  await press('All done');
+  expect(app.progress().kitchen).toEqual({ molokhia: { day: TODAY, n: 1 } });
+  expect(FakeAudio.played.at(-1)).toBe('d/u12-dlg/l11.s');
+  expect(screen.getByRole('link', { name: 'Put it on the table' }).getAttribute('href')).toBe('#/sufra/molokhia');
+});
+
+test('after the first time it starts straight away, and ends without the table', async () => {
+  await cook('tea', finished(12, { kitchen: { tea: { day: '2026-12-20', n: 1 } } }));
+  for (let glass = 1; glass <= 4; glass++) {
+    add(...ANSWERS[order()]);
+    await serve();
+    await press(glass < 4 ? 'Next glass' : 'All done');
+  }
+  expect(screen.queryByRole('link', { name: 'Put it on the table' })).toBeNull();
+  expect(screen.getByRole('link', { name: 'Done' }).getAttribute('href')).toBe('#/kitchen');
+  await press('Make it again');
+  expect(screen.getByText('What does Tata want?')).toBeTruthy();
+});
+
+test('what is coming next is a small, true line, never a countdown', async () => {
+  await cook('tea', finished(5));
+  for (let glass = 1; glass <= 4; glass++) {
+    add(...ANSWERS[order()]);
+    await serve();
+    await press(glass < 4 ? 'Next glass' : 'All done');
+  }
+  expect(screen.getByText('Next in the kitchen: Molokhia with Tata, once Unit 12 is done.')).toBeTruthy();
+});
+
+test('the menu: an open dish is a way in, a closed one says when it opens', () => {
+  renderWithApp(<KitchenScreen />, { content: c, progress: finished(5), today: TODAY });
+  expect(screen.getByRole('link', { name: /Tea for the guests/ }).getAttribute('href')).toBe('#/kitchen/tea');
+  expect(screen.queryByRole('link', { name: /Molokhia/ })).toBeNull();
+  expect(screen.getByText('Opens after Unit 12')).toBeTruthy();
+});
+
+test('a link to a dish that is not open yet shows the menu', () => {
+  renderWithApp(<KitchenScreen dish="molokhia" />, { content: c, progress: finished(5), today: TODAY });
+  expect(screen.getByRole('heading', { name: /Tata's Kitchen/ })).toBeTruthy();
+});
+
+test('the way in says what is waiting, and is not there before her lines are recorded', () => {
+  const show = (p: Progress, fresh = false) => renderWithApp(<KitchenLink fresh={fresh} />, { content: c, progress: p, today: TODAY });
+  const text = (p: Progress, fresh = false) => {
+    const { container, unmount } = show(p, fresh);
+    const t = container.textContent;
+    unmount();
+    return t;
+  };
+  const tea = { tea: { day: TODAY, n: 1 } };
+  expect(text(finished(4))).toContain('Opens after Unit 5');
+  expect(text(finished(5))).toContain('Tea for the guests');
+  expect(text(finished(5, { kitchen: tea }))).toContain('1 of 2 made');
+  // On Today only while something is open that she hasn't made.
+  expect(text(finished(4), true)).toBe('');
+  expect(text(finished(5), true)).toContain('Tea for the guests');
+  expect(text(finished(5, { kitchen: tea }), true)).toBe('');
+  expect(text(finished(12, { kitchen: tea }), true)).toContain('Molokhia with Tata');
+  recorded.delete('k/dina');
+  try {
+    expect(text(finished(5))).toBe('');
+  } finally {
+    recorded.add('k/dina');
+  }
+});
+
+test("a quick tap on doesn't let the last glass's steam drift over to the next one", async () => {
+  const { container } = await cook('tea');
+  add('tea');
+  fireEvent.click(screen.getByRole('button', { name: 'Here you go' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Next glass' })); // before Tata has finished
+  await settle();
+  expect(screen.getByText('What would Dina like?')).toBeTruthy();
+  expect(container.querySelector('.kitchen-steam')).toBeNull();
+});
+
+test('the steam waits until Tata has finished talking', async () => {
+  const { container } = await cook('tea');
+  add('tea');
+  fireEvent.click(screen.getByRole('button', { name: 'Here you go' }));
+  expect(container.querySelector('.kitchen-steam')).toBeNull();
+  await settle();
+  expect(container.querySelector('.kitchen-steam')).toBeTruthy();
+});
+
+const made = { tea: { day: TODAY, n: 1 }, molokhia: { day: TODAY, n: 1 } };
+const show = (ui: preact.ComponentChildren, progress: Progress) => renderWithApp(ui, { content: c, progress, today: TODAY });
+
+test('what she made sits in the middle of the table, without changing the count of dishes', () => {
+  const { container } = show(<SufraScreen />, finished(5, { kitchen: { tea: made.tea } }));
+  expect(screen.getByRole('heading', { name: '5 of 12 dishes' })).toBeTruthy();
+  const tea = screen.getByRole('button', { name: 'Tea for the guests' });
+  expect(screen.queryByRole('button', { name: 'Molokhia with Tata' })).toBeNull();
+  expect(container.querySelector('.from-kitchen.arrive')).toBeNull();
+  fireEvent.click(tea);
+  expect(within(screen.getByRole('region', { name: 'Tea for the guests' })).getByText(tr('best-tea'))).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Koshari' }));
+  expect(screen.queryByRole('region', { name: 'Tea for the guests' })).toBeNull();
+  expect(screen.getByRole('region', { name: 'Koshari' })).toBeTruthy();
+});
+
+test('fresh from the kitchen it lands on the table, and is the one shown', () => {
+  const { container } = show(<SufraScreen arriving="molokhia" />, finished(12, { kitchen: made }));
+  expect(container.querySelectorAll('.from-kitchen.arrive')).toHaveLength(1);
+  expect(within(screen.getByRole('region', { name: 'Molokhia with Tata' })).getByText(tr('smell'))).toBeTruthy();
+});
+
+test("the molokhia recipe leads to Tata's kitchen once it is open, and says when she has made it there", () => {
+  const link = () => screen.queryByRole('link', { name: /Make it with Tata/ });
+  let app = show(<CookbookScreen dish="molokhia" />, finished(5));
+  expect(link()).toBeNull();
+  app.unmount();
+  app = show(<CookbookScreen dish="molokhia" />, finished(12));
+  expect(link()!.getAttribute('href')).toBe('#/kitchen/molokhia');
+  expect(link()!.textContent).toContain("In Tata's Kitchen, the game");
+  app.unmount();
+  app = show(<CookbookScreen dish="molokhia" />, finished(12, { kitchen: made }));
+  expect(link()!.textContent).toContain('You made it with her on 30 December');
+  expect(screen.getByRole('button', { name: 'I cooked it!' })).toBeTruthy(); // the game is not real cooking
+  app.unmount();
+  show(<CookbookScreen dish="ful" />, finished(12));
+  expect(link()).toBeNull();
+});
+
+test('Today, Lessons and the table all lead to the kitchen', () => {
+  const p = finished(5);
+  const way = () => screen.queryByRole('link', { name: /Tata's Kitchen/ })?.getAttribute('href');
+  let app = show(<Home content={c} progress={p} today={TODAY} />, p);
+  expect(way()).toBe('#/kitchen/tea');
+  app.unmount();
+  const done = finished(5, { kitchen: { tea: made.tea } });
+  app = show(<Home content={c} progress={done} today={TODAY} />, done);
+  expect(way()).toBeUndefined();
+  app.unmount();
+  app = show(<LessonsScreen />, done);
+  expect(way()).toBe('#/kitchen');
+  app.unmount();
+  show(<SufraScreen />, done);
+  expect(way()).toBe('#/kitchen');
+});

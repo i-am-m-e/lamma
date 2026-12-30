@@ -1,8 +1,10 @@
 import { useState } from 'preact/hooks';
 import { badgeList, type Badge } from '../domain/badges';
 import { badgePrize, dishFor, finishedUnits, platesOf, sugarCubeCount, tablePlaces, type Prize } from '../domain/prizes';
+import type { DishId } from '../practice/kitchen';
 import { useApp } from './ctx';
 import { CookbookLink } from './Cookbook';
+import { FromKitchen, KitchenDetail, KitchenLink } from './Kitchen';
 import { artUrl, dayLabel, MasriLine, PrizeCard } from './Prizes';
 import { SugarCubes } from './TeaGlass';
 
@@ -36,6 +38,8 @@ export function SufraScreen({ arriving }: { arriving?: string }) {
   const places = Array.from({ length: count }, (_, i) => i + 1).map((n) => ({ n, dish: done.has(n) ? dishFor(n) : undefined }));
   const won = places.filter((p) => p.dish).map((p) => p.dish!);
   const [pick, setPick] = useState<Prize | undefined>(() => won.find((d) => d.id === arriving) ?? won[won.length - 1]);
+  /** One of the kitchen's own, when that is what she tapped (or has just made). */
+  const [made, setMade] = useState<DishId | undefined>(() => (['tea', 'molokhia'] as const).find((id) => id === arriving && progress.kitchen[id]));
   const plates = platesOf(content, progress).length;
   const cubes = sugarCubeCount(progress.xpByDay);
   const prizes = badgeList(content).flatMap((b) => {
@@ -58,11 +62,15 @@ export function SufraScreen({ arriving }: { arriving?: string }) {
         <p class="sub">{won.length ? 'Each unit you finish puts a dish on the table.' : "Finish a unit's lessons and chat to bring its dish to the table."}</p>
         <div class="sufra-table">
           <Bread />
+          <FromKitchen arriving={arriving} pick={made} onPick={setMade} />
           <ul class="sufra-places" aria-label="The sufra">
             {places.map((p, i) => (
               <li key={p.n} class={`place${p.dish ? ' won' : ''}${p.dish && p.dish.id === arriving ? ' arrive' : ''}`} style={seat(i, places.length)}>
                 {p.dish ? (
-                  <button type="button" aria-label={p.dish.name} aria-pressed={pick?.id === p.dish.id} onClick={() => setPick(p.dish)}>
+                  <button type="button" aria-label={p.dish.name} aria-pressed={!made && pick?.id === p.dish.id} onClick={() => {
+                      setPick(p.dish);
+                      setMade(undefined);
+                    }}>
                     <img src={artUrl(p.dish.id)} alt={p.dish.name} />
                   </button>
                 ) : (
@@ -72,7 +80,8 @@ export function SufraScreen({ arriving }: { arriving?: string }) {
             ))}
           </ul>
         </div>
-        {pick && (
+        {made && <KitchenDetail id={made} />}
+        {!made && pick && (
           <section class="dish-detail" aria-label={pick.name}>
             <h2>
               {pick.name}{' '}
@@ -87,6 +96,7 @@ export function SufraScreen({ arriving }: { arriving?: string }) {
             </a>
           </section>
         )}
+        <KitchenLink />
         <CookbookLink />
         <ul class="sufra-counts">
           <li aria-label={plural(plates, 'breakfast plate')}>

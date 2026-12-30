@@ -167,3 +167,23 @@ test('a waiting recording is dropped for a newer one, or when sound is stopped',
   expect(await third).toBe(false);
   expect(playingClip()).toBeNull();
 });
+
+test('something dropping into the glass is quieter than an answer, never covers the Arabic, and can be turned off', async () => {
+  const { chime, plop, play } = await fresh();
+  chime(true);
+  await Promise.resolve();
+  const answer = Math.max(...notes.map((n) => n.peak));
+  notes = [];
+  plop(true);
+  await Promise.resolve();
+  expect(notes.length).toBeGreaterThan(0);
+  expect(Math.max(...notes.map((n) => n.peak))).toBeLessThan(answer);
+  expect(length()).toBeLessThan(200);
+  notes = [];
+  plop(false);
+  expect(notes).toEqual([]);
+  await new Promise((r) => setTimeout(r, 400));
+  await play('k/want-tea', 'n');
+  plop(true);
+  expect(notes).toEqual([]);
+});

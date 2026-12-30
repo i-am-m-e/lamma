@@ -33,6 +33,8 @@ test('a word on screen is given in Arabic, helper spelling and English, with its
   expect(describeItem(`p/${id}`, content)).toBe(`${p.tr} | ${p.ar} | ${p.en} [p/${id}]`);
   const dlg = content.units[0].dialogue!;
   expect(describeItem(`d/${dlg.id}/${dlg.lines[0].id}`, content)).toContain(dlg.lines[0].ar);
+  const tea = content.kitchen['want-tea'];
+  expect(describeItem('k/want-tea', content)).toBe(`${tea.tr} | ${tea.ar} | ${tea.en} [k/want-tea]`);
   expect(describeItem('s/unknown', content)).toBe('[s/unknown]');
 });
 

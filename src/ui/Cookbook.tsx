@@ -3,6 +3,7 @@ import { stopAudio } from '../audio/player';
 import { COOKBOOK, COOK_STEPS, cookedCount, markCooked, newStep, type CookDish, type CookStep } from '../domain/cookbook';
 import { useApp } from './ctx';
 import { BackBar, ChevronRight, MainButton, PlayButton, SecondButton, Sparkles } from './kit';
+import { MakeWithTata } from './Kitchen';
 import { artUrl, dayLabel, MasriLine } from './Prizes';
 import { chime } from './sfx';
 import { TabBar } from './TabBar';
@@ -95,6 +96,7 @@ function Dish({ dish: { id, prize, recipe } }: { dish: CookDish }) {
             <small>{recipe.name}</small>
           </span>
         </a>
+        <MakeWithTata recipe={id} />
         {fresh ? (
           <section class="card cook-done" role="status">
             <h2>It's in your collection!</h2>
