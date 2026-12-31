@@ -16,19 +16,25 @@ lessons:
         en: What are you feeling? (to a woman)
         to: f
         forms: [u19-7ases-be-eh]
-        replies: [u19-rasi-betewga3ni, u19-batni-betewga3ni, u19-dahri-beyewga3ni]
+        replies: [u19-rasi-betewga3ni, u19-demaghi-betewga3ni, u19-batni-betewga3ni, u19-dahri-beyewga3ni]
       - id: u19-7ases-be-eh
         ar: حاسس بإيه؟
         tr: 7ases be-eh?
         en: What are you feeling? (to a man)
         to: m
         forms: [u19-7assa-be-eh]
-        replies: [u19-rasi-betewga3ni, u19-batni-betewga3ni, u19-dahri-beyewga3ni]
+        replies: [u19-rasi-betewga3ni, u19-demaghi-betewga3ni, u19-batni-betewga3ni, u19-dahri-beyewga3ni]
       - id: u19-rasi-betewga3ni
         ar: راسي بتوجعني
         tr: rasi betewga3ni
-        en: My head hurts
+        en: My head hurts (with rasi)
         to: any
+      - id: u19-demaghi-betewga3ni
+        ar: دماغي بتوجعني
+        tr: demaghi betewga3ni
+        en: My head hurts (with demaghi)
+        to: any
+        note: Rasi and demaghi both mean my head. You'll hear both, so use whichever comes to you first.
       - id: u19-batni-betewga3ni
         ar: بطني بتوجعني
         tr: batni betewga3ni
@@ -194,12 +200,14 @@ lessons:
         en: God heal you (to a woman)
         to: f
         forms: [u19-rabbena-yeshfeek]
+        note: "Said with a grin to a friend who isn't ill, it can also mean: you're crazy, God help you! Save that one for people you know well."
       - id: u19-rabbena-yeshfeek
         ar: ربنا يشفيك
         tr: rabbena yeshfeek
         en: God heal you (to a man)
         to: m
         forms: [u19-rabbena-yeshfeeki]
+        note: "Said with a grin to a friend who isn't ill, it can also mean: you're crazy, God help you! Save that one for people you know well."
       - id: u19-me7taga-7aga
         ar: محتاجة حاجة؟
         tr: me7taga 7aga?
@@ -240,6 +248,9 @@ glossary:
   - ar: بتوجعني
     tr: betewga3ni
     en: it hurts me (a feminine thing)
+  - ar: دماغي
+    tr: demaghi
+    en: my head
   - ar: بطني
     tr: batni
     en: my stomach

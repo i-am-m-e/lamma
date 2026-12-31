@@ -10,9 +10,9 @@ canDo:
 lessons:
   - title: At the door
     phrases:
-      - id: u18-meen-3ala-el-bab
-        ar: مين على الباب؟
-        tr: meen 3ala el-bab?
+      - id: u18-meen-3and-el-bab
+        ar: مين عند الباب؟
+        tr: meen 3and el-bab?
         en: Who's at the door?
         to: any
       - id: u18-etfaddali-gowwa
@@ -32,7 +32,7 @@ lessons:
         tr: a2la3 el-gazma?
         en: Shall I take off my shoes?
         to: any
-        note: Every home has its own rule, so asking is always polite.
+        note: Shoes come off at the door in almost every home, and always at a mosque. Asking is still a polite touch.
       - id: u18-el-beit-beitek
         ar: البيت بيتِك!
         tr: el-beit beitek!
@@ -178,6 +178,7 @@ lessons:
         tr: beitkom 7elw awi!
         en: Your home is lovely!
         to: pl
+        note: Add mashallah when you praise something lovely. Many people feel that a compliment without it can jinx things.
       - id: u18-el-beit-nawwar
         ar: البيت نوّر!
         tr: el-beit nawwar!
@@ -238,9 +239,9 @@ glossary:
   - ar: مين
     tr: meen
     en: who
-  - ar: على
-    tr: 3ala
-    en: at, on
+  - ar: عند
+    tr: 3and
+    en: at, by
   - ar: الباب
     tr: el-bab
     en: the door
@@ -436,9 +437,9 @@ glossary:
   - ar: حبيبتي
     tr: 7abibti
     en: my dear (to a woman)
-  - ar: لأ
-    tr: la2
-    en: "no"
+  - ar: أيوه
+    tr: aywa
+    en: "yes"
   - ar: تسلمي
     tr: teslami
     en: bless you, thank you (to a woman)
@@ -481,6 +482,9 @@ glossary:
   - ar: النهارده
     tr: en-naharda
     en: today
+  - ar: على
+    tr: 3ala
+    en: at, on
   - ar: الشمال
     tr: esh-shemal
     en: the left
@@ -532,9 +536,9 @@ dialogue:
     - id: l05
       speaker: samia
       after: l03
-      ar: لأ لأ، البيت بيتِك!
-      tr: la2 la2, el-beit beitek!
-      en: No, no, make yourself at home!
+      ar: أيوه يا حبيبتي، البيت بيتِك!
+      tr: aywa ya 7abibti, el-beit beitek!
+      en: Yes, my dear, make yourself at home!
     - id: l06
       speaker: me
       ar: دي حاجة بسيطة.
@@ -625,8 +629,8 @@ dialogue:
       wrong:
         - ar: تسلم إيدَك، بس لازم أروّح!
           tr: teslam edak, bas lazem arawwa7!
-        - ar: مين على الباب؟
-          tr: meen 3ala el-bab?
+        - ar: مين عند الباب؟
+          tr: meen 3and el-bab?
     - id: l20
       speaker: samia
       ar: لسه بدري! خليكي شوية!
