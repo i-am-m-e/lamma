@@ -9,7 +9,8 @@ import { LIVE_THROUGH } from './src/content/live';
 const hiddenClips = readdirSync(new URL('./content/units', import.meta.url))
   .map((name) => Number(/^u(\d+)\.yaml$/.exec(name)?.[1]))
   .filter((n) => n > LIVE_THROUGH)
-  .flatMap((n) => [`audio/p/u${n}-*.mp3`, `audio/d/u${n}-dlg/*.mp3`]);
+  .flatMap((n) => [`audio/p/u${n}-*.mp3`, `audio/d/u${n}-dlg/*.mp3`])
+  .concat('audio/k/*.mp3'); // Tata's Kitchen isn't live yet
 
 /** The fazzoura lines recorded so far, at both speeds, as clip ids. */
 const fazzouraDir = new URL('./public/audio/f', import.meta.url);

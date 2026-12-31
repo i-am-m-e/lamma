@@ -807,6 +807,22 @@ def test_fazzoura_lines_are_recorded_after_redos_and_before_the_units(content, t
     assert (out / "f" / "koshari.n.mp3").exists() and (out / "f" / "koshari.s.mp3").exists()
 
 
+def test_kitchen_lines_are_recorded_last_in_tatas_voice(content, tmp_path):
+    with (content / "cast.yaml").open("a", encoding="utf-8") as f:
+        f.write("\ntata: { name: Tata, ar: تاتا, gender: f, voice: Gacrux, style: an Egyptian grandmother }\n")
+    (content / "kitchen.yaml").write_text(
+        "lines:\n  - { id: want-tea, ar: أنا عايزة شاي., tr: ana 3ayza shai., en: I want tea. }\n", encoding="utf-8"
+    )
+    clip = plan_clips(content)[-1]
+    assert (clip.clip_id, clip.text, clip.voice) == ("k/want-tea", "أنا عايزة شاي.", "Gacrux")
+    assert clip.style == "an Egyptian grandmother"
+    out = tmp_path / "audio"
+    run(content, out, FakeEngine(), FakeEngine(), log=quiet, budget=0)
+    assert (out / "k" / "want-tea.n.mp3").exists() and (out / "k" / "want-tea.s.mp3").exists()
+    assert redo_ids("k/want-tea sounds off", plan_clips(content)) == ["k/want-tea"]
+    assert redo_ids("I want-tea", plan_clips(content)) == []  # their ids are everyday words: only the full id counts
+
+
 def test_redo_ids_come_from_ids_or_pasted_notes(content):
     clips = plan_clips(content)
     notes = "Flagged:\nu1-dlg/l01 wrong accent\np/u1-a, and u1-b too. u1-ab is not a line."
