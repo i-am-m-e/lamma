@@ -179,6 +179,66 @@
   "n": "7121083ebee10b0dce9b1645e1d66d40813b4e91",
   "s": "7121083ebee10b0dce9b1645e1d66d40813b4e91"
  },
+ "d/u12-dlg/l01": {
+  "engine": "gemini",
+  "n": "e38376192d6526ba999980db6f7299de11537db5",
+  "s": "e38376192d6526ba999980db6f7299de11537db5"
+ },
+ "d/u12-dlg/l02": {
+  "engine": "gemini",
+  "n": "b32bfbc5060c5b3cb9a35647f947a522a462370c",
+  "s": "b32bfbc5060c5b3cb9a35647f947a522a462370c"
+ },
+ "d/u12-dlg/l03": {
+  "engine": "gemini",
+  "n": "dd73283188419b86da6eb61469e1b981d75efad0",
+  "s": "dd73283188419b86da6eb61469e1b981d75efad0"
+ },
+ "d/u12-dlg/l04": {
+  "engine": "gemini",
+  "n": "7eddf1213b91a039a2d3cab1f3aa7d4812e4079b",
+  "s": "7eddf1213b91a039a2d3cab1f3aa7d4812e4079b"
+ },
+ "d/u12-dlg/l05": {
+  "engine": "gemini",
+  "n": "d405b79e0db135b57424248acb3a22157fce1e16",
+  "s": "d405b79e0db135b57424248acb3a22157fce1e16"
+ },
+ "d/u12-dlg/l06": {
+  "engine": "gemini",
+  "n": "fc01a8e2e06d07eb92534f06dc16941202f6be41",
+  "s": "fc01a8e2e06d07eb92534f06dc16941202f6be41"
+ },
+ "d/u12-dlg/l07": {
+  "engine": "gemini",
+  "n": "a7a297fe9c8d8677647f1898fde400a26a98c44f",
+  "s": "a7a297fe9c8d8677647f1898fde400a26a98c44f"
+ },
+ "d/u12-dlg/l08": {
+  "engine": "gemini",
+  "n": "6f4e8229a5887f5d2997f7754b04def3af34fdc3",
+  "s": "6f4e8229a5887f5d2997f7754b04def3af34fdc3"
+ },
+ "d/u12-dlg/l09": {
+  "engine": "gemini",
+  "n": "f99134969f677e4d1a6cf0d2c639c9e8dd230d25",
+  "s": "f99134969f677e4d1a6cf0d2c639c9e8dd230d25"
+ },
+ "d/u12-dlg/l10": {
+  "engine": "gemini",
+  "n": "a41bcf622c3ca3beae1f856776d9b6fcb2eb6d10",
+  "s": "a41bcf622c3ca3beae1f856776d9b6fcb2eb6d10"
+ },
+ "d/u12-dlg/l11": {
+  "engine": "gemini",
+  "n": "05efd25d29929550cb76ac7cd6e5cee1bd1d795e",
+  "s": "05efd25d29929550cb76ac7cd6e5cee1bd1d795e"
+ },
+ "d/u12-dlg/l12": {
+  "engine": "gemini",
+  "n": "c6304f1656e0270423116860c5080b884898bc17",
+  "s": "c6304f1656e0270423116860c5080b884898bc17"
+ },
  "d/u2-dlg/l01": {
   "engine": "gemini",
   "n": "2c1a97511925b514031a55f1d2d9ee9f284b4373",
@@ -768,6 +828,106 @@
   "engine": "gemini",
   "n": "a31d94d4a0023d9b74608eea3f6dd4a89ce95d11",
   "s": "a31d94d4a0023d9b74608eea3f6dd4a89ce95d11"
+ },
+ "k/best-tea": {
+  "engine": "gemini",
+  "n": "f302ca167f1c2a233e375ac0016f028e23a7f7c9",
+  "s": "f302ca167f1c2a233e375ac0016f028e23a7f7c9"
+ },
+ "k/broth": {
+  "engine": "gemini",
+  "n": "0db578bd79770a2451e7add278cc4efd9b5926cf",
+  "s": "0db578bd79770a2451e7add278cc4efd9b5926cf"
+ },
+ "k/dina": {
+  "engine": "gemini",
+  "n": "5b844d3dddc50c877e34c670cfab27e295c5c934",
+  "s": "5b844d3dddc50c877e34c670cfab27e295c5c934"
+ },
+ "k/enough": {
+  "engine": "gemini",
+  "n": "14625a02c6e38a3673a7d7e49c6380ec4c41cfe8",
+  "s": "14625a02c6e38a3673a7d7e49c6380ec4c41cfe8"
+ },
+ "k/garlic": {
+  "engine": "gemini",
+  "n": "06374fe23b0339bdc593ddd5390c43276b9a605e",
+  "s": "06374fe23b0339bdc593ddd5390c43276b9a605e"
+ },
+ "k/gasp": {
+  "engine": "gemini",
+  "n": "f826c898af923a1901bd6426a86fae5401a1cfa7",
+  "s": "f826c898af923a1901bd6426a86fae5401a1cfa7"
+ },
+ "k/hany": {
+  "engine": "gemini",
+  "n": "9f9afe6f63793599cbfbcaa6769b25a42f9acfb8",
+  "s": "9f9afe6f63793599cbfbcaa6769b25a42f9acfb8"
+ },
+ "k/karim": {
+  "engine": "gemini",
+  "n": "c7c753c68e89a18d0f6ac68986808ae9f96a00e2",
+  "s": "c7c753c68e89a18d0f6ac68986808ae9f96a00e2"
+ },
+ "k/leaves": {
+  "engine": "gemini",
+  "n": "b710805d92ef738613d383861fe8c35dde10f5e4",
+  "s": "b710805d92ef738613d383861fe8c35dde10f5e4"
+ },
+ "k/lunch": {
+  "engine": "gemini",
+  "n": "9bd00b5b3ba1a8b8d4145bcf1ddc0b56ae69b197",
+  "s": "9bd00b5b3ba1a8b8d4145bcf1ddc0b56ae69b197"
+ },
+ "k/mai": {
+  "engine": "gemini",
+  "n": "93d8ef352486d1b900c2f3e27fc91b645c97441b",
+  "s": "93d8ef352486d1b900c2f3e27fc91b645c97441b"
+ },
+ "k/more": {
+  "engine": "gemini",
+  "n": "8095500d30744e41f4bc3e0825198e8792a90290",
+  "s": "8095500d30744e41f4bc3e0825198e8792a90290"
+ },
+ "k/right": {
+  "engine": "gemini",
+  "n": "d0d8daa785e2e024d7ba1959316f3e546a508b42",
+  "s": "d0d8daa785e2e024d7ba1959316f3e546a508b42"
+ },
+ "k/salma": {
+  "engine": "gemini",
+  "n": "7680fbbe0f4bc4d70d284fa1a86df365f37a4402",
+  "s": "7680fbbe0f4bc4d70d284fa1a86df365f37a4402"
+ },
+ "k/salt": {
+  "engine": "gemini",
+  "n": "96801a2fcfb2fd25e857a39907cccccf36044b04",
+  "s": "96801a2fcfb2fd25e857a39907cccccf36044b04"
+ },
+ "k/samia": {
+  "engine": "gemini",
+  "n": "d2345dad6b9f2b87d80a4d6f224765dbefde13f6",
+  "s": "d2345dad6b9f2b87d80a4d6f224765dbefde13f6"
+ },
+ "k/serve": {
+  "engine": "gemini",
+  "n": "edb7a74be76ea3d892f631b61b9e10e828cf17a6",
+  "s": "edb7a74be76ea3d892f631b61b9e10e828cf17a6"
+ },
+ "k/sugar-soup": {
+  "engine": "gemini",
+  "n": "a92abb3c6a4ef6bcd2b0d8773eaf694d983ad896",
+  "s": "a92abb3c6a4ef6bcd2b0d8773eaf694d983ad896"
+ },
+ "k/want-tea": {
+  "engine": "gemini",
+  "n": "9a60d2aa18d89047d2174651762b4eb4e7b1ba27",
+  "s": "9a60d2aa18d89047d2174651762b4eb4e7b1ba27"
+ },
+ "k/what": {
+  "engine": "gemini",
+  "n": "3388a2295f50605975fe095e29de448194810e4c",
+  "s": "3388a2295f50605975fe095e29de448194810e4c"
  },
  "p/u1-3amel-eh": {
   "engine": "gemini",
@@ -1374,6 +1534,11 @@
   "n": "5cfdc958b046ab80306f91001c6e2a971d58a826",
   "s": "5cfdc958b046ab80306f91001c6e2a971d58a826"
  },
+ "p/u12-haghsel-el-mawa3een": {
+  "engine": "gemini",
+  "n": "01053f9bbbb316fc720a851fe344a027e1b6edb4",
+  "s": "01053f9bbbb316fc720a851fe344a027e1b6edb4"
+ },
  "p/u12-hat-el-7alla": {
   "engine": "gemini",
   "n": "cf4c65f9aacf6e0313d45e72e6dbb36c0e65a22e",
@@ -1413,6 +1578,11 @@
   "engine": "gemini",
   "n": "a9dc8b039705f13e2701b3c91ce7621920053f0b",
   "s": "a9dc8b039705f13e2701b3c91ce7621920053f0b"
+ },
+ "p/u12-seebeeha": {
+  "engine": "gemini",
+  "n": "deaf7a2b8f211f2216c7cd9b45cad3d586e1c2be",
+  "s": "deaf7a2b8f211f2216c7cd9b45cad3d586e1c2be"
  },
  "p/u12-shwayya-kaman": {
   "engine": "gemini",
