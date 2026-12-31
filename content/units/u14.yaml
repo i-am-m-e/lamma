@@ -1,0 +1,707 @@
+# Unit 14: small talk, the weather, ordering at a coffee house, paying, and joking around, ending with coffee with Dina.
+# Same rules as u1.yaml. The chat has choices: see docs/superpowers/specs/2026-12-30-chat-choices-design.md.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 14
+title: Jokes and small talk
+titleAr: هزار ودردشة
+canDo:
+  text: Joke around, and order at a coffee house
+  phrase: u14-2ahwa-mazboot
+lessons:
+  - title: What's new?
+    phrases:
+      - id: u14-eh-eg-gedeed
+        ar: إيه الجديد؟
+        tr: eh eg-gedeed?
+        en: What's new?
+        to: any
+        replies: [u14-mafeesh-gedeed]
+      - id: u14-mafeesh-gedeed
+        ar: مافيش جديد
+        tr: mafeesh gedeed
+        en: Nothing new
+        to: any
+      - id: u14-el-7ayah-3amla-eh
+        ar: الحياة عاملة إيه؟
+        tr: el-7ayah 3amla eh?
+        en: How's life?
+        to: any
+        replies: [u14-mashi-el-7al]
+      - id: u14-mashi-el-7al
+        ar: ماشي الحال
+        tr: mashi el-7al
+        en: Not bad, getting by
+        to: any
+  - title: The weather
+    phrases:
+      - id: u14-eg-gaww-7arr
+        ar: الجو حر أوي!
+        tr: eg-gaww 7arr awi!
+        en: It's so hot!
+        to: any
+      - id: u14-eg-gaww-bard
+        ar: الجو برد
+        tr: eg-gaww bard
+        en: It's cold
+        to: any
+      - id: u14-eg-gaww-7elw
+        ar: الجو حلو النهارده
+        tr: eg-gaww 7elw en-naharda
+        en: The weather is lovely today
+        to: any
+      - id: u14-betmattar
+        ar: الدنيا بتمطر
+        tr: ed-donya betmattar
+        en: It's raining
+        to: any
+  - title: At the ahwa
+    phrases:
+      - id: u14-teshrabi-eh
+        ar: تشربي إيه؟
+        tr: teshrabi eh?
+        en: What will you drink? (to a woman)
+        to: f
+        forms: [u14-teshrab-eh, u14-teshrabo-eh]
+        replies: [u14-2ahwa-mazboot]
+      - id: u14-teshrab-eh
+        ar: تشرب إيه؟
+        tr: teshrab eh?
+        en: What will you drink? (to a man)
+        to: m
+        forms: [u14-teshrabi-eh, u14-teshrabo-eh]
+        replies: [u14-2ahwa-mazboot]
+      - id: u14-teshrabo-eh
+        ar: تشربوا إيه؟
+        tr: teshrabo eh?
+        en: What will you drink? (to a group)
+        to: pl
+        forms: [u14-teshrabi-eh, u14-teshrab-eh]
+        replies: [u14-2ahwa-mazboot]
+      - id: u14-2ahwa-mazboot
+        ar: قهوة مظبوط
+        tr: 2ahwa mazboot
+        en: Coffee, medium sweet
+        to: any
+        note: Mazboot means "just right".
+      - id: u14-2ahwa-zeyada
+        ar: قهوة زيادة
+        tr: 2ahwa zeyada
+        en: Coffee, extra sweet
+        to: any
+      - id: u14-2ahwa-sada
+        ar: قهوة سادة
+        tr: 2ahwa sada
+        en: Coffee, no sugar
+        to: any
+      - id: u14-garrabi-el-basboosa
+        ar: جربي البسبوسة!
+        tr: garrabi el-basboosa!
+        en: Try the basbousa! (to a woman)
+        to: f
+        forms: [u14-garrab-el-basboosa]
+      - id: u14-garrab-el-basboosa
+        ar: جرب البسبوسة!
+        tr: garrab el-basboosa!
+        en: Try the basbousa! (to a man)
+        to: m
+        forms: [u14-garrabi-el-basboosa]
+  - title: The bill, please
+    phrases:
+      - id: u14-el-7esab-sama7ti
+        ar: الحساب، لو سمحتي
+        tr: el-7esab, law sama7ti
+        en: The bill, please (to a woman)
+        to: f
+        forms: [u14-el-7esab-sama7t]
+      - id: u14-el-7esab-sama7t
+        ar: الحساب، لو سمحت
+        tr: el-7esab, law sama7t
+        en: The bill, please (to a man)
+        to: m
+        forms: [u14-el-7esab-sama7ti]
+      - id: u14-kash-walla-viza
+        ar: كاش ولا فيزا؟
+        tr: kash walla viza?
+        en: Cash or card?
+        to: any
+      - id: u14-ma3aki-fakka
+        ar: معاكي فكة؟
+        tr: ma3aki fakka?
+        en: Do you have change? (to a woman)
+        to: f
+        forms: [u14-ma3ak-fakka]
+        replies: [u14-ma3eesh]
+      - id: u14-ma3ak-fakka
+        ar: معاك فكة؟
+        tr: ma3ak fakka?
+        en: Do you have change? (to a man)
+        to: m
+        forms: [u14-ma3aki-fakka]
+        replies: [u14-ma3eesh]
+      - id: u14-ma3eesh
+        ar: لأ، معيش
+        tr: la2, ma3eesh
+        en: No, I don't have any on me
+        to: any
+      - id: u14-3alayya-el-marra-di
+        ar: عليا المرة دي!
+        tr: 3alaya el-marra di!
+        en: It's on me this time!
+        to: any
+  - title: Just kidding!
+    phrases:
+      - id: u14-bethazzari
+        ar: بتهزري؟
+        tr: bethazzari?
+        en: Are you joking? (to a woman)
+        to: f
+        forms: [u14-bethazzar]
+        replies: [u14-bahazzar]
+      - id: u14-bethazzar
+        ar: بتهزر؟
+        tr: bethazzar?
+        en: Are you joking? (to a man)
+        to: m
+        forms: [u14-bethazzari]
+        replies: [u14-bahazzar]
+      - id: u14-bahazzar
+        ar: بهزر!
+        tr: bahazzar!
+        en: I'm joking!
+        to: any
+      - id: u14-seme3ti-nokta
+        ar: سمعتي آخر نكتة؟
+        tr: sme3ti akher nokta?
+        en: Have you heard the latest joke? (to a woman)
+        to: f
+        forms: [u14-seme3t-nokta]
+      - id: u14-seme3t-nokta
+        ar: سمعت آخر نكتة؟
+        tr: seme3t akher nokta?
+        en: Have you heard the latest joke? (to a man)
+        to: m
+        forms: [u14-seme3ti-nokta]
+      - id: u14-baykha-awi
+        ar: بايخة أوي!
+        tr: baykha awi!
+        en: That's so lame! (a joke)
+        to: any
+  - title: You're so funny!
+    phrases:
+      - id: u14-da77akteeni
+        ar: ضحكتيني!
+        tr: da77akteeni!
+        en: You made me laugh! (to a woman)
+        to: f
+        forms: [u14-da77aktni]
+      - id: u14-da77aktni
+        ar: ضحكتني!
+        tr: da77aktni!
+        en: You made me laugh! (to a man)
+        to: m
+        forms: [u14-da77akteeni]
+      - id: u14-dammek-khafeef
+        ar: دمِك خفيف!
+        tr: dammek khafeef!
+        en: You're so funny! (to a woman)
+        to: f
+        forms: [u14-dammak-khafeef]
+        note: "Word for word: your blood is light."
+      - id: u14-dammak-khafeef
+        ar: دمَك خفيف!
+        tr: dammak khafeef!
+        en: You're so funny! (to a man)
+        to: m
+        forms: [u14-dammek-khafeef]
+        note: "Word for word: your blood is light."
+      - id: u14-mesh-ma32ool
+        ar: مش معقول!
+        tr: mesh ma32ool!
+        en: No way!
+        to: any
+      - id: u14-kammeli
+        ar: كملي!
+        tr: kammeli!
+        en: Go on! (to a woman)
+        to: f
+        forms: [u14-kammel]
+      - id: u14-kammel
+        ar: كمل!
+        tr: kammel!
+        en: Go on! (to a man)
+        to: m
+        forms: [u14-kammeli]
+glossary:
+  - ar: إيه
+    tr: eh
+    en: what
+  - ar: الجديد
+    tr: eg-gedeed
+    en: what's new
+  - ar: مافيش
+    tr: mafeesh
+    en: there isn't any
+  - ar: جديد
+    tr: gedeed
+    en: new
+  - ar: الحياة
+    tr: el-7ayah
+    en: life
+  - ar: عاملة
+    tr: 3amla
+    en: doing (a feminine thing)
+  - ar: ماشي
+    tr: mashi
+    en: going along, OK
+  - ar: الحال
+    tr: el-7al
+    en: the state of things
+  - ar: الجو
+    tr: eg-gaww
+    en: the weather
+  - ar: حر
+    tr: 7arr
+    en: heat, hot
+  - ar: أوي
+    tr: awi
+    en: very, so much
+  - ar: برد
+    tr: bard
+    en: cold
+  - ar: حلو
+    tr: 7elw
+    en: lovely
+  - ar: النهارده
+    tr: en-naharda
+    en: today
+  - ar: الدنيا
+    tr: ed-donya
+    en: "the weather, things around us (also: the world)"
+  - ar: بتمطر
+    tr: betmattar
+    en: it's raining
+  - ar: تشربي
+    tr: teshrabi
+    en: you drink (to a woman)
+  - ar: تشرب
+    tr: teshrab
+    en: you drink (to a man)
+  - ar: تشربوا
+    tr: teshrabo
+    en: you drink (to a group)
+  - ar: قهوة
+    tr: 2ahwa
+    en: coffee
+  - ar: مظبوط
+    tr: mazboot
+    en: just right, medium sweet
+  - ar: زيادة
+    tr: zeyada
+    en: extra (extra sweet)
+  - ar: سادة
+    tr: sada
+    en: plain (no sugar)
+  - ar: جربي
+    tr: garrabi
+    en: try (to a woman)
+  - ar: البسبوسة
+    tr: el-basboosa
+    en: the basbousa (semolina cake)
+  - ar: جرب
+    tr: garrab
+    en: try (to a man)
+  - ar: الحساب
+    tr: el-7esab
+    en: the bill
+  - ar: لو
+    tr: law
+    en: if
+  - ar: سمحتي
+    tr: sama7ti
+    en: "you allow (law sama7ti: please, to a woman)"
+  - ar: سمحت
+    tr: sama7t
+    en: "you allow (law sama7t: please, to a man)"
+  - ar: كاش
+    tr: kash
+    en: cash
+  - ar: ولا
+    tr: walla
+    en: or
+  - ar: فيزا
+    tr: viza
+    en: a bank card
+  - ar: معاكي
+    tr: ma3aki
+    en: with you, on you (a woman)
+  - ar: فكة
+    tr: fakka
+    en: small change
+  - ar: معاك
+    tr: ma3ak
+    en: with you, on you (a man)
+  - ar: لأ
+    tr: la2
+    en: "no"
+  - ar: معيش
+    tr: ma3eesh
+    en: I don't have on me
+  - ar: عليا
+    tr: 3alaya
+    en: on me
+  - ar: المرة
+    tr: el-marra
+    en: the time
+  - ar: دي
+    tr: di
+    en: this (a feminine thing)
+  - ar: بتهزري
+    tr: bethazzari
+    en: you're joking (to a woman)
+  - ar: بتهزر
+    tr: bethazzar
+    en: you're joking (to a man)
+  - ar: بهزر
+    tr: bahazzar
+    en: I'm joking
+  - ar: سمعتي
+    tr: sme3ti
+    en: you heard (to a woman)
+  - ar: آخر
+    tr: akher
+    en: the latest, the last
+  - ar: نكتة
+    tr: nokta
+    en: a joke
+  - ar: سمعت
+    tr: seme3t
+    en: you heard (to a man)
+  - ar: بايخة
+    tr: baykha
+    en: lame, not funny (a feminine thing)
+  - ar: ضحكتيني
+    tr: da77akteeni
+    en: you made me laugh (to a woman)
+  - ar: ضحكتني
+    tr: da77aktni
+    en: you made me laugh (to a man)
+  - ar: دمك
+    tr: dammek / dammak
+    en: your blood (a woman / a man)
+  - ar: خفيف
+    tr: khafeef
+    en: light
+  - ar: مش
+    tr: mesh
+    en: not
+  - ar: معقول
+    tr: ma32ool
+    en: reasonable, possible
+  - ar: كملي
+    tr: kammeli
+    en: go on (to a woman)
+  - ar: كمل
+    tr: kammel
+    en: go on (to a man)
+  - ar: مساء
+    tr: masa2
+    en: "(masa2 el-kheir: good evening)"
+  - ar: الخير
+    tr: el-kheir
+    en: "(masa2 el-kheir: good evening)"
+  - ar: وأنا
+    tr: w ana
+    en: and I, me too
+  - ar: زيها
+    tr: zayyaha
+    en: like her, the same as her
+  - ar: سكر
+    tr: sokkar
+    en: sugar
+  - ar: على
+    tr: 3ala
+    en: "on"
+  - ar: حاضر
+    tr: 7ader
+    en: of course, will do
+  - ar: تجربوا
+    tr: tegarrabo
+    en: you try (to a group)
+  - ar: لسه
+    tr: lessa
+    en: still
+  - ar: سخنة
+    tr: sokhna
+    en: hot (a feminine thing)
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: ريت
+    tr: reit
+    en: "(ya reit: if only, yes please)"
+  - ar: وبسبوسة
+    tr: w basboosa
+    en: and basbousa (semolina cake)
+  - ar: كمان
+    tr: kaman
+    en: too, more
+  - ar: شكرا
+    tr: shokran
+    en: thank you
+  - ar: القهوة
+    tr: el-2ahwa
+    en: the coffee
+  - ar: بس
+    tr: bas
+    en: only; but
+  - ar: عينيا
+    tr: 3eneyya
+    en: my eyes (with pleasure!)
+  - ar: براحتك
+    tr: bra7tek
+    en: as you like (to a woman)
+  - ar: مرة
+    tr: marra
+    en: once
+  - ar: واحد
+    tr: wa7ed
+    en: a guy; one
+  - ar: طلب
+    tr: talab
+    en: he ordered
+  - ar: وقال
+    tr: w 2al
+    en: and he said
+  - ar: فين
+    tr: fein
+    en: where
+  - ar: السكر
+    tr: es-sokkar
+    en: the sugar
+  - ar: دينا
+    tr: Dina
+    en: Dina
+  - ar: استني
+    tr: estanni
+    en: wait (to a woman)
+  - ar: عندي
+    tr: 3andi
+    en: I have
+  - ar: أحسن
+    tr: a7san
+    en: better
+  - ar: تسعين
+    tr: tes3een
+    en: ninety
+  - ar: جنيه
+    tr: geneih
+    en: pound (money)
+  - ar: اتفضل
+    tr: etfaddal
+    en: here you are (to a man)
+  - ar: خلي
+    tr: khalli
+    en: keep
+  - ar: الباقي
+    tr: el-ba2i
+    en: the change, the rest
+  - ar: عشانك
+    tr: 3ashanak
+    en: for you (to a man)
+  - ar: ربنا
+    tr: rabbena
+    en: God
+  - ar: يخليكي
+    tr: ykhalleeki
+    en: keep you (to a woman)
+  - ar: يهمك
+    tr: yhemmek
+    en: "(wala yhemmek: never mind, to a woman)"
+  - ar: الجاية
+    tr: eg-gaya
+    en: the next (a feminine thing)
+dialogue:
+  id: u14-dlg
+  title: Coffee with Dina
+  scene: "You and Dina have found a table at a busy ahwa, and the waiter comes over."
+  lines:
+    - id: l01
+      speaker: waiter
+      ar: مساء الخير! تشربوا إيه؟
+      tr: masa2 el-kheir! teshrabo eh?
+      en: Good evening! What will you have?
+    - id: l02
+      speaker: me
+      ar: قهوة مظبوط، لو سمحت.
+      tr: 2ahwa mazboot, law sama7t.
+      en: A coffee, medium sweet, please.
+      or: [l03]
+      wrong:
+        - ar: قهوة مظبوط، لو سمحتي.
+          tr: 2ahwa mazboot, law sama7ti.
+    - id: l03
+      speaker: me
+      ar: قهوة زيادة، لو سمحت.
+      tr: 2ahwa zeyada, law sama7t.
+      en: A coffee, extra sweet, please.
+    - id: l04
+      speaker: dina
+      after: l02
+      ar: وأنا زيها، مظبوط.
+      tr: w ana zayyaha, mazboot.
+      en: The same for me, medium sweet.
+    - id: l05
+      speaker: dina
+      after: l03
+      ar: زيادة؟ سكر على سكر! وأنا مظبوط.
+      tr: zeyada? sokkar 3ala sokkar! w ana mazboot.
+      en: Extra sweet? Sugar on top of sugar! Medium for me.
+    - id: l06
+      speaker: waiter
+      ar: حاضر! تجربوا البسبوسة؟ لسه سخنة!
+      tr: 7ader! tegarrabo el-basboosa? lessa sokhna!
+      en: Right away! Will you try the basbousa? It's still hot!
+    - id: l07
+      speaker: me
+      ar: يا ريت! وبسبوسة كمان.
+      tr: ya reit! w basboosa kaman.
+      en: Yes, please! Basbousa too.
+      or: [l08]
+      wrong:
+        - ar: لأ، معيش. معاك فكة؟
+          tr: la2, ma3eesh. ma3ak fakka?
+    - id: l08
+      speaker: me
+      ar: لأ شكرا، القهوة بس.
+      tr: la2 shokran, el-2ahwa bas.
+      en: No, thank you, just the coffee.
+    - id: l09
+      speaker: waiter
+      after: l07
+      ar: عينيا!
+      tr: 3eneyya!
+      en: With pleasure!
+    - id: l10
+      speaker: waiter
+      after: l08
+      ar: براحتِك!
+      tr: bra7tek!
+      en: As you like!
+    - id: l11
+      speaker: dina
+      ar: "مرة واحد طلب قهوة سادة، وقال: فين السكر؟"
+      tr: "marra wa7ed talab 2ahwa sada, w 2al: fein es-sokkar?"
+      en: "Once a guy ordered a coffee with no sugar, and said: where's the sugar?"
+    - id: l12
+      speaker: me
+      ar: ضحكتيني! دمِك خفيف!
+      tr: da77akteeni! dammek khafeef!
+      en: You made me laugh! You're so funny!
+      or: [l13]
+      wrong:
+        - ar: ضحكتني! دمَك خفيف!
+          tr: da77aktni! dammak khafeef!
+    - id: l13
+      speaker: me
+      ar: بايخة أوي يا دينا!
+      tr: baykha awi ya Dina!
+      en: That's so lame, Dina!
+    - id: l14
+      speaker: dina
+      after: l12
+      ar: استني، عندي كمان!
+      tr: estanni, 3andi kaman!
+      en: Wait, I've got more!
+    - id: l15
+      speaker: dina
+      after: l13
+      ar: بهزر! استني، عندي أحسن!
+      tr: bahazzar! estanni, 3andi a7san!
+      en: I'm joking! Wait, I've got a better one!
+    - id: l16
+      speaker: me
+      ar: الحساب، لو سمحت!
+      tr: el-7esab, law sama7t!
+      en: The bill, please!
+      wrong:
+        - ar: الحساب، لو سمحتي!
+          tr: el-7esab, law sama7ti!
+        - ar: قهوة سادة، لو سمحت!
+          tr: 2ahwa sada, law sama7t!
+    - id: l17
+      speaker: waiter
+      ar: تسعين جنيه. كاش ولا فيزا؟
+      tr: tes3een geneih. kash walla viza?
+      en: Ninety pounds. Cash or card?
+    - id: l18
+      speaker: me
+      ar: كاش. اتفضل.
+      tr: kash. etfaddal.
+      en: Cash. Here you are.
+      wrong:
+        - ar: كاش. اتفضلي.
+          tr: kash. etfaddali.
+        - ar: كاش؟ مافيش جديد.
+          tr: kash? mafeesh gedeed.
+    - id: l19
+      speaker: waiter
+      ar: مافيش فكة! معاكي فكة؟
+      tr: mafeesh fakka! ma3aki fakka?
+      en: I've got no change! Do you have any?
+    - id: l20
+      speaker: me
+      ar: خلي الباقي عشانَك.
+      tr: khalli el-ba2i 3ashanak.
+      en: Keep the change.
+      or: [l21]
+      wrong:
+        - ar: خلي الباقي عشانِك.
+          tr: khalli el-ba2i 3ashanek.
+    - id: l21
+      speaker: me
+      ar: لأ، معيش.
+      tr: la2, ma3eesh.
+      en: No, I don't have any.
+    - id: l22
+      speaker: waiter
+      after: l20
+      ar: ربنا يخليكي!
+      tr: rabbena ykhalleeki!
+      en: God keep you!
+    - id: l23
+      speaker: waiter
+      after: l21
+      ar: ولا يهمِك، المرة الجاية!
+      tr: wala yhemmek, el-marra eg-gaya!
+      en: Never mind, next time!
+    - id: l24
+      speaker: dina
+      ar: شكرا! المرة الجاية عليا!
+      tr: shokran! el-marra eg-gaya 3alaya!
+      en: Thanks! Next time's on me!
+  tip: "The sugar is boiled in with the coffee, so you say how sweet when you order: sada (none), mazboot (medium) or zeyada (extra)."
+  questions:
+    - q: What does the waiter say is still hot?
+      options:
+        - The coffee
+        - The tea
+        - The basbousa
+      answer: 2
+    - q: What does the man in Dina's joke order?
+      options:
+        - Coffee with no sugar
+        - Coffee with extra sugar
+        - Tea with mint
+      answer: 0
+    - q: How much is the bill?
+      options:
+        - Nine pounds
+        - Ninety pounds
+        - Twenty pounds
+      answer: 1
+    - q: What doesn't the waiter have?
+      options:
+        - Any sugar
+        - Any change
+        - Any coffee
+      answer: 1

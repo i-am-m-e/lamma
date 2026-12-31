@@ -1,0 +1,676 @@
+# Unit 19: what hurts, colds, the pharmacy, the doctor and looking after someone, ending with a cold day at home, Dina and Tata.
+# Same rules as u1.yaml. The chat has choices: see docs/superpowers/specs/2026-12-30-chat-choices-design.md.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 19
+title: Feeling unwell
+titleAr: سلامتك!
+canDo:
+  text: Say what's wrong, and look after someone who's ill
+  phrase: u19-rasi-betewga3ni
+lessons:
+  - title: What hurts?
+    phrases:
+      - id: u19-7assa-be-eh
+        ar: حاسة بإيه؟
+        tr: 7assa be-eh?
+        en: What are you feeling? (to a woman)
+        to: f
+        forms: [u19-7ases-be-eh]
+        replies: [u19-rasi-betewga3ni, u19-demaghi-betewga3ni, u19-batni-betewga3ni, u19-dahri-beyewga3ni]
+      - id: u19-7ases-be-eh
+        ar: حاسس بإيه؟
+        tr: 7ases be-eh?
+        en: What are you feeling? (to a man)
+        to: m
+        forms: [u19-7assa-be-eh]
+        replies: [u19-rasi-betewga3ni, u19-demaghi-betewga3ni, u19-batni-betewga3ni, u19-dahri-beyewga3ni]
+      - id: u19-rasi-betewga3ni
+        ar: راسي بتوجعني
+        tr: rasi betewga3ni
+        en: My head hurts (with rasi)
+        to: any
+      - id: u19-demaghi-betewga3ni
+        ar: دماغي بتوجعني
+        tr: demaghi betewga3ni
+        en: My head hurts (with demaghi)
+        to: any
+        note: Rasi and demaghi both mean my head. You'll hear both, so use whichever comes to you first.
+      - id: u19-batni-betewga3ni
+        ar: بطني بتوجعني
+        tr: batni betewga3ni
+        en: My stomach hurts
+        to: any
+        note: Often heard about an hour after a lunch at Tata's.
+      - id: u19-dahri-beyewga3ni
+        ar: ضهري بيوجعني
+        tr: dahri beyewga3ni
+        en: My back hurts
+        to: any
+  - title: A bad cold
+    phrases:
+      - id: u19-3andi-bard
+        ar: عندي برد
+        tr: 3andi bard
+        en: I have a cold
+        to: any
+        note: Bard is the cold outside, and the one in your nose.
+      - id: u19-3andi-sokhoneyya
+        ar: عندي سخونية
+        tr: 3andi sokhoneyya
+        en: I have a fever
+        to: any
+      - id: u19-3andi-ko77a
+        ar: عندي كحة
+        tr: 3andi ko77a
+        en: I have a cough
+        to: any
+      - id: u19-zoori-wage3ni
+        ar: زوري واجعني
+        tr: zoori wage3ni
+        en: My throat is sore
+        to: any
+      - id: u19-ma-nemtesh-kwayyes
+        ar: ما نمتش كويس
+        tr: ma nemtesh kwayyes
+        en: I didn't sleep well
+        to: any
+  - title: At the pharmacy
+    phrases:
+      - id: u19-3ayza-dawa-lel-ko77a
+        ar: عايزة دوا للكحة
+        tr: 3ayza dawa lel-ko77a
+        en: I want something for a cough (a woman says this)
+        to: self
+      - id: u19-akhdo-kam-marra
+        ar: آخده كام مرة؟
+        tr: akhdo kam marra?
+        en: How many times do I take it?
+        to: any
+        replies: [u19-marretein-fel-yom]
+      - id: u19-marretein-fel-yom
+        ar: مرتين في اليوم
+        tr: marretein fel-yom
+        en: Twice a day
+        to: any
+      - id: u19-ba3d-el-akl
+        ar: بعد الأكل
+        tr: ba3d el-akl
+        en: After food
+        to: any
+      - id: u19-3andi-7asaseyya
+        ar: عندي حساسية من البنسلين
+        tr: 3andi 7asaseyya men el-bensileen
+        en: I'm allergic to penicillin
+        to: any
+        note: "Swap in your own: el-laban (milk), es-soudani (peanuts), el-beid (eggs)."
+  - title: Seeing the doctor
+    phrases:
+      - id: u19-me7taga-doktor
+        ar: محتاجة دكتور
+        tr: me7taga doktor
+        en: I need a doctor (a woman says this)
+        to: self
+      - id: u19-men-emta
+        ar: من إمتى؟
+        tr: men emta?
+        en: Since when?
+        to: any
+        replies: [u19-men-embare7]
+      - id: u19-men-embare7
+        ar: من امبارح
+        tr: men embare7
+        en: Since yesterday
+        to: any
+      - id: u19-ma-te2la2eesh
+        ar: ما تقلقيش
+        tr: ma te2la2eesh
+        en: Don't worry (to a woman)
+        to: f
+        forms: [u19-ma-te2la2sh]
+      - id: u19-ma-te2la2sh
+        ar: ما تقلقش
+        tr: ma te2la2sh
+        en: Don't worry (to a man)
+        to: m
+        forms: [u19-ma-te2la2eesh]
+      - id: u19-lazem-terta7i
+        ar: لازم ترتاحي
+        tr: lazem terta7i
+        en: You have to rest (to a woman)
+        to: f
+        forms: [u19-lazem-terta7]
+      - id: u19-lazem-terta7
+        ar: لازم ترتاح
+        tr: lazem terta7
+        en: You have to rest (to a man)
+        to: m
+        forms: [u19-lazem-terta7i]
+  - title: Looking after someone
+    phrases:
+      - id: u19-ba2eiti-a7san
+        ar: بقيتي أحسن؟
+        tr: ba2eiti a7san?
+        en: Are you feeling better? (to a woman)
+        to: f
+        forms: [u19-ba2eit-a7san]
+        replies: [u19-a7san-shwayya]
+      - id: u19-ba2eit-a7san
+        ar: بقيت أحسن؟
+        tr: ba2eit a7san?
+        en: Are you feeling better? (to a man)
+        to: m
+        forms: [u19-ba2eiti-a7san]
+        replies: [u19-a7san-shwayya]
+      - id: u19-a7san-shwayya
+        ar: أحسن شوية
+        tr: a7san shwayya
+        en: A bit better
+        to: any
+      - id: u19-eshrabi-7aga-sokhna
+        ar: اشربي حاجة سخنة
+        tr: eshrabi 7aga sokhna
+        en: Drink something hot (to a woman)
+        to: f
+        forms: [u19-eshrab-7aga-sokhna]
+        note: The first cure for everything, before any doctor.
+      - id: u19-eshrab-7aga-sokhna
+        ar: اشرب حاجة سخنة
+        tr: eshrab 7aga sokhna
+        en: Drink something hot (to a man)
+        to: m
+        forms: [u19-eshrabi-7aga-sokhna]
+        note: The first cure for everything, before any doctor.
+      - id: u19-a3mellek-shorba
+        ar: أعملِّك شوربة؟
+        tr: a3mellek shorba?
+        en: Shall I make you some soup? (to a woman)
+        to: f
+        forms: [u19-a3mellak-shorba]
+      - id: u19-a3mellak-shorba
+        ar: أعملَّك شوربة؟
+        tr: a3mellak shorba?
+        en: Shall I make you some soup? (to a man)
+        to: m
+        forms: [u19-a3mellek-shorba]
+  - title: Kind words
+    phrases:
+      - id: u19-rabbena-yeshfeeki
+        ar: ربنا يشفيكي
+        tr: rabbena yeshfeeki
+        en: God heal you (to a woman)
+        to: f
+        forms: [u19-rabbena-yeshfeek]
+        note: "Said with a grin to a friend who isn't ill, it can also mean: you're crazy, God help you! Save that one for people you know well."
+      - id: u19-rabbena-yeshfeek
+        ar: ربنا يشفيك
+        tr: rabbena yeshfeek
+        en: God heal you (to a man)
+        to: m
+        forms: [u19-rabbena-yeshfeeki]
+        note: "Said with a grin to a friend who isn't ill, it can also mean: you're crazy, God help you! Save that one for people you know well."
+      - id: u19-me7taga-7aga
+        ar: محتاجة حاجة؟
+        tr: me7taga 7aga?
+        en: Do you need anything? (to a woman)
+        to: f
+        forms: [u19-me7tag-7aga]
+      - id: u19-me7tag-7aga
+        ar: محتاج حاجة؟
+        tr: me7tag 7aga?
+        en: Do you need anything? (to a man)
+        to: m
+        forms: [u19-me7taga-7aga]
+      - id: u19-7amdella-3ala-es-salama
+        ar: حمد الله على السلامة!
+        tr: 7amdella 3ala es-salama!
+        en: Glad you're back safe and well!
+        to: any
+        note: For anyone back from an illness, a trip or the hospital. The answer is allah yesallemek.
+      - id: u19-3addet-3ala-kheir
+        ar: عدّت على خير
+        tr: 3addet 3ala kheir
+        en: It all turned out fine
+        to: any
+        note: Usually said with a hand on the heart and a long breath out.
+glossary:
+  - ar: حاسة
+    tr: 7assa
+    en: feeling (a woman)
+  - ar: بإيه
+    tr: be-eh
+    en: what (with what)
+  - ar: حاسس
+    tr: 7ases
+    en: feeling (a man)
+  - ar: راسي
+    tr: rasi
+    en: my head
+  - ar: بتوجعني
+    tr: betewga3ni
+    en: it hurts me (a feminine thing)
+  - ar: دماغي
+    tr: demaghi
+    en: my head
+  - ar: بطني
+    tr: batni
+    en: my stomach
+  - ar: ضهري
+    tr: dahri
+    en: my back
+  - ar: بيوجعني
+    tr: beyewga3ni
+    en: it hurts me
+  - ar: عندي
+    tr: 3andi
+    en: I have
+  - ar: برد
+    tr: bard
+    en: a cold
+  - ar: سخونية
+    tr: sokhoneyya
+    en: a fever
+  - ar: كحة
+    tr: ko77a
+    en: a cough
+  - ar: زوري
+    tr: zoori
+    en: my throat
+  - ar: واجعني
+    tr: wage3ni
+    en: hurting me
+  - ar: ما
+    tr: ma
+    en: not
+  - ar: نمتش
+    tr: nemtesh
+    en: "(ma nemtesh: I didn't sleep)"
+  - ar: كويس
+    tr: kwayyes
+    en: well, good
+  - ar: عايزة
+    tr: 3ayza
+    en: want (a woman)
+  - ar: دوا
+    tr: dawa
+    en: medicine
+  - ar: للكحة
+    tr: lel-ko77a
+    en: for a cough
+  - ar: آخده
+    tr: akhdo
+    en: I take it
+  - ar: كام
+    tr: kam
+    en: how many
+  - ar: مرة
+    tr: marra
+    en: a time, once
+  - ar: مرتين
+    tr: marretein
+    en: twice
+  - ar: في
+    tr: fi
+    en: in
+  - ar: اليوم
+    tr: el-yom
+    en: the day
+  - ar: بعد
+    tr: ba3d
+    en: after
+  - ar: الأكل
+    tr: el-akl
+    en: food
+  - ar: حساسية
+    tr: 7asaseyya
+    en: an allergy
+  - ar: من
+    tr: men
+    en: from
+  - ar: البنسلين
+    tr: el-bensileen
+    en: penicillin
+  - ar: محتاجة
+    tr: me7taga
+    en: needing (a woman)
+  - ar: دكتور
+    tr: doktor
+    en: a doctor
+  - ar: إمتى
+    tr: emta
+    en: when
+  - ar: امبارح
+    tr: embare7
+    en: yesterday
+  - ar: تقلقيش
+    tr: te2la2eesh
+    en: "(ma te2la2eesh: don't worry, to a woman)"
+  - ar: تقلقش
+    tr: te2la2sh
+    en: "(ma te2la2sh: don't worry, to a man)"
+  - ar: لازم
+    tr: lazem
+    en: must, have to
+  - ar: ترتاحي
+    tr: terta7i
+    en: you rest (to a woman)
+  - ar: ترتاح
+    tr: terta7
+    en: you rest (to a man)
+  - ar: بقيتي
+    tr: ba2eiti
+    en: you became (to a woman)
+  - ar: أحسن
+    tr: a7san
+    en: better
+  - ar: بقيت
+    tr: ba2eit
+    en: you became (to a man); I became
+  - ar: شوية
+    tr: shwayya
+    en: a little
+  - ar: اشربي
+    tr: eshrabi
+    en: drink (to a woman)
+  - ar: حاجة
+    tr: 7aga
+    en: thing, anything
+  - ar: سخنة
+    tr: sokhna
+    en: hot (a feminine thing)
+  - ar: اشرب
+    tr: eshrab
+    en: drink (to a man)
+  - ar: أعملك
+    tr: a3mellek / a3mellak
+    en: I make you (a woman / a man)
+  - ar: شوربة
+    tr: shorba
+    en: soup
+  - ar: ربنا
+    tr: rabbena
+    en: God
+  - ar: يشفيكي
+    tr: yeshfeeki
+    en: heal you (a woman)
+  - ar: يشفيك
+    tr: yeshfeek
+    en: heal you (a man)
+  - ar: محتاج
+    tr: me7tag
+    en: needing (a man)
+  - ar: حمد
+    tr: 7amd
+    en: "(7amdella: thank God)"
+  - ar: الله
+    tr: allah
+    en: God
+  - ar: على
+    tr: 3ala
+    en: "on"
+  - ar: السلامة
+    tr: es-salama
+    en: safety
+  - ar: عدت
+    tr: 3addet
+    en: it passed
+  - ar: خير
+    tr: kheir
+    en: good, goodness
+  - ar: مالك
+    tr: malek / malak
+    en: what's wrong with you (a woman / a man)
+  - ar: صوتك
+    tr: sotek
+    en: your voice (a woman)
+  - ar: تعبان
+    tr: ta3ban
+    en: tired, unwell
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: خبر
+    tr: khabar
+    en: "news (ya khabar: oh no!)"
+  - ar: سلامتك
+    tr: salamtek / salamtak
+    en: get well soon! (to a woman / to a man)
+  - ar: وعندك
+    tr: w 3andek
+    en: and you have (a woman)
+  - ar: أيوه
+    tr: aywa
+    en: "yes"
+  - ar: لأ
+    tr: la2
+    en: "no"
+  - ar: بس
+    tr: bas
+    en: only
+  - ar: طب
+    tr: tab
+    en: well then
+  - ar: تاتا
+    tr: Tata
+    en: Tata
+  - ar: التليفون
+    tr: et-telefon
+    en: the phone
+  - ar: حبيبتي
+    tr: 7abibti
+    en: my dear (to a woman)
+  - ar: ريت
+    tr: reit
+    en: "(ya reit: if only, yes please)"
+  - ar: تسلم
+    tr: teslam
+    en: be blessed
+  - ar: إيدك
+    tr: edek
+    en: your hands (a woman)
+  - ar: واشربي
+    tr: w eshrabi
+    en: and drink (to a woman)
+  - ar: حاضر
+    tr: 7ader
+    en: of course, right away
+  - ar: شاطرة
+    tr: shatra
+    en: clever girl
+  - ar: أقلق
+    tr: a2la2
+    en: I worry
+  - ar: إنتي
+    tr: enti
+    en: you (a woman)
+  - ar: تانية
+    tr: tanya
+    en: another, else
+  - ar: شكرا
+    tr: shokran
+    en: thank you
+  - ar: الحمد
+    tr: el-7amd
+    en: praise, thanks
+  - ar: لله
+    tr: lellah
+    en: to God
+  - ar: الشوربة
+    tr: esh-shorba
+    en: the soup
+  - ar: جاية
+    tr: gaya
+    en: coming (a feminine thing)
+dialogue:
+  id: u19-dlg
+  title: A cold, Dina and Tata
+  scene: "You're at home with a bad cold, and Dina has come to see how you are."
+  lines:
+    - id: l01
+      speaker: dina
+      ar: مالِك؟ صوتِك تعبان!
+      tr: malek? sotek ta3ban!
+      en: What's wrong? You sound ill!
+    - id: l02
+      speaker: me
+      ar: عندي برد.
+      tr: 3andi bard.
+      en: I have a cold.
+      or: [l03]
+      wrong:
+        - ar: عندي اجتماع.
+          tr: 3andi egtema3.
+    - id: l03
+      speaker: me
+      ar: راسي بتوجعني.
+      tr: rasi betewga3ni.
+      en: My head hurts.
+    - id: l04
+      speaker: dina
+      after: l02
+      ar: يا خبر! من إمتى؟
+      tr: ya khabar! men emta?
+      en: Oh no! Since when?
+    - id: l05
+      speaker: dina
+      after: l03
+      ar: سلامتِك! من إمتى؟
+      tr: salamtek! men emta?
+      en: Get well soon! Since when?
+    - id: l06
+      speaker: me
+      ar: من امبارح.
+      tr: men embare7.
+      en: Since yesterday.
+      wrong:
+        - ar: بعد بكرة.
+          tr: ba3d bokra.
+        - ar: مرتين في اليوم.
+          tr: marretein fel-yom.
+    - id: l07
+      speaker: dina
+      ar: وعندِك سخونية؟
+      tr: w 3andek sokhoneyya?
+      en: And do you have a fever?
+    - id: l08
+      speaker: me
+      ar: أيوه، شوية.
+      tr: aywa, shwayya.
+      en: Yes, a little.
+      or: [l09]
+      wrong:
+        - ar: أيوه، يوم الجمعة.
+          tr: aywa, yom el-gom3a.
+    - id: l09
+      speaker: me
+      ar: لأ، كحة بس.
+      tr: la2, ko77a bas.
+      en: No, just a cough.
+    - id: l10
+      speaker: dina
+      after: l08
+      ar: طب لازم ترتاحي!
+      tr: tab lazem terta7i!
+      en: Then you have to rest!
+    - id: l11
+      speaker: dina
+      after: l09
+      ar: عندي دوا للكحة!
+      tr: 3andi dawa lel-ko77a!
+      en: I have something for a cough!
+    - id: l12
+      speaker: dina
+      ar: تاتا على التليفون!
+      tr: Tata 3ala et-telefon!
+      en: Tata's on the phone!
+    - id: l13
+      speaker: tata
+      ar: يا حبيبتي! أعملِّك شوربة؟
+      tr: ya 7abibti! a3mellek shorba?
+      en: My dear! Shall I make you some soup?
+    - id: l14
+      speaker: me
+      ar: يا ريت، تسلم إيدِك!
+      tr: ya reit, teslam edek!
+      en: Yes please, bless your hands!
+      wrong:
+        - ar: يا ريت، تسلم إيدَك!
+          tr: ya reit, teslam edak!
+        - ar: ضهري في المطبخ!
+          tr: dahri fel-matbakh!
+    - id: l15
+      speaker: tata
+      ar: ربنا يشفيكي! واشربي حاجة سخنة.
+      tr: rabbena yeshfeeki! w eshrabi 7aga sokhna.
+      en: God heal you! And drink something hot.
+    - id: l16
+      speaker: me
+      ar: حاضر يا تاتا!
+      tr: 7ader ya Tata!
+      en: I will, Tata!
+      or: [l17]
+      wrong:
+        - ar: ما تقلقش يا تاتا!
+          tr: ma te2la2sh ya Tata!
+    - id: l17
+      speaker: me
+      ar: ما تقلقيش يا تاتا!
+      tr: ma te2la2eesh ya Tata!
+      en: Don't worry, Tata!
+    - id: l18
+      speaker: tata
+      after: l16
+      ar: شاطرة يا حبيبتي!
+      tr: shatra ya 7abibti!
+      en: Good girl, my dear!
+    - id: l19
+      speaker: tata
+      after: l17
+      ar: لازم أقلق، إنتي حبيبتي!
+      tr: lazem a2la2, enti 7abibti!
+      en: I have to worry, you're my dear!
+    - id: l20
+      speaker: dina
+      ar: محتاجة حاجة تانية؟
+      tr: me7taga 7aga tanya?
+      en: Do you need anything else?
+    - id: l21
+      speaker: me
+      ar: لأ شكراً، بقيت أحسن شوية!
+      tr: la2 shokran, ba2eit a7san shwayya!
+      en: No thanks, I'm feeling a bit better!
+      wrong:
+        - ar: لأ شكراً، بقيتي أحسن شوية!
+          tr: la2 shokran, ba2eiti a7san shwayya!
+        - ar: آخده كام مرة؟
+          tr: akhdo kam marra?
+    - id: l22
+      speaker: dina
+      ar: الحمد لله! الشوربة جاية!
+      tr: el-7amdulillah! esh-shorba gaya!
+      en: Thank God! The soup is on its way!
+  tip: "A bit of trivia: in Egypt, the number for an ambulance is as easy as 1, 2, 3. It really is 123. For a cold or a cough, the first stop is often the pharmacist."
+  questions:
+    - q: Since when have you been ill?
+      options:
+        - Since Friday
+        - Since this morning
+        - Since yesterday
+      answer: 2
+    - q: Who is on the phone?
+      options:
+        - Khalto Samia
+        - Tata
+        - Mai
+      answer: 1
+    - q: What does Tata want to make?
+      options:
+        - Soup
+        - Tea
+        - Rice
+      answer: 0
+    - q: What does Tata tell you to drink?
+      options:
+        - Cold water
+        - Something hot
+        - Coffee
+      answer: 1

@@ -110,7 +110,7 @@ export function checkBuild(q: Extract<Q, { kind: 'build' }>, picked: string[]): 
 }
 
 export function whoToTargets(c: Content): WhoToTarget[] {
-  const people = CHARACTER_IDS.filter((id) => id !== 'me' && c.cast[id]).map((id) => ({
+  const people = CHARACTER_IDS.filter((id) => id !== 'me' && c.cast[id] && !c.cast[id].stranger).map((id) => ({
     label: c.cast[id].name,
     audience: c.cast[id].gender,
   }));

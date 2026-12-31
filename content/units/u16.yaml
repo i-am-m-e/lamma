@@ -1,0 +1,580 @@
+# Unit 16: colours, clothes, which one you prefer and why, ending with a shopping trip with Salma.
+# Same rules as u1.yaml. The chat has choices: see docs/superpowers/specs/2026-12-30-chat-choices-design.md.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 16
+title: Colours and clothes
+titleAr: ألوان وهدوم
+canDo:
+  text: Pick a colour and say what you think
+  phrase: u16-bafaddal-el-azra2
+lessons:
+  - title: Colours
+    phrases:
+      - id: u16-a7mar
+        ar: أحمر
+        tr: a7mar
+        en: Red
+        to: any
+      - id: u16-azra2
+        ar: أزرق
+        tr: azra2
+        en: Blue
+        to: any
+      - id: u16-akhdar
+        ar: أخضر
+        tr: akhdar
+        en: Green
+        to: any
+      - id: u16-abyad
+        ar: أبيض
+        tr: abyad
+        en: White
+        to: any
+      - id: u16-eswed
+        ar: أسود
+        tr: eswed
+        en: Black
+        to: any
+  - title: What colour is it?
+    phrases:
+      - id: u16-lono-eh
+        ar: لونه إيه؟
+        tr: lono eh?
+        en: What colour is it?
+        to: any
+        replies: [u16-fostan-a7mar, u16-2amees-azra2]
+      - id: u16-fostan-a7mar
+        ar: فستان أحمر
+        tr: fostan a7mar
+        en: A red dress
+        to: any
+      - id: u16-shanta-7amra
+        ar: شنطة حمرا
+        tr: shanta 7amra
+        en: A red bag
+        to: any
+        note: A bag is a "she" in Arabic, so a7mar turns into 7amra.
+      - id: u16-2amees-azra2
+        ar: قميص أزرق
+        tr: 2amees azra2
+        en: A blue shirt
+        to: any
+      - id: u16-gazma-soda
+        ar: جزمة سودا
+        tr: gazma soda
+        en: Black shoes
+        to: any
+        note: "A pair of shoes is a \"she\" too: eswed turns into soda."
+  - title: Which one?
+    phrases:
+      - id: u16-anhi-a7la
+        ar: أنهي أحلى؟
+        tr: anhi a7la?
+        en: Which one is nicer?
+        to: any
+        replies: [u16-da-a7la]
+      - id: u16-betfaddali-anhi
+        ar: بتفضلي أنهي؟
+        tr: betfaddali anhi?
+        en: Which do you prefer? (to a woman)
+        to: f
+        forms: [u16-betfaddal-anhi]
+        replies: [u16-bafaddal-el-azra2]
+      - id: u16-betfaddal-anhi
+        ar: بتفضل أنهي؟
+        tr: betfaddal anhi?
+        en: Which do you prefer? (to a man)
+        to: m
+        forms: [u16-betfaddali-anhi]
+        replies: [u16-bafaddal-el-azra2]
+      - id: u16-bafaddal-el-azra2
+        ar: بفضل الأزرق
+        tr: bafaddal el-azra2
+        en: I prefer the blue one
+        to: any
+      - id: u16-da-a7la
+        ar: ده أحلى بكتير
+        tr: da a7la bekteer
+        en: This one is much nicer
+        to: any
+  - title: What I think
+    phrases:
+      - id: u16-men-ra2yi
+        ar: من رأيي، ده أحلى
+        tr: men ra2yi, da a7la
+        en: If you ask me, this one's nicer
+        to: any
+      - id: u16-ana-shayfa-enno-7elw
+        ar: أنا شايفة إنه حلو
+        tr: ana shayfa enno 7elw
+        en: I think it's nice
+        to: self
+        note: "Word for word: I see that it is nice."
+      - id: u16-3andek-7a22
+        ar: عندِك حق
+        tr: 3andek 7a22
+        en: You're right (to a woman)
+        to: f
+        forms: [u16-3andak-7a22]
+      - id: u16-3andak-7a22
+        ar: عندَك حق
+        tr: 3andak 7a22
+        en: You're right (to a man)
+        to: m
+        forms: [u16-3andek-7a22]
+      - id: u16-ana-mewaf2a
+        ar: أنا موافقة
+        tr: ana mewaf2a
+        en: I agree
+        to: self
+      - id: u16-mesh-awi
+        ar: مش أوي
+        tr: mesh awi
+        en: Not really
+        to: any
+  - title: Trying it on
+    phrases:
+      - id: u16-momken-a2ees-da
+        ar: ممكن أقيس ده؟
+        tr: momken a2ees da?
+        en: Can I try this on?
+        to: any
+      - id: u16-ma2asek-kam
+        ar: مقاسِك كام؟
+        tr: ma2asek kam?
+        en: What size are you? (to a woman)
+        to: f
+        forms: [u16-ma2asak-kam]
+      - id: u16-ma2asak-kam
+        ar: مقاسَك كام؟
+        tr: ma2asak kam?
+        en: What size are you? (to a man)
+        to: m
+        forms: [u16-ma2asek-kam]
+      - id: u16-wase3-shwayya
+        ar: واسع شوية
+        tr: wase3 shwayya
+        en: A bit loose
+        to: any
+      - id: u16-dayya2-shwayya
+        ar: ضيق شوية
+        tr: dayya2 shwayya
+        en: A bit tight
+        to: any
+      - id: u16-feeh-ma2as-akbar
+        ar: فيه مقاس أكبر؟
+        tr: feeh ma2as akbar?
+        en: Is there a bigger size?
+        to: any
+  - title: It suits you!
+    phrases:
+      - id: u16-7elw-3aleeki
+        ar: حلو عليكي!
+        tr: 7elw 3aleeki!
+        en: It looks great on you! (to a woman)
+        to: f
+        forms: [u16-7elw-3aleek]
+      - id: u16-7elw-3aleek
+        ar: حلو عليك!
+        tr: 7elw 3aleek!
+        en: It looks great on you! (to a man)
+        to: m
+        forms: [u16-7elw-3aleeki]
+      - id: u16-el-loon-yegannen
+        ar: اللون يجنن!
+        tr: el-loon yegannen!
+        en: The colour is gorgeous!
+        to: any
+      - id: u16-hakhod-da
+        ar: هاخد ده
+        tr: hakhod da
+        en: I'll take this one
+        to: any
+      - id: u16-akher-kalam
+        ar: آخر كلام؟
+        tr: akher kalam?
+        en: Is that your best price?
+        to: any
+        note: "Word for word: last word?"
+glossary:
+  - ar: أحمر
+    tr: a7mar
+    en: red
+  - ar: أزرق
+    tr: azra2
+    en: blue
+  - ar: أخضر
+    tr: akhdar
+    en: green
+  - ar: أبيض
+    tr: abyad
+    en: white
+  - ar: أسود
+    tr: eswed
+    en: black
+  - ar: لونه
+    tr: lono
+    en: its colour
+  - ar: إيه
+    tr: eh
+    en: what
+  - ar: فستان
+    tr: fostan
+    en: a dress
+  - ar: شنطة
+    tr: shanta
+    en: a bag
+  - ar: حمرا
+    tr: 7amra
+    en: red (a feminine thing)
+  - ar: قميص
+    tr: 2amees
+    en: a shirt
+  - ar: جزمة
+    tr: gazma
+    en: shoes, a pair of shoes
+  - ar: سودا
+    tr: soda
+    en: black (a feminine thing)
+  - ar: أنهي
+    tr: anhi
+    en: which one
+  - ar: أحلى
+    tr: a7la
+    en: nicer, the nicest
+  - ar: بتفضلي
+    tr: betfaddali
+    en: you prefer (to a woman)
+  - ar: بتفضل
+    tr: betfaddal
+    en: you prefer (to a man)
+  - ar: بفضل
+    tr: bafaddal
+    en: I prefer
+  - ar: الأزرق
+    tr: el-azra2
+    en: the blue one
+  - ar: ده
+    tr: da
+    en: this
+  - ar: بكتير
+    tr: bekteer
+    en: by a lot
+  - ar: من
+    tr: men
+    en: from
+  - ar: رأيي
+    tr: ra2yi
+    en: my opinion
+  - ar: أنا
+    tr: ana
+    en: I
+  - ar: شايفة
+    tr: shayfa
+    en: seeing (a woman)
+  - ar: إنه
+    tr: enno
+    en: that it is
+  - ar: حلو
+    tr: 7elw
+    en: nice, lovely
+  - ar: عندك
+    tr: 3andek / 3andak
+    en: you have (to a woman / to a man)
+  - ar: حق
+    tr: 7a22
+    en: "right (3andek 7a22: you're right)"
+  - ar: موافقة
+    tr: mewaf2a
+    en: agreeing (a woman)
+  - ar: مش
+    tr: mesh
+    en: not
+  - ar: أوي
+    tr: awi
+    en: very, so much
+  - ar: ممكن
+    tr: momken
+    en: may I, possible
+  - ar: أقيس
+    tr: a2ees
+    en: I try on
+  - ar: مقاسك
+    tr: ma2asek / ma2asak
+    en: your size (a woman / a man)
+  - ar: كام
+    tr: kam
+    en: how many, what (number)
+  - ar: واسع
+    tr: wase3
+    en: loose, wide
+  - ar: شوية
+    tr: shwayya
+    en: a little
+  - ar: ضيق
+    tr: dayya2
+    en: tight, narrow
+  - ar: فيه
+    tr: feeh
+    en: there is
+  - ar: مقاس
+    tr: ma2as
+    en: a size
+  - ar: أكبر
+    tr: akbar
+    en: bigger
+  - ar: عليكي
+    tr: 3aleeki
+    en: on you (a woman)
+  - ar: عليك
+    tr: 3aleek
+    en: on you (a man)
+  - ar: اللون
+    tr: el-loon
+    en: the colour
+  - ar: يجنن
+    tr: yegannen
+    en: gorgeous (it drives you crazy)
+  - ar: هاخد
+    tr: hakhod
+    en: I'll take
+  - ar: آخر
+    tr: akher
+    en: last
+  - ar: كلام
+    tr: kalam
+    en: words, talk
+  - ar: أهلا
+    tr: ahlan
+    en: hello, welcome
+  - ar: وسهلا
+    tr: wa sahlan
+    en: "(ahlan wa sahlan: welcome)"
+  - ar: أساعدكم
+    tr: asa3edkom
+    en: I help you (a group)
+  - ar: في
+    tr: fi
+    en: in
+  - ar: عايزة
+    tr: 3ayza
+    en: want (a woman)
+  - ar: لو
+    tr: law
+    en: if
+  - ar: سمحتي
+    tr: sama7ti
+    en: "you allow (law sama7ti: please, to a woman)"
+  - ar: عندنا
+    tr: 3andena
+    en: we have
+  - ar: وأزرق
+    tr: w azra2
+    en: and blue
+  - ar: الأحمر
+    tr: el-a7mar
+    en: the red one
+  - ar: هادي
+    tr: hadi
+    en: calm
+  - ar: وشيك
+    tr: w sheek
+    en: and elegant
+  - ar: أقيسه
+    tr: a2eeso
+    en: I try it on
+  - ar: طبعا
+    tr: tab3an
+    en: of course
+  - ar: البروفة
+    tr: el-brova
+    en: the fitting room
+  - ar: هناك
+    tr: henak
+    en: over there
+  - ar: ها
+    tr: ha
+    en: so?
+  - ar: رأيك
+    tr: ra2yek
+    en: your opinion (a woman)
+  - ar: بس
+    tr: bas
+    en: but
+  - ar: أصغر
+    tr: asghar
+    en: smaller
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: سلمى
+    tr: Salma
+    en: Salma
+  - ar: هاخده
+    tr: hakhdo
+    en: I'll take it
+  - ar: مبروك
+    tr: mabrook
+    en: congratulations
+  - ar: الله
+    tr: allah
+    en: God; how lovely!
+  - ar: يبارك
+    tr: yebarek
+    en: bless
+  - ar: فيكي
+    tr: feeki
+    en: you (to a woman)
+dialogue:
+  id: u16-dlg
+  title: Dress shopping with Salma
+  scene: "You and Salma are looking for a dress for you to wear to a wedding."
+  lines:
+    - id: l01
+      speaker: seller
+      ar: أهلا وسهلا! أساعدكم في إيه؟
+      tr: ahlan wa sahlan! asa3edkom fi eh?
+      en: Welcome! How can I help you?
+    - id: l02
+      speaker: me
+      ar: عايزة فستان، لو سمحتي.
+      tr: 3ayza fostan, law sama7ti.
+      en: I'd like a dress, please.
+      wrong:
+        - ar: عايز فستان، لو سمحتي.
+          tr: 3ayez fostan, law sama7ti.
+        - ar: عايزة فستان، لو سمحت.
+          tr: 3ayza fostan, law sama7t.
+    - id: l03
+      speaker: seller
+      ar: عندنا أحمر وأزرق. بتفضلي أنهي؟
+      tr: 3andena a7mar w azra2. betfaddali anhi?
+      en: We have red and blue. Which do you prefer?
+    - id: l04
+      speaker: me
+      ar: بفضل الأحمر.
+      tr: bafaddal el-a7mar.
+      en: I prefer the red one.
+      or: [l05]
+      wrong:
+        - ar: بفضل القهوة.
+          tr: bafaddal el-2ahwa.
+    - id: l05
+      speaker: me
+      ar: بفضل الأزرق.
+      tr: bafaddal el-azra2.
+      en: I prefer the blue one.
+    - id: l06
+      speaker: salma
+      after: l04
+      ar: الأحمر يجنن!
+      tr: el-a7mar yegannen!
+      en: The red one is gorgeous!
+    - id: l07
+      speaker: salma
+      after: l05
+      ar: الأزرق هادي وشيك!
+      tr: el-azra2 hadi w sheek!
+      en: The blue one is calm and elegant!
+    - id: l08
+      speaker: me
+      ar: ممكن أقيسه؟
+      tr: momken a2eeso?
+      en: Can I try it on?
+      wrong:
+        - ar: مقاسِك كام؟
+          tr: ma2asek kam?
+        - ar: آخر نكتة؟
+          tr: akher nokta?
+    - id: l09
+      speaker: seller
+      ar: طبعا! البروفة هناك.
+      tr: tab3an! el-brova henak.
+      en: Of course! The fitting room is over there.
+    - id: l10
+      speaker: salma
+      ar: ها؟ رأيِك إيه؟
+      tr: ha? ra2yek eh?
+      en: So? What do you think?
+    - id: l11
+      speaker: me
+      ar: حلو، بس واسع شوية.
+      tr: 7elw, bas wase3 shwayya.
+      en: It's nice, but a bit loose.
+      or: [l12]
+      wrong:
+        - ar: حلوة، بس واسعة شوية.
+          tr: 7elwa, bas was3a shwayya.
+    - id: l12
+      speaker: me
+      ar: حلو، بس ضيق شوية.
+      tr: 7elw, bas dayya2 shwayya.
+      en: It's nice, but a bit tight.
+    - id: l13
+      speaker: seller
+      after: l11
+      ar: فيه مقاس أصغر!
+      tr: feeh ma2as asghar!
+      en: There's a smaller size!
+    - id: l14
+      speaker: seller
+      after: l12
+      ar: فيه مقاس أكبر!
+      tr: feeh ma2as akbar!
+      en: There's a bigger size!
+    - id: l15
+      speaker: salma
+      ar: حلو عليكي أوي!
+      tr: 7elw 3aleeki awi!
+      en: It looks so good on you!
+    - id: l16
+      speaker: me
+      ar: عندِك حق يا سلمى! هاخده!
+      tr: 3andek 7a22 ya Salma! hakhdo!
+      en: You're right, Salma! I'll take it!
+      wrong:
+        - ar: عندَك حق يا سلمى! هاخده!
+          tr: 3andak 7a22 ya Salma! hakhdo!
+        - ar: مش أوي يا سلمى! هاخده!
+          tr: mesh awi ya Salma! hakhdo!
+    - id: l17
+      speaker: seller
+      ar: مبروك عليكي!
+      tr: mabrook 3aleeki!
+      en: Congratulations! (on something new)
+    - id: l18
+      speaker: me
+      ar: الله يبارك فيكي!
+      tr: allah yebarek feeki!
+      en: God bless you!
+      wrong:
+        - ar: الله يبارك فيك!
+          tr: allah yebarek feek!
+        - ar: بالهنا والشفا!
+          tr: bel-hana wesh-shefa!
+  tip: "Mabrook isn't only for weddings and babies. People say it for new clothes, a haircut or a new phone, and the reply is allah yebarek feeki."
+  questions:
+    - q: What are you shopping for?
+      options:
+        - Shoes
+        - A dress
+        - A bag
+      answer: 1
+    - q: Which colours does the shop have?
+      options:
+        - Red and blue
+        - Black and white
+        - Green and red
+      answer: 0
+    - q: What is wrong with the first dress?
+      options:
+        - The price
+        - The colour
+        - The size
+      answer: 2
+    - q: What does Salma say at the end?
+      options:
+        - It's too expensive
+        - It looks so good on you
+        - The shop is closing
+      answer: 1
