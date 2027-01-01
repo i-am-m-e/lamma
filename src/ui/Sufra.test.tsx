@@ -94,7 +94,9 @@ test('golden cubes and plates from Tata show once she has them; before that noth
   const plates = within(screen.getByRole('region', { name: 'From Tata' }));
   expect(plates.getByRole('link', { name: /Gollash/ }).getAttribute('href')).toBe('#/cookbook/gollash');
   expect(plates.getAllByRole('link')).toHaveLength(1);
-  expect(some.container.textContent).not.toMatch(/kahk|1 of 2/i);
+  // Nothing hints at the plate still to come (the kitchen's own "1 of 2 made" is elsewhere on the page).
+  expect(some.container.textContent).not.toMatch(/kahk/i);
+  expect(screen.getByRole('region', { name: 'From Tata' }).textContent).not.toMatch(/\d of \d/);
 });
 
 test('her tray: a gold-rimmed glass for each phrase she has said for real, and a quiet way to add one', () => {
