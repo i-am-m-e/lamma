@@ -345,7 +345,13 @@ test('the menu: an open dish is a way in, a closed one says when it opens', () =
   renderWithApp(<KitchenScreen />, { content: c, progress: finished(5), today: TODAY });
   expect(screen.getByRole('link', { name: /Tea for the guests/ }).getAttribute('href')).toBe('#/kitchen/tea');
   expect(screen.queryByRole('link', { name: /Molokhia/ })).toBeNull();
-  expect(screen.getByText('Opens after Unit 12')).toBeTruthy();
+  expect(screen.getByText('Finish Unit 12 and the big pot comes out.')).toBeTruthy();
+});
+
+test('before Unit 5 both dishes say what will open them', () => {
+  renderWithApp(<KitchenScreen />, { content: c, progress: finished(4), today: TODAY });
+  expect(screen.getByText('Finish Unit 5 and Tata will put the kettle on.')).toBeTruthy();
+  expect(screen.getByText('Finish Unit 12 and the big pot comes out.')).toBeTruthy();
 });
 
 test('a link to a dish that is not open yet shows the menu', () => {
@@ -722,11 +728,52 @@ test('with nobody at the counter the cook gives a hop first, and Tata only speak
   expect(container.querySelector('.kitchen-cook')!.classList.contains('hops')).toBe(false); // the guest moves, so the cook stays put
 });
 
-test('the menu introduces the three cooks by name', () => {
+const meet = (name: string) => within(screen.getByRole('list', { name: 'The cooks' })).getByRole('button', { name: new RegExp(name) });
+const said = () => screen.getByRole('status').textContent;
+
+test('the menu shows the three cooks: their names, and what each one does', () => {
   const { container } = renderWithApp(<KitchenScreen />, { content: c, progress: finished(12), today: TODAY });
   const who = within(screen.getByRole('list', { name: 'The cooks' })).getAllByRole('listitem');
-  expect(who.map((li) => li.textContent)).toEqual(['Basbousaبسبوسة', 'Hodhodهدهد', 'Simsimسمسم']);
+  expect(who.map((li) => li.textContent)).toEqual(['BasbousaبسبوسةTea expert', 'HodhodهدهدKeeper of the pot', 'SimsimسمسمPlate carrier']);
   expect(cooks(container)).toEqual(['basbousa idle', 'hodhod idle', 'simsim idle']);
+  expect(said()).toBe('Tap a cook to say hello.');
+});
+
+test('tap a cook and it perks up and says who it is; tap again for something else, then back to the start', () => {
+  const { container } = renderWithApp(<KitchenScreen />, { content: c, progress: finished(12), today: TODAY });
+  fireEvent.click(meet('Basbousa'));
+  expect(said()).toBe("I'm named after a syrupy semolina cake, so I'm sweet by nature. Three sugars? I won't tell.");
+  expect(cooks(container)).toEqual(['basbousa happy', 'hodhod idle', 'simsim idle']);
+  const first = said();
+  fireEvent.click(meet('Basbousa'));
+  expect(said()).not.toBe(first);
+  expect(cooks(container)[0]).toBe('basbousa cheer');
+  fireEvent.click(meet('Basbousa'));
+  expect(said()).toBe(first);
+});
+
+test('one cook talks at a time, and each new one starts with who it is', () => {
+  const { container } = renderWithApp(<KitchenScreen />, { content: c, progress: finished(12), today: TODAY });
+  fireEvent.click(meet('Simsim'));
+  fireEvent.click(meet('Simsim'));
+  fireEvent.click(meet('Hodhod'));
+  expect(said()).toMatch(/hoopoe/);
+  expect(cooks(container)).toEqual(['basbousa idle', 'hodhod happy', 'simsim idle']);
+  expect(meet('Hodhod').getAttribute('aria-pressed')).toBe('true');
+  expect(meet('Simsim').getAttribute('aria-pressed')).toBe('false');
+  fireEvent.click(meet('Simsim'));
+  expect(said()).toMatch(/sesame/);
+});
+
+test('the bubble keeps room for everything the cooks say, so the dishes never jump', () => {
+  const { container } = renderWithApp(<KitchenScreen />, { content: c, progress: finished(12), today: TODAY });
+  const room = () => [...container.querySelectorAll('.cook-says .held [data-w]')].map((x) => x.getAttribute('data-w'));
+  expect(room()).toHaveLength(7);
+  for (const name of ['Basbousa', 'Hodhod', 'Simsim'])
+    for (let n = 0; n < 2; n++) {
+      fireEvent.click(meet(name));
+      expect(room()).toContain(said());
+    }
 });
 
 test('the music says whose it is, under what licence, and that it was changed', () => {

@@ -70,7 +70,7 @@ function Menu() {
             {KITCHEN_AR}
           </span>
         </h1>
-        <p class="lead">Tata tells you what she needs. Listen, and put it in.</p>
+        <p class="lead">Tata's cooking, and she needs a hand! Listen closely, then pop in what she asks for. Mix it up, and you'll hear about it.</p>
         <MeetTheCooks />
         <ul class="kitchen-dishes" aria-label="Dishes">
           {KITCHEN.map((d) => {
@@ -81,7 +81,7 @@ function Menu() {
                 <img src={artUrl(DISH_ART[d.id])} alt="" width={96} height={96} />
                 <span class="row-text">
                   <strong>{d.name}</strong>
-                  <small>{open ? d.about : `Opens after Unit ${d.opens}`}</small>
+                  <small>{open ? d.about : d.closed}</small>
                   {made && <small class="kitchen-made">First made {dayLabel(made.day)}</small>}
                 </span>
               </>

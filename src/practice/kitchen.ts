@@ -75,13 +75,15 @@ export interface Dish {
   about: string;
   /** Opens once this unit is finished. */
   opens: number;
+  /** What the menu says until then. */
+  closed: string;
   /** What the green button moves on to after each step. */
   next: string;
 }
 
 export const KITCHEN: readonly Dish[] = [
-  { id: 'tea', name: 'Tea for the guests', about: 'Four guests, four glasses. Listen for who wants what.', opens: 5, next: 'Next glass' },
-  { id: 'molokhia', name: 'Molokhia with Tata', about: 'One big pot, a step at a time.', opens: 12, next: "What's next?" },
+  { id: 'tea', name: 'Tea for the guests', about: 'Four guests, four glasses. Listen for who wants what.', opens: 5, closed: 'Finish Unit 5 and Tata will put the kettle on.', next: 'Next glass' },
+  { id: 'molokhia', name: 'Molokhia with Tata', about: 'One big pot, a step at a time.', opens: 12, closed: 'Finish Unit 12 and the big pot comes out.', next: "What's next?" },
 ];
 
 /** مطبخ تاتا, for the top of the page. Not recorded. */
