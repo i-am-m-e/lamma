@@ -1,0 +1,597 @@
+# Unit 13: where you live, how you met, when you were little, and learning Arabic, ending with tea and questions from Mai.
+# Same rules as u1.yaml. The chat has choices: see docs/superpowers/specs/2026-12-30-chat-choices-design.md.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 13
+title: Telling your story
+titleAr: احكي حكايتك
+canDo:
+  text: Tell people about yourself
+  phrase: u13-et2abelna-fesh-shoghl
+lessons:
+  - title: Where are you from?
+    phrases:
+      - id: u13-enti-menein
+        ar: إنتي منين؟
+        tr: enti menein?
+        en: Where are you from? (to a woman)
+        to: f
+        forms: [u13-enta-menein]
+        replies: [u13-ana-mesh-men-hena]
+      - id: u13-enta-menein
+        ar: إنت منين؟
+        tr: enta menein?
+        en: Where are you from? (to a man)
+        to: m
+        forms: [u13-enti-menein]
+        replies: [u13-ana-mesh-men-hena]
+      - id: u13-ana-mesh-men-hena
+        ar: أنا مش من هنا
+        tr: ana mesh men hena
+        en: I'm not from here
+        to: any
+        note: To name a place, say ana men, then the place.
+      - id: u13-sakna-fein
+        ar: ساكنة فين؟
+        tr: sakna fein?
+        en: Where do you live? (to a woman)
+        to: f
+        forms: [u13-saken-fein]
+        replies: [u13-sakna-2orayyeb]
+      - id: u13-saken-fein
+        ar: ساكن فين؟
+        tr: saken fein?
+        en: Where do you live? (to a man)
+        to: m
+        forms: [u13-sakna-fein]
+        replies: [u13-sakna-2orayyeb]
+      - id: u13-sakna-2orayyeb
+        ar: ساكنة قريب من هنا
+        tr: sakna 2orayyeb men hena
+        en: I live near here
+        to: self
+  - title: When I was little
+    phrases:
+      - id: u13-etwaladti-fein
+        ar: اتولدتي فين؟
+        tr: etwaladti fein?
+        en: Where were you born? (to a woman)
+        to: f
+        forms: [u13-etwaladt-fein]
+      - id: u13-etwaladt-fein
+        ar: اتولدت فين؟
+        tr: etwaladt fein?
+        en: Where were you born? (to a man)
+        to: m
+        forms: [u13-etwaladti-fein]
+      - id: u13-w-ana-soghayara
+        ar: وأنا صغيرة
+        tr: w ana soghayara
+        en: When I was little
+        to: self
+      - id: u13-konna-sakneen
+        ar: كنا ساكنين في بيت كبير
+        tr: konna sakneen fi beit kbir
+        en: We lived in a big house
+        to: any
+      - id: u13-kont-ba7ebb
+        ar: كنت بحب المدرسة
+        tr: kont ba7ebb el-madrasa
+        en: I used to love school
+        to: any
+        note: Put kont in front, and "I love" becomes "I used to love".
+  - title: How did you meet?
+    phrases:
+      - id: u13-et2abelto-ezzay
+        ar: اتقابلتوا إزاي؟
+        tr: et2abelto ezzay?
+        en: How did you two meet?
+        to: pl
+        by: mai
+        replies: [u13-et2abelna-fesh-shoghl, u13-3an-taree2-as7abna]
+      - id: u13-et2abelna-fesh-shoghl
+        ar: اتقابلنا في الشغل
+        tr: et2abelna fesh-shoghl
+        en: We met at work
+        to: any
+      - id: u13-3an-taree2-as7abna
+        ar: عن طريق أصحابنا
+        tr: 3an taree2 as7abna
+        en: Through our friends
+        to: any
+      - id: u13-men-zaman
+        ar: من زمان؟
+        tr: men zaman?
+        en: A long time ago?
+        to: any
+        replies: [u13-men-sanatein]
+      - id: u13-men-sanatein
+        ar: من سنتين
+        tr: men sanatein
+        en: Two years ago
+        to: any
+  - title: Do you remember?
+    phrases:
+      - id: u13-fakra
+        ar: فاكرة؟
+        tr: fakra?
+        en: Do you remember? (to a woman)
+        to: f
+        forms: [u13-faker]
+        replies: [u13-tab3an-fakra]
+      - id: u13-faker
+        ar: فاكر؟
+        tr: faker?
+        en: Do you remember? (to a man)
+        to: m
+        forms: [u13-fakra]
+        replies: [u13-tab3an-fakra]
+      - id: u13-tab3an-fakra
+        ar: طبعا فاكرة!
+        tr: tab3an fakra!
+        en: Of course I remember!
+        to: self
+      - id: u13-neseet
+        ar: نسيت
+        tr: neseet
+        en: I forgot
+        to: any
+      - id: u13-awwel-marra
+        ar: أول مرة
+        tr: awwel marra
+        en: The first time
+        to: any
+  - title: Learning Arabic
+    phrases:
+      - id: u13-bat3allem-3arabi
+        ar: بتعلم عربي
+        tr: bat3allem 3arabi
+        en: I'm learning Arabic
+        to: any
+      - id: u13-bafham-shwayya
+        ar: بفهم شوية
+        tr: bafham shwayya
+        en: I understand a little
+        to: any
+      - id: u13-mesh-fahma
+        ar: مش فاهمة
+        tr: mesh fahma
+        en: I don't understand
+        to: self
+      - id: u13-2ooli-tani
+        ar: قولي تاني؟
+        tr: 2ooli tani?
+        en: Could you say it again? (to a woman)
+        to: f
+        forms: [u13-2ool-tani]
+      - id: u13-2ool-tani
+        ar: قول تاني؟
+        tr: 2ool tani?
+        en: Could you say it again? (to a man)
+        to: m
+        forms: [u13-2ooli-tani]
+      - id: u13-ya3ni-eh
+        ar: يعني إيه؟
+        tr: ya3ni eh?
+        en: What does it mean?
+        to: any
+  - title: Tell me!
+    phrases:
+      - id: u13-e7keeli
+        ar: احكيلي!
+        tr: e7keeli!
+        en: Tell me about it!
+        to: any
+        replies: [u13-7ekaya-taweela]
+      - id: u13-7ekaya-taweela
+        ar: حكاية طويلة!
+        tr: 7ekaya taweela!
+        en: It's a long story!
+        to: any
+      - id: u13-w-ba3dein
+        ar: وبعدين؟
+        tr: w ba3dein?
+        en: And then?
+        to: any
+      - id: u13-a7la-yom
+        ar: أحلى يوم في حياتي
+        tr: a7la yom fi 7ayati
+        en: The best day of my life
+        to: any
+glossary:
+  - ar: إنتي
+    tr: enti
+    en: you (a woman)
+  - ar: منين
+    tr: menein
+    en: where from
+  - ar: إنت
+    tr: enta
+    en: you (a man)
+  - ar: أنا
+    tr: ana
+    en: I
+  - ar: مش
+    tr: mesh
+    en: not
+  - ar: من
+    tr: men
+    en: from
+  - ar: هنا
+    tr: hena
+    en: here
+  - ar: ساكنة
+    tr: sakna
+    en: living (a woman)
+  - ar: فين
+    tr: fein
+    en: where
+  - ar: ساكن
+    tr: saken
+    en: living (a man)
+  - ar: قريب
+    tr: 2orayyeb
+    en: near
+  - ar: اتولدتي
+    tr: etwaladti
+    en: you were born (to a woman)
+  - ar: اتولدت
+    tr: etwaladt
+    en: you were born (to a man)
+  - ar: وأنا
+    tr: w ana
+    en: and I; when I was
+  - ar: صغيرة
+    tr: soghayara
+    en: little (a girl)
+  - ar: كنا
+    tr: konna
+    en: we were
+  - ar: ساكنين
+    tr: sakneen
+    en: living (a group)
+  - ar: في
+    tr: fi
+    en: in
+  - ar: بيت
+    tr: beit
+    en: a house, a home
+  - ar: كبير
+    tr: kbir
+    en: big
+  - ar: كنت
+    tr: kont
+    en: I was
+  - ar: بحب
+    tr: ba7ebb
+    en: I love, I like
+  - ar: المدرسة
+    tr: el-madrasa
+    en: school
+  - ar: اتقابلتوا
+    tr: et2abelto
+    en: you met (a group)
+  - ar: إزاي
+    tr: ezzay
+    en: how
+  - ar: اتقابلنا
+    tr: et2abelna
+    en: we met
+  - ar: الشغل
+    tr: esh-shoghl
+    en: work
+  - ar: عن
+    tr: 3an
+    en: "(3an taree2: through)"
+  - ar: طريق
+    tr: taree2
+    en: way, road
+  - ar: أصحابنا
+    tr: as7abna
+    en: our friends
+  - ar: زمان
+    tr: zaman
+    en: a long time ago
+  - ar: سنتين
+    tr: sanatein
+    en: two years
+  - ar: فاكرة
+    tr: fakra
+    en: remembering (a woman)
+  - ar: فاكر
+    tr: faker
+    en: remembering (a man)
+  - ar: طبعا
+    tr: tab3an
+    en: of course
+  - ar: نسيت
+    tr: neseet
+    en: I forgot
+  - ar: أول
+    tr: awwel
+    en: first
+  - ar: مرة
+    tr: marra
+    en: a time
+  - ar: بتعلم
+    tr: bat3allem
+    en: I'm learning
+  - ar: عربي
+    tr: 3arabi
+    en: Arabic
+  - ar: بفهم
+    tr: bafham
+    en: I understand
+  - ar: شوية
+    tr: shwayya
+    en: a little
+  - ar: فاهمة
+    tr: fahma
+    en: understanding (a woman)
+  - ar: قولي
+    tr: 2ooli
+    en: say (to a woman)
+  - ar: تاني
+    tr: tani
+    en: again, another
+  - ar: قول
+    tr: 2ool
+    en: say (to a man)
+  - ar: يعني
+    tr: ya3ni
+    en: it means
+  - ar: إيه
+    tr: eh
+    en: what
+  - ar: احكيلي
+    tr: e7keeli
+    en: tell me
+  - ar: حكاية
+    tr: 7ekaya
+    en: a story
+  - ar: طويلة
+    tr: taweela
+    en: long (a feminine thing)
+  - ar: وبعدين
+    tr: w ba3dein
+    en: and then
+  - ar: أحلى
+    tr: a7la
+    en: the best, the sweetest
+  - ar: يوم
+    tr: yom
+    en: day
+  - ar: حياتي
+    tr: 7ayati
+    en: my life
+  - ar: بعيد
+    tr: be3eed
+    en: far
+  - ar: حلو
+    tr: 7elw
+    en: lovely
+  - ar: تعالي
+    tr: ta3ali
+    en: come here (to a woman)
+  - ar: كل
+    tr: kol
+    en: every
+  - ar: ولا
+    tr: wala
+    en: "(wala yhemmek: never mind)"
+  - ar: يهمك
+    tr: yhemmek
+    en: "(wala yhemmek: never mind, to a woman)"
+  - ar: البيت
+    tr: el-beit
+    en: the house, home
+  - ar: بيتك
+    tr: beitek
+    en: your home (to a woman)
+  - ar: واتقابلتوا
+    tr: w et2abelto
+    en: and you met (a group)
+  - ar: زي
+    tr: zayy
+    en: like
+  - ar: الأفلام
+    tr: el-aflam
+    en: the movies
+  - ar: أصحابكم
+    tr: as7abkom
+    en: your friends (to a group)
+  - ar: شاطرين
+    tr: shatreen
+    en: clever (a group)
+  - ar: الله
+    tr: allah
+    en: God; how lovely!
+  - ar: عندي
+    tr: 3andi
+    en: I have
+  - ar: وقت
+    tr: wa2t
+    en: time
+  - ar: بالراحة
+    tr: ber-ra7a
+    en: slowly, gently
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: مي
+    tr: Mai
+    en: Mai
+  - ar: بتتكلمي
+    tr: betetkallemi
+    en: you speak (to a woman)
+  - ar: أحسن
+    tr: a7san
+    en: better
+  - ar: مني
+    tr: menni
+    en: than me
+  - ar: بس
+    tr: bas
+    en: only; but
+  - ar: طب
+    tr: tab
+    en: well then
+  - ar: يلا
+    tr: yalla
+    en: come on
+  - ar: شاي
+    tr: shai
+    en: tea
+dialogue:
+  id: u13-dlg
+  title: Tea and questions with Mai
+  scene: "You're having tea with Mai, who wants to hear your whole story."
+  lines:
+    - id: l01
+      speaker: mai
+      ar: احكيلي! إنتي ساكنة فين؟
+      tr: e7keeli! enti sakna fein?
+      en: Tell me! Where do you live?
+    - id: l02
+      speaker: me
+      ar: ساكنة قريب من هنا.
+      tr: sakna 2orayyeb men hena.
+      en: I live near here.
+      or: [l03]
+      wrong:
+        - ar: ساكن قريب من هنا.
+          tr: saken 2orayyeb men hena.
+    - id: l03
+      speaker: me
+      ar: ساكنة بعيد شوية.
+      tr: sakna be3eed shwayya.
+      en: I live a bit far away.
+    - id: l04
+      speaker: mai
+      after: l02
+      ar: حلو! تعالي كل يوم!
+      tr: 7elw! ta3ali kol yom!
+      en: Lovely! Come over every day!
+    - id: l05
+      speaker: mai
+      after: l03
+      ar: ولا يهمِك، البيت بيتِك!
+      tr: wala yhemmek, el-beit beitek!
+      en: Never mind, our home is your home!
+    - id: l06
+      speaker: mai
+      ar: واتقابلتوا إزاي؟
+      tr: w et2abelto ezzay?
+      en: And how did you two meet?
+    - id: l07
+      speaker: me
+      ar: اتقابلنا في الشغل.
+      tr: et2abelna fesh-shoghl.
+      en: We met at work.
+      or: [l08]
+      wrong:
+        - ar: اتقابلتوا في الشغل.
+          tr: et2abelto fesh-shoghl.
+    - id: l08
+      speaker: me
+      ar: عن طريق أصحابنا.
+      tr: 3an taree2 as7abna.
+      en: Through our friends.
+    - id: l09
+      speaker: mai
+      after: l07
+      ar: في الشغل؟ زي الأفلام!
+      tr: fesh-shoghl? zayy el-aflam!
+      en: At work? Just like in the movies!
+    - id: l10
+      speaker: mai
+      after: l08
+      ar: أصحابكم شاطرين!
+      tr: as7abkom shatreen!
+      en: You have clever friends!
+    - id: l11
+      speaker: mai
+      ar: فاكرة أول مرة؟
+      tr: fakra awwel marra?
+      en: Do you remember the first time?
+    - id: l12
+      speaker: me
+      ar: طبعا فاكرة! أحلى يوم في حياتي.
+      tr: tab3an fakra! a7la yom fi 7ayati.
+      en: Of course I do! The best day of my life.
+      or: [l13]
+      wrong:
+        - ar: طبعا فاكر! أحلى يوم في حياتي.
+          tr: tab3an faker! a7la yom fi 7ayati.
+    - id: l13
+      speaker: me
+      ar: حكاية طويلة!
+      tr: 7ekaya taweela!
+      en: It's a long story!
+    - id: l14
+      speaker: mai
+      after: l12
+      ar: الله! وبعدين؟
+      tr: allah! w ba3dein?
+      en: How lovely! And then?
+    - id: l15
+      speaker: mai
+      after: l13
+      ar: عندي وقت! احكيلي!
+      tr: 3andi wa2t! e7keeli!
+      en: I've got time! Tell me!
+    - id: l16
+      speaker: me
+      ar: بالراحة يا مي! بتعلم عربي.
+      tr: ber-ra7a ya Mai! bat3allem 3arabi.
+      en: Slowly, Mai! I'm learning Arabic.
+      wrong:
+        - ar: قول تاني يا مي؟
+          tr: 2ool tani ya Mai?
+        - ar: نسيت يا مي! ساكنة فين؟
+          tr: neseet ya Mai! sakna fein?
+    - id: l17
+      speaker: mai
+      ar: إنتي بتتكلمي أحسن مني!
+      tr: enti betetkallemi a7san menni!
+      en: You speak it better than I do!
+    - id: l18
+      speaker: me
+      ar: بفهم شوية بس!
+      tr: bafham shwayya bas!
+      en: I only understand a little!
+      wrong:
+        - ar: من سنتين بس!
+          tr: men sanatein bas!
+        - ar: كنت بحب المدرسة!
+          tr: kont ba7ebb el-madrasa!
+    - id: l19
+      speaker: mai
+      ar: طب يلا، شاي تاني؟
+      tr: tab yalla, shai tani?
+      en: Come on then, another tea?
+  tip: "Where you live, what you do, how you met: people may ask it all over the first cup of tea. It's meant warmly, and a short answer is fine."
+  questions:
+    - q: What does Mai ask about first?
+      options:
+        - Your family
+        - Where you live
+        - What you ate
+      answer: 1
+    - q: What does Mai ask about next?
+      options:
+        - How you two met
+        - How old you are
+        - Where Tata is
+      answer: 0
+    - q: What does Mai say about your Arabic?
+      options:
+        - It's too fast
+        - It's hard to follow
+        - It's better than hers
+      answer: 2
+    - q: What does Mai offer at the end?
+      options:
+        - Another tea
+        - A lift home
+        - Some cake
+      answer: 0

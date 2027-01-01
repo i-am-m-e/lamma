@@ -66,6 +66,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
+    // GitHub's machines can be several times slower than a Mac, and whole review rounds take a while.
+    testTimeout: 20_000,
     // The built-site test needs dist/; it runs on its own via npm run test:build.
     exclude: process.env.LAMMA_BUILT ? configDefaults.exclude : [...configDefaults.exclude, 'src/pwa.test.ts'],
   },

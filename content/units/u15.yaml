@@ -1,0 +1,662 @@
+# Unit 15: your job, your day from morning to night, and getting to work, ending with bumping into Karim on the metro.
+# Same rules as u1.yaml. The chat has choices: see docs/superpowers/specs/2026-12-30-chat-choices-design.md.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 15
+title: Work and daily life
+titleAr: الشغل واليوم العادي
+canDo:
+  text: Talk about your job and your day
+  phrase: u15-barkab-el-metro
+lessons:
+  - title: What do you do?
+    phrases:
+      - id: u15-shoghlek-eh
+        ar: شغلِك إيه؟
+        tr: shoghlek eh?
+        en: What do you do for work? (to a woman)
+        to: f
+        forms: [u15-shoghlak-eh]
+        replies: [u15-ana-mohandesa, u15-bashtaghal-men-el-beit]
+      - id: u15-shoghlak-eh
+        ar: شغلَك إيه؟
+        tr: shoghlak eh?
+        en: What do you do for work? (to a man)
+        to: m
+        forms: [u15-shoghlek-eh]
+        replies: [u15-ana-mohandesa, u15-bashtaghal-men-el-beit]
+      - id: u15-ana-mohandesa
+        ar: أنا مهندسة
+        tr: ana mohandesa
+        en: I'm an engineer
+        to: self
+        note: "Swap in your own job: doktora (doctor), modarresa (teacher), mo7asba (accountant)."
+      - id: u15-bashtaghal-fi-sherka
+        ar: بشتغل في شركة
+        tr: bashtaghal fi sherka
+        en: I work at a company
+        to: any
+      - id: u15-bashtaghal-men-el-beit
+        ar: بشتغل من البيت
+        tr: bashtaghal men el-beit
+        en: I work from home
+        to: any
+  - title: How's work?
+    phrases:
+      - id: u15-esh-shoghl-3amel-eh
+        ar: الشغل عامل إيه؟
+        tr: esh-shoghl 3amel eh?
+        en: How's work?
+        to: any
+        replies: [u15-ana-mashghoola, u15-ba7ebb-shoghli]
+      - id: u15-ana-mashghoola
+        ar: أنا مشغولة أوي
+        tr: ana mashghoola awi
+        en: I'm really busy
+        to: self
+      - id: u15-ba7ebb-shoghli
+        ar: بحب شغلي
+        tr: ba7ebb shoghli
+        en: I love my job
+        to: any
+      - id: u15-3andi-egtema3
+        ar: عندي اجتماع
+        tr: 3andi egtema3
+        en: I have a meeting
+        to: any
+      - id: u15-bakhallas-khamsa
+        ar: بخلص الساعة خمسة
+        tr: bakhallas es-sa3a khamsa
+        en: I finish at five
+        to: any
+  - title: My morning
+    phrases:
+      - id: u15-betes7i-emta
+        ar: بتصحي إمتى؟
+        tr: betes7i emta?
+        en: When do you wake up? (to a woman)
+        to: f
+        forms: [u15-betes7a-emta]
+        replies: [u15-bas7a-badri]
+      - id: u15-betes7a-emta
+        ar: بتصحى إمتى؟
+        tr: betes7a emta?
+        en: When do you wake up? (to a man)
+        to: m
+        forms: [u15-betes7i-emta]
+        replies: [u15-bas7a-badri]
+      - id: u15-bas7a-badri
+        ar: بصحى بدري
+        tr: bas7a badri
+        en: I wake up early
+        to: any
+      - id: u15-baftar-w-bashrab-2ahwa
+        ar: بفطر وبشرب قهوة
+        tr: baftar w bashrab 2ahwa
+        en: I have breakfast and a coffee
+        to: any
+      - id: u15-banzel-tamanya
+        ar: بنزل الساعة تمانية
+        tr: banzel es-sa3a tamanya
+        en: I leave home at eight
+        to: any
+        note: Banzel means "I go down", since most people live in flats.
+  - title: Getting to work
+    phrases:
+      - id: u15-betroo7i-ezzay
+        ar: بتروحي الشغل إزاي؟
+        tr: betroo7i esh-shoghl ezzay?
+        en: How do you get to work? (to a woman)
+        to: f
+        forms: [u15-betroo7-ezzay]
+        replies: [u15-barkab-el-metro, u15-baroo7-bel-3arabeyya]
+      - id: u15-betroo7-ezzay
+        ar: بتروح الشغل إزاي؟
+        tr: betroo7 esh-shoghl ezzay?
+        en: How do you get to work? (to a man)
+        to: m
+        forms: [u15-betroo7i-ezzay]
+        replies: [u15-barkab-el-metro, u15-baroo7-bel-3arabeyya]
+      - id: u15-barkab-el-metro
+        ar: بركب المترو
+        tr: barkab el-metro
+        en: I take the metro
+        to: any
+      - id: u15-barkab-el-otobees
+        ar: بركب الأتوبيس
+        tr: barkab el-otobees
+        en: I take the bus
+        to: any
+      - id: u15-baroo7-bel-3arabeyya
+        ar: بروح بالعربية
+        tr: baroo7 bel-3arabeyya
+        en: I go by car
+        to: any
+      - id: u15-bamshi
+        ar: بمشي، المكتب قريب
+        tr: bamshi, el-maktab 2orayyeb
+        en: I walk, the office is nearby
+        to: any
+  - title: My evening
+    phrases:
+      - id: u15-barga3-met2akhar
+        ar: برجع البيت متأخر
+        tr: barga3 el-beit met2akhar
+        en: I get home late
+        to: any
+      - id: u15-batbokh-bel-leil
+        ar: بطبخ بالليل
+        tr: batbokh bel-leil
+        en: I cook in the evening
+        to: any
+      - id: u15-batfarrag-3ala-mosalsal
+        ar: بتفرج على مسلسل
+        tr: batfarrag 3ala mosalsal
+        en: I watch a series
+        to: any
+      - id: u15-banam-badri
+        ar: بنام بدري
+        tr: banam badri
+        en: I go to bed early
+        to: any
+  - title: My day off
+    phrases:
+      - id: u15-beta3meli-eh
+        ar: بتعملي إيه يوم الأجازة؟
+        tr: beta3meli eh yom el-agaza?
+        en: What do you do on your day off? (to a woman)
+        to: f
+        forms: [u15-beta3mel-eh]
+        replies: [u15-barta7-shwayya, u15-baroo7-3and-tata]
+      - id: u15-beta3mel-eh
+        ar: بتعمل إيه يوم الأجازة؟
+        tr: beta3mel eh yom el-agaza?
+        en: What do you do on your day off? (to a man)
+        to: m
+        forms: [u15-beta3meli-eh]
+        replies: [u15-barta7-shwayya, u15-baroo7-3and-tata]
+      - id: u15-agazti-el-gom3a
+        ar: أجازتي يوم الجمعة
+        tr: agazti yom el-gom3a
+        en: My day off is Friday
+        to: any
+      - id: u15-barta7-shwayya
+        ar: برتاح شوية
+        tr: barta7 shwayya
+        en: I rest a little
+        to: any
+      - id: u15-bas7a-ed-dohr
+        ar: بصحى الضهر
+        tr: bas7a ed-dohr
+        en: I get up at noon
+        to: any
+      - id: u15-baroo7-3and-tata
+        ar: بروح عند تاتا
+        tr: baroo7 3and Tata
+        en: I go to Tata's
+        to: any
+glossary:
+  - ar: شغلك
+    tr: shoghlek / shoghlak
+    en: your work (a woman / a man)
+  - ar: إيه
+    tr: eh
+    en: what
+  - ar: أنا
+    tr: ana
+    en: I
+  - ar: مهندسة
+    tr: mohandesa
+    en: an engineer (a woman)
+  - ar: بشتغل
+    tr: bashtaghal
+    en: I work
+  - ar: في
+    tr: fi
+    en: in
+  - ar: شركة
+    tr: sherka
+    en: a company
+  - ar: من
+    tr: men
+    en: from
+  - ar: البيت
+    tr: el-beit
+    en: the house, home
+  - ar: الشغل
+    tr: esh-shoghl
+    en: work
+  - ar: عامل
+    tr: 3amel
+    en: doing
+  - ar: مشغولة
+    tr: mashghoola
+    en: busy (a woman)
+  - ar: أوي
+    tr: awi
+    en: very, so much
+  - ar: بحب
+    tr: ba7ebb
+    en: I love, I like
+  - ar: شغلي
+    tr: shoghli
+    en: my work
+  - ar: عندي
+    tr: 3andi
+    en: I have
+  - ar: اجتماع
+    tr: egtema3
+    en: a meeting
+  - ar: بخلص
+    tr: bakhallas
+    en: I finish
+  - ar: الساعة
+    tr: es-sa3a
+    en: the hour, o'clock
+  - ar: خمسة
+    tr: khamsa
+    en: five
+  - ar: بتصحي
+    tr: betes7i
+    en: you wake up (to a woman)
+  - ar: إمتى
+    tr: emta
+    en: when
+  - ar: بتصحى
+    tr: betes7a
+    en: you wake up (to a man)
+  - ar: بصحى
+    tr: bas7a
+    en: I wake up
+  - ar: بدري
+    tr: badri
+    en: early
+  - ar: بفطر
+    tr: baftar
+    en: I have breakfast
+  - ar: وبشرب
+    tr: w bashrab
+    en: and I drink
+  - ar: قهوة
+    tr: 2ahwa
+    en: coffee
+  - ar: بنزل
+    tr: banzel
+    en: I go out, I go down
+  - ar: تمانية
+    tr: tamanya
+    en: eight
+  - ar: بتروحي
+    tr: betroo7i
+    en: you go (to a woman)
+  - ar: إزاي
+    tr: ezzay
+    en: how
+  - ar: بتروح
+    tr: betroo7
+    en: you go (to a man)
+  - ar: بركب
+    tr: barkab
+    en: I ride, I take
+  - ar: المترو
+    tr: el-metro
+    en: the metro
+  - ar: الأتوبيس
+    tr: el-otobees
+    en: the bus
+  - ar: بروح
+    tr: baroo7
+    en: I go
+  - ar: بالعربية
+    tr: bel-3arabeyya
+    en: by car
+  - ar: بمشي
+    tr: bamshi
+    en: I walk
+  - ar: المكتب
+    tr: el-maktab
+    en: the office
+  - ar: قريب
+    tr: 2orayyeb
+    en: near
+  - ar: برجع
+    tr: barga3
+    en: I go back
+  - ar: متأخر
+    tr: met2akhar
+    en: late
+  - ar: بطبخ
+    tr: batbokh
+    en: I cook
+  - ar: بالليل
+    tr: bel-leil
+    en: in the evening, at night
+  - ar: بتفرج
+    tr: batfarrag
+    en: I watch
+  - ar: على
+    tr: 3ala
+    en: on, at
+  - ar: مسلسل
+    tr: mosalsal
+    en: a series, a soap
+  - ar: بنام
+    tr: banam
+    en: I sleep
+  - ar: بتعملي
+    tr: beta3meli
+    en: you do (to a woman)
+  - ar: يوم
+    tr: yom
+    en: day
+  - ar: الأجازة
+    tr: el-agaza
+    en: the day off
+  - ar: بتعمل
+    tr: beta3mel
+    en: you do (to a man)
+  - ar: أجازتي
+    tr: agazti
+    en: my day off
+  - ar: الجمعة
+    tr: el-gom3a
+    en: Friday
+  - ar: برتاح
+    tr: barta7
+    en: I rest
+  - ar: شوية
+    tr: shwayya
+    en: a little
+  - ar: الضهر
+    tr: ed-dohr
+    en: noon
+  - ar: عند
+    tr: 3and
+    en: at (someone's house)
+  - ar: تاتا
+    tr: Tata
+    en: Tata
+  - ar: ده
+    tr: da
+    en: this
+  - ar: إنتي
+    tr: enti
+    en: you (a woman)
+  - ar: بتركبي
+    tr: beterkabi
+    en: you ride, you take (to a woman)
+  - ar: أيوه
+    tr: aywa
+    en: "yes"
+  - ar: كل
+    tr: kol
+    en: every
+  - ar: لأ
+    tr: la2
+    en: "no"
+  - ar: النهارده
+    tr: en-naharda
+    en: today
+  - ar: بس
+    tr: bas
+    en: only
+  - ar: زيي
+    tr: zayyi
+    en: like me
+  - ar: أسرع
+    tr: asra3
+    en: faster
+  - ar: الطريق
+    tr: et-taree2
+    en: the road, the way
+  - ar: زحمة
+    tr: za7ma
+    en: crowded, busy
+  - ar: وإنت
+    tr: w enta
+    en: and you (to a man)
+  - ar: رايح
+    tr: raye7
+    en: going (a man)
+  - ar: فين
+    tr: fein
+    en: where
+  - ar: تسعة
+    tr: tes3a
+    en: nine
+  - ar: الحمد
+    tr: el-7amd
+    en: praise, thanks
+  - ar: لله
+    tr: lellah
+    en: to God
+  - ar: ربنا
+    tr: rabbena
+    en: God
+  - ar: يقويكي
+    tr: y2awweeki
+    en: "(rabbena y2awweeki: God give you strength, to a woman)"
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: بختك
+    tr: bakhtek
+    en: "your luck (ya bakhtek: lucky you, to a woman)"
+  - ar: بتخلص
+    tr: betkhallas
+    en: you finish (to a man)
+  - ar: تيجي
+    tr: tigi
+    en: you come
+  - ar: نشرب
+    tr: neshrab
+    en: we drink
+  - ar: بعد
+    tr: ba3d
+    en: after
+  - ar: ريت
+    tr: reit
+    en: "(ya reit: if only, yes please)"
+  - ar: نتقابل
+    tr: net2abel
+    en: we meet
+  - ar: معلش
+    tr: ma3lesh
+    en: sorry, never mind
+  - ar: شغل
+    tr: shoghl
+    en: work
+  - ar: كتير
+    tr: keteer
+    en: a lot
+  - ar: قدام
+    tr: 2oddam
+    en: in front of
+  - ar: المحطة
+    tr: el-ma7atta
+    en: the station
+  - ar: مش
+    tr: mesh
+    en: not
+  - ar: مشكلة
+    tr: moshkela
+    en: problem
+  - ar: مرة
+    tr: marra
+    en: once
+  - ar: تانية
+    tr: tanya
+    en: another, again
+  - ar: دي
+    tr: di
+    en: this (a feminine thing)
+  - ar: محطتي
+    tr: ma7atteti
+    en: my stop
+  - ar: سلمي
+    tr: sallemi
+    en: "(sallemi 3ala: say hi to, to a woman)"
+  - ar: الله
+    tr: allah
+    en: God; how lovely!
+  - ar: يسلمك
+    tr: yesallemak
+    en: keep you safe (to a man)
+dialogue:
+  id: u15-dlg
+  title: On the metro with Karim
+  scene: "You're on the metro one morning when you spot Karim."
+  lines:
+    - id: l01
+      speaker: karim
+      ar: إيه ده! إنتي بتركبي المترو؟
+      tr: eh da! enti beterkabi el-metro?
+      en: No way! You take the metro?
+    - id: l02
+      speaker: me
+      ar: أيوه، كل يوم.
+      tr: aywa, kol yom.
+      en: Yes, every day.
+      or: [l03]
+      wrong:
+        - ar: امبارح كنت تعبانة.
+          tr: embare7 kont ta3bana.
+    - id: l03
+      speaker: me
+      ar: لأ، بروح بالعربية. النهارده بس.
+      tr: la2, baroo7 bel-3arabeyya. en-naharda bas.
+      en: No, I go by car. Only today.
+    - id: l04
+      speaker: karim
+      after: l02
+      ar: زيي! المترو أسرع.
+      tr: zayyi! el-metro asra3.
+      en: Just like me! The metro's faster.
+    - id: l05
+      speaker: karim
+      after: l03
+      ar: بالعربية؟ الطريق زحمة أوي!
+      tr: bel-3arabeyya? et-taree2 za7ma awi!
+      en: By car? The roads are so busy!
+    - id: l06
+      speaker: me
+      ar: وإنت رايح فين؟
+      tr: w enta raye7 fein?
+      en: And where are you off to?
+      wrong:
+        - ar: وإنتي رايحة فين؟
+          tr: w enti ray7a fein?
+        - ar: وإنت عندك كام سنة؟
+          tr: w enta 3andak kam sana?
+    - id: l07
+      speaker: karim
+      ar: الشغل، عندي اجتماع الساعة تسعة. شغلِك عامل إيه؟
+      tr: esh-shoghl, 3andi egtema3 es-sa3a tes3a. shoghlek 3amel eh?
+      en: Work, I've got a meeting at nine. How's your work?
+    - id: l08
+      speaker: me
+      ar: أنا مشغولة أوي!
+      tr: ana mashghoola awi!
+      en: I'm really busy!
+      or: [l09]
+      wrong:
+        - ar: أنا مشغول أوي!
+          tr: ana mashghool awi!
+    - id: l09
+      speaker: me
+      ar: الحمد لله، بحب شغلي!
+      tr: el-7amdulillah, ba7ebb shoghli!
+      en: Good, thank God. I love my job!
+    - id: l10
+      speaker: karim
+      after: l08
+      ar: ربنا يقويكي!
+      tr: rabbena y2awweeki!
+      en: God give you strength!
+    - id: l11
+      speaker: karim
+      after: l09
+      ar: يا بختِك!
+      tr: ya bakhtek!
+      en: Lucky you!
+    - id: l12
+      speaker: me
+      ar: بتخلص إمتى؟
+      tr: betkhallas emta?
+      en: When do you finish?
+      wrong:
+        - ar: بتخلصي إمتى؟
+          tr: betkhallasi emta?
+        - ar: بتطبخ إيه؟
+          tr: betotbokh eh?
+    - id: l13
+      speaker: karim
+      ar: الساعة خمسة. تيجي نشرب قهوة بعد الشغل؟
+      tr: es-sa3a khamsa. tigi neshrab 2ahwa ba3d esh-shoghl?
+      en: At five. Want to get a coffee after work?
+    - id: l14
+      speaker: me
+      ar: يا ريت! نتقابل فين؟
+      tr: ya reit! net2abel fein?
+      en: I'd love to! Where shall we meet?
+      or: [l15]
+      wrong:
+        - ar: كان حلو أوي!
+          tr: kan 7elw awi!
+    - id: l15
+      speaker: me
+      ar: معلش، عندي شغل كتير.
+      tr: ma3lesh, 3andi shoghl keteer.
+      en: Sorry, I've got a lot of work.
+    - id: l16
+      speaker: karim
+      after: l14
+      ar: قدام المحطة!
+      tr: 2oddam el-ma7atta!
+      en: In front of the station!
+    - id: l17
+      speaker: karim
+      after: l15
+      ar: مش مشكلة، مرة تانية!
+      tr: mesh moshkela, marra tanya!
+      en: No problem, another time!
+    - id: l18
+      speaker: karim
+      ar: دي محطتي! سلمي على تاتا!
+      tr: di ma7atteti! sallemi 3ala Tata!
+      en: This is my stop! Say hi to Tata!
+    - id: l19
+      speaker: me
+      ar: الله يسلمَك!
+      tr: allah yesallemak!
+      en: God keep you safe!
+      wrong:
+        - ar: الله يسلمِك!
+          tr: allah yesallemek!
+        - ar: بالهنا والشفا!
+          tr: bel-hana wesh-shefa!
+  tip: "On the metro, a few cars in the middle of the train are kept for women. Women can ride in any car, so pick whichever you like."
+  questions:
+    - q: Where do you see Karim?
+      options:
+        - At the market
+        - On the metro
+        - At the ahwa
+      answer: 1
+    - q: What does Karim have at nine?
+      options:
+        - A meeting
+        - A train to catch
+        - Breakfast
+      answer: 0
+    - q: When does Karim finish work?
+      options:
+        - At three
+        - At nine
+        - At five
+      answer: 2
+    - q: Who does Karim ask you to say hi to?
+      options:
+        - Tata
+        - Salma
+        - Mai
+      answer: 0

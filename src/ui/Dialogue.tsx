@@ -5,6 +5,7 @@ import { CHARACTER_IDS, type CharacterId, type Dialogue, type DialogueLine } fro
 import { awardBadges, earnedBadges } from '../domain/badges';
 import { awardPlates, summaryPrizes, type SummaryPrizes } from '../domain/prizes';
 import { addXp, type Progress } from '../domain/progress';
+import { chatPath, repliesAt } from '../domain/chat';
 import { upNext, type UpNext } from '../domain/next';
 import { DIALOGUE_XP, glassCount } from '../domain/tea';
 import { mulberry32, shuffle } from '../practice/rng';
@@ -35,6 +36,7 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
   const [results, setResults] = useState<boolean[]>([]);
   const [rand] = useState(() => mulberry32(seed ?? Date.now()));
   const [step, setStep] = useState(0);
+  const [length, setLength] = useState(() => (dlg ? chatPath(dlg.lines, new Set()).length : 0));
   const [asking, setAsking] = useState(false);
   const [xpToday, setXpToday] = useState(0);
   const [badges, setBadges] = useState<string[]>([]);
@@ -94,7 +96,7 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
 
   return (
     <main class="screen dialogue lesson">
-      <LessonHeader step={step} total={dlg.lines.length + dlg.questions.length} onQuit={() => (step === 0 ? leave() : setAsking(true))} />
+      <LessonHeader step={step} total={length + dlg.questions.length} onQuit={() => (step === 0 ? leave() : setAsking(true))} />
       <p class="label">Chat</p>
       <h1 class="chat-title">{dlg.title}</h1>
       {phase === 'chat' && dlg.scene && <Scene dlg={dlg} text={dlg.scene} />}
@@ -103,12 +105,15 @@ export function DialogueScreen({ unit, seed }: { unit: number; seed?: number }) 
           dlg={dlg}
           rand={rand}
           onReply={record}
-          onShown={setStep}
+          onShown={(n, of) => {
+            setStep(n);
+            setLength(of);
+          }}
           onDone={() => (dlg.questions.length ? setPhase('questions') : finish())}
         />
       )}
       {phase === 'questions' && (
-        <Questions dlg={dlg} onAnswer={record} onAsked={(n) => setStep(dlg.lines.length + n)} onDone={finish} />
+        <Questions dlg={dlg} onAnswer={record} onAsked={(n) => setStep(length + n)} onDone={finish} />
       )}
       {asking && <LeaveSheet what="chat" onStay={() => setAsking(false)} onLeave={leave} />}
     </main>
@@ -182,18 +187,23 @@ interface ChatProps {
   rand: () => number;
   /** Her reply, right first time or not. */
   onReply: (firstTry: boolean) => void;
-  onShown: (lines: number) => void;
+  /** Lines said so far, out of how many this way through. */
+  onShown: (lines: number, of: number) => void;
   onDone: () => void;
 }
 
 /**
  * Family lines arrive one at a time: "typing", then the line, which plays to its end.
- * At her line the reply choices wait at the bottom; a wrong pick stays marked until she finds the right one.
+ * At her line the reply choices wait at the bottom; a wrong pick stays marked until she finds a right one.
+ * Where two are right, the chat goes the way of her pick.
  */
 function Chat({ dlg, rand, onReply, onShown, onDone }: ChatProps) {
   const { progress } = useApp();
   const { speed, helper, sfx } = progress.settings;
-  const lines = dlg.lines;
+  // The way the chat has gone so far, and goes on from here. A ref too, for the loop below.
+  const [lines, setLines] = useState(() => chatPath(dlg.lines, new Set()));
+  const path = useRef(lines);
+  const picks = useRef(new Set<string>());
   const [shown, setShown] = useState(0);
   const [typing, setTyping] = useState<CharacterId | null>(null);
   const [busy, setBusy] = useState(true);
@@ -205,14 +215,19 @@ function Chat({ dlg, rand, onReply, onShown, onDone }: ChatProps) {
   const missed = useRef(false);
   const list = useRef<HTMLOListElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const [options] = useState(() =>
-    lines.map((l) => (l.speaker === 'me' ? shuffle([{ ar: l.ar, tr: l.tr }, ...(l.wrong ?? [])], rand) : [])),
+  const [options] = useState(
+    () =>
+      new Map(
+        dlg.lines
+          .filter((l) => l.wrong)
+          .map((l) => [l.id, shuffle([...repliesAt(dlg.lines, l).map(({ ar, tr }) => ({ ar, tr })), ...l.wrong!], rand)]),
+      ),
   );
 
   const reveal = (n: number) => {
     at.current = n;
     setShown(n);
-    onShown(n);
+    onShown(n, path.current.length);
   };
 
   useEffect(() => {
@@ -222,9 +237,9 @@ function Chat({ dlg, rand, onReply, onShown, onDone }: ChatProps) {
     void (async () => {
       if (turn === 0 && dlg.scene) await sleep(SCENE_MS);
       // Her line, just picked, is heard before the family answers.
-      if (turn > 0) await playToEnd(lineClip(dlg.id, lines[at.current - 1].id), speed);
-      while (alive && at.current < lines.length && lines[at.current].speaker !== 'me') {
-        const line = lines[at.current];
+      if (turn > 0) await playToEnd(lineClip(dlg.id, path.current[at.current - 1].id), speed);
+      while (alive && at.current < path.current.length && path.current[at.current].speaker !== 'me') {
+        const line = path.current[at.current];
         setTyping(line.speaker);
         await sleep(TYPING_MS);
         if (!alive) return;
@@ -242,9 +257,10 @@ function Chat({ dlg, rand, onReply, onShown, onDone }: ChatProps) {
   }, [turn]);
 
   function choose(ar: string) {
-    const line = lines[at.current];
+    const line = path.current[at.current];
     if (locked.current || !line || line.speaker !== 'me') return;
-    if (ar !== line.ar) {
+    const said = repliesAt(dlg.lines, line).find((l) => l.ar === ar);
+    if (!said) {
       missed.current = true;
       chime(false, sfx);
       setWrong((w) => (w.includes(ar) ? w : [...w, ar]));
@@ -255,6 +271,9 @@ function Chat({ dlg, rand, onReply, onShown, onDone }: ChatProps) {
     onReply(!missed.current);
     missed.current = false;
     setWrong([]);
+    picks.current.add(said.id);
+    path.current = chatPath(dlg.lines, picks.current);
+    setLines(path.current);
     reveal(at.current + 1);
     setTurn((t) => t + 1);
   }
@@ -281,10 +300,10 @@ function Chat({ dlg, rand, onReply, onShown, onDone }: ChatProps) {
       {herLine && (
         <div ref={bar} class="bottom-bar replies">
           <p class={wrong.length ? 'reply-ask try' : 'reply-ask'} aria-live="polite">
-            {wrong.length ? 'Not that one, try another reply.' : 'What do you say?'}
+            {wrong.length ? 'Not that one, try another reply.' : lines[shown].or ? 'What do you say? Two of these work.' : 'What do you say?'}
           </p>
           <div class="options" role="group" aria-label="Your reply">
-            {options[shown].map((o) => {
+            {options.get(lines[shown].id)!.map((o) => {
               const no = wrong.includes(o.ar);
               return (
                 <AnswerOption key={o.ar} state={no ? 'wrong' : undefined} disabled={no} onClick={() => choose(o.ar)}>
@@ -298,12 +317,28 @@ function Chat({ dlg, rand, onReply, onShown, onDone }: ChatProps) {
           </div>
         </div>
       )}
+      {ended && dlg.tip && <Tip text={dlg.tip} choices={dlg.lines.some((l) => l.or)} />}
       {ended && (
         <div class="bottom-bar">
           <MainButton label={dlg.questions.length ? 'Questions' : 'Finish'} onClick={onDone} />
         </div>
       )}
     </>
+  );
+}
+
+/** What's worth knowing about the place, once the chat is over. */
+function Tip({ text, choices }: { text: string; choices: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, []);
+  return (
+    <section ref={ref} class="scene chat-tip" aria-label="Good to know">
+      <h2>Good to know</h2>
+      <p>{text}</p>
+      {choices && <p class="replay">Play this chat again and pick differently: it goes another way.</p>}
+    </section>
   );
 }
 

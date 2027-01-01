@@ -1,0 +1,645 @@
+# Unit 17: filler words, friendly slang and family sayings, ending with a burnt pot of rice, Dina and Tata.
+# Same rules as u1.yaml. The chat has choices: see docs/superpowers/specs/2026-12-30-chat-choices-design.md.
+# The words are common property; the notes and the chat are our own. Nothing rude: some newer slang started life as a swear word, so it's left out.
+# Every Masri line here is a first draft, waiting for a native check.
+n: 17
+title: Sayings and slang
+titleAr: أمثال وكلام الناس
+canDo:
+  text: Drop in a bit of slang, and a saying Tata will love
+  phrase: u17-eshta
+lessons:
+  - title: Little words, all day long
+    phrases:
+      - id: u17-ya3ni
+        ar: يعني
+        tr: ya3ni
+        en: Kind of, I mean
+        to: any
+        note: "Buys you time while you think. On its own, it's a whole answer: so-so."
+      - id: u17-khalas
+        ar: خلاص!
+        tr: khalas!
+        en: That's it! Done!
+        to: any
+        note: Finished, enough, fine, stop. The tone decides which.
+      - id: u17-ya-salam
+        ar: يا سلام!
+        tr: ya salam!
+        en: How lovely!
+        to: any
+        note: Say it warmly and it means "wow". Say it flatly and it means "oh, really?"
+      - id: u17-yalla-ba2a
+        ar: يلا بقى!
+        tr: yalla ba2a!
+        en: Come on already!
+        to: any
+        note: Ba2a is a gentle push. Good for getting anyone out of the door.
+  - title: It's all good
+    phrases:
+      - id: u17-zayy-el-foll
+        ar: زي الفل
+        tr: zayy el-foll
+        en: Just great
+        to: any
+        note: "Word for word: like jasmine. Works for your mood, your car or your lunch."
+      - id: u17-meyya-meyya
+        ar: مِية مِية
+        tr: meyya meyya
+        en: A hundred percent
+        to: any
+        note: A hundred, a hundred. Full marks, twice.
+      - id: u17-eshta
+        ar: إشطة!
+        tr: eshta!
+        en: Cool! Deal!
+        to: any
+        note: It means cream. If all is smooth, all is eshta. One for friends and cousins.
+      - id: u17-mafeesh-kalam
+        ar: مافيش كلام!
+        tr: mafeesh kalam!
+        en: Beyond words!
+        to: any
+        note: There are no words. High praise for a goal, a song or a tray of konafa.
+  - title: Let it go
+    phrases:
+      - id: u17-fakkesi
+        ar: فكّسي!
+        tr: fakkesi!
+        en: Forget it! (to a woman)
+        to: f
+        forms: [u17-fakkes]
+        note: For plans that fell through and arguments that aren't worth it.
+      - id: u17-fakkes
+        ar: فكّس!
+        tr: fakkes!
+        en: Forget it! (to a man)
+        to: m
+        forms: [u17-fakkesi]
+        note: For plans that fell through and arguments that aren't worth it.
+      - id: u17-kabbari-demaghek
+        ar: كبّري دماغِك
+        tr: kabbari demaghek
+        en: Don't let it bother you (to a woman)
+        to: f
+        forms: [u17-kabbar-demaghak]
+        note: "Word for word: make your head bigger. Then there is room to ignore things."
+      - id: u17-kabbar-demaghak
+        ar: كبّر دماغَك
+        tr: kabbar demaghak
+        en: Don't let it bother you (to a man)
+        to: m
+        forms: [u17-kabbari-demaghek]
+        note: "Word for word: make your head bigger. Then there is room to ignore things."
+      - id: u17-7otti-batteekha
+        ar: حطي في بطنِك بطيخة صيفي
+        tr: 7otti fi batnek batteekha seefi
+        en: Relax, it's taken care of (to a woman)
+        to: f
+        forms: [u17-7ott-batteekha]
+        note: "Word for word: put a summer watermelon in your belly. Nothing is cooler than that."
+      - id: u17-7ott-batteekha
+        ar: حط في بطنَك بطيخة صيفي
+        tr: 7ott fi batnak batteekha seefi
+        en: Relax, it's taken care of (to a man)
+        to: m
+        forms: [u17-7otti-batteekha]
+        note: "Word for word: put a summer watermelon in your belly. Nothing is cooler than that."
+  - title: That kind of person
+    phrases:
+      - id: u17-nayem-fel-3asal
+        ar: نايم في العسل
+        tr: nayem fel-3asal
+        en: He has no idea what is going on
+        to: any
+        note: "Asleep in honey: sweet for him, less so for everyone waiting."
+      - id: u17-3ala-2albo-marawe7
+        ar: على قلبه مراوح
+        tr: 3ala 2albo marawe7
+        en: He is far too relaxed
+        to: any
+        note: He has fans on his heart. You're late, and he's looking for his other shoe.
+      - id: u17-3ozoomet-marakbeyya
+        ar: عزومة مراكبية
+        tr: 3ozoomet marakbeyya
+        en: An invitation nobody means
+        to: any
+        note: A boatman calls "come and eat!" from the middle of the river. Kind, but you can't get there.
+      - id: u17-benna-3eish-w-mal7
+        ar: بينّا عيش وملح
+        tr: benna 3eish w mal7
+        en: We've shared bread and salt
+        to: any
+        note: Eat together often enough and you owe each other loyalty. It starts with lunch.
+  - title: Sayings for the family
+    phrases:
+      - id: u17-el-2erd
+        ar: القرد في عين أمه غزال
+        tr: el-2erd fi 3ein ommo ghazal
+        en: In his mother's eyes, a monkey is a gazelle
+        to: any
+        note: For any parent showing you photo number forty.
+      - id: u17-ibn-el-wezz
+        ar: ابن الوز عوام
+        tr: ibn el-wezz 3awwam
+        en: A goose's child can swim
+        to: any
+        note: Like father, like son. A compliment to both.
+      - id: u17-elli-yakol-lewa7do
+        ar: اللي ياكل لوحده يِزوَر
+        tr: elli yakol lewa7do yezwar
+        en: Eat alone and you choke
+        to: any
+        note: A joke for whoever is hiding the good snacks. Family and close friends only.
+      - id: u17-el-7araka-baraka
+        ar: الحركة بركة
+        tr: el-7araka baraka
+        en: Moving is a blessing
+        to: any
+        note: Usually said to someone on a sofa, by someone holding a broom.
+  - title: Sayings for a hard day
+    phrases:
+      - id: u17-esh-shorba
+        ar: اللي اتلسع من الشوربة ينفخ في الزبادي
+        tr: elli etlasa3 men esh-shorba yonfokh fez-zabadi
+        en: Burned by the soup, he blows on the yoghurt
+        to: any
+        note: Once bitten, twice shy, but with better food.
+      - id: u17-el-gayyat
+        ar: الجايات أحسن من الرايحات
+        tr: el-gayyat a7san men er-ray7at
+        en: What's coming is better than what's gone
+        to: any
+        note: For a missed bus, a lost job or a broken heart.
+      - id: u17-el-kedb
+        ar: الكدب مالوش رجلين
+        tr: el-kedb maloosh reglein
+        en: A lie has no legs
+        to: any
+        note: It won't get far. Handy with children and crumbs.
+      - id: u17-koll-moshkela
+        ar: كل مشكلة وليها حل
+        tr: kol moshkela w leeha 7all
+        en: Every problem has a solution
+        to: any
+        note: Often followed by a phone call to someone's cousin.
+glossary:
+  - ar: يعني
+    tr: ya3ni
+    en: it means; kind of
+  - ar: خلاص
+    tr: khalas
+    en: that's it, finished
+  - ar: يا
+    tr: ya
+    en: (before a name, when calling someone)
+  - ar: سلام
+    tr: salam
+    en: "peace (ya salam: how lovely)"
+  - ar: يلا
+    tr: yalla
+    en: come on
+  - ar: بقى
+    tr: ba2a
+    en: already, then
+  - ar: زي
+    tr: zayy
+    en: like
+  - ar: الفل
+    tr: el-foll
+    en: jasmine
+  - ar: مية
+    tr: meyya
+    en: a hundred
+  - ar: إشطة
+    tr: eshta
+    en: cool, deal (from the word for cream)
+  - ar: مافيش
+    tr: mafeesh
+    en: there isn't any
+  - ar: كلام
+    tr: kalam
+    en: words, talk
+  - ar: فكسي
+    tr: fakkesi
+    en: forget it (to a woman)
+  - ar: فكس
+    tr: fakkes
+    en: forget it (to a man)
+  - ar: كبري
+    tr: kabbari
+    en: make bigger (to a woman)
+  - ar: دماغك
+    tr: demaghek / demaghak
+    en: your head (a woman / a man)
+  - ar: كبر
+    tr: kabbar
+    en: make bigger (to a man)
+  - ar: حطي
+    tr: 7otti
+    en: put (to a woman)
+  - ar: في
+    tr: fi
+    en: in
+  - ar: بطنك
+    tr: batnek / batnak
+    en: your belly (a woman / a man)
+  - ar: بطيخة
+    tr: batteekha
+    en: a watermelon
+  - ar: صيفي
+    tr: seefi
+    en: summer (kind)
+  - ar: حط
+    tr: 7ott
+    en: put (to a man)
+  - ar: نايم
+    tr: nayem
+    en: asleep (a man)
+  - ar: العسل
+    tr: el-3asal
+    en: honey
+  - ar: على
+    tr: 3ala
+    en: "on"
+  - ar: قلبه
+    tr: 2albo
+    en: his heart
+  - ar: مراوح
+    tr: marawe7
+    en: fans
+  - ar: عزومة
+    tr: 3ozoomet
+    en: an invitation of
+  - ar: مراكبية
+    tr: marakbeyya
+    en: boatmen
+  - ar: بينا
+    tr: benna
+    en: between us
+  - ar: عيش
+    tr: 3eish
+    en: bread
+  - ar: وملح
+    tr: w mal7
+    en: and salt
+  - ar: القرد
+    tr: el-2erd
+    en: the monkey
+  - ar: عين
+    tr: 3ein
+    en: eye
+  - ar: أمه
+    tr: ommo
+    en: his mother
+  - ar: غزال
+    tr: ghazal
+    en: a gazelle
+  - ar: ابن
+    tr: ibn
+    en: son
+  - ar: الوز
+    tr: el-wezz
+    en: geese
+  - ar: عوام
+    tr: 3awwam
+    en: a good swimmer
+  - ar: اللي
+    tr: elli
+    en: whoever, the one who
+  - ar: ياكل
+    tr: yakol
+    en: he eats
+  - ar: لوحده
+    tr: lewa7do
+    en: on his own
+  - ar: يزور
+    tr: yezwar
+    en: he chokes
+  - ar: الحركة
+    tr: el-7araka
+    en: moving
+  - ar: بركة
+    tr: baraka
+    en: a blessing
+  - ar: اتلسع
+    tr: etlasa3
+    en: got burned
+  - ar: من
+    tr: men
+    en: from
+  - ar: الشوربة
+    tr: esh-shorba
+    en: the soup
+  - ar: ينفخ
+    tr: yonfokh
+    en: he blows
+  - ar: الزبادي
+    tr: ez-zabadi
+    en: the yoghurt
+  - ar: الجايات
+    tr: el-gayyat
+    en: what's coming
+  - ar: أحسن
+    tr: a7san
+    en: better
+  - ar: الرايحات
+    tr: er-ray7at
+    en: what's gone
+  - ar: الكدب
+    tr: el-kedb
+    en: lying
+  - ar: مالوش
+    tr: maloosh
+    en: it has no
+  - ar: رجلين
+    tr: reglein
+    en: legs
+  - ar: كل
+    tr: kol
+    en: every
+  - ar: مشكلة
+    tr: moshkela
+    en: a problem
+  - ar: وليها
+    tr: w leeha
+    en: and it has
+  - ar: حل
+    tr: 7all
+    en: a solution
+  - ar: خبر
+    tr: khabar
+    en: "news (ya khabar: oh no!)"
+  - ar: الرز
+    tr: er-rozz
+    en: the rice
+  - ar: اتحرق
+    tr: et7ara2
+    en: burned
+  - ar: معلش
+    tr: ma3lesh
+    en: sorry, never mind
+  - ar: إيه
+    tr: eh
+    en: what
+  - ar: ده
+    tr: da
+    en: this, that
+  - ar: بتتكلمي
+    tr: betetkallemi
+    en: you speak (to a woman)
+  - ar: زينا
+    tr: zayyena
+    en: like us
+  - ar: الله
+    tr: allah
+    en: God; how lovely!
+  - ar: الكلام
+    tr: el-kalam
+    en: the words, the talk
+  - ar: الحلو
+    tr: el-7elw
+    en: the lovely
+  - ar: طب
+    tr: tab
+    en: well then
+  - ar: نعمل
+    tr: ne3mel
+    en: we make
+  - ar: مكرونة
+    tr: makarona
+    en: pasta
+  - ar: القشطة
+    tr: el-2eshta
+    en: the cream
+  - ar: التلاجة
+    tr: et-tallaga
+    en: the fridge
+  - ar: فل
+    tr: foll
+    en: jasmine
+  - ar: إنتي
+    tr: enti
+    en: you (a woman)
+  - ar: حبيبتي
+    tr: 7abibti
+    en: my dear (to a woman)
+  - ar: المرة
+    tr: el-marra
+    en: the time
+  - ar: دي
+    tr: di
+    en: this (a feminine thing)
+  - ar: خدي
+    tr: khodi
+    en: "take (khodi balek: watch out, to a woman)"
+  - ar: بالك
+    tr: balek
+    en: your attention (a woman)
+  - ar: النار
+    tr: en-nar
+    en: the flame, the fire
+  - ar: برافو
+    tr: brafo
+    en: well done
+  - ar: عليكي
+    tr: 3aleeki
+    en: on you, to you (a woman)
+  - ar: بقيتي
+    tr: ba2eiti
+    en: you became (to a woman)
+  - ar: مصرية
+    tr: masreyya
+    en: Egyptian (a woman)
+  - ar: بصي
+    tr: bossi
+    en: look (to a woman)
+  - ar: كريم
+    tr: Karim
+    en: Karim
+  - ar: بياكل
+    tr: beyakol
+    en: he's eating
+  - ar: سيبيه
+    tr: seebeeh
+    en: leave him (to a woman)
+  - ar: تعالى
+    tr: ta3ala
+    en: come here (to a man)
+  - ar: كلنا
+    tr: kollena
+    en: all of us
+  - ar: السفرة
+    tr: es-sofra
+    en: the table
+  - ar: المكرونة
+    tr: el-makarona
+    en: the pasta
+  - ar: سخنة
+    tr: sokhna
+    en: hot (a feminine thing)
+  - ar: بالهنا
+    tr: bel-hana
+    en: "(bel-hana wesh-shefa: enjoy your meal)"
+  - ar: والشفا
+    tr: wesh-shefa
+    en: "(bel-hana wesh-shefa: enjoy your meal)"
+dialogue:
+  id: u17-dlg
+  title: Burnt rice with Dina and Tata
+  scene: "You're making lunch with Dina and Tata, and the rice has just burned."
+  lines:
+    - id: l01
+      speaker: dina
+      ar: يا خبر! الرز اتحرق!
+      tr: ya khabar! er-rozz et7ara2!
+      en: Oh no! The rice is burned!
+    - id: l02
+      speaker: me
+      ar: معلش، كبّري دماغِك!
+      tr: ma3lesh, kabbari demaghek!
+      en: Never mind, don't let it bother you!
+      or: [l03]
+      wrong:
+        - ar: معلش، كبّر دماغَك!
+          tr: ma3lesh, kabbar demaghak!
+    - id: l03
+      speaker: me
+      ar: كل مشكلة وليها حل!
+      tr: kol moshkela w leeha 7all!
+      en: Every problem has a solution!
+    - id: l04
+      speaker: dina
+      after: l02
+      ar: إيه ده! بتتكلمي زينا!
+      tr: eh da! betetkallemi zayyena!
+      en: Listen to you! You talk like us!
+    - id: l05
+      speaker: tata
+      after: l03
+      ar: الله! إيه الكلام الحلو ده!
+      tr: allah! eh el-kalam el-7elw da!
+      en: Oh, how nicely you put that!
+    - id: l06
+      speaker: dina
+      ar: طب نعمل مكرونة؟
+      tr: tab ne3mel makarona?
+      en: So shall we make pasta?
+    - id: l07
+      speaker: me
+      ar: إشطة!
+      tr: eshta!
+      en: Cool!
+      or: [l08]
+      wrong:
+        - ar: نمت بدري!
+          tr: nemt badri!
+    - id: l08
+      speaker: me
+      ar: زي الفل!
+      tr: zayy el-foll!
+      en: Just great!
+    - id: l09
+      speaker: tata
+      after: l07
+      ar: إشطة؟ القشطة في التلاجة!
+      tr: eshta? el-2eshta fet-tallaga!
+      en: Eshta? The cream is in the fridge!
+    - id: l10
+      speaker: tata
+      after: l08
+      ar: فل؟ إنتي الفل يا حبيبتي!
+      tr: foll? enti el-foll ya 7abibti!
+      en: Jasmine? You're the jasmine, my dear!
+    - id: l11
+      speaker: dina
+      ar: المرة دي خدي بالِك من النار!
+      tr: el-marra di khodi balek men en-nar!
+      en: This time, keep an eye on the flame!
+    - id: l12
+      speaker: me
+      ar: اللي اتلسع من الشوربة ينفخ في الزبادي!
+      tr: elli etlasa3 men esh-shorba yonfokh fez-zabadi!
+      en: Burned by the soup, you blow on the yoghurt!
+      wrong:
+        - ar: القرد في عين أمه غزال!
+          tr: el-2erd fi 3ein ommo ghazal!
+        - ar: ابن الوز عوام!
+          tr: ibn el-wezz 3awwam!
+    - id: l13
+      speaker: tata
+      ar: برافو عليكي! بقيتي مصرية!
+      tr: brafo 3aleeki! ba2eiti masreyya!
+      en: Well done! You've turned Egyptian!
+    - id: l14
+      speaker: dina
+      ar: بصي! كريم بياكل لوحده!
+      tr: bossi! Karim beyakol lewa7do!
+      en: Look! Karim is eating on his own!
+    - id: l15
+      speaker: me
+      ar: اللي ياكل لوحده يِزوَر!
+      tr: elli yakol lewa7do yezwar!
+      en: Eat alone and you choke!
+      or: [l16]
+      wrong:
+        - ar: بينّا عيش وملح!
+          tr: benna 3eish w mal7!
+    - id: l16
+      speaker: me
+      ar: سيبيه، نايم في العسل!
+      tr: seebeeh, nayem fel-3asal!
+      en: Leave him, he's asleep in honey!
+    - id: l17
+      speaker: tata
+      after: l15
+      ar: تعالى يا كريم! كلنا على السفرة!
+      tr: ta3ala ya Karim! kollena 3ala es-sofra!
+      en: Come here, Karim! Everyone to the table!
+    - id: l18
+      speaker: dina
+      after: l16
+      ar: على قلبه مراوح! يلا يا كريم!
+      tr: 3ala 2albo marawe7! yalla ya Karim!
+      en: He's got fans on his heart! Come on, Karim!
+    - id: l19
+      speaker: tata
+      ar: يلا بقى، المكرونة سخنة!
+      tr: yalla ba2a, el-makarona sokhna!
+      en: Come on already, the pasta is hot!
+    - id: l20
+      speaker: me
+      ar: بالهنا والشفا!
+      tr: bel-hana wesh-shefa!
+      en: Enjoy your meal!
+      wrong:
+        - ar: خلاص، فكّس!
+          tr: khalas, fakkes!
+        - ar: الكدب مالوش رجلين!
+          tr: el-kedb maloosh reglein!
+  tip: "Old sayings get a smile at any age. Newer slang like eshta and fakkes is for friends and cousins, so with older relatives, stick to the classics."
+  questions:
+    - q: What has just burned?
+      options:
+        - The rice
+        - The bread
+        - The soup
+      answer: 0
+    - q: What does Dina suggest making?
+      options:
+        - Soup
+        - Pasta
+        - Tea
+      answer: 1
+    - q: What does Dina tell you to watch?
+      options:
+        - The clock
+        - The door
+        - The flame
+      answer: 2
+    - q: Who is eating alone?
+      options:
+        - Hany
+        - Karim
+        - Youssef
+      answer: 1

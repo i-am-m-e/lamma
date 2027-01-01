@@ -35,7 +35,7 @@ const weak: Card = { box: 1, due: '2026-12-15', seen: 2, wrong: 1, s: 2, d: 6, r
 const make = (over: Partial<Progress> = {}): Progress => ({ ...defaultProgress(), ...over });
 const allDone = { lessonsDone: { u1l1: TODAY, u1l2: TODAY }, dialoguesDone: { 'u1-dlg': TODAY } };
 
-test('the sufra: koshari, ful, ta\'meya, molokhia, feteer, basbousa for Units 1 to 6, then six more, each with a line and a picture', () => {
+test('the sufra: koshari, ful, ta\'meya, molokhia, feteer, basbousa for Units 1 to 6, then one for each later unit, each with a line and a picture', () => {
   expect(DISHES.map((d) => d.id)).toEqual([
     'dish-koshari',
     'dish-ful',
@@ -49,9 +49,19 @@ test('the sufra: koshari, ful, ta\'meya, molokhia, feteer, basbousa for Units 1 
     'dish-om-ali',
     'dish-konafa',
     'dish-macarona',
+    'dish-roz-bel-laban',
+    'dish-kofta',
+    'dish-shorbet-ads',
+    'dish-mesaqaa',
+    'dish-bissara',
+    'dish-bamya',
+    'dish-shorbet-freek',
+    'dish-roz-bel-khalta',
   ]);
   expect(dishFor(2)?.name).toBe('Ful');
-  expect(dishFor(13)).toBeUndefined();
+  expect(dishFor(21)).toBeUndefined();
+  // Every unit that's written has a dish waiting for it.
+  for (const u of real.units) expect(dishFor(u.n), `unit ${u.n}`).toBeTruthy();
   for (const d of DISHES) {
     expect(d.kind).toBe('dish');
     expect(d.line.ar && d.line.tr && d.line.en && d.ar && d.about, d.id).toBeTruthy();
@@ -73,6 +83,14 @@ test("each dish, drink and the full glass has its Masri line", () => {
     'Tata betsallem 3aleeki!',
     'gebt ma3aya konafa!',
     'ana elli 3amaltaha!',
+    'rozz be-laban bel-2erfa!',
+    'kofta w te7eena w 3eish sokhn!',
+    'shorbet 3ads fel-bard!',
+    'el-mesa22a3a a7la tani yom!',
+    'besara w basal w 3eish baladi!',
+    'el-bamya di to7fa!',
+    'shorbet freek tedaffi el-2alb!',
+    'rozz bel-khalta fi kol fara7!',
   ]);
   const drinks = ['month', 'strong-50', 'strong-150', 'strong-300', 'perfect-round', 'welcome-back'];
   expect(drinks.map((id) => badgePrize(id)?.line.tr)).toEqual([

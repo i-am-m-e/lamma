@@ -190,7 +190,75 @@ test('a chat opens with its scene and who is there, before anyone speaks', async
   expect(within(chat()).getByText("You've brightened the place!")).toBeTruthy();
 });
 
-test('everyone in the family has a face picture; she has none', () => {
+test('everyone in the family has a face picture; she and the strangers have none', () => {
   const missing = CHARACTER_IDS.filter((id) => !existsSync(join(__dirname, `../../public/art/face-${id}.webp`)));
-  expect(missing).toEqual(['me']);
+  expect(missing).toEqual(['me', 'waiter', 'seller']);
+});
+
+/** Tata offers tea; "yes" and "no" are both right, and she answers each differently. */
+const choice = structuredClone(c);
+Object.assign(choice.units[0].dialogue!, {
+  tip: 'A host asks more than once.',
+  lines: [
+    { id: 'l01', speaker: 'tata', ar: 'شاي؟', tr: 'shai?', en: 'Tea?' },
+    { id: 'l02', speaker: 'me', ar: 'أيوه', tr: 'aywa', en: 'Yes', or: ['l03'], wrong: [{ ar: 'مع السلامة', tr: 'ma3a s-salama' }] },
+    { id: 'l03', speaker: 'me', ar: 'لأ شكرا', tr: 'la2 shokran', en: 'No, thank you' },
+    { id: 'l04', speaker: 'tata', ar: 'حاضر', tr: '7ader', en: 'Coming up', after: 'l02' },
+    { id: 'l05', speaker: 'tata', ar: 'ليه؟', tr: 'leh?', en: 'Why not?', after: 'l03' },
+    { id: 'l06', speaker: 'me', ar: 'ده نورك', tr: 'da nourek', en: "That's your light.", wrong: [{ ar: 'x', tr: 'x' }, { ar: 'y', tr: 'y' }] },
+  ],
+});
+
+test.each([
+  ['the first', /^أيوه/, 'Coming up', 'Why not?', 'No, thank you'],
+  ['the other', /^لأ شكرا/, 'Why not?', 'Coming up', 'Yes'],
+])('at a choice both replies are right, and %s one brings its own answer', async (_, pick, answer, otherAnswer, otherReply) => {
+  const app = renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: choice });
+  await wait();
+  expect(screen.getByText('What do you say? Two of these work.')).toBeTruthy();
+  expect(within(replies()!).getAllByRole('button')).toHaveLength(3);
+  fireEvent.click(replyButton(pick));
+  await wait();
+  expect(within(chat()).getByText(answer)).toBeTruthy();
+  expect(within(chat()).queryByText(otherAnswer)).toBeNull();
+  expect(within(chat()).queryByText(otherReply)).toBeNull();
+  // The next turn has one right reply, so it asks as usual.
+  expect(screen.getByText('What do you say?')).toBeTruthy();
+  fireEvent.click(replyButton(/^ده نورك/));
+  await wait();
+  expect(within(chat()).getAllByRole('listitem')).toHaveLength(4);
+  fireEvent.click(screen.getByRole('button', { name: 'Questions' }));
+  answerQuestion(true);
+  expect(screen.getByText('Conversation complete')).toBeTruthy();
+  app.unmount();
+});
+
+test('her pick is the line that plays', async () => {
+  renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: choice });
+  await wait();
+  fireEvent.click(replyButton(/^لأ شكرا/));
+  await wait();
+  expect(FakeAudio.played.map((s) => /l\d\d/.exec(s)?.[0])).toEqual(['l01', 'l03', 'l05']);
+});
+
+test('a wrong reply at a choice still says try another', async () => {
+  renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: choice });
+  await wait();
+  fireEvent.click(replyButton(/^مع السلامة/));
+  expect(screen.getByText('Not that one, try another reply.')).toBeTruthy();
+  fireEvent.click(replyButton(/^لأ شكرا/));
+  expect(within(chat()).getByText('No, thank you')).toBeTruthy();
+});
+
+test('the tip waits for the end of the chat, and a chat with choices says it can go another way', async () => {
+  renderWithApp(<DialogueScreen unit={1} seed={1} />, { content: choice });
+  await wait();
+  expect(screen.queryByRole('region', { name: 'Good to know' })).toBeNull();
+  fireEvent.click(replyButton(/^أيوه/));
+  await wait();
+  fireEvent.click(replyButton(/^ده نورك/));
+  await wait();
+  const tip = screen.getByRole('region', { name: 'Good to know' });
+  expect(within(tip).getByText('A host asks more than once.')).toBeTruthy();
+  expect(within(tip).getByText('Play this chat again and pick differently: it goes another way.')).toBeTruthy();
 });

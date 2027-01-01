@@ -5,6 +5,7 @@ import { content as live } from './index';
 import { LIVE_THROUGH } from './live';
 import { buildContent, normalizeArabic, teachingItems, validateContent } from './load';
 import { buildLessonQuestions, lessonSteps, subjectIds, tokens } from '../practice/questions';
+import { allPaths } from '../domain/chat';
 import { mulberry32 } from '../practice/rng';
 
 const AUDIO = join(__dirname, '../../public/audio');
@@ -38,7 +39,7 @@ const content = buildContent(
   readdirSync(join(CONTENT, 'units')).map((name) => yaml(`units/${name}`)),
   yaml('renamed.yaml'),
 );
-const units = content.units.filter((u) => u.n <= 12);
+const units = content.units.filter((u) => u.n <= 20);
 
 const shippedIds = () =>
   yaml('shipped-ids.txt')
@@ -74,13 +75,13 @@ describe('what is live on the site', () => {
   });
 });
 
-describe('units 1–12 content', () => {
+describe('units 1–20 content', () => {
   test('validates with no problems (audio aside)', () => {
     expect(validateContent(content)).toEqual([]);
   });
 
   test('every lesson teaches 2 to 5 cards (a woman/man/group set is one card)', () => {
-    expect(units.map((u) => u.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(units.map((u) => u.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
     for (const u of units) {
       for (const l of u.lessons) {
         const cards = teachingItems(l, content);
@@ -109,18 +110,33 @@ describe('units 1–12 content', () => {
     }
   });
 
-  test('each unit has a dialogue: 10–14 lines, ≥3 learner lines with 2 wrong options, 3–4 questions', () => {
+  test('each unit has a dialogue: 10–14 lines (16 with choices), ≥3 learner lines to pick from 3 replies, 3–4 questions', () => {
     for (const u of units) {
       const d = u.dialogue!;
       expect(d, `unit ${u.n}`).toBeDefined();
       expect(d.scene, `unit ${u.n} scene`).toMatch(/^[A-Z].{20,120}\.$/);
-      expect(d.lines.length).toBeGreaterThanOrEqual(10);
-      expect(d.lines.length).toBeLessThanOrEqual(14);
-      const mine = d.lines.filter((l) => l.speaker === 'me');
-      expect(mine.length).toBeGreaterThanOrEqual(3);
-      for (const l of mine) expect(l.wrong).toHaveLength(2);
+      const choices = d.lines.some((l) => l.or);
+      for (const path of allPaths(d.lines)) {
+        expect(path.length, `unit ${u.n}`).toBeGreaterThanOrEqual(10);
+        expect(path.length, `unit ${u.n}`).toBeLessThanOrEqual(choices ? 16 : 14);
+        const mine = path.filter((l) => l.speaker === 'me');
+        expect(mine.length).toBeGreaterThanOrEqual(3);
+        // Never two of her turns in a row: someone always answers what she picked.
+        expect(path.every((l, i) => l.speaker !== 'me' || path[i + 1]?.speaker !== 'me'), `unit ${u.n}`).toBe(true);
+      }
+      for (const l of d.lines) if (l.wrong) expect(l.wrong.length + 1 + (l.or?.length ?? 0), `unit ${u.n} ${l.id}`).toBe(3);
       expect(d.questions.length).toBeGreaterThanOrEqual(3);
       expect(d.questions.length).toBeLessThanOrEqual(4);
+    }
+  });
+
+  test('from Unit 13 on, a chat has choices, each with its own answer, and ends with a tip', () => {
+    for (const u of units.filter((x) => x.n >= 13)) {
+      const d = u.dialogue!;
+      const picks = d.lines.filter((l) => l.or).flatMap((l) => [l.id, ...l.or!]);
+      expect(picks.length, `unit ${u.n}`).toBeGreaterThanOrEqual(4);
+      for (const id of picks) expect(d.lines.some((l) => l.after === id), `unit ${u.n}: something follows ${id}`).toBe(true);
+      expect(d.tip, `unit ${u.n} tip`).toMatch(/^[A-Z].{40,200}\.$/);
     }
   });
 
@@ -146,7 +162,7 @@ describe('units 1–12 content', () => {
     const texts: string[] = [];
     for (const p of Object.values(content.phrases)) texts.push(p.en, p.tr, p.note ?? '');
     for (const u of units) {
-      texts.push(u.title, u.dialogue!.title, u.dialogue!.scene ?? '');
+      texts.push(u.title, u.dialogue!.title, u.dialogue!.scene ?? '', u.dialogue!.tip ?? '');
       for (const l of u.dialogue!.lines) texts.push(l.en, l.tr, ...(l.wrong ?? []).map((w) => w.tr));
       for (const q of u.dialogue!.questions) texts.push(q.q, ...q.options);
       for (const g of u.glossary) texts.push(g.en, g.tr);

@@ -2261,6 +2261,22 @@ input[type='password'],
   font-size: 15px;
 }
 
+.chat-tip {
+  scroll-margin-bottom: 110px;
+}
+
+.chat-tip h2 {
+  margin: 0 0 4px;
+  color: var(--accent-ink);
+  font-size: 15px;
+}
+
+.chat-tip .replay {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .scene-cast {
   display: flex;
   flex-wrap: wrap;

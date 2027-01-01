@@ -37,17 +37,14 @@ const RECIPES: Record<string, CookDish['recipe']> = {
   bissara: medDish('egyptian-fava-bean-dip-bissara'),
   'roz-bel-laban': amira('rice-p-easy-creamy-rice-pudding'),
   kahk: amira('kahk-eid-cookies-pistachios'),
+  // These two were checked through search listings on 30 Dec 2026.
+  'shorbet-freek': amira('freeka-freekeh-freek-soup'),
+  'roz-bel-khalta': amira('roasted-rice-with-nuts'),
 };
 
 /** Dishes that aren't on the sufra. Their lines were checked by a native speaker on 27 Dec 2026. */
 const MORE: Prize[] = [
-  prize('dish', 'shorbet-ads', "Shorbet 'ads", 'شوربة عدس', ['شوربة عدس في البرد!', 'shorbet 3ads fel-bard!', 'Lentil soup for the cold!'], 'Smooth golden lentil soup with cumin and lemon: what everyone wants on a cold night.'),
-  prize('dish', 'bamya', 'Bamya', 'بامية', ['البامية دي تحفة!', 'el-bamya di to7fa!', 'This bamya is amazing!'], 'Little okra pods and meat in tomato sauce, spooned over rice.'),
-  prize('dish', 'mesaqaa', "Mesa'a'a", 'مسقعة', ['المسقعة أحلى تاني يوم!', 'el-mesa22a3a a7la tani yom!', "Mesa'a'a is even better the next day!"], 'Fried aubergine and peppers in tomato sauce. Unlike the Greek one, it has no white sauce on top.'),
-  prize('dish', 'kofta', 'Kofta', 'كفتة', ['كفتة وطحينة وعيش سخن!', 'kofta w te7eena w 3eish sokhn!', 'Kofta, tahini and hot bread!'], 'Grilled fingers of spiced minced meat, eaten with bread and tahini.'),
   prize('dish', 'gollash', 'Gollash', 'جلاش', ['ممكن حتة جلاش كمان؟', 'momken 7ettet gollash kaman?', 'Could I have another piece of gollash?'], 'Crisp layers of thin pastry with minced meat inside. No relation to the Hungarian stew.'),
-  prize('dish', 'bissara', 'Bissara', 'بصارة', ['بصارة وبصل وعيش بلدي!', 'besara w basal w 3eish baladi!', 'Bissara, onions and baladi bread!'], 'A green dip of fava beans and herbs, under crispy onions.'),
-  prize('dish', 'roz-bel-laban', 'Roz be-laban', 'رز بلبن', ['رز بلبن بالقرفة!', 'rozz be-laban bel-2erfa!', 'Rice pudding with cinnamon!'], 'Cold, creamy rice pudding with nuts on top.'),
   prize('dish', 'kahk', 'Kahk', 'كحك', ['كحك العيد وصل!', 'ka7k el-3eed wesel!', 'The Eid kahk is here!'], 'Buttery Eid cookies under a cloud of sugar, baked by the trayful with the whole family.'),
 ];
 

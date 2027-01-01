@@ -11,25 +11,394 @@ None: Gemini made every line.
 
 ## Waiting for a later run (old audio kept)
 
-- `p/u12-haghsel-el-mawa3een`: هغسل المواعين
-- `p/u12-seebeeha`: سيبيها!
-- `d/u12-dlg/l01`: تعالي يا حبيبتي! النهارده هنعمل ملوخية.
-- `d/u12-dlg/l02`: الله! ممكن أساعدِك يا تاتا؟
-- `d/u12-dlg/l03`: يا ريت! قطعي التوم.
-- `d/u12-dlg/l04`: حاضر. فين السكينة؟
-- `d/u12-dlg/l05`: في الدرج. خلي بالِك!
-- `d/u12-dlg/l06`: الملوخية بتتعمل إزاي؟ علميني!
-- `d/u12-dlg/l07`: سهلة! شوربة وتوم وكزبرة. وحطي ملح، شوية بس.
-- `d/u12-dlg/l08`: كفاية كده؟
-- `d/u12-dlg/l09`: أيوه، تمام. دوقي!
-- `d/u12-dlg/l10`: طعمها حلو أوي! بس ناقصة ملح.
-- `d/u12-dlg/l11`: شاطرة! يلا نجهز السفرة.
-- `d/u12-dlg/l12`: حاضر! وأنا هغسل المواعين.
-- `d/u12-dlg/l13`: لأ يا حبيبتي، سيبيها! إنتي ضيفة!
+- `d/u13-dlg/l08`: عن طريق أصحابنا.
+- `d/u13-dlg/l09`: في الشغل؟ زي الأفلام!
+- `d/u13-dlg/l10`: أصحابكم شاطرين!
+- `d/u13-dlg/l11`: فاكرة أول مرة؟
+- `d/u13-dlg/l12`: طبعا فاكرة! أحلى يوم في حياتي.
+- `d/u13-dlg/l13`: حكاية طويلة!
+- `d/u13-dlg/l14`: الله! وبعدين؟
+- `d/u13-dlg/l15`: عندي وقت! احكيلي!
+- `d/u13-dlg/l16`: بالراحة يا مي! بتعلم عربي.
+- `d/u13-dlg/l17`: إنتي بتتكلمي أحسن مني!
+- `d/u13-dlg/l18`: بفهم شوية بس!
+- `d/u13-dlg/l19`: طب يلا، شاي تاني؟
+- `p/u14-eh-eg-gedeed`: إيه الجديد؟
+- `p/u14-mafeesh-gedeed`: مافيش جديد
+- `p/u14-el-7ayah-3amla-eh`: الحياة عاملة إيه؟
+- `p/u14-mashi-el-7al`: ماشي الحال
+- `p/u14-eg-gaww-7arr`: الجو حر أوي!
+- `p/u14-eg-gaww-bard`: الجو برد
+- `p/u14-eg-gaww-7elw`: الجو حلو النهارده
+- `p/u14-betmattar`: الدنيا بتمطر
+- `p/u14-teshrabi-eh`: تشربي إيه؟
+- `p/u14-teshrab-eh`: تشرب إيه؟
+- `p/u14-teshrabo-eh`: تشربوا إيه؟
+- `p/u14-2ahwa-mazboot`: قهوة مظبوط
+- `p/u14-2ahwa-zeyada`: قهوة زيادة
+- `p/u14-2ahwa-sada`: قهوة سادة
+- `p/u14-garrabi-el-basboosa`: جربي البسبوسة!
+- `p/u14-garrab-el-basboosa`: جرب البسبوسة!
+- `p/u14-el-7esab-sama7ti`: الحساب، لو سمحتي
+- `p/u14-el-7esab-sama7t`: الحساب، لو سمحت
+- `p/u14-kash-walla-viza`: كاش ولا فيزا؟
+- `p/u14-ma3aki-fakka`: معاكي فكة؟
+- `p/u14-ma3ak-fakka`: معاك فكة؟
+- `p/u14-ma3eesh`: لأ، معيش
+- `p/u14-3alayya-el-marra-di`: عليا المرة دي!
+- `p/u14-bethazzari`: بتهزري؟
+- `p/u14-bethazzar`: بتهزر؟
+- `p/u14-bahazzar`: بهزر!
+- `p/u14-seme3ti-nokta`: سمعتي آخر نكتة؟
+- `p/u14-seme3t-nokta`: سمعت آخر نكتة؟
+- `p/u14-baykha-awi`: بايخة أوي!
+- `p/u14-da77akteeni`: ضحكتيني!
+- `p/u14-da77aktni`: ضحكتني!
+- `p/u14-dammek-khafeef`: دمِك خفيف!
+- `p/u14-dammak-khafeef`: دمَك خفيف!
+- `p/u14-mesh-ma32ool`: مش معقول!
+- `p/u14-kammeli`: كملي!
+- `p/u14-kammel`: كمل!
+- `d/u14-dlg/l01`: مساء الخير! تشربوا إيه؟
+- `d/u14-dlg/l02`: قهوة مظبوط، لو سمحت.
+- `d/u14-dlg/l03`: قهوة زيادة، لو سمحت.
+- `d/u14-dlg/l04`: وأنا زيها، مظبوط.
+- `d/u14-dlg/l05`: زيادة؟ سكر على سكر! وأنا مظبوط.
+- `d/u14-dlg/l06`: حاضر! تجربوا البسبوسة؟ لسه سخنة!
+- `d/u14-dlg/l07`: يا ريت! وبسبوسة كمان.
+- `d/u14-dlg/l08`: لأ شكرا، القهوة بس.
+- `d/u14-dlg/l09`: عينيا!
+- `d/u14-dlg/l10`: براحتِك!
+- `d/u14-dlg/l11`: مرة واحد طلب قهوة سادة، وقال: فين السكر؟
+- `d/u14-dlg/l12`: ضحكتيني! دمِك خفيف!
+- `d/u14-dlg/l13`: بايخة أوي يا دينا!
+- `d/u14-dlg/l14`: استني، عندي كمان!
+- `d/u14-dlg/l15`: بهزر! استني، عندي أحسن!
+- `d/u14-dlg/l16`: الحساب، لو سمحت!
+- `d/u14-dlg/l17`: تسعين جنيه. كاش ولا فيزا؟
+- `d/u14-dlg/l18`: كاش. اتفضل.
+- `d/u14-dlg/l19`: مافيش فكة! معاكي فكة؟
+- `d/u14-dlg/l20`: خلي الباقي عشانَك.
+- `d/u14-dlg/l21`: لأ، معيش.
+- `d/u14-dlg/l22`: ربنا يخليكي!
+- `d/u14-dlg/l23`: ولا يهمِك، المرة الجاية!
+- `d/u14-dlg/l24`: شكرا! المرة الجاية عليا!
+- `p/u15-shoghlek-eh`: شغلِك إيه؟
+- `p/u15-shoghlak-eh`: شغلَك إيه؟
+- `p/u15-ana-mohandesa`: أنا مهندسة
+- `p/u15-bashtaghal-fi-sherka`: بشتغل في شركة
+- `p/u15-bashtaghal-men-el-beit`: بشتغل من البيت
+- `p/u15-esh-shoghl-3amel-eh`: الشغل عامل إيه؟
+- `p/u15-ana-mashghoola`: أنا مشغولة أوي
+- `p/u15-ba7ebb-shoghli`: بحب شغلي
+- `p/u15-3andi-egtema3`: عندي اجتماع
+- `p/u15-bakhallas-khamsa`: بخلص الساعة خمسة
+- `p/u15-betes7i-emta`: بتصحي إمتى؟
+- `p/u15-betes7a-emta`: بتصحى إمتى؟
+- `p/u15-bas7a-badri`: بصحى بدري
+- `p/u15-baftar-w-bashrab-2ahwa`: بفطر وبشرب قهوة
+- `p/u15-banzel-tamanya`: بنزل الساعة تمانية
+- `p/u15-betroo7i-ezzay`: بتروحي الشغل إزاي؟
+- `p/u15-betroo7-ezzay`: بتروح الشغل إزاي؟
+- `p/u15-barkab-el-metro`: بركب المترو
+- `p/u15-barkab-el-otobees`: بركب الأتوبيس
+- `p/u15-baroo7-bel-3arabeyya`: بروح بالعربية
+- `p/u15-bamshi`: بمشي، المكتب قريب
+- `p/u15-barga3-met2akhar`: برجع البيت متأخر
+- `p/u15-batbokh-bel-leil`: بطبخ بالليل
+- `p/u15-batfarrag-3ala-mosalsal`: بتفرج على مسلسل
+- `p/u15-banam-badri`: بنام بدري
+- `p/u15-beta3meli-eh`: بتعملي إيه يوم الأجازة؟
+- `p/u15-beta3mel-eh`: بتعمل إيه يوم الأجازة؟
+- `p/u15-agazti-el-gom3a`: أجازتي يوم الجمعة
+- `p/u15-barta7-shwayya`: برتاح شوية
+- `p/u15-bas7a-ed-dohr`: بصحى الضهر
+- `p/u15-baroo7-3and-tata`: بروح عند تاتا
+- `d/u15-dlg/l01`: إيه ده! إنتي بتركبي المترو؟
+- `d/u15-dlg/l02`: أيوه، كل يوم.
+- `d/u15-dlg/l03`: لأ، بروح بالعربية. النهارده بس.
+- `d/u15-dlg/l04`: زيي! المترو أسرع.
+- `d/u15-dlg/l05`: بالعربية؟ الطريق زحمة أوي!
+- `d/u15-dlg/l06`: وإنت رايح فين؟
+- `d/u15-dlg/l07`: الشغل، عندي اجتماع الساعة تسعة. شغلِك عامل إيه؟
+- `d/u15-dlg/l08`: أنا مشغولة أوي!
+- `d/u15-dlg/l09`: الحمد لله، بحب شغلي!
+- `d/u15-dlg/l10`: ربنا يقويكي!
+- `d/u15-dlg/l11`: يا بختِك!
+- `d/u15-dlg/l12`: بتخلص إمتى؟
+- `d/u15-dlg/l13`: الساعة خمسة. تيجي نشرب قهوة بعد الشغل؟
+- `d/u15-dlg/l14`: يا ريت! نتقابل فين؟
+- `d/u15-dlg/l15`: معلش، عندي شغل كتير.
+- `d/u15-dlg/l16`: قدام المحطة!
+- `d/u15-dlg/l17`: مش مشكلة، مرة تانية!
+- `d/u15-dlg/l18`: دي محطتي! سلمي على تاتا!
+- `d/u15-dlg/l19`: الله يسلمَك!
+- `p/u16-a7mar`: أحمر
+- `p/u16-azra2`: أزرق
+- `p/u16-akhdar`: أخضر
+- `p/u16-abyad`: أبيض
+- `p/u16-eswed`: أسود
+- `p/u16-lono-eh`: لونه إيه؟
+- `p/u16-fostan-a7mar`: فستان أحمر
+- `p/u16-shanta-7amra`: شنطة حمرا
+- `p/u16-2amees-azra2`: قميص أزرق
+- `p/u16-gazma-soda`: جزمة سودا
+- `p/u16-anhi-a7la`: أنهي أحلى؟
+- `p/u16-betfaddali-anhi`: بتفضلي أنهي؟
+- `p/u16-betfaddal-anhi`: بتفضل أنهي؟
+- `p/u16-bafaddal-el-azra2`: بفضل الأزرق
+- `p/u16-da-a7la`: ده أحلى بكتير
+- `p/u16-men-ra2yi`: من رأيي، ده أحلى
+- `p/u16-ana-shayfa-enno-7elw`: أنا شايفة إنه حلو
+- `p/u16-3andek-7a22`: عندِك حق
+- `p/u16-3andak-7a22`: عندَك حق
+- `p/u16-ana-mewaf2a`: أنا موافقة
+- `p/u16-mesh-awi`: مش أوي
+- `p/u16-momken-a2ees-da`: ممكن أقيس ده؟
+- `p/u16-ma2asek-kam`: مقاسِك كام؟
+- `p/u16-ma2asak-kam`: مقاسَك كام؟
+- `p/u16-wase3-shwayya`: واسع شوية
+- `p/u16-dayya2-shwayya`: ضيق شوية
+- `p/u16-feeh-ma2as-akbar`: فيه مقاس أكبر؟
+- `p/u16-7elw-3aleeki`: حلو عليكي!
+- `p/u16-7elw-3aleek`: حلو عليك!
+- `p/u16-el-loon-yegannen`: اللون يجنن!
+- `p/u16-hakhod-da`: هاخد ده
+- `p/u16-akher-kalam`: آخر كلام؟
+- `d/u16-dlg/l01`: أهلا وسهلا! أساعدكم في إيه؟
+- `d/u16-dlg/l02`: عايزة فستان، لو سمحتي.
+- `d/u16-dlg/l03`: عندنا أحمر وأزرق. بتفضلي أنهي؟
+- `d/u16-dlg/l04`: بفضل الأحمر.
+- `d/u16-dlg/l05`: بفضل الأزرق.
+- `d/u16-dlg/l06`: الأحمر يجنن!
+- `d/u16-dlg/l07`: الأزرق هادي وشيك!
+- `d/u16-dlg/l08`: ممكن أقيسه؟
+- `d/u16-dlg/l09`: طبعا! البروفة هناك.
+- `d/u16-dlg/l10`: ها؟ رأيِك إيه؟
+- `d/u16-dlg/l11`: حلو، بس واسع شوية.
+- `d/u16-dlg/l12`: حلو، بس ضيق شوية.
+- `d/u16-dlg/l13`: فيه مقاس أصغر!
+- `d/u16-dlg/l14`: فيه مقاس أكبر!
+- `d/u16-dlg/l15`: حلو عليكي أوي!
+- `d/u16-dlg/l16`: عندِك حق يا سلمى! هاخده!
+- `d/u16-dlg/l17`: مبروك عليكي!
+- `d/u16-dlg/l18`: الله يبارك فيكي!
+- `p/u17-ya3ni`: يعني
+- `p/u17-khalas`: خلاص!
+- `p/u17-ya-salam`: يا سلام!
+- `p/u17-yalla-ba2a`: يلا بقى!
+- `p/u17-zayy-el-foll`: زي الفل
+- `p/u17-meyya-meyya`: مِية مِية
+- `p/u17-eshta`: إشطة!
+- `p/u17-mafeesh-kalam`: مافيش كلام!
+- `p/u17-fakkesi`: فكّسي!
+- `p/u17-fakkes`: فكّس!
+- `p/u17-kabbari-demaghek`: كبّري دماغِك
+- `p/u17-kabbar-demaghak`: كبّر دماغَك
+- `p/u17-7otti-batteekha`: حطي في بطنِك بطيخة صيفي
+- `p/u17-7ott-batteekha`: حط في بطنَك بطيخة صيفي
+- `p/u17-nayem-fel-3asal`: نايم في العسل
+- `p/u17-3ala-2albo-marawe7`: على قلبه مراوح
+- `p/u17-3ozoomet-marakbeyya`: عزومة مراكبية
+- `p/u17-benna-3eish-w-mal7`: بينّا عيش وملح
+- `p/u17-el-2erd`: القرد في عين أمه غزال
+- `p/u17-ibn-el-wezz`: ابن الوز عوام
+- `p/u17-elli-yakol-lewa7do`: اللي ياكل لوحده يِزوَر
+- `p/u17-el-7araka-baraka`: الحركة بركة
+- `p/u17-esh-shorba`: اللي اتلسع من الشوربة ينفخ في الزبادي
+- `p/u17-el-gayyat`: الجايات أحسن من الرايحات
+- `p/u17-el-kedb`: الكدب مالوش رجلين
+- `p/u17-koll-moshkela`: كل مشكلة وليها حل
+- `d/u17-dlg/l01`: يا خبر! الرز اتحرق!
+- `d/u17-dlg/l02`: معلش، كبّري دماغِك!
+- `d/u17-dlg/l03`: كل مشكلة وليها حل!
+- `d/u17-dlg/l04`: إيه ده! بتتكلمي زينا!
+- `d/u17-dlg/l05`: الله! إيه الكلام الحلو ده!
+- `d/u17-dlg/l06`: طب نعمل مكرونة؟
+- `d/u17-dlg/l07`: إشطة!
+- `d/u17-dlg/l08`: زي الفل!
+- `d/u17-dlg/l09`: إشطة؟ القشطة في التلاجة!
+- `d/u17-dlg/l10`: فل؟ إنتي الفل يا حبيبتي!
+- `d/u17-dlg/l11`: المرة دي خدي بالِك من النار!
+- `d/u17-dlg/l12`: اللي اتلسع من الشوربة ينفخ في الزبادي!
+- `d/u17-dlg/l13`: برافو عليكي! بقيتي مصرية!
+- `d/u17-dlg/l14`: بصي! كريم بياكل لوحده!
+- `d/u17-dlg/l15`: اللي ياكل لوحده يِزوَر!
+- `d/u17-dlg/l16`: سيبيه، نايم في العسل!
+- `d/u17-dlg/l17`: تعالى يا كريم! كلنا على السفرة!
+- `d/u17-dlg/l18`: على قلبه مراوح! يلا يا كريم!
+- `d/u17-dlg/l19`: يلا بقى، المكرونة سخنة!
+- `d/u17-dlg/l20`: بالهنا والشفا!
+- `p/u18-meen-3and-el-bab`: مين عند الباب؟
+- `p/u18-etfaddali-gowwa`: اتفضلي جوه!
+- `p/u18-etfaddal-gowwa`: اتفضل جوه!
+- `p/u18-a2la3-el-gazma`: أقلع الجزمة؟
+- `p/u18-el-beit-beitek`: البيت بيتِك!
+- `p/u18-el-beit-beitak`: البيت بيتَك!
+- `p/u18-di-7aga-baseeta`: دي حاجة بسيطة
+- `p/u18-leih-ta3abti-nafsek`: ليه تعبتي نفسِك؟
+- `p/u18-leih-ta3abt-nafsak`: ليه تعبت نفسَك؟
+- `p/u18-mafeesh-ta3ab`: مافيش تعب!
+- `p/u18-el-hedeyya-3ashanek`: الهدية دي عشانِك
+- `p/u18-el-hedeyya-3ashanak`: الهدية دي عشانَك
+- `p/u18-es-salon`: الصالون
+- `p/u18-el-matbakh`: المطبخ
+- `p/u18-odet-en-nom`: أوضة النوم
+- `p/u18-el-balakona`: البلكونة
+- `p/u18-el-7ammam-fein`: الحمام فين؟
+- `p/u18-el-mafatee7-fein`: المفاتيح فين؟
+- `p/u18-foo2-et-tarabeza`: فوق الترابيزة
+- `p/u18-ta7t-el-kanaba`: تحت الكنبة
+- `p/u18-wara-el-bab`: ورا الباب
+- `p/u18-fel-oda-et-tanya`: في الأوضة التانية
+- `p/u18-o23odi`: اقعدي!
+- `p/u18-o23od`: اقعد!
+- `p/u18-khodi-ra7tek`: خدي راحتِك
+- `p/u18-khod-ra7tak`: خد راحتَك
+- `p/u18-beitkom-7elw`: بيتكم حلو أوي!
+- `p/u18-el-beit-nawwar`: البيت نوّر!
+- `p/u18-menawwar-be-ahlo`: منوّر بأهله!
+- `p/u18-lazem-arawwa7`: لازم أروّح
+- `p/u18-lessa-badri`: لسه بدري!
+- `p/u18-khalleeki-shwayya`: خليكي شوية!
+- `p/u18-khalleek-shwayya`: خليك شوية!
+- `p/u18-el-marra-eg-gaya`: المرة الجاية عندنا!
+- `p/u18-ma-tghibeesh`: ما تغيبيش علينا!
+- `p/u18-ma-tghibsh`: ما تغيبش علينا!
+- `d/u18-dlg/l01`: أهلاً وسهلاً! البيت نوّر!
+- `d/u18-dlg/l02`: منوّر بأهله!
+- `d/u18-dlg/l03`: شكراً! أقلع الجزمة؟
+- `d/u18-dlg/l04`: يا حبيبتي! اتفضلي جوه!
+- `d/u18-dlg/l05`: أيوه يا حبيبتي، البيت بيتِك!
+- `d/u18-dlg/l06`: دي حاجة بسيطة.
+- `d/u18-dlg/l07`: ليه تعبتي نفسِك؟
+- `d/u18-dlg/l08`: مافيش تعب!
+- `d/u18-dlg/l09`: الهدية دي عشانِك!
+- `d/u18-dlg/l10`: تسلمي يا حبيبتي!
+- `d/u18-dlg/l11`: الله! ذوقِك حلو أوي!
+- `d/u18-dlg/l12`: اقعدي! كريم في المطبخ، بيعمل شاي.
+- `d/u18-dlg/l13`: الشاي جاهز! نشربه في البلكونة؟
+- `d/u18-dlg/l14`: يا ريت!
+- `d/u18-dlg/l15`: معلش، الحمام فين؟
+- `d/u18-dlg/l16`: يلا، الجو حلو النهارده!
+- `d/u18-dlg/l17`: جوه، على الشمال!
+- `d/u18-dlg/l18`: خدي بسبوسة كمان!
+- `d/u18-dlg/l19`: تسلم إيدِك، بس لازم أروّح!
+- `d/u18-dlg/l20`: لسه بدري! خليكي شوية!
+- `d/u18-dlg/l21`: المرة الجاية عندنا!
+- `p/u19-7assa-be-eh`: حاسة بإيه؟
+- `p/u19-7ases-be-eh`: حاسس بإيه؟
+- `p/u19-rasi-betewga3ni`: راسي بتوجعني
+- `p/u19-demaghi-betewga3ni`: دماغي بتوجعني
+- `p/u19-batni-betewga3ni`: بطني بتوجعني
+- `p/u19-dahri-beyewga3ni`: ضهري بيوجعني
+- `p/u19-3andi-bard`: عندي برد
+- `p/u19-3andi-sokhoneyya`: عندي سخونية
+- `p/u19-3andi-ko77a`: عندي كحة
+- `p/u19-zoori-wage3ni`: زوري واجعني
+- `p/u19-ma-nemtesh-kwayyes`: ما نمتش كويس
+- `p/u19-3ayza-dawa-lel-ko77a`: عايزة دوا للكحة
+- `p/u19-akhdo-kam-marra`: آخده كام مرة؟
+- `p/u19-marretein-fel-yom`: مرتين في اليوم
+- `p/u19-ba3d-el-akl`: بعد الأكل
+- `p/u19-3andi-7asaseyya`: عندي حساسية من البنسلين
+- `p/u19-me7taga-doktor`: محتاجة دكتور
+- `p/u19-men-emta`: من إمتى؟
+- `p/u19-men-embare7`: من امبارح
+- `p/u19-ma-te2la2eesh`: ما تقلقيش
+- `p/u19-ma-te2la2sh`: ما تقلقش
+- `p/u19-lazem-terta7i`: لازم ترتاحي
+- `p/u19-lazem-terta7`: لازم ترتاح
+- `p/u19-ba2eiti-a7san`: بقيتي أحسن؟
+- `p/u19-ba2eit-a7san`: بقيت أحسن؟
+- `p/u19-a7san-shwayya`: أحسن شوية
+- `p/u19-eshrabi-7aga-sokhna`: اشربي حاجة سخنة
+- `p/u19-eshrab-7aga-sokhna`: اشرب حاجة سخنة
+- `p/u19-a3mellek-shorba`: أعملِّك شوربة؟
+- `p/u19-a3mellak-shorba`: أعملَّك شوربة؟
+- `p/u19-rabbena-yeshfeeki`: ربنا يشفيكي
+- `p/u19-rabbena-yeshfeek`: ربنا يشفيك
+- `p/u19-me7taga-7aga`: محتاجة حاجة؟
+- `p/u19-me7tag-7aga`: محتاج حاجة؟
+- `p/u19-7amdella-3ala-es-salama`: حمد الله على السلامة!
+- `p/u19-3addet-3ala-kheir`: عدّت على خير
+- `d/u19-dlg/l01`: مالِك؟ صوتِك تعبان!
+- `d/u19-dlg/l02`: عندي برد.
+- `d/u19-dlg/l03`: راسي بتوجعني.
+- `d/u19-dlg/l04`: يا خبر! من إمتى؟
+- `d/u19-dlg/l05`: سلامتِك! من إمتى؟
+- `d/u19-dlg/l06`: من امبارح.
+- `d/u19-dlg/l07`: وعندِك سخونية؟
+- `d/u19-dlg/l08`: أيوه، شوية.
+- `d/u19-dlg/l09`: لأ، كحة بس.
+- `d/u19-dlg/l10`: طب لازم ترتاحي!
+- `d/u19-dlg/l11`: عندي دوا للكحة!
+- `d/u19-dlg/l12`: تاتا على التليفون!
+- `d/u19-dlg/l13`: يا حبيبتي! أعملِّك شوربة؟
+- `d/u19-dlg/l14`: يا ريت، تسلم إيدِك!
+- `d/u19-dlg/l15`: ربنا يشفيكي! واشربي حاجة سخنة.
+- `d/u19-dlg/l16`: حاضر يا تاتا!
+- `d/u19-dlg/l17`: ما تقلقيش يا تاتا!
+- `d/u19-dlg/l18`: شاطرة يا حبيبتي!
+- `d/u19-dlg/l19`: لازم أقلق، إنتي حبيبتي!
+- `d/u19-dlg/l20`: محتاجة حاجة تانية؟
+- `d/u19-dlg/l21`: لأ شكراً، بقيت أحسن شوية!
+- `d/u19-dlg/l22`: الحمد لله! الشوربة جاية!
+- `p/u20-el-fara7-emta`: الفرح إمتى؟
+- `p/u20-el-fara7-el-khamees`: الفرح يوم الخميس
+- `p/u20-ana-ma3zooma`: أنا معزومة
+- `p/u20-lazem-tigi`: لازم تيجي!
+- `p/u20-hagi-akeed`: هاجي أكيد!
+- `p/u20-el-3aroosa`: العروسة
+- `p/u20-el-3arees`: العريس
+- `p/u20-el-3aroosa-zayy-el-2amar`: العروسة زي القمر!
+- `p/u20-el-fara7-yegannen`: الفرح يجنن!
+- `p/u20-alf-mabrook`: ألف مبروك!
+- `p/u20-rabbena-yes3edkom`: ربنا يسعدكم
+- `p/u20-rabbena-yetammem`: ربنا يتمم بخير
+- `p/u20-3o2balek`: عقبالِك!
+- `p/u20-3o2balak`: عقبالَك!
+- `p/u20-yalla-nor2os`: يلا نرقص!
+- `p/u20-ma-ba3rafsh-ar2os`: ما بعرفش أرقص
+- `p/u20-ba7ebb-el-oghneya-di`: بحب الأغنية دي!
+- `p/u20-zaghrati`: زغرطي!
+- `p/u20-sawwareeni`: صوّريني!
+- `p/u20-sawwarni`: صوّرني!
+- `p/u20-walad-walla-bint`: ولد ولا بنت؟
+- `p/u20-mashallah`: ما شاء الله!
+- `p/u20-el-beibi-3asal`: البيبي عسل!
+- `p/u20-yetrabba-fi-3ezzokom`: يتربى في عزكم
+- `p/u20-tetrabba-fi-3ezzokom`: تتربى في عزكم
+- `p/u20-el-3eila-kollaha-hena`: العيلة كلها هنا!
+- `p/u20-yalla-netsawwar`: يلا نتصور!
+- `p/u20-3o2bal-meet-sana`: عقبال ميت سنة!
+- `p/u20-kol-sana-w-e7na`: كل سنة وإحنا مع بعض
+- `p/u20-lammetna-7elwa`: لمّتنا حلوة!
+- `d/u20-dlg/l01`: أخيراً وصلتي! الفستان يجنن!
+- `d/u20-dlg/l02`: شكراً! العروسة فين؟
+- `d/u20-dlg/l03`: معلش، الطريق كان زحمة!
+- `d/u20-dlg/l04`: هناك، جنب العريس!
+- `d/u20-dlg/l05`: مش مشكلة، لسه بدري!
+- `d/u20-dlg/l06`: بصي! العروسة زي القمر!
+- `d/u20-dlg/l07`: ما شاء الله!
+- `d/u20-dlg/l08`: ربنا يسعدهم!
+- `d/u20-dlg/l09`: وفستانها يجنن!
+- `d/u20-dlg/l10`: آمين! وعقبالِك يا سلمى!
+- `d/u20-dlg/l11`: بحب الأغنية دي! يلا نرقص!
+- `d/u20-dlg/l12`: يلا بينا!
+- `d/u20-dlg/l13`: ما بعرفش أرقص!
+- `d/u20-dlg/l14`: الله! بترقصي حلو أوي!
+- `d/u20-dlg/l15`: سهلة! اعملي زيي!
+- `d/u20-dlg/l16`: زغرطي يا سلمى! العريس والعروسة جايين!
+- `d/u20-dlg/l17`: ألف مبروك!
+- `d/u20-dlg/l18`: يلا نتصور! العيلة كلها هنا!
+- `d/u20-dlg/l19`: صوّرينا يا خالتو!
+- `d/u20-dlg/l20`: لأ، كلنا في الصورة! لمّتنا حلوة!
+- `d/u20-dlg/l21`: كل سنة وإحنا مع بعض!
 
 ## Gemini stopped early
 
-Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h39m27s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
+Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h39m28s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
 
 ## Not checked
 

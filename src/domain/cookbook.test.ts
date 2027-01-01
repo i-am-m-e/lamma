@@ -5,7 +5,7 @@ import { DISHES } from './prizes';
 import { defaultProgress } from './progress';
 
 test('the cookbook has every sufra dish and more, each with a picture, a line and a recipe', () => {
-  expect(COOKBOOK.length).toBe(20);
+  expect(COOKBOOK.length).toBe(22);
   expect(new Set(COOKBOOK.map((d) => d.id)).size).toBe(COOKBOOK.length);
   for (const d of DISHES) expect(COOKBOOK.map((x) => `dish-${x.id}`)).toContain(d.id);
   for (const d of COOKBOOK) {

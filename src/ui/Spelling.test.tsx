@@ -89,7 +89,9 @@ test('a family message: no sound or English letters until she answers, then it p
   const q = reach('messages', (x) => x.task === 'read');
   const name = content.cast[q.who!].name;
   expect(screen.getByRole('heading', { name: `${name} texts you. What does it mean?` })).toBeTruthy();
-  expect(document.querySelector('.spell-text')!.textContent).toBe(q.text);
+  // Questions already answered stay on the page, hidden, so look only at the one on screen.
+  const onScreen = [...document.querySelectorAll('.spell-text')].filter((el) => !el.closest('[hidden]'));
+  expect(onScreen.map((el) => el.textContent)).toEqual([q.text]);
   expect(screen.queryByRole('button', { name: /^Play/ })).toBeNull();
   expect(screen.queryByText(q.shown.tr)).toBeNull();
   answer(q, true);

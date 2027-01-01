@@ -96,6 +96,55 @@ describe('validateContent', () => {
     expect(problems.some((p) => p.includes('l02'))).toBe(true);
   });
 
+  /** The mini chat, with a second right reply (l03) and a line that only follows from it (l04). */
+  const withChoice = (u: any) => {
+    const [first, hers] = u.dialogue.lines;
+    hers.or = ['l03'];
+    hers.wrong = [{ ar: 'x', tr: 'x' }];
+    u.dialogue.lines = [
+      first,
+      hers,
+      { id: 'l03', speaker: 'me', ar: 'شكرا', tr: 'shokran', en: 'Thanks' },
+      { id: 'l04', speaker: 'tata', ar: 'العفو', tr: 'el-3afw', en: 'Welcome', after: 'l03' },
+    ];
+    u.dialogue.tip = 'A host always says it first.';
+  };
+
+  test('a chat can offer two right replies, lines that follow from one of them, and a tip', () => {
+    const c = buildContent(castYaml, [mutated(withChoice)]);
+    expect(validateContent(c)).toEqual([]);
+    const d = c.units[0].dialogue!;
+    expect(d.lines.map((l) => [l.id, l.or, l.after])).toEqual([
+      ['l01', undefined, undefined],
+      ['l02', ['l03'], undefined],
+      ['l03', undefined, undefined],
+      ['l04', undefined, 'l03'],
+    ]);
+    expect(d.tip).toBe('A host always says it first.');
+  });
+
+  test.each([
+    ['the other reply is missing', (u: any) => { u.dialogue.lines[1].or = ['l09']; }, /l02.*l09/],
+    ['the other reply is not right after it', (u: any) => { u.dialogue.lines.splice(2, 0, u.dialogue.lines.pop()); }, /l02.*l03/],
+    ['the other reply is not hers', (u: any) => { u.dialogue.lines[2].speaker = 'tata'; }, /l02.*l03/],
+    ['the turn has two wrong replies', (u: any) => { u.dialogue.lines[1].wrong.push({ ar: 'y', tr: 'y' }); }, /l02.*exactly 1/],
+    ['the other reply has wrong ones too', (u: any) => { u.dialogue.lines[2].wrong = [{ ar: 'y', tr: 'y' }]; }, /l03/],
+    ['a line follows from one she never picks between', (u: any) => { u.dialogue.lines[3].after = 'l01'; }, /l04.*l01/],
+    ['a line follows from a later one', (u: any) => { u.dialogue.lines[0].after = 'l03'; }, /l01.*l03/],
+  ])('flags a choice where %s', (_, breakIt, problem) => {
+    const problems = problemsFor((u) => {
+      withChoice(u);
+      breakIt(u);
+    });
+    expect(problems.some((p) => problem.test(p)), problems.join('; ')).toBe(true);
+  });
+
+  test('a stranger is marked in the cast', () => {
+    const c = buildContent(`${castYaml}\nwaiter: { name: The waiter, ar: الجرسون, gender: m, stranger: true, voice: Omar }\n`, [miniYaml]);
+    expect(c.cast.waiter.stranger).toBe(true);
+    expect(c.cast.tata.stranger).toBeUndefined();
+  });
+
   test('flags a dialogue question whose answer is out of range', () => {
     const problems = problemsFor((u) => { u.dialogue.questions[0].answer = 3; });
     expect(problems.some((p) => /question/i.test(p))).toBe(true);

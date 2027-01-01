@@ -222,7 +222,7 @@ function tellingWord(tr: string, other: string): string {
 
 /** Lines spelled the same to a woman and a man, each with someone to send it to. */
 function sendQuestions(c: Content, rand: Rand): SpellQ[] {
-  const people = CHARACTER_IDS.filter((id) => id !== 'me' && c.cast[id]).map((id) => c.cast[id]);
+  const people = CHARACTER_IDS.filter((id) => id !== 'me' && c.cast[id] && !c.cast[id].stranger).map((id) => c.cast[id]);
   const out: SpellQ[] = [];
   const pairs = Object.values(c.phrases).flatMap((f) => {
     if (f.to !== 'f') return [];
