@@ -9,15 +9,16 @@ import { LIVE_THROUGH } from './src/content/live';
 const hiddenClips = readdirSync(new URL('./content/units', import.meta.url))
   .map((name) => Number(/^u(\d+)\.yaml$/.exec(name)?.[1]))
   .filter((n) => n > LIVE_THROUGH)
-  .flatMap((n) => [`audio/p/u${n}-*.mp3`, `audio/d/u${n}-dlg/*.mp3`])
-  .concat('audio/k/*.mp3'); // Tata's Kitchen isn't live yet
+  .flatMap((n) => [`audio/p/u${n}-*.mp3`, `audio/d/u${n}-dlg/*.mp3`]);
 
-/** The fazzoura lines recorded so far, at both speeds, as clip ids. */
-const fazzouraDir = new URL('./public/audio/f', import.meta.url);
-const fazzouraFiles = new Set(existsSync(fazzouraDir) ? readdirSync(fazzouraDir) : []);
-const fazzouraClips = [...fazzouraFiles]
-  .filter((name) => name.endsWith('.n.mp3') && fazzouraFiles.has(name.replace(/\.n\.mp3$/, '.s.mp3')))
-  .map((name) => `f/${name.replace(/\.n\.mp3$/, '')}`);
+/** The fazzoura (f) and kitchen (k) lines recorded so far, at both speeds, as clip ids. */
+const recordedClips = ['f', 'k'].flatMap((kind) => {
+  const dir = new URL(`./public/audio/${kind}`, import.meta.url);
+  const files = new Set(existsSync(dir) ? readdirSync(dir) : []);
+  return [...files]
+    .filter((name) => name.endsWith('.n.mp3') && files.has(name.replace(/\.n\.mp3$/, '.s.mp3')))
+    .map((name) => `${kind}/${name.replace(/\.n\.mp3$/, '')}`);
+});
 
 /** The day and commit of this build, for problem reports. */
 function build(): string {
@@ -31,7 +32,7 @@ function build(): string {
 }
 
 export default defineConfig({
-  define: { __FAZZOURA_CLIPS__: JSON.stringify(fazzouraClips), __BUILD__: JSON.stringify(build()) },
+  define: { __RECORDED_CLIPS__: JSON.stringify(recordedClips), __BUILD__: JSON.stringify(build()) },
   base: '/lamma/',
   plugins: [
     preact(),
@@ -56,7 +57,7 @@ export default defineConfig({
       },
       injectManifest: {
         // Everything, every live audio clip included, so lessons work with no signal.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,json}', 'art/face-*.webp'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,json}', 'art/face-*.webp', 'art/kitchen-*.webp', 'art/cook-*.webp', 'art/keepsake-*.webp', 'music/*.m4a'],
         globIgnores: ['**/node_modules/**/*', ...hiddenClips],
         maximumFileSizeToCacheInBytes: 5_000_000,
       },

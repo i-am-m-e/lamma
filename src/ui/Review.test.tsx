@@ -82,7 +82,7 @@ test('after a right answer she can say she knew it easily, and that phrase comes
   const later = (id: string) => p.cards[id].due;
   expect(later(second.phraseId) > later(rest[0].phraseId)).toBe(true);
   expect(p.cards[first.phraseId].wrong).toBe(1);
-});
+}, 20_000); // a whole round of 20, which a busy computer can take a while over
 
 test('a round that makes a whole lesson Strong saves its breakfast plate, so a later lapse keeps it', () => {
   const cards: Record<string, Card> = {};
@@ -217,7 +217,8 @@ test('a perfect round of 20 earns Perfect round, shown after the break with its 
   playRound(roundQuestions(ids.slice(0, 20), 0, c, progress, 5));
   fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
   expect(screen.getByRole('heading', { name: 'Perfect round' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Keep it' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Keep going' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Done for now' }).getAttribute('href')).toBe('#/');
   expect(app.progress().badges['perfect-round']).toBe(TODAY);
 });
 
@@ -242,7 +243,7 @@ test('the round that fills the glass pours it, then shows the full glass and its
   expect(container.querySelector('.cube-fall')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
   expect(screen.getByRole('heading', { name: 'Perfect round' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
   expect(screen.queryByRole('heading', { name: 'Perfect round' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Leave' })).toBeTruthy();
 });

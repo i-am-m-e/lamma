@@ -2,10 +2,11 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { badgeList } from '../domain/badges';
 import { CUBE_LINE, DISH_LINE, momentsOf, PLATE_LINE, POSTCARDS, prizeBadge, type Prize, type PrizeLine, type SummaryPrizes } from '../domain/prizes';
-import { GLASS_XP } from '../domain/streak';
+import { GLASS_XP, glassesOfTea } from '../domain/tea';
 import { useApp } from './ctx';
-import { MainButton } from './kit';
-import { isCalm, useCountUp } from './motion';
+import { MainButton, SecondButton } from './kit';
+import { isCalm } from './motion';
+import { clink } from './sfx';
 import { SugarCubes, TeaGlass } from './TeaGlass';
 
 /** "27 December". */
@@ -37,66 +38,117 @@ export interface Action {
   onClick?: () => void;
 }
 
-export const ActionButton = ({ action }: { action: Action }) => <MainButton label={action.label} href={action.href} onClick={action.onClick} />;
+const ActionButton = ({ action }: { action: Action }) => <MainButton label={action.label} href={action.href} onClick={action.onClick} />;
+
+/** The way out of any finish. */
+export const DONE_FOR_NOW: Action = { label: 'Done for now', href: '#/' };
+
+/** Stopping or carrying on, side by side: stopping is as easy. */
+const Ways = ({ go, rest }: { go: Action; rest?: Action }) =>
+  rest ? (
+    <div class="btn-pair">
+      <SecondButton label={rest.label} href={rest.href} onClick={rest.onClick} />
+      <ActionButton action={go} />
+    </div>
+  ) : (
+    <ActionButton action={go} />
+  );
 
 /**
  * After a finish: the summary first; if the finish won something, its main button is
  * "See what you earned" and leads through the moments (design note: glass full, postcard,
- * drink, then the new dish, whose button puts it on the sufra). The last moment's button
- * is the summary's own next step.
+ * drink, then the new dish, whose button puts it on the sufra). The last moment ends with the
+ * summary's own two ways on: `rest`, or `final`.
  */
-export function PrizeFlow({ prizes, streak, final, summary }: { prizes?: SummaryPrizes; streak: number; final: Action; summary: (main: Action) => ComponentChildren }) {
+export function PrizeFlow({ prizes, glasses, final, rest, summary }: { prizes?: SummaryPrizes; glasses: number; final: Action; rest?: Action; summary: (ways: ComponentChildren) => ComponentChildren }) {
   const moments = momentsOf(prizes);
   const [at, setAt] = useState(-1);
   useEffect(() => {
     if (at >= 0) document.documentElement.scrollTop = 0;
   }, [at]);
-  if (at < 0 || !prizes) return <>{summary(moments.length > 0 ? { label: 'See what you earned', onClick: () => setAt(0) } : final)}</>;
+  const ways = <Ways go={final} rest={rest} />;
+  if (at < 0 || !prizes) {
+    return (
+      <>
+        {summary(
+          moments.length > 0 ? (
+            <>
+              <MainButton label="See what you earned" onClick={() => setAt(0)} />
+              {rest && (
+                <a class="text-link" href={rest.href}>
+                  {rest.label}
+                </a>
+              )}
+            </>
+          ) : (
+            ways
+          ),
+        )}
+      </>
+    );
+  }
 
   const m = moments[at];
-  const last = at === moments.length - 1;
-  const next = (label: string): Action => (last ? { ...final, label: label === 'See what you earned' ? final.label : label } : { label, onClick: () => setAt(at + 1) });
-  if (m.kind === 'full') return <GlassFull key={at} prizes={prizes} streak={streak} next={next('See what you earned')} />;
-  if (m.kind === 'postcard') return <NewPostcard key={at} prize={m.prize} next={next('Keep it')} />;
-  if (m.kind === 'drink') return <NewDrink key={at} prize={m.prize} next={next('Keep it')} />;
+  const foot = (label: string) => (at === moments.length - 1 ? ways : <MainButton label={label} onClick={() => setAt(at + 1)} />);
+  if (m.kind === 'full') return <GlassFull key={at} prizes={prizes} glasses={glasses} foot={foot('See what you earned')} />;
+  if (m.kind === 'postcard') return <NewPostcard key={at} prize={m.prize} foot={foot('Keep it')} />;
+  if (m.kind === 'drink') return <NewDrink key={at} prize={m.prize} foot={foot('Keep it')} />;
   return <NewDish key={at} dish={m.prize} unit={m.unit} />;
 }
 
-/** Today's glass fills: the tea rises, a sugar cube drops in, the count goes up by one. */
-function GlassFull({ prizes, streak, next }: { prizes: SummaryPrizes; streak: number; next: Action }) {
+/** When the falling cube meets the tea (cube-fall in styles.css: 1700 ms in, then 650 ms to the surface). */
+const CUBE_LANDS = 2350;
+
+/** Today's glass fills: the tea rises, a sugar cube drops in with a quiet clink, the count goes up by one. */
+function GlassFull({ prizes, glasses, foot }: { prizes: SummaryPrizes; glasses: number; foot: ComponentChildren }) {
+  const { progress } = useApp();
   const [landed, setLanded] = useState(isCalm);
   useEffect(() => {
     if (landed) return;
-    const id = setTimeout(() => setLanded(true), 2400);
+    const id = setTimeout(() => {
+      setLanded(true);
+      clink(progress.settings.sfx);
+    }, CUBE_LANDS);
     return () => clearTimeout(id);
   }, []);
   const shown = landed ? prizes.cubes : Math.max(0, prizes.cubes - 1);
+  const golden = prizes.golden && artUrl('kitchen-cube-gold');
   return (
     <main class="screen moment">
       <p class="label">Today's tea</p>
       <h1>Today's glass is full</h1>
-      <p class="sub">{streak > 1 ? `That's ${streak} days of tea in a row.` : "That's your first full glass."}</p>
+      <p class="sub">{prizes.cubes > 1 ? `That's ${glassesOfTea(glasses)} so far.` : "That's your first full glass."}</p>
       <div class="glass-stage">
         <div class="glow" aria-hidden="true" />
-        <TeaGlass xp={GLASS_XP} from={Math.min(prizes.from, GLASS_XP)} delay={400} drop streak={streak} cubes={prizes.cubes} size={220} />
+        <TeaGlass xp={GLASS_XP} from={Math.min(prizes.from, GLASS_XP)} delay={400} drop golden={golden} glasses={glasses} cubes={prizes.cubes} size={220} />
       </div>
-      <p class="pill cube-pill" aria-label={plural(prizes.cubes, 'sugar cube')}>
-        <SugarCubes count={Math.min(2, prizes.cubes)} size={36} />
-        <b class={landed && !isCalm() ? 'count-pop' : ''} key={shown} aria-hidden="true">
-          {shown}
-        </b>
-        <span aria-hidden="true">{prizes.cubes === 1 ? 'sugar cube' : 'sugar cubes'}</span>
-      </p>
+      <div class={golden ? 'cube-spot golden' : 'cube-spot'}>
+        {golden && landed ? (
+          <p class="pill cube-pill find" aria-label={`A golden sugar cube! ${plural(prizes.cubes, 'sugar cube')} now`}>
+            <img class={isCalm() ? '' : 'count-pop'} src={golden} alt="" width={64} height={64} />
+            <span aria-hidden="true">
+              <b>A golden sugar cube!</b>
+              <small>That makes {plural(prizes.cubes, 'sugar cube')}.</small>
+            </span>
+          </p>
+        ) : (
+          <p class="pill cube-pill" aria-label={plural(prizes.cubes, 'sugar cube')}>
+            <SugarCubes count={Math.min(2, prizes.cubes)} size={36} />
+            <b class={landed && !isCalm() ? 'count-pop' : ''} key={shown} aria-hidden="true">
+              {shown}
+            </b>
+            <span aria-hidden="true">{prizes.cubes === 1 ? 'sugar cube' : 'sugar cubes'}</span>
+          </p>
+        )}
+      </div>
       <MasriLine line={CUBE_LINE} />
       <p class="sub">Missing a day never takes a cube away.</p>
-      <div class="moment-foot">
-        <ActionButton action={next} />
-      </div>
+      <div class="moment-foot">{foot}</div>
     </main>
   );
 }
 
-/** What an achievement was for, as "For a 7-day streak." */
+/** What an achievement was for, as "For 7 glasses of tea." */
 function useFor(prize: Prize): string | undefined {
   const { content } = useApp();
   const id = prizeBadge(prize.id);
@@ -105,7 +157,7 @@ function useFor(prize: Prize): string | undefined {
 }
 
 /** A postcard rises in; a tap turns it over to its greeting from whoever in the family sent it. */
-function NewPostcard({ prize, next }: { prize: Prize; next: Action }) {
+function NewPostcard({ prize, foot }: { prize: Prize; foot: ComponentChildren }) {
   const { progress } = useApp();
   const [back, setBack] = useState(false);
   const why = useFor(prize);
@@ -145,15 +197,13 @@ function NewPostcard({ prize, next }: { prize: Prize; next: Action }) {
           </li>
         ))}
       </ul>
-      <div class="moment-foot">
-        <ActionButton action={next} />
-      </div>
+      <div class="moment-foot">{foot}</div>
     </main>
   );
 }
 
 /** A drink for an achievement: it pops in with its Masri line. */
-function NewDrink({ prize, next }: { prize: Prize; next: Action }) {
+function NewDrink({ prize, foot }: { prize: Prize; foot: ComponentChildren }) {
   const { content } = useApp();
   const badge = badgeList(content).find((b) => b.id === prizeBadge(prize.id));
   const why = useFor(prize);
@@ -172,14 +222,12 @@ function NewDrink({ prize, next }: { prize: Prize; next: Action }) {
         </span>
       </p>
       <MasriLine line={prize.line} />
-      <div class="moment-foot">
-        <ActionButton action={next} />
-      </div>
+      <div class="moment-foot">{foot}</div>
     </main>
   );
 }
 
-/** A unit finished: its dish drops in under slow rays; the button carries it to the sufra. */
+/** A unit finished: its dish drops in with a soft bounce; the button carries it to the sufra. */
 function NewDish({ dish, unit }: { dish: Prize; unit: number }) {
   const { content } = useApp();
   const title = content.units.find((u) => u.n === unit)?.title;
@@ -190,7 +238,6 @@ function NewDish({ dish, unit }: { dish: Prize; unit: number }) {
       </p>
       <h1>A new dish for your sufra!</h1>
       <div class="prize-hero">
-        <div class="rays" aria-hidden="true" />
         <img class="dish-drop" src={artUrl(dish.id)} alt={dish.name} width={190} height={190} />
       </div>
       <p class="prize-name">
@@ -215,28 +262,21 @@ export interface Tile {
   plus?: boolean;
 }
 
-/** The round's numbers, counting up one after another (design note: 800 ms each, 300/400/500 ms in). */
+/** The round's numbers: small and still, under the warm part. */
 export function StatTiles({ tiles }: { tiles: Tile[] }) {
   return (
     <ul class="stat-tiles">
-      {tiles.map((t, i) => (
-        <StatTile key={t.label} tile={t} delay={300 + i * 100} />
+      {tiles.map((t) => (
+        <li key={t.label} aria-label={`${t.value}${t.unit ?? ''} ${t.label}`}>
+          <b aria-hidden="true">
+            {t.plus ? '+' : ''}
+            {t.value}
+            {t.unit}
+          </b>
+          <span aria-hidden="true">{t.label}</span>
+        </li>
       ))}
     </ul>
-  );
-}
-
-function StatTile({ tile, delay }: { tile: Tile; delay: number }) {
-  const n = useCountUp(tile.value, 800, delay);
-  return (
-    <li aria-label={`${tile.value}${tile.unit ?? ''} ${tile.label}`}>
-      <b aria-hidden="true">
-        {tile.plus ? '+' : ''}
-        {n}
-        {tile.unit}
-      </b>
-      <span aria-hidden="true">{tile.label}</span>
-    </li>
   );
 }
 

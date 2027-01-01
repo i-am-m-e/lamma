@@ -85,10 +85,12 @@ interface PlayProps {
   speed?: Speed;
   size?: 'huge' | 'big' | 'small';
   label?: string;
+  /** Also on a tap, before the clip. */
+  onPlay?: () => void;
 }
 
 /** A round speaker button; sound bars while its clip plays. Every tap plays at her chosen speed. */
-export function PlayButton({ clip, speed, size = 'big', label = 'Play' }: PlayProps) {
+export function PlayButton({ clip, speed, size = 'big', label = 'Play', onPlay }: PlayProps) {
   const { progress } = useApp();
   const playing = usePlaying(clip);
   return (
@@ -98,7 +100,10 @@ export function PlayButton({ clip, speed, size = 'big', label = 'Play' }: PlayPr
       data-about={clip}
       data-playing={playing ? '' : undefined}
       aria-label={label}
-      onClick={() => void play(clip, speed ?? progress.settings.speed)}
+      onClick={() => {
+        onPlay?.();
+        void play(clip, speed ?? progress.settings.speed);
+      }}
     >
       {playing ? (
         <span class="bars" aria-hidden="true">
@@ -114,9 +119,9 @@ export function PlayButton({ clip, speed, size = 'big', label = 'Play' }: PlayPr
 }
 
 /** Plays a clip slowly this once; her speed setting stays. `nudge` outlines it and shakes it briefly. */
-export function SlowButton({ clip, label, nudge = false }: { clip: string; label: string; nudge?: boolean }) {
+export function SlowButton({ clip, label, nudge = false, onPlay }: { clip: string; label: string; nudge?: boolean; onPlay?: () => void }) {
   return (
-    <button type="button" class={nudge ? 'slow-once nudge' : 'slow-once'} aria-label={label} onClick={() => void play(clip, 's')}>
+    <button type="button" class={nudge ? 'slow-once nudge' : 'slow-once'} aria-label={label} onClick={() => (onPlay?.(), void play(clip, 's'))}>
       <Gauge aria-hidden="true" />
       Slow
     </button>
@@ -211,7 +216,7 @@ export function BackBar({ children }: { children?: ComponentChildren }) {
 }
 
 /** Close button, progress track and "3/8" count at the top of a lesson, review or chat. `onBack` goes to the step before. */
-export function LessonHeader({ step, total, onQuit, onBack }: { step: number; total: number; onQuit: () => void; onBack?: () => void }) {
+export function LessonHeader({ step, total, onQuit, onBack, children }: { step: number; total: number; onQuit: () => void; onBack?: () => void; children?: ComponentChildren }) {
   return (
     <header class="lesson-head">
       <button type="button" class="icon-btn" aria-label="Leave" onClick={onQuit}>
@@ -228,6 +233,7 @@ export function LessonHeader({ step, total, onQuit, onBack }: { step: number; to
       <span class="count" aria-hidden="true">
         {step}/{total}
       </span>
+      {children}
       <ReportFlag step={`${Math.min(step + 1, total)} of ${total}`} />
     </header>
   );

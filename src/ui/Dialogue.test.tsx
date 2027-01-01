@@ -7,7 +7,7 @@ import miniYaml from '../content/__fixtures__/mini.yaml?raw';
 import { buildContent } from '../content/load';
 import { CHARACTER_IDS } from '../content/types';
 import { defaultProgress } from '../domain/progress';
-import { DIALOGUE_XP } from '../domain/streak';
+import { DIALOGUE_XP } from '../domain/tea';
 import { DialogueScreen, SCENE_MS, TYPING_MS } from './Dialogue';
 import { renderWithApp } from './testing';
 
@@ -142,7 +142,10 @@ test('questions follow the chat, then it is marked done with its XP', async () =
   fireEvent.click(screen.getByRole('button', { name: 'Questions' }));
   expect(screen.getByRole('heading', { name: 'What does Tata say when you arrive?' })).toBeTruthy();
   answerQuestion(false);
-  expect(screen.getByRole('heading', { name: 'Conversation complete' })).toBeTruthy();
+  expect(screen.getByText('Conversation complete')).toBeTruthy();
+  // The unit's dish still needs its lessons, so that is what comes next.
+  expect(screen.getByRole('region', { name: 'Koshari' }).textContent).toContain('Two lessons to go.');
+  expect(screen.getByRole('link', { name: 'One more' }).getAttribute('href')).toBe('#/lesson/u1l1');
   expect(app.progress().dialoguesDone).toEqual({ 'u1-dlg': TODAY });
   expect(app.progress().xpByDay[TODAY]).toBe(DIALOGUE_XP);
   // 1 of 2 right: the reply was right first time, the question was missed.
@@ -163,7 +166,7 @@ test('the chat that finishes a unit and fills the glass: the full glass, then th
   await wait();
   fireEvent.click(screen.getByRole('button', { name: 'Questions' }));
   answerQuestion(true);
-  expect(screen.getByRole('img', { name: "Today's glass: 40 of 40 XP, full, with mint. 1 day of tea in a row. 1 sugar cube" })).toBeTruthy();
+  expect(screen.getByRole('img', { name: "Today's glass: 40 of 40 XP, full, with mint. 1 glass of tea so far. 1 sugar cube" })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
   expect(screen.getByRole('heading', { name: "Today's glass is full" })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'See what you earned' }));
@@ -226,7 +229,7 @@ test.each([
   expect(within(chat()).getAllByRole('listitem')).toHaveLength(4);
   fireEvent.click(screen.getByRole('button', { name: 'Questions' }));
   answerQuestion(true);
-  expect(screen.getByRole('heading', { name: 'Conversation complete' })).toBeTruthy();
+  expect(screen.getByText('Conversation complete')).toBeTruthy();
   app.unmount();
 });
 

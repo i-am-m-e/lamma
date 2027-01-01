@@ -24,9 +24,11 @@ export function up(hash: string): string {
     case 'spelling':
     case 'grammar':
     case 'fazzoura':
+    case 'kitchen':
       return sub ? `#/${name}` : '#/lessons';
     case 'cookbook':
-      return sub ? '#/cookbook' : '#/sufra';
+    case 'said':
+      return sub ? `#/${name}` : '#/sufra';
     case 'privacy':
     case 'account':
     case 'check':
@@ -37,7 +39,7 @@ export function up(hash: string): string {
 }
 
 /** Lessons, reviews, chats and rounds: Back never opens one again. */
-const isRound = (hash: string) => /^#\/(lesson|review|dialogue|spelling|chats)\/|^#\/review$/.test(hash);
+const isRound = (hash: string) => /^#\/(lesson|review|dialogue|spelling|chats|kitchen)\/|^#\/review$/.test(hash);
 
 function isUnder(hash: string, top: string): boolean {
   for (let h = hash; h !== '#/'; h = up(h)) if (h === top) return true;

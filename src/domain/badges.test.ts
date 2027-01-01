@@ -14,7 +14,7 @@ const strong: Card = { box: 5, due: '2027-01-30', seen: 5, wrong: 0, s: 40, d: 3
 const make = (over: Partial<Progress> = {}): Progress => ({ ...defaultProgress(), ...over });
 const days = (n: number, xp = 25) => Object.fromEntries(Array.from({ length: n }, (_, i) => [addDays(TODAY, -i), xp]));
 
-test('the list: streaks, phrases learned, strong counts, a unit at Strong, one per unit, perfect round, welcome back', () => {
+test('the list: glasses of tea, phrases learned, strong counts, a unit at Strong, one per unit, perfect round, welcome back', () => {
   expect(badgeList(c).map((b) => b.id)).toEqual([
     'week',
     'month',
@@ -30,7 +30,10 @@ test('the list: streaks, phrases learned, strong counts, a unit at Strong, one p
   for (const b of badgeList(c)) expect(b.title.length).toBeGreaterThan(0);
 });
 
-test('a 7-day streak earns First week; 30 days, A month of tea', () => {
+test('7 glasses of tea earn A week of tea and 30 A month of tea, with or without days between', () => {
+  const apart = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [addDays(TODAY, -5 * i), 20]));
+  expect(earnedBadges(c, make({ xpByDay: apart(6) }), TODAY)).toEqual([]);
+  expect(earnedBadges(c, make({ xpByDay: apart(7) }), TODAY)).toEqual(['week']);
   expect(earnedBadges(c, make({ xpByDay: days(6) }), TODAY)).toEqual([]);
   expect(earnedBadges(c, make({ xpByDay: days(7) }), TODAY)).toEqual(['week']);
   expect(earnedBadges(c, make({ xpByDay: days(30) }), TODAY)).toEqual(['week', 'month']);

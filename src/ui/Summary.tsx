@@ -1,10 +1,10 @@
-import { RUN_BONUS, RUN_LENGTH } from '../domain/game';
-import { badgePrize, type SummaryPrizes } from '../domain/prizes';
-import { GLASS_XP, GOAL_XP } from '../domain/streak';
 import type { ComponentChildren } from 'preact';
+import { toGo, type UpNext } from '../domain/next';
+import { badgePrize, dishFor, PROUD_LINE, type SummaryPrizes } from '../domain/prizes';
+import { GLASS_XP } from '../domain/tea';
 import { NewBadges } from './Badges';
-import { ActionButton, PlateToast, PrizeFlow, StatTiles, type Action } from './Prizes';
-import { Check, SecondButton } from './kit';
+import { SecondButton } from './kit';
+import { artUrl, DONE_FOR_NOW, MasriLine, PlateToast, PrizeFlow, StatTiles } from './Prizes';
 import { TeaGlass } from './TeaGlass';
 
 export interface Chip {
@@ -14,8 +14,7 @@ export interface Chip {
 
 interface Props {
   title: string;
-  xp: { total: number; base: number; perfect: number; runs: number };
-  baseLabel?: string;
+  xp: number;
   accuracy: number;
   bestRun: number;
   xpToday: number;
@@ -23,71 +22,60 @@ interface Props {
   phrases?: number;
   /** What she learned, one chip per card. */
   chips?: Chip[];
-  /** Where "Next lesson" goes; Home is the main button without it. */
-  next?: string;
+  /** Where "One more" goes, and the dish it brings closer; without it she is simply done. */
+  next?: UpNext;
   missed?: number;
   onPractise?: () => void;
   /** Achievements earned just now. */
   badges?: string[];
   /** The glass's pour and what the finish won (design note): shown as moments after the summary. */
-  prizes?: SummaryPrizes;
-  streak?: number;
-  /** Shown above the buttons: today's fazzoura. */
+  prizes: SummaryPrizes;
+  glasses?: number;
+  /** At the end: today's fazzoura. */
   extra?: ComponentChildren;
 }
 
-/** The end of a lesson, review or chat: the glass pours, the numbers count up, then what she won and what's next. */
-export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xpToday, phrases, chips, next, missed = 0, onPractise, badges = [], prizes, streak = 0, extra }: Props) {
-  const runs = xp.runs / RUN_BONUS;
-  const final: Action = next ? { label: 'Next lesson', href: next } : { label: 'Home', href: '#/' };
+/**
+ * The end of a lesson or a chat, warmth first: the glass pours, Tata is proud, one dish is nearly
+ * ready, and stopping is as easy as one more. The numbers and what she learned come after, small.
+ */
+export function Summary({ title, xp, accuracy, bestRun, xpToday, phrases, chips, next, missed = 0, onPractise, badges = [], prizes, glasses = 0, extra }: Props) {
   const plain = badges.filter((id) => !badgePrize(id));
 
   return (
     <PrizeFlow
       prizes={prizes}
-      streak={streak}
-      final={final}
-      summary={(main) => (
+      glasses={glasses}
+      final={next ? { label: 'One more', href: next.href } : DONE_FOR_NOW}
+      rest={next && DONE_FOR_NOW}
+      summary={(ways) => (
         <main class="screen summary">
-          {prizes ? (
-            <div class="glass-stage">
-              <TeaGlass xp={xpToday} from={prizes.from} streak={streak} cubes={prizes.cubes} size={150} />
-            </div>
-          ) : (
-            <div class="done-mark" aria-hidden="true">
-              <Check />
-            </div>
-          )}
-          <h1>{title}</h1>
-          <p class="mabrook">
+          <div class="glass-stage">
+            <TeaGlass xp={xpToday} from={prizes.from} glasses={glasses} cubes={prizes.cubes} size={150} />
+          </div>
+          <p class="label">{title}</p>
+          <h1>
+            Mabrook!{' '}
             <span class="ar" lang="ar" dir="rtl">
               مبروك!
-            </span>{' '}
-            Mabrook!
-          </p>
+            </span>
+          </h1>
+          <div class="tata-says" role="group" aria-label="Tata says">
+            <img src={artUrl('face-tata')} alt="" width={64} height={64} />
+            <MasriLine line={PROUD_LINE} />
+          </div>
+          {next && !prizes.dish && <DishNear next={next} />}
+          {plain.length > 0 && <NewBadges ids={plain} />}
+          <div class="summary-actions">{ways}</div>
           <StatTiles
             tiles={[
               phrases !== undefined ? { value: phrases, label: 'phrases' } : { value: bestRun, label: 'best run' },
               { value: Math.round(accuracy * 100), unit: '%', label: 'correct' },
-              { value: xp.total, label: 'XP', plus: true },
+              { value: xp, label: 'XP', plus: true },
             ]}
           />
-          <ul class="xp-lines">
-            <li>
-              {baseLabel} <b>+{xp.base}</b>
-            </li>
-            {xp.perfect > 0 && (
-              <li>
-                Perfect lesson <b>+{xp.perfect}</b>
-              </li>
-            )}
-            {xp.runs > 0 && (
-              <li>
-                {runs} {runs === 1 ? 'run' : 'runs'} of {RUN_LENGTH} in a row <b>+{xp.runs}</b>
-              </li>
-            )}
-            <li class="goal">{glassLine(xpToday)}</li>
-          </ul>
+          <p class="glass-line">{glassLine(xpToday)}</p>
+          {missed > 0 && onPractise && <SecondButton label={`Practise the ${missed} I missed`} onClick={onPractise} />}
           {chips && chips.length > 0 && (
             <section class="learned">
               <h2 class="label" id="learned">
@@ -105,27 +93,35 @@ export function Summary({ title, xp, baseLabel = 'Lesson', accuracy, bestRun, xp
               </ul>
             </section>
           )}
-          {plain.length > 0 && <NewBadges ids={plain} />}
           {extra}
-          <div class="summary-actions">
-            <ActionButton action={main} />
-            {missed > 0 && onPractise && <SecondButton label={`Practise the ${missed} I missed`} onClick={onPractise} />}
-            {next && (
-              <a class="text-link" href="#/">
-                Home
-              </a>
-            )}
-          </div>
-          {prizes && prizes.plates.length > 0 && <PlateToast lessons={prizes.plates} />}
+          {prizes.plates.length > 0 && <PlateToast lessons={prizes.plates} />}
         </main>
       )}
     />
   );
 }
 
-/** Today's XP against the tea glass: full at 40, the streak safe at 20. */
-export function glassLine(xpToday: number): string {
-  if (xpToday >= GLASS_XP) return "Today's tea glass is full.";
-  if (xpToday >= GOAL_XP) return `Streak safe · ${xpToday} of ${GLASS_XP} XP today`;
-  return `Today: ${xpToday} of ${GLASS_XP} XP`;
+/** Two steps or fewer to go: near enough to say so. */
+const NEARLY = 2;
+
+/** The dish she is cooking, what it still needs, and a small hint of what comes next. */
+function DishNear({ next }: { next: UpNext }) {
+  const dish = dishFor(next.unit);
+  if (!dish) return null;
+  return (
+    <section class="dish-near" aria-label={dish.name}>
+      <img src={artUrl(dish.id)} alt="" width={72} height={72} />
+      <div>
+        <h2>
+          {dish.name} {next.lessons + Number(next.chat) <= NEARLY ? 'is nearly ready' : 'is cooking'}
+        </h2>
+        <p>{toGo(next)}</p>
+        <p class="sub">Next time: {next.title}</p>
+      </div>
+    </section>
+  );
 }
+
+/** Today's XP against the tea glass. */
+export const glassLine = (xpToday: number): string =>
+  xpToday >= GLASS_XP ? "Today's tea glass is full." : `Today's glass: ${xpToday} of ${GLASS_XP} XP`;

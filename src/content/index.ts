@@ -21,4 +21,5 @@ export const content: Content = buildContent(
   files['/content/grammar.yaml'] ?? '',
   files['/content/fazzouras.yaml'] ?? '',
   files['/content/group-chats.yaml'] ?? '',
+  files['/content/kitchen.yaml'] ?? '',
 );

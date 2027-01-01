@@ -23,18 +23,6 @@ export function addDays(day: Day, n: number): Day {
   return format(d);
 }
 
-/** ISO-8601 week, e.g. "2026-W51". Weeks start on Monday; week 1 holds the year's first Thursday. */
-export function weekKey(day: Day): string {
-  const d = parse(day);
-  const weekday = (d.getDay() + 6) % 7; // Monday = 0
-  d.setDate(d.getDate() - weekday + 3); // the Thursday of this week decides the year
-  const year = d.getFullYear();
-  const firstThursday = new Date(year, 0, 4, 12);
-  firstThursday.setDate(firstThursday.getDate() - ((firstThursday.getDay() + 6) % 7) + 3);
-  const week = 1 + Math.round((d.getTime() - firstThursday.getTime()) / (7 * 86_400_000));
-  return `${year}-W${pad(week)}`;
-}
-
 /** Whole days from `from` to `to` (negative when `to` is earlier). */
 export function daysBetween(from: Day, to: Day): number {
   return Math.round((Date.UTC(...ymd(to)) - Date.UTC(...ymd(from))) / 86_400_000);

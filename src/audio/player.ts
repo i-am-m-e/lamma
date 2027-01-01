@@ -26,6 +26,36 @@ export function watchPlaying(fn: () => void): () => void {
   return () => void watchers.delete(fn);
 }
 
+/** True while a recording can be heard: sound effects keep quiet then. */
+export const speaking = (): boolean => current !== null && !!el && !el.paused;
+
+/** When the last sound effect ends. A recording asked for before then waits, so an effect never covers the Arabic. */
+let quietAt = 0;
+let request = 0;
+
+/** A sound effect is starting: hold any recording back for this many ms. */
+export function holdFor(ms: number): void {
+  quietAt = Math.max(quietAt, Date.now() + ms);
+}
+
+/** Music in the background makes way for a recording: called before one starts, it says how many ms to wait for silence. */
+let makeWay: () => number = () => 0;
+export function hushWith(fn: () => number): void {
+  makeWay = fn;
+}
+const holdBack = (): number => Math.max(quietAt - Date.now(), makeWay());
+
+/** Forget a recording that is still waiting to start; one already playing carries on. */
+export function dropWaiting(): void {
+  request++;
+}
+
+/** Waits out a sound effect; false if another clip was asked for, or sound was stopped, meanwhile. */
+async function afterEffect(ms: number, mine: number): Promise<boolean> {
+  await new Promise((done) => setTimeout(done, ms));
+  return mine === request;
+}
+
 /** A tiny silent WAV, used to unlock the element on her first tap. */
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 
@@ -50,6 +80,9 @@ function start(clipId: string, speed: Speed): HTMLAudioElement {
 
 /** Plays a clip, stopping any other. Resolves false instead of throwing when the phone refuses or the file is missing. */
 export async function play(clipId: string, speed: Speed): Promise<boolean> {
+  const mine = ++request;
+  const wait = holdBack();
+  if (wait > 0 && !(await afterEffect(wait, mine))) return false;
   try {
     await start(clipId, speed).play();
     return true;
@@ -63,7 +96,10 @@ export async function play(clipId: string, speed: Speed): Promise<boolean> {
  * Like play, but resolves once the clip has finished (true), failed, been cut off by another clip, or
  * been paused by the phone (a call, the screen locking), which sends no 'ended' (false).
  */
-export function playToEnd(clipId: string, speed: Speed): Promise<boolean> {
+export async function playToEnd(clipId: string, speed: Speed): Promise<boolean> {
+  const mine = ++request;
+  const wait = holdBack();
+  if (wait > 0 && !(await afterEffect(wait, mine))) return false;
   return new Promise((resolve) => {
     let a: HTMLAudioElement;
     try {
@@ -99,6 +135,7 @@ export function playToEnd(clipId: string, speed: Speed): Promise<boolean> {
 }
 
 export function stopAudio(): void {
+  request++;
   interrupt?.();
   interrupt = null;
   el?.pause();

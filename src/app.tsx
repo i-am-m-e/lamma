@@ -14,12 +14,14 @@ import { FazzouraScreen } from './ui/Fazzoura';
 import { GrammarScreen } from './ui/Grammar';
 import { GroupChatsScreen } from './ui/GroupChats';
 import { Home } from './ui/Home';
+import { KitchenScreen } from './ui/Kitchen';
 import { LessonScreen } from './ui/Lesson';
 import { LessonsScreen } from './ui/Lessons';
 import { PhrasesScreen } from './ui/Phrases';
 import { PrivacyScreen } from './ui/Privacy';
 import { SufraScreen } from './ui/Sufra';
 import { ReviewScreen } from './ui/Review';
+import { SaidScreen } from './ui/Said';
 import { Settings } from './ui/Settings';
 import { SpellingScreen } from './ui/Spelling';
 import { StartScreen } from './ui/Start';
@@ -38,10 +40,12 @@ export type Route =
   | { name: 'phrases'; unit: number }
   | { name: 'sufra'; arriving?: string }
   | { name: 'cookbook'; dish?: string }
+  | { name: 'said'; id?: string }
   | { name: 'spelling'; kind?: SpellKind }
   | { name: 'grammar'; topic?: string }
   | { name: 'chats'; id?: string }
   | { name: 'fazzoura'; today?: boolean }
+  | { name: 'kitchen'; dish?: string }
   | { name: 'settings' }
   | { name: 'privacy' }
   | { name: 'account'; screen: AccountScreenName }
@@ -70,6 +74,8 @@ export function parseRoute(hash: string): Route {
       return parts[1] ? { name: 'sufra', arriving: decodeURIComponent(parts[1]) } : { name: 'sufra' };
     case 'cookbook':
       return parts[1] ? { name: 'cookbook', dish: decodeURIComponent(parts[1]) } : { name: 'cookbook' };
+    case 'said':
+      return parts[1] ? { name: 'said', id: decodeURIComponent(parts[1]) } : { name: 'said' };
     case 'spelling': {
       const kind = SPELL_KINDS.find((k) => k === parts[1]);
       return kind ? { name: 'spelling', kind } : { name: 'spelling' };
@@ -80,6 +86,8 @@ export function parseRoute(hash: string): Route {
       return parts[1] ? { name: 'chats', id: decodeURIComponent(parts[1]) } : { name: 'chats' };
     case 'fazzoura':
       return parts[1] === 'today' ? { name: 'fazzoura', today: true } : { name: 'fazzoura' };
+    case 'kitchen':
+      return parts[1] ? { name: 'kitchen', dish: decodeURIComponent(parts[1]) } : { name: 'kitchen' };
     case 'settings':
       return { name: 'settings' };
     case 'privacy':
@@ -169,6 +177,8 @@ function Screen({ route }: { route: Route }) {
       );
     case 'cookbook':
       return <CookbookScreen dish={route.dish} />;
+    case 'said':
+      return <SaidScreen id={route.id} />;
     case 'spelling':
       return <SpellingScreen kind={route.kind} />;
     case 'grammar':
@@ -177,6 +187,8 @@ function Screen({ route }: { route: Route }) {
       return <GroupChatsScreen id={route.id} />;
     case 'fazzoura':
       return <FazzouraScreen today={route.today} />;
+    case 'kitchen':
+      return <KitchenScreen dish={route.dish} />;
     case 'privacy':
       return <PrivacyScreen />;
     case 'check':

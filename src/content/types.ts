@@ -178,6 +178,13 @@ export interface GroupChats {
   chats: GroupChat[];
 }
 
+/** Something Tata says in her kitchen (the cooking game), as clip k/<id>. */
+export interface KitchenLine {
+  ar: string;
+  tr: string;
+  en: string;
+}
+
 export interface Content {
   cast: Record<CharacterId, Character>;
   units: Unit[];
@@ -194,4 +201,6 @@ export interface Content {
   fazzouras: Fazzoura[];
   /** From content/group-chats.yaml. */
   groupChats: GroupChats;
+  /** From content/kitchen.yaml, by id. */
+  kitchen: Record<string, KitchenLine>;
 }

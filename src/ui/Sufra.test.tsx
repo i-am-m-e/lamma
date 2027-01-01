@@ -50,7 +50,7 @@ test('postcards: earned ones turn over to their greeting, the rest say how to ea
   renderWithApp(<SufraScreen />, { content: c, progress: make({ badges: { week: '2026-12-12' } }) });
   // Three here: the Aswan postcard is for Unit 2's chat, and this Unit 2 has none.
   const cards = screen.getByRole('region', { name: 'Postcards 1 of 3' });
-  const alex = within(cards).getByRole('button', { name: /First week/ });
+  const alex = within(cards).getByRole('button', { name: /A week of tea/ });
   expect(alex.textContent).toMatch(/Earned 12 December/);
   expect(alex.getAttribute('aria-pressed')).toBe('false');
   fireEvent.click(alex);
@@ -68,7 +68,7 @@ test('drinks: the rest say how to earn them', () => {
   const drinks = screen.getByRole('region', { name: 'Drinks 0 of 6' });
   const locked = within(drinks).getByText('A month of tea').closest('li') as HTMLElement;
   expect(locked.classList.contains('locked')).toBe(true);
-  expect(locked.textContent).toMatch(/A 30-day streak/);
+  expect(locked.textContent).toMatch(/30 glasses of tea/);
 });
 
 test('the counts: breakfast plates and sugar cubes, which are never taken away', () => {
@@ -80,4 +80,33 @@ test('the counts: breakfast plates and sugar cubes, which are never taken away',
 test('a breakfast plate she has earned stays on the count after a phrase in it lapses', () => {
   renderWithApp(<SufraScreen />, { content: c, progress: make({ plates: { u1l1: '2026-12-10' } }) });
   expect(screen.getByLabelText('1 breakfast plate')).toBeTruthy();
+});
+
+const daysFull = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`2026-11-${String(i + 1).padStart(2, '0')}`, 45]));
+
+test('golden cubes and plates from Tata show once she has them; before that nothing hints at them', () => {
+  const none = renderWithApp(<SufraScreen />, { content: c, progress: make({ xpByDay: daysFull(3) }) });
+  expect(none.container.textContent).not.toMatch(/gold|from tata/i);
+  none.unmount();
+  const some = renderWithApp(<SufraScreen />, { content: c, progress: make({ xpByDay: daysFull(9), kitchen: { tea: { day: TODAY, n: 4 } } }) });
+  expect(screen.getByLabelText('9 sugar cubes')).toBeTruthy();
+  expect(screen.getByLabelText('2 of them golden').querySelector('img')?.getAttribute('src')).toMatch(/kitchen-cube-gold/);
+  const plates = within(screen.getByRole('region', { name: 'From Tata' }));
+  expect(plates.getByRole('link', { name: /Gollash/ }).getAttribute('href')).toBe('#/cookbook/gollash');
+  expect(plates.getAllByRole('link')).toHaveLength(1);
+  // Nothing hints at the plate still to come (the kitchen's own "1 of 2 made" is elsewhere on the page).
+  expect(some.container.textContent).not.toMatch(/kahk/i);
+  expect(screen.getByRole('region', { name: 'From Tata' }).textContent).not.toMatch(/\d of \d/);
+});
+
+test('her tray: a gold-rimmed glass for each phrase she has said for real, and a quiet way to add one', () => {
+  const { unmount } = renderWithApp(<SufraScreen />, { content: c, progress: make(unit1Done) });
+  expect(screen.getByRole('link', { name: /Said one for real/ }).getAttribute('href')).toBe('#/said');
+  unmount();
+  renderWithApp(<SufraScreen />, { content: c, progress: make({ ...unit1Done, said: { 'u1-ezzayek': TODAY, gone: TODAY } }) });
+  const tray = within(screen.getByRole('region', { name: 'Said for real' }));
+  const glasses = tray.getAllByRole('listitem');
+  expect(glasses).toHaveLength(1);
+  expect(within(glasses[0]).getByRole('link').getAttribute('href')).toBe('#/said/u1-ezzayek');
+  expect(tray.getByRole('link', { name: 'Add another' }).getAttribute('href')).toBe('#/said');
 });

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { phraseClip } from '../audio/clips';
-import { play, stopAudio } from '../audio/player';
+import { dropWaiting, holdFor, play, stopAudio } from '../audio/player';
 import type { Phrase } from '../content/types';
 import { subjectIds, withoutTyping, type Q } from '../practice/questions';
 import type { PracticePlace } from '../practice/place';
@@ -14,6 +14,7 @@ import { Choice } from './questions/Choice';
 import { Match } from './questions/Match';
 import { Spell, WithLetters } from './questions/Spell';
 import { TypeIt } from './questions/Type';
+import { isCalm } from './motion';
 import { chime } from './sfx';
 
 export interface PracticeResult {
@@ -188,8 +189,19 @@ export function Practice({ questions, encore, onFinish, onQuit, onBack, before =
 }
 
 /** Right-answer heads, taking turns so it isn't Tamam every time. */
-const PRAISE = ["Tamam! That's it.", "Kwayes! That's right."];
-export const praise = (n: number): string => PRAISE[(Math.max(1, n) - 1) % PRAISE.length];
+const PRAISE = [
+  ['Tamam!', "That's it."],
+  ['Kwayes!', "That's right."],
+];
+
+/** `how` says what she did when it took more than tapping: warmer words, never a bigger prize. */
+export function praise(n: number, how?: string): string {
+  const [word, plain] = PRAISE[(Math.max(1, n) - 1) % PRAISE.length];
+  return `${word} ${how ?? plain}`;
+}
+
+const howShe = (q: Q): string | undefined =>
+  q.kind === 'listen' ? 'You got that by ear.' : q.kind === 'type' && !q.show ? 'You remembered that yourself.' : undefined;
 
 const CHIP = ['Learning', 'Learning', 'Getting stronger', 'Strong · harder question', 'Mastered · harder question'];
 
@@ -263,6 +275,9 @@ export function QuestionView({ q, answered, onAnswer, onTapInstead }: {
   );
 }
 
+/** How long the answer panel takes to rise (sheet-up in styles.css). */
+const PANEL_UP = 300;
+
 /** Right or not, pinned to the bottom. A miss shows the answer and plays it at her chosen speed. */
 export function Feedback({ a, onContinue, onEasy }: { a: Answered; onContinue: () => void; onEasy?: () => void }) {
   const { content, progress } = useApp();
@@ -279,12 +294,15 @@ export function Feedback({ a, onContinue, onEasy }: { a: Answered; onContinue: (
   const { speed } = progress.settings;
 
   useEffect(() => {
-    if (main && !(a.correct && heard)) void play(clip, speed);
+    if (!main || (a.correct && heard)) return;
+    if (!isCalm()) holdFor(PANEL_UP); // the panel is still before the Arabic starts
+    void play(clip, speed);
+    return dropWaiting; // she may carry on before it starts
   }, []);
 
   return (
     <div class={a.correct ? 'bottom-bar feedback ok' : 'bottom-bar feedback bad'} role="status">
-      <p class="fb-head">{a.correct ? praise(a.run) : 'Not quite.'}</p>
+      <p class="fb-head">{a.correct ? praise(a.run, howShe(a.q)) : 'Not quite.'}</p>
       {a.correct && a.run > 0 && a.run % 5 === 0 && <p class="run">{a.run} in a row!</p>}
       {main && (!a.correct || a.q.kind === 'listen' || spell) && (
         <div class="fb-answer">

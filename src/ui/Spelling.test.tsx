@@ -85,7 +85,7 @@ test('long or short: two spellings to choose from', () => {
   expect(screen.getByRole('button', { name: 'Play the answer slowly' })).toBeTruthy();
 });
 
-test('a family message: no sound or English letters until she answers, then it plays', () => {
+test('a family message: no sound or English letters until she answers, then it plays', async () => {
   const q = reach('messages', (x) => x.task === 'read');
   const name = content.cast[q.who!].name;
   expect(screen.getByRole('heading', { name: `${name} texts you. What does it mean?` })).toBeTruthy();
@@ -95,7 +95,7 @@ test('a family message: no sound or English letters until she answers, then it p
   expect(screen.queryByRole('button', { name: /^Play/ })).toBeNull();
   expect(screen.queryByText(q.shown.tr)).toBeNull();
   answer(q, true);
-  expect(FakeAudio.played.at(-1)).toContain(`${q.clip}.n.mp3`);
+  await vi.waitFor(() => expect(FakeAudio.played.at(-1)).toContain(`${q.clip}.n.mp3`));
   expect(screen.getByText(q.shown.tr)).toBeTruthy();
 });
 

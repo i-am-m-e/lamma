@@ -1,6 +1,6 @@
 import { useId } from 'preact/hooks';
 import { glassLevel } from '../domain/prizes';
-import { GLASS_XP } from '../domain/streak';
+import { GLASS_XP, glassesOfTea } from '../domain/tea';
 import { isCalm, useArrive } from './motion';
 
 /** The glass in its own 400 × 400 units (the design note's Figma layer tea/glass-*). */
@@ -9,6 +9,17 @@ const TOP = 95;
 const BOTTOM = 336;
 /** Where the tea's surface sits for a level from 0 to 1. */
 const surfaceY = (level: number) => BOTTOM - level * (BOTTOM - TOP);
+
+/** How long the tea takes to rise (styles.css, .tea-level), and when the falling cube's splash is over. */
+const POUR = 1200;
+const SPLASH_OVER = 2950;
+
+/** The steam's wisps, from just above the lip upwards; each stroke fades out at both ends. */
+const WISPS = [
+  'M152 58 C130 36 174 16 152 -8 C144 -18 148 -28 154 -36',
+  'M190 60 C166 36 212 12 190 -14 C180 -26 186 -38 194 -48',
+  'M228 60 C208 42 246 24 228 2 C220 -8 224 -16 229 -22',
+];
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -20,29 +31,43 @@ interface Props {
   delay?: number;
   /** A sugar cube falls in, splashes and dissolves (the glass just filled). */
   drop?: boolean;
-  /** For the label: days of tea in a row and sugar cubes. */
-  streak?: number;
+  /** The falling cube is a golden one: its picture. It is hers to keep, so it never dissolves. */
+  golden?: string;
+  /** For the label: glasses of tea so far and sugar cubes. */
+  glasses?: number;
   cubes?: number;
   size?: number;
 }
 
 /**
  * An Egyptian tea glass on a saucer that fills with the day's tea. Once full, mint and steam
- * appear; a cube can fall in. Steam and mint move gently on summary and home screens only.
+ * appear; a cube can fall in. One thing moves at a time: the steam waits for the tea and the
+ * cube, rises for a few breaths, then rests as faint still wisps.
  */
-export function TeaGlass({ xp, from, delay = 450, drop = false, streak = 0, cubes = 0, size = 104 }: Props) {
+export function TeaGlass({ xp, from, delay = 450, drop = false, golden, glasses = 0, cubes = 0, size = 104 }: Props) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const shown = useArrive(from ?? xp, xp, delay);
   const full = xp >= GLASS_XP;
   const y = surfaceY(glassLevel(shown));
   const label =
     `Today's glass: ${Math.min(xp, GLASS_XP)} of ${GLASS_XP} XP${full ? ', full, with mint' : ''}` +
-    (streak > 0 ? `. ${plural(streak, 'day')} of tea in a row` : '') +
+    (glasses > 0 ? `. ${glassesOfTea(glasses)} so far` : '') +
     (cubes > 0 ? `. ${plural(cubes, 'sugar cube')}` : '');
   const falling = drop && !isCalm();
+  const pours = from !== undefined && from !== xp;
+  const wait = drop ? SPLASH_OVER : pours ? delay + POUR : 300;
 
   return (
-    <svg class="tea-glass" viewBox="0 0 400 400" width={size} height={size} role="img" aria-label={label} overflow="visible">
+    <svg
+      class="tea-glass"
+      style={{ '--steam-wait': `${wait}ms` }}
+      viewBox="0 0 400 400"
+      width={size}
+      height={size}
+      role="img"
+      aria-label={label}
+      overflow="visible"
+    >
       <defs>
         <clipPath id={`g${uid}`}>
           <path d={GLASS} />
@@ -51,21 +76,26 @@ export function TeaGlass({ xp, from, delay = 450, drop = false, streak = 0, cube
           <stop offset="0" class="tea-top" />
           <stop offset="1" class="tea-bottom" />
         </linearGradient>
+        <linearGradient id={`s${uid}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="62" y2="-50">
+          <stop offset="0" class="steam-stop" stop-opacity="0" />
+          <stop offset="0.3" class="steam-stop" stop-opacity="1" />
+          <stop offset="1" class="steam-stop" stop-opacity="0" />
+        </linearGradient>
       </defs>
       <ellipse class="saucer" cx="200" cy="350" rx="120" ry="18" />
       <ellipse class="saucer-in" cx="200" cy="346" rx="96" ry="11" />
       <path class="glass-body" d={GLASS} />
       <g clip-path={`url(#g${uid})`}>
-        <g class={`tea-level${from !== undefined && from !== xp ? ' poured' : ''}`} style={{ transform: `translateY(${y}px)` }}>
+        <g class={`tea-level${pours ? ' poured' : ''}`} style={{ transform: `translateY(${y}px)` }}>
           <rect x="60" y="0" width="280" height="400" fill={`url(#t${uid})`} />
           <ellipse class="tea-surface" cx="200" cy="0" rx="150" ry="9" />
           {falling && <ellipse class="splash" cx="200" cy="0" rx="34" ry="6" />}
         </g>
-        {falling && <rect class="cube-dissolve" x="186" y="306" width="28" height="24" rx="5" />}
+        {falling && !golden && <rect class="cube-dissolve" x="186" y="306" width="28" height="24" rx="5" />}
       </g>
       {falling && (
         <g class="cube-fall" style={{ '--land': `${surfaceY(glassLevel(xp)) - 40}px` }}>
-          <rect x="180" y="0" width="40" height="36" rx="7" class="cube-face" />
+          {golden ? <image href={golden} x="164" y="-36" width="72" height="72" /> : <rect x="180" y="0" width="40" height="36" rx="7" class="cube-face" />}
         </g>
       )}
       <path class="glass-rim" d={GLASS} />
@@ -81,14 +111,22 @@ export function TeaGlass({ xp, from, delay = 450, drop = false, streak = 0, cube
       )}
       {full && (
         <g class="tea-steam">
-          <path d="M170 52 Q158 36 170 20 Q182 4 170 -12" />
-          <path d="M200 52 Q188 34 200 16 Q212 0 200 -16" />
-          <path d="M230 52 Q218 36 230 20 Q242 4 230 -12" />
+          {WISPS.map((d) => (
+            <path key={d} d={d} stroke={`url(#s${uid})`} />
+          ))}
         </g>
       )}
     </svg>
   );
 }
+
+/** A small glass of tea, for the count of glasses. */
+export const GlassIcon = ({ size = 24 }: { size?: number }) => (
+  <svg class="glass-icon" viewBox="90 50 220 310" width={size} height={size} aria-hidden="true">
+    <path class="glass-icon-tea" d="M116 130 L284 130 L262 322 Q260 336 246 336 L154 336 Q140 336 138 322 Z" />
+    <path class="glass-icon-rim" d={GLASS} />
+  </svg>
+);
 
 /** Sugar cubes for the cube count (Figma layer streak/sugar-cubes): up to five drawn. */
 export function SugarCubes({ count = 3, size = 28 }: { count?: number; size?: number }) {

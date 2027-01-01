@@ -7,6 +7,9 @@ export interface Settings {
   helper: 'always' | 'tap' | 'off';
   speed: 'n' | 's';
   sfx: boolean;
+  /** The tune in Tata's Kitchen, and how loud: above 0, up to 1. */
+  music: boolean;
+  musicVolume: number;
   /** Typing questions on the Arabic keyboard; off until she turns them on. */
   typing: boolean;
   /** She has answered Home's offer to try typing (or chosen in Settings). */
@@ -25,6 +28,12 @@ export interface Flag {
   wrong?: boolean;
   soundsOff?: boolean;
   note?: string;
+}
+
+/** A dish made in the game: the first day, and how many times. */
+export interface KitchenMade {
+  day: Day;
+  n: number;
 }
 
 export interface Progress {
@@ -51,6 +60,10 @@ export interface Progress {
   fazzouras: Record<string, Day>;
   /** Cookbook dishes she has cooked, with the first day. */
   cooked: Record<string, Day>;
+  /** What she has made in Tata's kitchen, the game. */
+  kitchen: Record<string, KitchenMade>;
+  /** Phrases she has used with someone in real life, by phrase id, with the first day. */
+  said: Record<string, Day>;
   /** When she last reset her progress (ISO time). What came before it is never merged back in. */
   resetAt?: string;
 }
@@ -68,7 +81,7 @@ export function defaultProgress(): Progress {
     dialoguesDone: {},
     cards: {},
     xpByDay: {},
-    settings: { name: '', helper: 'always', speed: 's', sfx: true, typing: false, typingAsked: false, checking: false, welcomed: false, calm: false, startUnit: 1 },
+    settings: { name: '', helper: 'always', speed: 's', sfx: true, music: true, musicVolume: 0.5, typing: false, typingAsked: false, checking: false, welcomed: false, calm: false, startUnit: 1 },
     flags: {},
     seen: {},
     reviewsByDay: {},
@@ -77,6 +90,8 @@ export function defaultProgress(): Progress {
     spelling: {},
     fazzouras: {},
     cooked: {},
+    kitchen: {},
+    said: {},
   };
 }
 
@@ -121,6 +136,11 @@ function card(v: unknown): Card | undefined {
 function spellScore(v: unknown): SpellScore | undefined {
   if (!isObject(v) || !isCount(v.n) || !isNumber(v.miss) || v.miss < 0 || v.miss > 1) return undefined;
   return { n: v.n, miss: v.miss };
+}
+
+function made(v: unknown): KitchenMade | undefined {
+  if (!isObject(v) || !isDay(v.day) || !isCount(v.n) || v.n < 1) return undefined;
+  return { day: v.day, n: v.n };
 }
 
 function flag(v: unknown): Flag | undefined {
@@ -186,6 +206,8 @@ function sanitize(raw: Record<string, unknown>): Progress {
       // 1.0's slow clips weren't slow, so a 1.0 save starts on the new slow speed once.
       speed: raw.version === 1 ? 's' : pick(s.speed, (x) => x === 'n' || x === 's', d.settings.speed),
       sfx: pick(s.sfx, bool, d.settings.sfx),
+      music: pick(s.music, bool, d.settings.music),
+      musicVolume: pick(s.musicVolume, (x) => typeof x === 'number' && x > 0 && x <= 1, d.settings.musicVolume),
       ...typingChoice(s, Object.keys(lessonsDone).length),
       checking: pick(s.checking, bool, d.settings.checking),
       welcomed: pick(s.welcomed, bool, Object.keys(lessonsDone).length > 0),
@@ -201,12 +223,14 @@ function sanitize(raw: Record<string, unknown>): Progress {
     spelling: entries(raw.spelling, spellScore),
     fazzouras: entries(raw.fazzouras, day),
     cooked: entries(raw.cooked, day),
+    kitchen: entries(raw.kitchen, made),
+    said: entries(raw.said, day),
     ...(typeof raw.resetAt === 'string' && !Number.isNaN(Date.parse(raw.resetAt)) ? { resetAt: raw.resetAt } : {}),
   };
 }
 
 /**
- * Move saved progress from renamed phrase ids to their new ids (review cards and sound flags).
+ * Move saved progress from renamed phrase ids to their new ids (review cards, sound flags and what she has said for real).
  * When both ids have a card, the one further along (higher box, then later due day) is kept.
  */
 export function migrate(p: Progress, renamed: Record<string, string>): Progress {
@@ -222,7 +246,12 @@ export function migrate(p: Progress, renamed: Record<string, string>): Progress 
     const to = m && renamed[m[1]] ? `p/${renamed[m[1]]}` : clip;
     flags[to] = { ...flags[to], ...flag };
   }
-  return { ...p, cards, flags };
+  const said: Record<string, Day> = {};
+  for (const [id, on] of Object.entries(p.said)) {
+    const to = renamed[id] ?? id;
+    said[to] = said[to] && said[to] < on ? said[to] : on;
+  }
+  return { ...p, cards, flags, said };
 }
 
 /** Never throws: anything unreadable gives the defaults. */

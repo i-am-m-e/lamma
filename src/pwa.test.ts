@@ -34,6 +34,13 @@ describe('the built site works offline', () => {
     expect(cached.filter((id) => !live.has(id))).toEqual([]);
   });
 
+  test("the kitchen's pictures are in the offline cache", () => {
+    const sw = read('sw.js');
+    const art = readdirSync(join(dist, 'art')).filter((f) => f.startsWith('kitchen-'));
+    expect(art.length).toBeGreaterThan(20);
+    expect(art.filter((f) => !sw.includes(`"art/${f}"`))).toEqual([]);
+  });
+
   test('cached audio answers byte-range requests with partial content (Safari asks for ranges)', () => {
     // The service worker and any Workbox runtime file it loads.
     const code = ['sw.js', ...readdirSync(dist).filter((f) => /^workbox-.*\.js$/.test(f))].map(read).join('\n');

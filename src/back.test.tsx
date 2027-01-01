@@ -49,6 +49,10 @@ test('every page belongs under another', () => {
   expect(up('#/fazzoura/today')).toBe('#/fazzoura');
   expect(up('#/cookbook/ful')).toBe('#/cookbook');
   expect(up('#/cookbook')).toBe('#/sufra');
+  expect(up('#/said/u1-ezzayek')).toBe('#/said');
+  expect(up('#/said')).toBe('#/sufra');
+  expect(up('#/kitchen/tea')).toBe('#/kitchen');
+  expect(up('#/kitchen')).toBe('#/lessons');
   expect(up('#/start/check')).toBe('#/start');
   expect(up('#/account/forgot')).toBe('#/settings');
   expect(up('#/privacy')).toBe('#/settings');
@@ -56,7 +60,7 @@ test('every page belongs under another', () => {
   for (const h of ['#/phrases/3', '#/start', '#/review', '#/nope']) expect(up(h)).toBe('#/');
 });
 
-test.each(['#/spelling', '#/grammar', '#/grammar/el', '#/chats', `#/chats/${chat}`, '#/fazzoura', '#/fazzoura/today', '#/cookbook', `#/cookbook/${dish}`, '#/phrases/1', '#/phrases/99', '#/start', '#/start/check', '#/privacy', '#/check', '#/review', '#/account/new', '#/account/signin', '#/account/forgot', '#/account/delete', '#/lesson/nope', '#/dialogue/99'])(
+test.each(['#/spelling', '#/grammar', '#/grammar/el', '#/chats', `#/chats/${chat}`, '#/fazzoura', '#/fazzoura/today', '#/cookbook', `#/cookbook/${dish}`, '#/said', '#/said/u1-ezzayek', '#/said/nope', '#/phrases/1', '#/phrases/99', '#/start', '#/start/check', '#/privacy', '#/check', '#/review', '#/account/new', '#/account/signin', '#/account/forgot', '#/account/delete', '#/lesson/nope', '#/dialogue/99'])(
   '%s has one Back button, which goes up when Lamma was opened there',
   async (hash) => {
     await visit(hash);

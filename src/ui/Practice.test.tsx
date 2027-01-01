@@ -52,6 +52,31 @@ test('Match shows the Latin letters under each Arabic tile when the helper is on
   expect(within(ar).getByRole('button', { name: 'الحمد لله' }).textContent).toContain('el-7amdulillah');
 });
 
+test('a pair that does not go together is marked until the next try', () => {
+  renderWithApp(<QuestionView q={MATCH} answered={false} onAnswer={() => {}} />, { content: c });
+  const tile = (side: string, i: number) => within(screen.getByRole('group', { name: side })).getAllByRole('button')[i];
+  const ar = tile('Arabic', 0);
+  const en = within(screen.getByRole('group', { name: 'English' }))
+    .getAllByRole('button')
+    .find((b) => b.textContent === c.phrases['u1-hamdulillah'].en)!;
+  fireEvent.click(ar);
+  fireEvent.click(en);
+  expect([ar.className, en.className].every((x) => /\bmiss\b/.test(x))).toBe(true);
+});
+
+test('a sentence built right turns green; a wrong one is left as it was', () => {
+  const build = (words: string[]) => {
+    const { unmount } = renderWithApp(<Practice questions={[BUILD]} onFinish={() => {}} onQuit={() => {}} />, { content: c });
+    for (const w of words) fireEvent.click(within(screen.getByRole('group', { name: 'Word tiles' })).getByRole('button', { name: w }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    const cls = screen.getByRole('group', { name: 'Your sentence' }).className;
+    unmount();
+    return cls;
+  };
+  expect(build(['ده', 'نورك'])).toBe('build-answer right');
+  expect(build(['نورك', 'ده'])).toBe('build-answer');
+});
+
 test('Match keeps the tiles Arabic-only when the helper is off', () => {
   renderWithApp(<QuestionView q={MATCH} answered={false} onAnswer={() => {}} />, { content: c, progress: withHelper('off') });
   const ar = screen.getByRole('group', { name: 'Arabic' });
@@ -118,6 +143,8 @@ function answerRead(right: boolean) {
   FakeAudio.played = [];
   fireEvent.click(screen.getByRole('button', { name: 'Check' }));
 }
+/** The answer panel rises before the answer is spoken. */
+const panelUp = () => new Promise((r) => setTimeout(r, 330));
 const carryOn = () => fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 const slowButton = () => screen.queryByRole('button', { name: 'Play the answer slowly' });
 const nudged = () => slowButton()!.classList.contains('nudge');
@@ -125,7 +152,8 @@ const nudged = () => slowButton()!.classList.contains('nudge');
 test('after a wrong answer the right one plays at her chosen speed; Slow plays it slowly just once', async () => {
   const app = renderWithApp(<Practice questions={[READ, READ]} onFinish={() => {}} onQuit={() => {}} />, { content: c, progress: atSpeed('n') });
   answerRead(false);
-  await Promise.resolve();
+  expect(FakeAudio.played).toEqual([]); // nothing moves while the Arabic plays
+  await panelUp();
   expect(FakeAudio.played).toEqual([expect.stringMatching(/p\/u1-hamdulillah\.n\.mp3$/)]);
   fireEvent.click(screen.getByRole('button', { name: 'Play the answer' }));
   expect(FakeAudio.played.at(-1)).toMatch(/\.n\.mp3$/);
@@ -134,10 +162,19 @@ test('after a wrong answer the right one plays at her chosen speed; Slow plays i
   expect(app.progress().settings.speed).toBe('n');
 });
 
+test('carrying on before the answer is spoken leaves the next question quiet', async () => {
+  renderWithApp(<Practice questions={[READ, READ]} onFinish={() => {}} onQuit={() => {}} />, { content: c, progress: atSpeed('n') });
+  answerRead(false);
+  carryOn();
+  await panelUp();
+  expect(FakeAudio.played).toEqual([]);
+});
+
 test('with Slow chosen, the answer plays slowly and needs no second button', async () => {
   renderWithApp(<Practice questions={[READ, READ]} onFinish={() => {}} onQuit={() => {}} />, { content: c, progress: atSpeed('s') });
   answerRead(false);
-  await Promise.resolve();
+  expect(FakeAudio.played).toEqual([]); // nothing moves while the Arabic plays
+  await panelUp();
   expect(FakeAudio.played).toEqual([expect.stringMatching(/\.s\.mp3$/)]);
   expect(slowButton()).toBeNull();
 });
@@ -276,4 +313,20 @@ test('the way out goes once she has answered', () => {
   typeAnswer('الحمد لله');
   fireEvent.click(screen.getByRole('button', { name: 'Check' }));
   expect(screen.queryByRole('button', { name: /Tap instead/ })).toBeNull();
+});
+
+test('understanding by ear and remembering without help get their own warm words', () => {
+  const listen: Q = { kind: 'listen', phraseId: 'u1-hamdulillah', options: ['Thank God (I\'m fine)', 'Hi'], answer: 0 };
+  const head = (q: Q, act: () => void) => {
+    const { unmount } = renderWithApp(<Practice questions={[q]} onFinish={() => {}} onQuit={() => {}} />, { content: c });
+    act();
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    const text = document.querySelector('.fb-head')!.textContent;
+    unmount();
+    return text;
+  };
+  const type = (v: string) => () => fireEvent.input(screen.getByRole('textbox'), { target: { value: v } });
+  expect(head(listen, () => fireEvent.click(screen.getByRole('button', { name: /^Thank God/ })))).toBe('Tamam! You got that by ear.');
+  expect(head(RECALL, type('الحمد لله'))).toBe('Tamam! You remembered that yourself.');
+  expect(head(COPY, type('الحمد لله'))).toBe("Tamam! That's it.");
 });

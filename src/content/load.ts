@@ -12,6 +12,7 @@ import {
   type Phrase,
   type GrammarTopic,
   type GroupChats,
+  KitchenLine,
   type SpellWord,
   type Unit,
 } from './types';
@@ -137,8 +138,18 @@ function groupChats(yaml: string): GroupChats {
   };
 }
 
+function kitchen(yaml: string): Record<string, KitchenLine> {
+  const raw = (yaml.trim() ? load(yaml) : {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    list(raw.lines).map((l) => {
+      const { id, ar, tr, en } = l as Record<string, unknown>;
+      return [str(id), { ar: str(ar), tr: str(tr), en: str(en) }];
+    }),
+  );
+}
+
 /** Turn the cast file, one YAML file per unit and the rename map into the app's content. Never validates meaning. */
-export function buildContent(castYaml: string, unitYamls: string[], renamedYaml = '', spellingYaml = '', grammarYaml = '', fazzourasYaml = '', groupChatsYaml = ''): Content {
+export function buildContent(castYaml: string, unitYamls: string[], renamedYaml = '', spellingYaml = '', grammarYaml = '', fazzourasYaml = '', groupChatsYaml = '', kitchenYaml = ''): Content {
   const rawCast = (load(castYaml) ?? {}) as Record<string, any>;
   const cast = {} as Record<CharacterId, Character>;
   for (const [id, c] of Object.entries(rawCast)) {
@@ -242,7 +253,7 @@ export function buildContent(castYaml: string, unitYamls: string[], renamedYaml 
   if (rawRenamed && typeof rawRenamed === 'object' && !Array.isArray(rawRenamed)) {
     for (const [from, to] of Object.entries(rawRenamed)) renamed[from] = str(to);
   }
-  const content: Content = { cast, units, phrases, glossary, renamed, spelling: spellWords(spellingYaml), grammar: grammarTopics(grammarYaml), fazzouras: fazzouras(fazzourasYaml), groupChats: groupChats(groupChatsYaml) };
+  const content: Content = { cast, units, phrases, glossary, renamed, spelling: spellWords(spellingYaml), grammar: grammarTopics(grammarYaml), fazzouras: fazzouras(fazzourasYaml), groupChats: groupChats(groupChatsYaml), kitchen: kitchen(kitchenYaml) };
   // Duplicates are kept out of the lookup but remembered for validation.
   duplicateIds.set(content, findDuplicates(phraseOrder.map((p) => p.id)));
   return content;

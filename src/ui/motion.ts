@@ -37,28 +37,3 @@ export function useArrive<T>(from: T, to: T, delay: number): T {
   }, [to, delay]);
   return value;
 }
-
-/** Counts up from 0 to `target` over `ms` with the note's ease-out, after `delay` (the final number when calm). */
-export function useCountUp(target: number, ms = 800, delay = 0): number {
-  const [value, setValue] = useState(() => (isCalm() ? target : 0));
-  useEffect(() => {
-    if (isCalm() || typeof requestAnimationFrame !== 'function') {
-      setValue(target);
-      return;
-    }
-    let raf = 0;
-    let start = 0;
-    const step = (now: number) => {
-      if (!start) start = now;
-      const t = Math.min(1, (now - start) / ms);
-      setValue(Math.round(target * (1 - Math.pow(1 - t, 3))));
-      if (t < 1) raf = requestAnimationFrame(step);
-    };
-    const id = setTimeout(() => (raf = requestAnimationFrame(step)), delay);
-    return () => {
-      clearTimeout(id);
-      cancelAnimationFrame(raf);
-    };
-  }, [target, ms, delay]);
-  return value;
-}

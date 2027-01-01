@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { COOKBOOK, cookedCount, COOK_STEPS, markCooked, newStep } from './cookbook';
+import { plateNow, tataPlates, COOKBOOK, cookedCount, COOK_STEPS, markCooked, newStep } from './cookbook';
 import { DISHES } from './prizes';
 import { defaultProgress } from './progress';
 
@@ -31,4 +31,23 @@ test('the last achievement is the whole cookbook, and each is new only on the di
   expect(newStep(1, 2)).toBeUndefined();
   expect(newStep(4, 5)?.n).toBe(5);
   expect(newStep(5, 5)).toBeUndefined();
+});
+
+test("Tata's plates come after a few times in the kitchen, whatever she made, and stay", () => {
+  const cooked = (tea: number, molokhia = 0) => ({ ...defaultProgress(), kitchen: { ...(tea ? { tea: { day: '2026-12-30', n: tea } } : {}), ...(molokhia ? { molokhia: { day: '2026-12-30', n: molokhia } } : {}) } });
+  const names = (tea: number, molokhia?: number) => tataPlates(cooked(tea, molokhia)).map((p) => p.name);
+  expect(names(0)).toEqual([]);
+  expect(names(3)).toEqual([]);
+  expect(names(2, 2)).toEqual(['Gollash']);
+  expect(names(8)).toEqual(['Gollash']);
+  expect(names(5, 4)).toEqual(['Gollash', 'Kahk']);
+  expect(names(60, 60)).toEqual(['Gollash', 'Kahk']);
+  expect(plateNow(cooked(2, 1), cooked(3, 1))?.name).toBe('Gollash');
+  expect(plateNow(cooked(3, 1), cooked(4, 1))).toBeUndefined();
+});
+
+test("Tata's plates are never a unit's dish, so they stay a surprise", () => {
+  const plates = tataPlates({ ...defaultProgress(), kitchen: { tea: { day: '2026-12-30', n: 99 } } });
+  expect(plates).toHaveLength(2);
+  for (const p of plates) expect(DISHES.map((d) => d.id)).not.toContain(p.id);
 });
