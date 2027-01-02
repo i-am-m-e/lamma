@@ -11,48 +11,6 @@ None: Gemini made every line.
 
 ## Waiting for a later run (old audio kept)
 
-- `d/u13-dlg/l08`: عن طريق أصحابنا.
-- `d/u13-dlg/l09`: في الشغل؟ زي الأفلام!
-- `d/u13-dlg/l10`: أصحابكم شاطرين!
-- `d/u13-dlg/l11`: فاكرة أول مرة؟
-- `d/u13-dlg/l12`: طبعا فاكرة! أحلى يوم في حياتي.
-- `d/u13-dlg/l13`: حكاية طويلة!
-- `d/u13-dlg/l14`: الله! وبعدين؟
-- `d/u13-dlg/l15`: عندي وقت! احكيلي!
-- `d/u13-dlg/l16`: بالراحة يا مي! بتعلم عربي.
-- `d/u13-dlg/l17`: إنتي بتتكلمي أحسن مني!
-- `d/u13-dlg/l18`: بفهم شوية بس!
-- `d/u13-dlg/l19`: طب يلا، شاي تاني؟
-- `p/u14-eh-eg-gedeed`: إيه الجديد؟
-- `p/u14-mafeesh-gedeed`: مافيش جديد
-- `p/u14-el-7ayah-3amla-eh`: الحياة عاملة إيه؟
-- `p/u14-mashi-el-7al`: ماشي الحال
-- `p/u14-eg-gaww-7arr`: الجو حر أوي!
-- `p/u14-eg-gaww-bard`: الجو برد
-- `p/u14-eg-gaww-7elw`: الجو حلو النهارده
-- `p/u14-betmattar`: الدنيا بتمطر
-- `p/u14-teshrabi-eh`: تشربي إيه؟
-- `p/u14-teshrab-eh`: تشرب إيه؟
-- `p/u14-teshrabo-eh`: تشربوا إيه؟
-- `p/u14-2ahwa-mazboot`: قهوة مظبوط
-- `p/u14-2ahwa-zeyada`: قهوة زيادة
-- `p/u14-2ahwa-sada`: قهوة سادة
-- `p/u14-garrabi-el-basboosa`: جربي البسبوسة!
-- `p/u14-garrab-el-basboosa`: جرب البسبوسة!
-- `p/u14-el-7esab-sama7ti`: الحساب، لو سمحتي
-- `p/u14-el-7esab-sama7t`: الحساب، لو سمحت
-- `p/u14-kash-walla-viza`: كاش ولا فيزا؟
-- `p/u14-ma3aki-fakka`: معاكي فكة؟
-- `p/u14-ma3ak-fakka`: معاك فكة؟
-- `p/u14-ma3eesh`: لأ، معيش
-- `p/u14-3alayya-el-marra-di`: عليا المرة دي!
-- `p/u14-bethazzari`: بتهزري؟
-- `p/u14-bethazzar`: بتهزر؟
-- `p/u14-bahazzar`: بهزر!
-- `p/u14-seme3ti-nokta`: سمعتي آخر نكتة؟
-- `p/u14-seme3t-nokta`: سمعت آخر نكتة؟
-- `p/u14-baykha-awi`: بايخة أوي!
-- `p/u14-da77akteeni`: ضحكتيني!
 - `p/u14-da77aktni`: ضحكتني!
 - `p/u14-dammek-khafeef`: دمِك خفيف!
 - `p/u14-dammak-khafeef`: دمَك خفيف!
@@ -398,7 +356,7 @@ None: Gemini made every line.
 
 ## Gemini stopped early
 
-Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h39m28s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
+Gemini: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 100 requests per day on Tier 1). Please retry in 23h38m31s or upgrade your tier at https://aistudio.google.com/rate-limit.. Run the same command again later: it carries on.
 
 ## Not checked
 
